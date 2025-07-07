@@ -45,7 +45,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const betAmount = parseFloat(betData.amount);
       
       // Check if user has sufficient balance
-      if (parseFloat(user.balance) < betAmount) {
+      if (parseFloat(user.balance || "0") < betAmount) {
         return res.status(400).json({ message: "Insufficient balance" });
       }
 
@@ -66,7 +66,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const potentialWin = (betAmount * multiplier).toFixed(2);
 
       // Deduct bet amount from user balance
-      const newBalance = (parseFloat(user.balance) - betAmount).toFixed(2);
+      const newBalance = (parseFloat(user.balance || "0") - betAmount).toFixed(2);
       await storage.updateUserBalance(userId, newBalance);
 
       // Create bet

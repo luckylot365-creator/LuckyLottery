@@ -189,7 +189,7 @@ export class DatabaseStorage implements IStorage {
       if (isWinner) {
         const user = await this.getUser(bet.userId);
         if (user) {
-          const newBalance = (parseFloat(user.balance) + parseFloat(actualWin)).toFixed(2);
+          const newBalance = (parseFloat(user.balance || "0") + parseFloat(actualWin)).toFixed(2);
           await this.updateUserBalance(bet.userId, newBalance);
           
           await this.createTransaction(bet.userId, {
