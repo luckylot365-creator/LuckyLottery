@@ -103,6 +103,10 @@
     color: hsl(249, 76%, 58%);
   }
   
+  .casino-blue {
+    color: hsl(221, 83%, 53%);
+  }
+  
   .casino-dark {
     background-color: hsl(0, 0%, 10%);
     color: hsl(0, 0%, 100%);
