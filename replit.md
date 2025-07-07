@@ -110,7 +110,14 @@ Royal Casino is a premium Satta Matka (number betting) web application built wit
 
 ```
 Changelog:
-- July 07, 2025. Initial setup
+- July 07, 2025. Initial setup with basic casino functionality
+- July 07, 2025. Major UI redesign to match professional roulette games (Pragmatic Play/Evolution Gaming style)
+  - Implemented casino-style green felt betting tables with gold borders
+  - Added realistic 3D casino chips with gradients and lighting effects
+  - Created professional roulette-style number buttons with hover animations
+  - Enhanced visual styling with authentic casino color schemes
+  - Added sophisticated betting interface with dramatic styling
+  - Implemented professional typography and spacing
 ```
 
 ## User Preferences
