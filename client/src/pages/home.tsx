@@ -61,29 +61,29 @@ export default function Home() {
 
       {/* Professional Roulette-Style Interface */}
       <div className="pt-24 px-4 max-w-[1920px] mx-auto">
-        {/* Top Section: Game Status & Controls */}
-        <div className="bg-gradient-to-br from-casino-gray/40 via-casino-dark/60 to-casino-gray/40 rounded-t-2xl border border-casino-gold/30 p-6 mb-0">
-          <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6">
+        {/* Top Section: Game Status & Controls - Mobile Responsive */}
+        <div className="bg-gradient-to-br from-casino-gray/40 via-casino-dark/60 to-casino-gray/40 rounded-t-2xl border border-casino-gold/30 p-4 lg:p-6 mb-0">
+          <div className="flex flex-col space-y-4 lg:flex-row lg:justify-between lg:items-center lg:space-y-0 lg:gap-6">
             {/* Game Info */}
-            <div className="flex items-center space-x-6">
+            <div className="flex flex-col space-y-4 lg:flex-row lg:items-center lg:space-y-0 lg:space-x-6">
               <div className="flex items-center space-x-3">
-                <div className="w-12 h-12 bg-gradient-to-br from-casino-gold to-yellow-600 rounded-full flex items-center justify-center">
-                  <i className="fas fa-crown text-casino-dark text-xl"></i>
+                <div className="w-10 h-10 lg:w-12 lg:h-12 bg-gradient-to-br from-casino-gold to-yellow-600 rounded-full flex items-center justify-center">
+                  <i className="fas fa-crown text-casino-dark text-lg lg:text-xl"></i>
                 </div>
                 <div>
-                  <h1 className="text-2xl font-bold text-casino-gold">Royal Matka</h1>
-                  <p className="text-gray-300 text-sm">Live Game • Table ID: RM001</p>
+                  <h1 className="text-xl lg:text-2xl font-bold text-casino-gold">Royal Matka</h1>
+                  <p className="text-gray-300 text-xs lg:text-sm">Live Game • Table ID: RM001</p>
                 </div>
               </div>
               
-              <div className="h-8 w-px bg-casino-gold/30"></div>
+              <div className="hidden lg:block h-8 w-px bg-casino-gold/30"></div>
               
-              <div className="flex items-center space-x-4 text-sm">
+              <div className="flex flex-col space-y-2 lg:flex-row lg:items-center lg:space-y-0 lg:space-x-4 text-sm">
                 <div className="flex items-center space-x-2 bg-casino-green/20 px-3 py-1 rounded-full">
                   <div className="w-2 h-2 bg-casino-green rounded-full animate-pulse"></div>
-                  <span className="text-casino-green font-semibold">BETTING OPEN</span>
+                  <span className="text-casino-green font-semibold text-xs lg:text-sm">BETTING OPEN</span>
                 </div>
-                <div className="text-gray-300">
+                <div className="text-gray-300 text-xs lg:text-sm">
                   <i className="fas fa-clock mr-1"></i>
                   Next Draw: 6h 23m
                 </div>
@@ -91,18 +91,18 @@ export default function Home() {
             </div>
 
             {/* Dealer & Stats */}
-            <div className="flex items-center space-x-6">
-              <div className="text-right">
-                <div className="text-sm text-gray-400">Today's Prize Pool</div>
-                <div className="text-xl font-bold text-casino-gold">₹2,45,000</div>
+            <div className="grid grid-cols-3 gap-3 lg:flex lg:items-center lg:space-x-6 lg:gap-0">
+              <div className="text-center lg:text-right">
+                <div className="text-xs text-gray-400">Prize Pool</div>
+                <div className="text-sm lg:text-xl font-bold text-casino-gold">₹2,45,000</div>
               </div>
-              <div className="text-right">
-                <div className="text-sm text-gray-400">Active Players</div>
-                <div className="text-xl font-bold text-casino-green">1,247</div>
+              <div className="text-center lg:text-right">
+                <div className="text-xs text-gray-400">Players</div>
+                <div className="text-sm lg:text-xl font-bold text-casino-green">1,247</div>
               </div>
-              <div className="text-right">
-                <div className="text-sm text-gray-400">Last Result</div>
-                <div className="text-xl font-bold text-casino-purple font-mono">724</div>
+              <div className="text-center lg:text-right">
+                <div className="text-xs text-gray-400">Last Result</div>
+                <div className="text-sm lg:text-xl font-bold text-casino-purple font-mono">724</div>
               </div>
             </div>
           </div>

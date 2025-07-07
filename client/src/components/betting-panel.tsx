@@ -132,19 +132,19 @@ export default function BettingPanel() {
       <div className="casino-table rounded-2xl p-4 lg:p-6 mb-6 relative overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-green-900/20 via-transparent to-green-900/20"></div>
         <div className="relative z-10">
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between mb-4 space-y-4 lg:space-y-0">
-            <div className="flex items-center space-x-3 lg:space-x-4">
+          <div className="flex flex-col space-y-4 lg:flex-row lg:items-center lg:justify-between lg:space-y-0">
+            <div className="flex flex-col items-center lg:flex-row lg:items-center space-y-3 lg:space-y-0 lg:space-x-4">
               <div className="w-12 h-12 lg:w-16 lg:h-16 bg-gradient-to-br from-yellow-400 to-yellow-600 rounded-full flex items-center justify-center shadow-lg">
                 <i className="fas fa-crown text-yellow-900 text-lg lg:text-2xl"></i>
               </div>
-              <div>
-                <h2 className="text-xl lg:text-3xl font-bold text-yellow-400 font-serif tracking-wide">ROYAL SATTA</h2>
+              <div className="text-center lg:text-left">
+                <h2 className="text-2xl lg:text-3xl font-bold text-yellow-400 font-serif tracking-wide">ROYAL SATTA</h2>
                 <p className="text-sm lg:text-base text-green-300 font-medium">Premium Gaming Table • Live Draw</p>
               </div>
             </div>
             <div className="text-center lg:text-right">
               <div className="text-xs lg:text-sm text-green-400 uppercase tracking-wider font-semibold">Balance</div>
-              <div className="text-2xl lg:text-4xl font-bold text-yellow-400 font-mono">₹{user?.balance || '10,000'}</div>
+              <div className="text-3xl lg:text-4xl font-bold text-yellow-400 font-mono">₹{user?.balance || '10,000'}</div>
               <div className="text-xs text-green-300">Available for betting</div>
             </div>
           </div>
@@ -249,7 +249,7 @@ export default function BettingPanel() {
               </div>
               <h4 className="text-red-400 font-bold uppercase tracking-wider text-sm lg:text-base">Hot Numbers</h4>
             </div>
-            <div className="grid grid-cols-4 gap-2 lg:gap-3">
+            <div className="grid grid-cols-4 gap-2 lg:gap-3 justify-items-center">
               {hotNumbers.map((number) => (
                 <button
                   key={number}
@@ -279,7 +279,7 @@ export default function BettingPanel() {
               </div>
               <h4 className="text-purple-400 font-bold uppercase tracking-wider text-sm lg:text-base">Recent Winners</h4>
             </div>
-            <div className="grid grid-cols-3 gap-2 lg:gap-3">
+            <div className="grid grid-cols-3 gap-2 lg:gap-3 justify-items-center">
               {recentWinners.map((number, idx) => (
                 <button
                   key={number}
@@ -306,7 +306,7 @@ export default function BettingPanel() {
       {/* Professional Number Input Section - Mobile Responsive */}
       <div className="betting-grid rounded-xl p-4 lg:p-6">
         <h3 className="text-base lg:text-lg font-bold text-yellow-400 mb-4 text-center uppercase tracking-widest">Manual Entry</h3>
-        <div className="flex flex-col sm:flex-row justify-center space-y-4 sm:space-y-0 sm:space-x-6">
+        <div className="flex flex-col items-center space-y-4 sm:flex-row sm:justify-center sm:space-y-0 sm:space-x-6">
           <div className="text-center">
             <label className="block text-green-400 font-bold mb-2 uppercase text-xs lg:text-sm tracking-wider">Your Number</label>
             <Input
@@ -317,7 +317,7 @@ export default function BettingPanel() {
                 const value = e.target.value.replace(/\D/g, '').slice(0, 3);
                 setSelectedNumber(value);
               }}
-              className="w-28 h-14 lg:w-32 lg:h-16 font-mono text-2xl lg:text-3xl text-center bg-black/50 border-2 border-yellow-400 text-yellow-400 rounded-xl shadow-lg focus:ring-4 focus:ring-yellow-400/50 focus:border-yellow-400"
+              className="w-32 h-14 lg:w-36 lg:h-16 font-mono text-2xl lg:text-3xl text-center bg-black/50 border-2 border-yellow-400 text-yellow-400 rounded-xl shadow-lg focus:ring-4 focus:ring-yellow-400/50 focus:border-yellow-400 mx-auto"
               maxLength={3}
             />
           </div>
@@ -330,7 +330,7 @@ export default function BettingPanel() {
               onChange={(e) => setBetAmount(e.target.value)}
               min="10"
               max="10000"
-              className="w-28 h-14 lg:w-32 lg:h-16 text-xl lg:text-2xl text-center bg-black/50 border-2 border-yellow-400 text-yellow-400 rounded-xl shadow-lg focus:ring-4 focus:ring-yellow-400/50 focus:border-yellow-400"
+              className="w-32 h-14 lg:w-36 lg:h-16 text-xl lg:text-2xl text-center bg-black/50 border-2 border-yellow-400 text-yellow-400 rounded-xl shadow-lg focus:ring-4 focus:ring-yellow-400/50 focus:border-yellow-400 mx-auto"
             />
           </div>
         </div>
