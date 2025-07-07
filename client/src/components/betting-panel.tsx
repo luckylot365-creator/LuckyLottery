@@ -128,194 +128,277 @@ export default function BettingPanel() {
 
   return (
     <div className="space-y-6">
-      {/* Betting Table Header */}
-      <div className="bg-gradient-to-r from-casino-gold/20 to-casino-gold/10 rounded-lg p-4 border border-casino-gold/30">
-        <div className="flex items-center justify-between">
-          <div>
-            <h2 className="text-xl font-bold text-casino-gold mb-1">Royal Matka Betting Table</h2>
-            <p className="text-sm text-gray-300">Select your numbers and place your bets</p>
+      {/* Casino Table Header */}
+      <div className="casino-table rounded-2xl p-6 mb-6 relative overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-br from-green-900/20 via-transparent to-green-900/20"></div>
+        <div className="relative z-10">
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center space-x-4">
+              <div className="w-16 h-16 bg-gradient-to-br from-yellow-400 to-yellow-600 rounded-full flex items-center justify-center shadow-lg">
+                <i className="fas fa-crown text-yellow-900 text-2xl"></i>
+              </div>
+              <div>
+                <h2 className="text-3xl font-bold text-yellow-400 font-serif tracking-wide">ROYAL SATTA</h2>
+                <p className="text-green-300 font-medium">Premium Gaming Table • Live Draw</p>
+              </div>
+            </div>
+            <div className="text-right">
+              <div className="text-sm text-green-400 uppercase tracking-wider font-semibold">Balance</div>
+              <div className="text-4xl font-bold text-yellow-400 font-mono">₹{user?.balance || '10,000'}</div>
+              <div className="text-xs text-green-300">Available for betting</div>
+            </div>
           </div>
-          <div className="text-right">
-            <div className="text-sm text-gray-400">Your Balance</div>
-            <div className="text-2xl font-bold text-casino-green">₹{user?.balance || '10,000'}</div>
+          
+          {/* Table Status Indicators */}
+          <div className="flex items-center justify-center space-x-8 py-4 border-t border-yellow-400/30">
+            <div className="flex items-center space-x-2">
+              <div className="w-3 h-3 bg-green-400 rounded-full animate-pulse shadow-lg shadow-green-400/50"></div>
+              <span className="text-green-400 font-bold uppercase text-sm tracking-wider">Betting Open</span>
+            </div>
+            <div className="text-yellow-400 font-mono text-lg font-bold">
+              Next Draw: 6h 23m
+            </div>
+            <div className="text-green-300 text-sm">
+              Min: ₹10 • Max: ₹10,000
+            </div>
           </div>
         </div>
       </div>
 
-      {/* Chip Selection */}
-      <div className="bg-casino-gray/20 rounded-lg p-4 border border-casino-gold/20">
-        <h3 className="text-sm font-semibold text-casino-gold mb-3 flex items-center">
-          <i className="fas fa-coins mr-2"></i>
-          Select Chip Value
-        </h3>
-        <div className="flex flex-wrap gap-3">
-          {chipValues.map((value) => (
-            <button
-              key={value}
-              onClick={() => {
-                setSelectedChip(value);
-                setBetAmount(value.toString());
-              }}
-              className={`relative w-16 h-16 rounded-full font-bold text-sm border-2 transition-all duration-300 hover:scale-105 ${
-                selectedChip === value
-                  ? 'border-casino-gold bg-gradient-to-br from-casino-gold to-yellow-600 text-casino-dark shadow-lg shadow-casino-gold/50'
-                  : 'border-casino-gold/50 bg-gradient-to-br from-casino-gray to-casino-dark text-casino-gold hover:border-casino-gold'
-              }`}
-            >
-              ₹{value}
-            </button>
-          ))}
+      {/* Professional Chip Selection */}
+      <div className="betting-grid rounded-xl p-6">
+        <h3 className="text-lg font-bold text-yellow-400 mb-4 text-center uppercase tracking-widest">Chip Selection</h3>
+        <div className="flex justify-center space-x-4">
+          {chipValues.map((value, index) => {
+            const colors = [
+              'from-red-500 to-red-700', 
+              'from-blue-500 to-blue-700', 
+              'from-green-500 to-green-700', 
+              'from-purple-500 to-purple-700', 
+              'from-orange-500 to-orange-700', 
+              'from-pink-500 to-pink-700'
+            ];
+            return (
+              <button
+                key={value}
+                onClick={() => {
+                  setSelectedChip(value);
+                  setBetAmount(value.toString());
+                }}
+                className={`casino-chip relative w-20 h-20 rounded-full font-bold text-sm transition-all duration-300 hover:scale-110 hover:-translate-y-2 ${
+                  selectedChip === value
+                    ? 'ring-4 ring-yellow-400 ring-opacity-75 shadow-2xl shadow-yellow-400/50 scale-110 -translate-y-2'
+                    : 'hover:shadow-xl'
+                } bg-gradient-to-br ${colors[index]}`}
+                style={{
+                  background: selectedChip === value 
+                    ? `radial-gradient(circle at 30% 30%, #fbbf24, #f59e0b, #d97706)`
+                    : `linear-gradient(145deg, ${index === 0 ? '#ef4444, #dc2626' : index === 1 ? '#3b82f6, #2563eb' : index === 2 ? '#10b981, #059669' : index === 3 ? '#8b5cf6, #7c3aed' : index === 4 ? '#f97316, #ea580c' : '#ec4899, #db2777'})`
+                }}
+              >
+                <span className="text-white font-bold drop-shadow-lg">₹{value}</span>
+              </button>
+            );
+          })}
         </div>
       </div>
 
-      {/* Bet Type Selection */}
-      <div className="bg-casino-gray/20 rounded-lg p-4 border border-casino-gold/20">
-        <h3 className="text-sm font-semibold text-casino-gold mb-3 flex items-center">
-          <i className="fas fa-dice mr-2"></i>
-          Bet Type & Payouts
-        </h3>
-        <div className="grid grid-cols-3 gap-3">
+      {/* Professional Bet Type Selection */}
+      <div className="betting-grid rounded-xl p-6">
+        <h3 className="text-lg font-bold text-yellow-400 mb-4 text-center uppercase tracking-widest">Betting Options</h3>
+        <div className="grid grid-cols-3 gap-4">
           {[
-            { type: "exact", name: "Exact Match", payout: "500x", desc: "Exact 3-digit match" },
-            { type: "box", name: "Box Match", payout: "80x", desc: "Any digit combination" },
-            { type: "lastDigit", name: "Last Digit", payout: "8x", desc: "Last digit only" }
-          ].map(({ type, name, payout, desc }) => (
+            { type: "exact", name: "EXACT MATCH", payout: "500:1", desc: "Exact 3-digit match", color: "from-red-600 to-red-800" },
+            { type: "box", name: "BOX MATCH", payout: "80:1", desc: "Any digit combination", color: "from-green-600 to-green-800" },
+            { type: "lastDigit", name: "LAST DIGIT", payout: "8:1", desc: "Last digit only", color: "from-blue-600 to-blue-800" }
+          ].map(({ type, name, payout, desc, color }) => (
             <button
               key={type}
               onClick={() => setBetType(type as any)}
-              className={`p-4 rounded-lg border-2 transition-all duration-300 text-left ${
+              className={`roulette-number p-6 rounded-xl border-2 transition-all duration-300 text-center relative overflow-hidden ${
                 betType === type
-                  ? 'border-casino-gold bg-casino-gold/20 shadow-lg'
-                  : 'border-casino-gold/30 bg-casino-gray/10 hover:border-casino-gold/60'
+                  ? 'ring-4 ring-yellow-400 ring-opacity-75 shadow-2xl shadow-yellow-400/30 scale-105'
+                  : 'border-white/30 hover:border-yellow-400/60 hover:scale-102'
               }`}
+              style={{
+                background: betType === type 
+                  ? 'linear-gradient(145deg, #fbbf24, #f59e0b)' 
+                  : `linear-gradient(145deg, ${color.includes('red') ? '#dc2626, #991b1b' : color.includes('green') ? '#059669, #047857' : '#2563eb, #1d4ed8'})`
+              }}
             >
-              <div className="font-bold text-casino-gold">{name}</div>
-              <div className="text-2xl font-bold text-casino-green">{payout}</div>
-              <div className="text-xs text-gray-400">{desc}</div>
+              <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent"></div>
+              <div className="relative z-10">
+                <div className="font-bold text-white text-sm mb-2">{name}</div>
+                <div className="text-3xl font-bold text-white mb-1">{payout}</div>
+                <div className="text-xs text-white/80">{desc}</div>
+              </div>
             </button>
           ))}
         </div>
       </div>
 
-      {/* Quick Number Selection */}
-      <div className="grid grid-cols-2 gap-4">
-        {/* Hot Numbers */}
-        <div className="bg-casino-gray/20 rounded-lg p-4 border border-casino-red/30">
-          <h3 className="text-sm font-semibold text-casino-red mb-3 flex items-center">
-            <i className="fas fa-fire mr-2"></i>
-            Hot Numbers
-          </h3>
-          <div className="grid grid-cols-4 gap-2">
-            {hotNumbers.map((number) => (
-              <button
-                key={number}
-                onClick={() => handleNumberSelect(number)}
-                className={`p-3 rounded-lg font-mono font-bold transition-all duration-300 hover:scale-105 ${
-                  selectedNumber === number
-                    ? 'bg-casino-red text-white shadow-lg'
-                    : 'bg-casino-red/20 text-casino-red hover:bg-casino-red/40'
-                }`}
-              >
-                {number}
-              </button>
-            ))}
+      {/* Roulette-Style Number Selection */}
+      <div className="betting-grid rounded-xl p-6">
+        <h3 className="text-lg font-bold text-yellow-400 mb-4 text-center uppercase tracking-widest">Quick Pick Numbers</h3>
+        <div className="grid grid-cols-2 gap-6">
+          {/* Hot Numbers Section */}
+          <div className="text-center">
+            <div className="flex items-center justify-center mb-4">
+              <div className="bg-red-600 rounded-full p-2 mr-2">
+                <i className="fas fa-fire text-white text-lg"></i>
+              </div>
+              <h4 className="text-red-400 font-bold uppercase tracking-wider">Hot Numbers</h4>
+            </div>
+            <div className="grid grid-cols-4 gap-3">
+              {hotNumbers.map((number) => (
+                <button
+                  key={number}
+                  onClick={() => handleNumberSelect(number)}
+                  className={`roulette-number w-14 h-14 rounded-lg font-mono font-bold text-lg transition-all duration-300 ${
+                    selectedNumber === number
+                      ? 'ring-4 ring-yellow-400 shadow-2xl shadow-yellow-400/50 scale-110'
+                      : 'hover:scale-105'
+                  }`}
+                  style={{
+                    background: selectedNumber === number 
+                      ? 'linear-gradient(145deg, #fbbf24, #f59e0b)'
+                      : 'linear-gradient(145deg, #dc2626, #991b1b)'
+                  }}
+                >
+                  <span className="text-white drop-shadow-lg">{number}</span>
+                </button>
+              ))}
+            </div>
           </div>
-        </div>
 
-        {/* Recent Winners */}
-        <div className="bg-casino-gray/20 rounded-lg p-4 border border-casino-purple/30">
-          <h3 className="text-sm font-semibold text-casino-purple mb-3 flex items-center">
-            <i className="fas fa-trophy mr-2"></i>
-            Recent Winners
-          </h3>
-          <div className="grid grid-cols-3 gap-2">
-            {recentWinners.map((number, idx) => (
-              <button
-                key={number}
-                onClick={() => handleNumberSelect(number)}
-                className={`p-3 rounded-lg font-mono font-bold transition-all duration-300 hover:scale-105 ${
-                  selectedNumber === number
-                    ? 'bg-casino-purple text-white shadow-lg'
-                    : 'bg-casino-purple/20 text-casino-purple hover:bg-casino-purple/40'
-                }`}
-              >
-                {number}
-              </button>
-            ))}
+          {/* Recent Winners Section */}
+          <div className="text-center">
+            <div className="flex items-center justify-center mb-4">
+              <div className="bg-purple-600 rounded-full p-2 mr-2">
+                <i className="fas fa-trophy text-white text-lg"></i>
+              </div>
+              <h4 className="text-purple-400 font-bold uppercase tracking-wider">Recent Winners</h4>
+            </div>
+            <div className="grid grid-cols-3 gap-3">
+              {recentWinners.map((number, idx) => (
+                <button
+                  key={number}
+                  onClick={() => handleNumberSelect(number)}
+                  className={`roulette-number w-16 h-16 rounded-lg font-mono font-bold text-lg transition-all duration-300 ${
+                    selectedNumber === number
+                      ? 'ring-4 ring-yellow-400 shadow-2xl shadow-yellow-400/50 scale-110'
+                      : 'hover:scale-105'
+                  }`}
+                  style={{
+                    background: selectedNumber === number 
+                      ? 'linear-gradient(145deg, #fbbf24, #f59e0b)'
+                      : 'linear-gradient(145deg, #8b5cf6, #7c3aed)'
+                  }}
+                >
+                  <span className="text-white drop-shadow-lg">{number}</span>
+                </button>
+              ))}
+            </div>
           </div>
         </div>
       </div>
 
-      {/* Manual Number Input */}
-      <div className="bg-casino-gray/20 rounded-lg p-4 border border-casino-gold/20">
-        <h3 className="text-sm font-semibold text-casino-gold mb-3 flex items-center">
-          <i className="fas fa-keyboard mr-2"></i>
-          Enter Your Number
-        </h3>
-        <div className="flex gap-4">
-          <Input
-            type="text"
-            placeholder="000-999"
-            value={selectedNumber}
-            onChange={(e) => {
-              const value = e.target.value.replace(/\D/g, '').slice(0, 3);
-              setSelectedNumber(value);
+      {/* Professional Number Input Section */}
+      <div className="betting-grid rounded-xl p-6">
+        <h3 className="text-lg font-bold text-yellow-400 mb-4 text-center uppercase tracking-widest">Manual Entry</h3>
+        <div className="flex justify-center space-x-6">
+          <div className="text-center">
+            <label className="block text-green-400 font-bold mb-2 uppercase text-sm tracking-wider">Your Number</label>
+            <Input
+              type="text"
+              placeholder="000-999"
+              value={selectedNumber}
+              onChange={(e) => {
+                const value = e.target.value.replace(/\D/g, '').slice(0, 3);
+                setSelectedNumber(value);
+              }}
+              className="w-32 h-16 font-mono text-3xl text-center bg-black/50 border-2 border-yellow-400 text-yellow-400 rounded-xl shadow-lg focus:ring-4 focus:ring-yellow-400/50 focus:border-yellow-400"
+              maxLength={3}
+            />
+          </div>
+          <div className="text-center">
+            <label className="block text-green-400 font-bold mb-2 uppercase text-sm tracking-wider">Bet Amount</label>
+            <Input
+              type="number"
+              placeholder="₹100"
+              value={betAmount}
+              onChange={(e) => setBetAmount(e.target.value)}
+              min="10"
+              max="10000"
+              className="w-32 h-16 text-2xl text-center bg-black/50 border-2 border-yellow-400 text-yellow-400 rounded-xl shadow-lg focus:ring-4 focus:ring-yellow-400/50 focus:border-yellow-400"
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* Professional Bet Placement Section */}
+      <div className="casino-table rounded-2xl p-8 relative overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-br from-green-900/30 via-transparent to-green-900/30"></div>
+        <div className="relative z-10">
+          {/* Bet Summary Display */}
+          <div className="grid grid-cols-3 gap-8 mb-6">
+            <div className="text-center">
+              <div className="text-sm text-green-400 uppercase tracking-wider font-bold mb-2">Selected Number</div>
+              <div className="text-5xl font-mono font-bold text-yellow-400 bg-black/30 rounded-xl p-4 border-2 border-yellow-400/50">
+                {selectedNumber || "---"}
+              </div>
+            </div>
+            <div className="text-center">
+              <div className="text-sm text-green-400 uppercase tracking-wider font-bold mb-2">Bet Type</div>
+              <div className="text-2xl font-bold text-white bg-black/30 rounded-xl p-4 border-2 border-white/30">
+                {getBetTypeName(betType)}
+                <div className="text-lg text-green-400">{getMultiplier(betType)}</div>
+              </div>
+            </div>
+            <div className="text-center">
+              <div className="text-sm text-green-400 uppercase tracking-wider font-bold mb-2">Potential Win</div>
+              <div className="text-4xl font-bold text-green-400 bg-black/30 rounded-xl p-4 border-2 border-green-400/50">
+                ₹{calculatePotentialWin().toLocaleString()}
+              </div>
+            </div>
+          </div>
+          
+          {/* Betting Status Bar */}
+          <div className="flex items-center justify-center space-x-8 py-4 mb-6 border-y border-yellow-400/30">
+            <div className="text-yellow-400 font-mono font-bold">
+              Stake: ₹{betAmount || 0}
+            </div>
+            <div className="w-2 h-2 bg-yellow-400 rounded-full animate-pulse"></div>
+            <div className="text-green-400 font-bold">
+              {selectedNumber ? 'Ready to Bet' : 'Select Number'}
+            </div>
+          </div>
+
+          {/* Place Bet Button */}
+          <Button
+            onClick={() => placeBetMutation.mutate()}
+            disabled={placeBetMutation.isPending || !selectedNumber || !betAmount}
+            className="w-full h-20 text-2xl font-bold uppercase tracking-widest bg-gradient-to-r from-yellow-400 via-yellow-500 to-yellow-600 hover:from-yellow-300 hover:via-yellow-400 hover:to-yellow-500 text-black shadow-2xl hover:shadow-yellow-400/50 transition-all duration-300 rounded-xl border-4 border-yellow-300 hover:border-yellow-200 disabled:opacity-50 disabled:cursor-not-allowed"
+            style={{
+              background: placeBetMutation.isPending 
+                ? 'linear-gradient(45deg, #fbbf24, #f59e0b)' 
+                : 'linear-gradient(45deg, #fbbf24, #f59e0b, #d97706)'
             }}
-            className="font-mono text-2xl text-center bg-casino-dark border-casino-gold/50 text-casino-gold"
-            maxLength={3}
-          />
-          <Input
-            type="number"
-            placeholder="Bet Amount"
-            value={betAmount}
-            onChange={(e) => setBetAmount(e.target.value)}
-            min="10"
-            max="10000"
-            className="bg-casino-dark border-casino-gold/50 text-casino-gold"
-          />
+          >
+            {placeBetMutation.isPending ? (
+              <div className="flex items-center space-x-3">
+                <div className="w-6 h-6 border-3 border-black border-t-transparent rounded-full animate-spin"></div>
+                <span>Placing Bet...</span>
+              </div>
+            ) : (
+              <div className="flex items-center justify-center space-x-3">
+                <i className="fas fa-dice text-2xl"></i>
+                <span>Place Bet • ₹{betAmount || 0}</span>
+                <i className="fas fa-dice text-2xl"></i>
+              </div>
+            )}
+          </Button>
         </div>
-      </div>
-
-      {/* Bet Summary & Place Bet */}
-      <div className="bg-gradient-to-r from-casino-gold/10 to-casino-green/10 rounded-lg p-6 border border-casino-gold/30">
-        <div className="grid grid-cols-2 gap-6 mb-4">
-          <div>
-            <div className="text-sm text-gray-400 mb-1">Selected Number</div>
-            <div className="text-3xl font-mono font-bold text-casino-gold">
-              {selectedNumber || "---"}
-            </div>
-          </div>
-          <div>
-            <div className="text-sm text-gray-400 mb-1">Potential Win</div>
-            <div className="text-2xl font-bold text-casino-green">
-              ₹{calculatePotentialWin().toLocaleString()}
-            </div>
-          </div>
-        </div>
-        
-        <div className="flex items-center justify-between mb-4 text-sm">
-          <span>Bet Type: <span className="text-casino-gold font-semibold">{getBetTypeName(betType)}</span></span>
-          <span>Multiplier: <span className="text-casino-green font-semibold">{getMultiplier(betType)}</span></span>
-          <span>Stake: <span className="text-casino-purple font-semibold">₹{betAmount || 0}</span></span>
-        </div>
-
-        <Button
-          onClick={() => placeBetMutation.mutate()}
-          disabled={placeBetMutation.isPending || !selectedNumber || !betAmount}
-          className="w-full h-14 text-lg font-bold bg-gradient-to-r from-casino-gold to-yellow-600 hover:from-yellow-500 hover:to-casino-gold text-casino-dark shadow-lg hover:shadow-2xl transition-all duration-300"
-        >
-          {placeBetMutation.isPending ? (
-            <div className="flex items-center space-x-2">
-              <div className="w-5 h-5 border-2 border-casino-dark border-t-transparent rounded-full animate-spin"></div>
-              <span>Placing Bet...</span>
-            </div>
-          ) : (
-            <>
-              <i className="fas fa-dice mr-2"></i>
-              Place Bet - ₹{betAmount || 0}
-            </>
-          )}
-        </Button>
       </div>
     </div>
   );
