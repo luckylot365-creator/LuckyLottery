@@ -108,9 +108,10 @@ export default function Home() {
           </div>
         </div>
 
-        {/* Main Gaming Interface */}
+        {/* Main Gaming Interface - Mobile Responsive */}
         <div className="bg-gradient-to-br from-casino-gray/20 via-casino-dark/80 to-casino-gray/20 border-x border-casino-gold/30">
-          <div className="grid grid-cols-12 gap-0 min-h-[600px]">
+          {/* Desktop Layout */}
+          <div className="hidden lg:grid lg:grid-cols-12 gap-0 min-h-[600px]">
             {/* Left Sidebar: Statistics & History */}
             <div className="col-span-3 bg-casino-gray/10 border-r border-casino-gold/20 p-4">
               <div className="space-y-4">
@@ -182,6 +183,27 @@ export default function Home() {
             <div className="col-span-3 bg-casino-gray/10 border-l border-casino-gold/20 p-4">
               <Sidebar />
             </div>
+          </div>
+
+          {/* Mobile Layout */}
+          <div className="lg:hidden p-4 space-y-4">
+            {/* Mobile Betting Panel */}
+            <BettingPanel />
+            
+            {/* Mobile Stats Summary */}
+            <div className="grid grid-cols-2 gap-4">
+              <div className="bg-casino-dark/60 rounded-lg p-3 border border-casino-gold/20">
+                <h4 className="text-xs font-semibold text-casino-gold mb-2">Your Balance</h4>
+                <div className="text-lg font-bold text-casino-green">₹{user?.balance || '10,000'}</div>
+              </div>
+              <div className="bg-casino-dark/60 rounded-lg p-3 border border-casino-gold/20">
+                <h4 className="text-xs font-semibold text-casino-purple mb-2">Total Bets</h4>
+                <div className="text-lg font-bold text-white">{userStats?.totalBets || 0}</div>
+              </div>
+            </div>
+            
+            {/* Mobile Sidebar */}
+            <Sidebar />
           </div>
         </div>
 
