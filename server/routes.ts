@@ -1,0 +1,194 @@
+import type { Express } from "express";
+import { createServer, type Server } from "http";
+import { storage } from "./storage";
+import { setupAuth, isAuthenticated } from "./replitAuth";
+import { insertBetSchema, insertDrawSchema } from "@shared/schema";
+
+export async function registerRoutes(app: Express): Promise<Server> {
+  // Auth middleware
+  await setupAuth(app);
+
+  // Auth routes
+  app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      res.json(user);
+    } catch (error) {
+      console.error("Error fetching user:", error);
+      res.status(500).json({ message: "Failed to fetch user" });
+    }
+  });
+
+  // Get current draw
+  app.get('/api/draws/current', isAuthenticated, async (req, res) => {
+    try {
+      const draw = await storage.getCurrentDraw();
+      res.json(draw);
+    } catch (error) {
+      console.error("Error fetching current draw:", error);
+      res.status(500).json({ message: "Failed to fetch current draw" });
+    }
+  });
+
+  // Place a bet
+  app.post('/api/bets', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      const betData = insertBetSchema.parse(req.body);
+      const betAmount = parseFloat(betData.amount);
+      
+      // Check if user has sufficient balance
+      if (parseFloat(user.balance) < betAmount) {
+        return res.status(400).json({ message: "Insufficient balance" });
+      }
+
+      // Calculate potential win based on bet type
+      let multiplier = 1;
+      switch (betData.betType) {
+        case "exact":
+          multiplier = 500;
+          break;
+        case "box":
+          multiplier = 80;
+          break;
+        case "lastDigit":
+          multiplier = 8;
+          break;
+      }
+      
+      const potentialWin = (betAmount * multiplier).toFixed(2);
+
+      // Deduct bet amount from user balance
+      const newBalance = (parseFloat(user.balance) - betAmount).toFixed(2);
+      await storage.updateUserBalance(userId, newBalance);
+
+      // Create bet
+      const bet = await storage.createBet(userId, {
+        ...betData,
+        potentialWin,
+      });
+
+      // Create transaction record
+      await storage.createTransaction(userId, {
+        type: "bet",
+        amount: `-${betAmount.toFixed(2)}`,
+        description: `Bet placed: ${betData.betType} ${betData.betNumber}`,
+      });
+
+      res.json(bet);
+    } catch (error) {
+      console.error("Error placing bet:", error);
+      res.status(500).json({ message: "Failed to place bet" });
+    }
+  });
+
+  // Get user's bets
+  app.get('/api/bets', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const bets = await storage.getUserBets(userId);
+      res.json(bets);
+    } catch (error) {
+      console.error("Error fetching bets:", error);
+      res.status(500).json({ message: "Failed to fetch bets" });
+    }
+  });
+
+  // Get user's active bets
+  app.get('/api/bets/active', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const activeBets = await storage.getActiveBets(userId);
+      res.json(activeBets);
+    } catch (error) {
+      console.error("Error fetching active bets:", error);
+      res.status(500).json({ message: "Failed to fetch active bets" });
+    }
+  });
+
+  // Get user stats
+  app.get('/api/stats', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const stats = await storage.getUserStats(userId);
+      res.json(stats);
+    } catch (error) {
+      console.error("Error fetching stats:", error);
+      res.status(500).json({ message: "Failed to fetch stats" });
+    }
+  });
+
+  // Admin routes
+  app.get('/api/admin/stats', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      if (!user?.isAdmin) {
+        return res.status(403).json({ message: "Admin access required" });
+      }
+
+      const stats = await storage.getAdminStats();
+      res.json(stats);
+    } catch (error) {
+      console.error("Error fetching admin stats:", error);
+      res.status(500).json({ message: "Failed to fetch admin stats" });
+    }
+  });
+
+  // Set winning number (admin only)
+  app.post('/api/admin/draw/result', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      if (!user?.isAdmin) {
+        return res.status(403).json({ message: "Admin access required" });
+      }
+
+      const { drawId, winningNumber } = req.body;
+      
+      if (!drawId || !winningNumber || !/^\d{3}$/.test(winningNumber)) {
+        return res.status(400).json({ message: "Valid draw ID and 3-digit winning number required" });
+      }
+
+      await storage.updateDrawWinningNumber(drawId, winningNumber);
+      await storage.updateBetResults(drawId, winningNumber);
+
+      res.json({ message: "Results processed successfully" });
+    } catch (error) {
+      console.error("Error setting winning number:", error);
+      res.status(500).json({ message: "Failed to set winning number" });
+    }
+  });
+
+  // Create new draw (admin only)
+  app.post('/api/admin/draws', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      if (!user?.isAdmin) {
+        return res.status(403).json({ message: "Admin access required" });
+      }
+
+      const drawData = insertDrawSchema.parse(req.body);
+      const draw = await storage.createDraw(drawData);
+      
+      res.json(draw);
+    } catch (error) {
+      console.error("Error creating draw:", error);
+      res.status(500).json({ message: "Failed to create draw" });
+    }
+  });
+
+  const httpServer = createServer(app);
+  return httpServer;
+}

@@ -1,0 +1,136 @@
+import {
+  pgTable,
+  text,
+  varchar,
+  timestamp,
+  jsonb,
+  index,
+  serial,
+  integer,
+  decimal,
+  boolean,
+  date,
+} from "drizzle-orm/pg-core";
+import { createInsertSchema } from "drizzle-zod";
+import { z } from "zod";
+import { relations } from "drizzle-orm";
+
+// Session storage table (mandatory for Replit Auth)
+export const sessions = pgTable(
+  "sessions",
+  {
+    sid: varchar("sid").primaryKey(),
+    sess: jsonb("sess").notNull(),
+    expire: timestamp("expire").notNull(),
+  },
+  (table) => [index("IDX_session_expire").on(table.expire)],
+);
+
+// User storage table (mandatory for Replit Auth)
+export const users = pgTable("users", {
+  id: varchar("id").primaryKey().notNull(),
+  email: varchar("email").unique(),
+  firstName: varchar("first_name"),
+  lastName: varchar("last_name"),
+  profileImageUrl: varchar("profile_image_url"),
+  balance: decimal("balance", { precision: 10, scale: 2 }).default("25000.00"),
+  isAdmin: boolean("is_admin").default(false),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Daily draws table
+export const draws = pgTable("draws", {
+  id: serial("id").primaryKey(),
+  drawDate: date("draw_date").notNull(),
+  winningNumber: varchar("winning_number", { length: 3 }),
+  isActive: boolean("is_active").default(true),
+  isCompleted: boolean("is_completed").default(false),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Bets table
+export const bets = pgTable("bets", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  drawId: integer("draw_id").notNull().references(() => draws.id),
+  betNumber: varchar("bet_number", { length: 3 }).notNull(),
+  betType: varchar("bet_type").notNull(), // 'exact', 'box', 'lastDigit'
+  amount: decimal("amount", { precision: 10, scale: 2 }).notNull(),
+  potentialWin: decimal("potential_win", { precision: 10, scale: 2 }).notNull(),
+  isWinner: boolean("is_winner"),
+  actualWin: decimal("actual_win", { precision: 10, scale: 2 }).default("0.00"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Transactions table for balance management
+export const transactions = pgTable("transactions", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  type: varchar("type").notNull(), // 'bet', 'win', 'deposit', 'withdrawal'
+  amount: decimal("amount", { precision: 10, scale: 2 }).notNull(),
+  description: text("description"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Relations
+export const usersRelations = relations(users, ({ many }) => ({
+  bets: many(bets),
+  transactions: many(transactions),
+}));
+
+export const drawsRelations = relations(draws, ({ many }) => ({
+  bets: many(bets),
+}));
+
+export const betsRelations = relations(bets, ({ one }) => ({
+  user: one(users, { fields: [bets.userId], references: [users.id] }),
+  draw: one(draws, { fields: [bets.drawId], references: [draws.id] }),
+}));
+
+export const transactionsRelations = relations(transactions, ({ one }) => ({
+  user: one(users, { fields: [transactions.userId], references: [users.id] }),
+}));
+
+// Schemas
+export const insertUserSchema = createInsertSchema(users).pick({
+  email: true,
+  firstName: true,
+  lastName: true,
+  profileImageUrl: true,
+});
+
+export const insertDrawSchema = createInsertSchema(draws).pick({
+  drawDate: true,
+  winningNumber: true,
+});
+
+export const insertBetSchema = createInsertSchema(bets).pick({
+  drawId: true,
+  betNumber: true,
+  betType: true,
+  amount: true,
+}).extend({
+  betNumber: z.string().regex(/^\d{3}$/, "Must be a 3-digit number"),
+  betType: z.enum(["exact", "box", "lastDigit"]),
+  amount: z.string().refine((val) => {
+    const num = parseFloat(val);
+    return num >= 10 && num <= 10000;
+  }, "Amount must be between ₹10 and ₹10,000"),
+});
+
+export const insertTransactionSchema = createInsertSchema(transactions).pick({
+  type: true,
+  amount: true,
+  description: true,
+});
+
+// Types
+export type UpsertUser = typeof users.$inferInsert;
+export type User = typeof users.$inferSelect;
+export type Draw = typeof draws.$inferSelect;
+export type InsertDraw = z.infer<typeof insertDrawSchema>;
+export type Bet = typeof bets.$inferSelect;
+export type InsertBet = z.infer<typeof insertBetSchema>;
+export type Transaction = typeof transactions.$inferSelect;
+export type InsertTransaction = z.infer<typeof insertTransactionSchema>;

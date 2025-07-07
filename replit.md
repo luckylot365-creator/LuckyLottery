@@ -1,0 +1,120 @@
+# Royal Casino - Satta Matka Application
+
+## Overview
+
+Royal Casino is a premium Satta Matka (number betting) web application built with a modern full-stack architecture. The application allows users to place bets on daily number draws with different betting types (exact match, box match, last digit) and manage their gaming experience through an elegant casino-themed interface.
+
+## System Architecture
+
+### Frontend Architecture
+- **Framework**: React 18 with TypeScript
+- **Build Tool**: Vite for fast development and optimized production builds
+- **Styling**: Tailwind CSS with custom casino color scheme and shadcn/ui components
+- **Routing**: Wouter for lightweight client-side routing
+- **State Management**: TanStack React Query for server state management
+- **UI Components**: Comprehensive shadcn/ui component library with Radix UI primitives
+
+### Backend Architecture
+- **Runtime**: Node.js with Express.js framework
+- **Language**: TypeScript with ES modules
+- **Database**: PostgreSQL with Drizzle ORM for type-safe database operations
+- **Database Provider**: Neon serverless PostgreSQL
+- **Authentication**: Replit Auth with OpenID Connect integration
+- **Session Management**: PostgreSQL-backed sessions using connect-pg-simple
+
+### Data Storage Solutions
+- **Primary Database**: PostgreSQL hosted on Neon serverless platform
+- **ORM**: Drizzle ORM with Zod schema validation
+- **Session Store**: PostgreSQL table-based session storage
+- **Database Schema**: Well-structured tables for users, draws, bets, and transactions
+
+## Key Components
+
+### Database Schema
+- **Users Table**: Stores user profiles with balance tracking and admin flags
+- **Draws Table**: Daily number draws with winning numbers and status
+- **Bets Table**: User betting records with outcomes and payouts
+- **Transactions Table**: Financial transaction history
+- **Sessions Table**: Authentication session management
+
+### Authentication System
+- **Provider**: Replit Auth with OIDC (OpenID Connect)
+- **Session Management**: Secure HTTP-only cookies with PostgreSQL storage
+- **User Management**: Automatic user creation and profile management
+- **Authorization**: Role-based access control for admin features
+
+### Betting System
+- **Bet Types**: 
+  - Exact Match (500x payout)
+  - Box Match (80x payout) 
+  - Last Digit (8x payout)
+- **Validation**: Server-side bet amount and user balance validation
+- **Real-time Updates**: Live betting status and balance updates
+
+### Admin Dashboard
+- **Draw Management**: Create and manage daily draws
+- **Winning Number Setting**: Set results for completed draws
+- **System Statistics**: Monitor platform performance and user activity
+- **User Management**: View and manage user accounts
+
+## Data Flow
+
+1. **User Authentication**: Users authenticate via Replit Auth, creating or updating user profiles
+2. **Bet Placement**: Users select numbers and bet types, with real-time balance validation
+3. **Draw Management**: Admins create daily draws and set winning numbers
+4. **Result Processing**: System automatically calculates wins/losses and updates user balances
+5. **Transaction Recording**: All financial activities are logged for audit trails
+
+## External Dependencies
+
+### Core Dependencies
+- **@neondatabase/serverless**: Neon PostgreSQL serverless database connection
+- **drizzle-orm**: Type-safe ORM with PostgreSQL dialect
+- **@tanstack/react-query**: Server state management and caching
+- **express**: Web application framework
+- **passport**: Authentication middleware
+- **openid-client**: OpenID Connect client implementation
+
+### UI Dependencies
+- **@radix-ui/***: Comprehensive set of accessible UI primitives
+- **tailwindcss**: Utility-first CSS framework
+- **class-variance-authority**: CSS class variance management
+- **wouter**: Minimalist router for React
+
+### Development Dependencies
+- **typescript**: Static type checking
+- **vite**: Fast build tool and development server
+- **tsx**: TypeScript execution for Node.js
+- **esbuild**: Fast JavaScript bundler for production
+
+## Deployment Strategy
+
+### Development Environment
+- **Development Server**: Vite dev server with HMR (Hot Module Replacement)
+- **Backend Server**: tsx for TypeScript execution with auto-restart
+- **Database**: Neon serverless PostgreSQL with development credentials
+
+### Production Build
+- **Frontend**: Vite production build with optimizations
+- **Backend**: esbuild compilation to ESM format
+- **Database Migrations**: Drizzle Kit for schema management
+- **Environment**: Production Node.js server with optimized assets
+
+### Environment Configuration
+- **DATABASE_URL**: PostgreSQL connection string (required)
+- **SESSION_SECRET**: Session encryption key (required)
+- **REPL_ID**: Replit environment identifier
+- **ISSUER_URL**: OIDC issuer URL for authentication
+
+## Changelog
+
+```
+Changelog:
+- July 07, 2025. Initial setup
+```
+
+## User Preferences
+
+```
+Preferred communication style: Simple, everyday language.
+```
