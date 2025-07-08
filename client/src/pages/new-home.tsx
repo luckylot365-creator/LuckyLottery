@@ -26,46 +26,52 @@ export default function NewHome() {
     <>
       <Navigation />
       
-      {/* Modern Minimal Interface */}
-      <div className="min-h-screen bg-gradient-to-br from-gray-900 via-gray-800 to-black">
-        {/* Game Status Banner */}
-        <div className="bg-gradient-to-r from-blue-600 to-purple-600 text-white py-3">
-          <div className="container mx-auto px-4 flex items-center justify-center space-x-6 text-sm">
-            <div className="flex items-center space-x-2">
-              <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
-              <span>Betting Open</span>
-            </div>
-            <div className="flex items-center space-x-2">
-              <i className="fas fa-clock"></i>
-              <span>Next Draw: 6h 23m</span>
-            </div>
-            <div className="flex items-center space-x-2">
-              <i className="fas fa-users"></i>
-              <span>1,247 Players Online</span>
+      {/* Professional Casino Interface - Inspired by modern gaming apps */}
+      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900">
+        {/* Status Bar */}
+        <div className="bg-gradient-to-r from-emerald-600 to-teal-600 shadow-lg">
+          <div className="max-w-7xl mx-auto px-4 py-3">
+            <div className="flex items-center justify-center space-x-8 text-white text-sm">
+              <div className="flex items-center space-x-2">
+                <div className="w-2 h-2 bg-white rounded-full animate-pulse"></div>
+                <span className="font-medium">Live Game</span>
+              </div>
+              <div className="flex items-center space-x-2">
+                <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clipRule="evenodd" />
+                </svg>
+                <span>Next Draw: 6h 23m</span>
+              </div>
+              <div className="flex items-center space-x-2">
+                <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                  <path d="M13 6a3 3 0 11-6 0 3 3 0 016 0zM18 8a2 2 0 11-4 0 2 2 0 014 0zM14 15a4 4 0 00-8 0v3h8v-3z" />
+                </svg>
+                <span>1,247 Online</span>
+              </div>
             </div>
           </div>
         </div>
 
-        {/* Main Game Interface */}
-        <div className="container mx-auto px-4 py-8 flex justify-center">
+        {/* Main Gaming Area */}
+        <div className="flex justify-center items-start min-h-[calc(100vh-140px)] py-8 px-4">
           <ModernBettingInterface />
         </div>
 
-        {/* Quick Stats Footer */}
-        <div className="fixed bottom-0 left-0 right-0 bg-gray-900/95 backdrop-blur border-t border-gray-700 py-3">
-          <div className="container mx-auto px-4">
-            <div className="grid grid-cols-3 gap-4 text-center text-sm">
-              <div>
-                <div className="text-gray-400">Today's Prize</div>
-                <div className="text-yellow-400 font-bold">₹2,45,000</div>
+        {/* Stats Footer */}
+        <div className="bg-slate-800/90 backdrop-blur border-t border-slate-700">
+          <div className="max-w-7xl mx-auto px-4 py-4">
+            <div className="grid grid-cols-3 gap-6 text-center">
+              <div className="space-y-1">
+                <div className="text-slate-400 text-xs uppercase tracking-wider">Prize Pool</div>
+                <div className="text-amber-400 font-bold text-lg">₹2,45,000</div>
               </div>
-              <div>
-                <div className="text-gray-400">Last Winner</div>
-                <div className="text-green-400 font-bold font-mono">724</div>
+              <div className="space-y-1">
+                <div className="text-slate-400 text-xs uppercase tracking-wider">Last Result</div>
+                <div className="text-emerald-400 font-mono font-bold text-lg">724</div>
               </div>
-              <div>
-                <div className="text-gray-400">Jackpot</div>
-                <div className="text-purple-400 font-bold">₹50L+</div>
+              <div className="space-y-1">
+                <div className="text-slate-400 text-xs uppercase tracking-wider">Jackpot</div>
+                <div className="text-purple-400 font-bold text-lg">₹50L+</div>
               </div>
             </div>
           </div>

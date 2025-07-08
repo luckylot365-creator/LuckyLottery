@@ -7,44 +7,41 @@ export default function Navigation() {
   const { user } = useAuth();
 
   return (
-    <nav className="bg-casino-dark border-b border-casino-gold/30 px-4 lg:px-6 py-3 lg:py-4">
-      <div className="max-w-7xl mx-auto flex items-center justify-between">
-        <div className="flex items-center space-x-2 lg:space-x-4">
-          <Link href="/" className="flex items-center space-x-2">
-            <i className="fas fa-crown text-casino-gold text-xl lg:text-2xl"></i>
-            <h1 className="text-lg lg:text-2xl font-playfair font-bold text-casino-gold">Royal Casino</h1>
+    <nav className="bg-slate-900 border-b border-slate-700/50 backdrop-blur-sm">
+      <div className="max-w-7xl mx-auto px-4 lg:px-6 py-4">
+        <div className="flex items-center justify-between">
+          <Link href="/" className="flex items-center space-x-3">
+            <div className="w-10 h-10 bg-gradient-to-br from-amber-500 to-orange-500 rounded-xl flex items-center justify-center shadow-lg">
+              <svg className="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
+                <path fillRule="evenodd" d="M3 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z" clipRule="evenodd" />
+              </svg>
+            </div>
+            <div>
+              <h1 className="text-xl font-bold text-white">Casino</h1>
+              <p className="text-xs text-slate-400 hidden sm:block">Premium Gaming</p>
+            </div>
           </Link>
-          <span className="text-xs lg:text-sm text-gray-400 hidden md:block">Satta Matka Premium</span>
-        </div>
-        
-        <div className="flex items-center space-x-2 lg:space-x-6">
-          {/* User Balance - Mobile Responsive */}
-          <div className="casino-card px-2 py-1 lg:px-4 lg:py-2 rounded-lg">
-            <div className="flex items-center space-x-1 lg:space-x-2">
-              <i className="fas fa-coins text-casino-gold text-sm lg:text-base"></i>
-              <span className="text-xs lg:text-sm text-gray-300 hidden sm:inline">Balance:</span>
-              <span className="font-semibold text-casino-gold text-xs lg:text-sm">
-                ₹{user?.balance ? parseFloat(user.balance).toLocaleString() : "0"}
+          
+          <div className="flex items-center space-x-4">
+            {/* User Profile */}
+            <div className="flex items-center space-x-3">
+              {user?.profileImageUrl ? (
+                <img 
+                  src={user.profileImageUrl} 
+                  alt="User Avatar" 
+                  className="w-8 h-8 rounded-full object-cover border-2 border-slate-700"
+                />
+              ) : (
+                <div className="w-8 h-8 rounded-full bg-gradient-to-br from-slate-600 to-slate-700 flex items-center justify-center border border-slate-600">
+                  <svg className="w-4 h-4 text-slate-300" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clipRule="evenodd" />
+                  </svg>
+                </div>
+              )}
+              <span className="text-sm text-slate-200 hidden sm:inline">
+                {user?.firstName || "Player"}
               </span>
             </div>
-          </div>
-          
-          {/* User Menu - Mobile Responsive */}
-          <div className="flex items-center space-x-1 lg:space-x-3">
-            {user?.profileImageUrl ? (
-              <img 
-                src={user.profileImageUrl} 
-                alt="User Avatar" 
-                className="w-6 h-6 lg:w-8 lg:h-8 rounded-full object-cover"
-              />
-            ) : (
-              <div className="w-6 h-6 lg:w-8 lg:h-8 rounded-full bg-casino-gold/20 flex items-center justify-center">
-                <i className="fas fa-user text-casino-gold text-xs lg:text-sm"></i>
-              </div>
-            )}
-            <span className="text-xs lg:text-sm font-medium hidden sm:inline">
-              {user?.firstName || user?.email || "Player"}
-            </span>
             
             {/* Admin Button */}
             {user?.isAdmin && (

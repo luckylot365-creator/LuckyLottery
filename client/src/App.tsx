@@ -4,7 +4,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { useAuth } from "@/hooks/useAuth";
-import Landing from "@/pages/landing";
+import ModernLanding from "@/pages/modern-landing";
 import NewHome from "@/pages/new-home";
 import Admin from "@/pages/admin";
 import NotFound from "@/pages/not-found";
@@ -15,7 +15,7 @@ function Router() {
   return (
     <Switch>
       {isLoading || !isAuthenticated ? (
-        <Route path="/" component={Landing} />
+        <Route path="/" component={ModernLanding} />
       ) : (
         <>
           <Route path="/" component={NewHome} />
