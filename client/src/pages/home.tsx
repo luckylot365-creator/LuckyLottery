@@ -2,7 +2,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
 import Navigation from "@/components/navigation";
-import BettingPanel from "@/components/betting-panel";
+import ModernBettingInterface from "@/components/modern-betting-interface";
 import Sidebar from "@/components/sidebar";
 import RecentResults from "@/components/recent-results";
 
