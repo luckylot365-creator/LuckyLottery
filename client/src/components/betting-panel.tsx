@@ -128,46 +128,33 @@ export default function BettingPanel() {
 
   return (
     <div className="space-y-6">
-      {/* Casino Table Header - Mobile Responsive */}
-      <div className="casino-table rounded-2xl p-4 lg:p-6 mb-6 relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-green-900/20 via-transparent to-green-900/20"></div>
-        <div className="relative z-10">
-          <div className="flex flex-col space-y-4 lg:flex-row lg:items-center lg:justify-between lg:space-y-0">
-            <div className="flex flex-col items-center lg:flex-row lg:items-center space-y-3 lg:space-y-0 lg:space-x-4">
-              <div className="w-12 h-12 lg:w-16 lg:h-16 bg-gradient-to-br from-yellow-400 to-yellow-600 rounded-full flex items-center justify-center shadow-lg">
-                <i className="fas fa-crown text-yellow-900 text-lg lg:text-2xl"></i>
-              </div>
-              <div className="text-center lg:text-left">
-                <h2 className="text-2xl lg:text-3xl font-bold text-yellow-400 font-serif tracking-wide">ROYAL SATTA</h2>
-                <p className="text-sm lg:text-base text-green-300 font-medium">Premium Gaming Table • Live Draw</p>
-              </div>
-            </div>
-            <div className="text-center lg:text-right">
-              <div className="text-xs lg:text-sm text-green-400 uppercase tracking-wider font-semibold">Balance</div>
-              <div className="text-3xl lg:text-4xl font-bold text-yellow-400 font-mono">₹{user?.balance || '10,000'}</div>
-              <div className="text-xs text-green-300">Available for betting</div>
-            </div>
+      {/* Simple Balance & Game Status */}
+      <div className="casino-table rounded-xl p-4 mb-6 text-center">
+        <div className="flex items-center justify-center space-x-3 mb-3">
+          <i className="fas fa-wallet text-yellow-400 text-xl"></i>
+          <span className="text-lg font-bold text-yellow-400">Your Balance</span>
+        </div>
+        <div className="text-4xl font-bold text-green-400 font-mono mb-4">₹{user?.balance || '10,000'}</div>
+        
+        {/* Game Status */}
+        <div className="flex flex-col sm:flex-row items-center justify-center space-y-2 sm:space-y-0 sm:space-x-6 text-sm">
+          <div className="flex items-center space-x-2">
+            <div className="w-3 h-3 bg-green-400 rounded-full animate-pulse"></div>
+            <span className="text-green-400 font-semibold">Betting Open</span>
           </div>
-          
-          {/* Table Status Indicators */}
-          <div className="flex flex-col sm:flex-row items-center justify-center space-y-2 sm:space-y-0 sm:space-x-4 lg:space-x-8 py-4 border-t border-yellow-400/30">
-            <div className="flex items-center space-x-2">
-              <div className="w-3 h-3 bg-green-400 rounded-full animate-pulse shadow-lg shadow-green-400/50"></div>
-              <span className="text-green-400 font-bold uppercase text-xs lg:text-sm tracking-wider">Betting Open</span>
-            </div>
-            <div className="text-yellow-400 font-mono text-sm lg:text-lg font-bold">
-              Next Draw: 6h 23m
-            </div>
-            <div className="text-green-300 text-xs lg:text-sm">
-              Min: ₹10 • Max: ₹10,000
-            </div>
+          <div className="flex items-center space-x-2">
+            <i className="fas fa-clock text-yellow-400"></i>
+            <span className="text-yellow-400">Next Draw: 6h 23m</span>
           </div>
         </div>
       </div>
 
       {/* Professional Chip Selection - Mobile Responsive */}
       <div className="betting-grid rounded-xl p-4 lg:p-6">
-        <h3 className="text-base lg:text-lg font-bold text-yellow-400 mb-4 text-center uppercase tracking-widest">Chip Selection</h3>
+        <div className="flex items-center justify-center space-x-2 mb-4">
+          <i className="fas fa-coins text-yellow-400 text-lg"></i>
+          <h3 className="text-base lg:text-lg font-bold text-yellow-400 text-center uppercase tracking-widest">Choose Amount</h3>
+        </div>
         <div className="grid grid-cols-3 sm:grid-cols-6 gap-3 lg:flex lg:justify-center lg:space-x-4 lg:gap-0">
           {chipValues.map((value, index) => {
             const colors = [
@@ -205,7 +192,10 @@ export default function BettingPanel() {
 
       {/* Professional Bet Type Selection - Mobile Responsive */}
       <div className="betting-grid rounded-xl p-4 lg:p-6">
-        <h3 className="text-base lg:text-lg font-bold text-yellow-400 mb-4 text-center uppercase tracking-widest">Betting Options</h3>
+        <div className="flex items-center justify-center space-x-2 mb-4">
+          <i className="fas fa-dice text-yellow-400 text-lg"></i>
+          <h3 className="text-base lg:text-lg font-bold text-yellow-400 text-center uppercase tracking-widest">Betting Options</h3>
+        </div>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 lg:gap-4">
           {[
             { type: "exact", name: "EXACT MATCH", payout: "500:1", desc: "Exact 3-digit match", color: "from-red-600 to-red-800" },
@@ -305,7 +295,10 @@ export default function BettingPanel() {
 
       {/* Professional Number Input Section - Mobile Responsive */}
       <div className="betting-grid rounded-xl p-4 lg:p-6">
-        <h3 className="text-base lg:text-lg font-bold text-yellow-400 mb-4 text-center uppercase tracking-widest">Manual Entry</h3>
+        <div className="flex items-center justify-center space-x-2 mb-4">
+          <i className="fas fa-keyboard text-yellow-400 text-lg"></i>
+          <h3 className="text-base lg:text-lg font-bold text-yellow-400 text-center uppercase tracking-widest">Manual Entry</h3>
+        </div>
         <div className="flex flex-col items-center space-y-4 sm:flex-row sm:justify-center sm:space-y-0 sm:space-x-6">
           <div className="text-center">
             <label className="block text-green-400 font-bold mb-2 uppercase text-xs lg:text-sm tracking-wider">Your Number</label>
