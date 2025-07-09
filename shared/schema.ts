@@ -43,10 +43,20 @@ export const users = pgTable("users", {
 export const draws = pgTable("draws", {
   id: serial("id").primaryKey(),
   drawDate: date("draw_date").notNull(),
+  drawTime: timestamp("draw_time"),
   winningNumber: varchar("winning_number", { length: 3 }),
   isActive: boolean("is_active").default(true),
   isCompleted: boolean("is_completed").default(false),
   createdAt: timestamp("created_at").defaultNow(),
+});
+
+// System settings table for admin configuration
+export const systemSettings = pgTable("system_settings", {
+  id: serial("id").primaryKey(),
+  key: varchar("key", { length: 100 }).notNull().unique(),
+  value: text("value").notNull(),
+  description: text("description"),
+  updatedAt: timestamp("updated_at").defaultNow(),
 });
 
 // Bets table
@@ -102,7 +112,14 @@ export const insertUserSchema = createInsertSchema(users).pick({
 
 export const insertDrawSchema = createInsertSchema(draws).pick({
   drawDate: true,
+  drawTime: true,
   winningNumber: true,
+});
+
+export const insertSystemSettingsSchema = createInsertSchema(systemSettings).pick({
+  key: true,
+  value: true,
+  description: true,
 });
 
 export const insertBetSchema = createInsertSchema(bets).pick({
@@ -128,6 +145,8 @@ export const insertTransactionSchema = createInsertSchema(transactions).pick({
 // Types
 export type UpsertUser = typeof users.$inferInsert;
 export type User = typeof users.$inferSelect;
+export type SystemSettings = typeof systemSettings.$inferSelect;
+export type InsertSystemSettings = z.infer<typeof insertSystemSettingsSchema>;
 export type Draw = typeof draws.$inferSelect;
 export type InsertDraw = z.infer<typeof insertDrawSchema>;
 export type Bet = typeof bets.$inferSelect;

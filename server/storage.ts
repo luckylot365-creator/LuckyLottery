@@ -3,6 +3,7 @@ import {
   draws,
   bets,
   transactions,
+  systemSettings,
   type User,
   type UpsertUser,
   type Draw,
@@ -11,6 +12,8 @@ import {
   type InsertBet,
   type Transaction,
   type InsertTransaction,
+  type SystemSettings,
+  type InsertSystemSettings,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, or, sql } from "drizzle-orm";
@@ -52,6 +55,11 @@ export interface IStorage {
     totalAmountToday: string;
     potentialPayout: string;
   }>;
+  
+  // System settings operations
+  getSystemSetting(key: string): Promise<SystemSettings | undefined>;
+  setSystemSetting(key: string, value: string, description?: string): Promise<void>;
+  getPreviousDraws(limit?: number): Promise<Draw[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -95,6 +103,9 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createDraw(drawData: InsertDraw): Promise<Draw> {
+    // Set previous draws to inactive
+    await db.update(draws).set({ isActive: false }).where(eq(draws.isActive, true));
+    
     const [draw] = await db.insert(draws).values(drawData).returning();
     return draw;
   }
@@ -278,6 +289,30 @@ export class DatabaseStorage implements IStorage {
       totalAmountToday: result.totalAmount,
       potentialPayout: result.potentialPayout,
     };
+  }
+  
+  async getSystemSetting(key: string): Promise<SystemSettings | undefined> {
+    const [setting] = await db.select().from(systemSettings).where(eq(systemSettings.key, key));
+    return setting;
+  }
+  
+  async setSystemSetting(key: string, value: string, description?: string): Promise<void> {
+    await db
+      .insert(systemSettings)
+      .values({ key, value, description })
+      .onConflictDoUpdate({
+        target: systemSettings.key,
+        set: { value, description, updatedAt: new Date() },
+      });
+  }
+  
+  async getPreviousDraws(limit = 3): Promise<Draw[]> {
+    return await db
+      .select()
+      .from(draws)
+      .where(eq(draws.isCompleted, true))
+      .orderBy(desc(draws.drawDate))
+      .limit(limit);
   }
 }
 

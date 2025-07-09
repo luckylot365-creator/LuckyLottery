@@ -2,7 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
-import { insertBetSchema, insertDrawSchema } from "@shared/schema";
+import { insertBetSchema, insertDrawSchema, insertSystemSettingsSchema } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Auth middleware
@@ -186,6 +186,68 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error creating draw:", error);
       res.status(500).json({ message: "Failed to create draw" });
+    }
+  });
+
+  // Get system settings (admin only)
+  app.get('/api/admin/settings/:key', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      if (!user?.isAdmin) {
+        return res.status(403).json({ message: "Admin access required" });
+      }
+
+      const { key } = req.params;
+      const setting = await storage.getSystemSetting(key);
+      
+      if (!setting) {
+        return res.status(404).json({ message: "Setting not found" });
+      }
+      
+      res.json(setting);
+    } catch (error) {
+      console.error("Error fetching setting:", error);
+      res.status(500).json({ message: "Failed to fetch setting" });
+    }
+  });
+
+  // Set system settings (admin only)
+  app.post('/api/admin/settings', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      if (!user?.isAdmin) {
+        return res.status(403).json({ message: "Admin access required" });
+      }
+
+      const settingData = insertSystemSettingsSchema.parse(req.body);
+      await storage.setSystemSetting(settingData.key, settingData.value, settingData.description);
+      
+      res.json({ message: "Setting updated successfully" });
+    } catch (error) {
+      console.error("Error updating setting:", error);
+      res.status(500).json({ message: "Failed to update setting" });
+    }
+  });
+
+  // Get previous draws (admin only)
+  app.get('/api/admin/draws/previous', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      if (!user?.isAdmin) {
+        return res.status(403).json({ message: "Admin access required" });
+      }
+
+      const draws = await storage.getPreviousDraws();
+      res.json(draws);
+    } catch (error) {
+      console.error("Error fetching previous draws:", error);
+      res.status(500).json({ message: "Failed to fetch previous draws" });
     }
   });
 
