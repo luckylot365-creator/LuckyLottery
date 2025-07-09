@@ -44,6 +44,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const betData = insertBetSchema.parse(req.body);
       const betAmount = parseFloat(betData.amount);
       
+      // Check max bet limit
+      if (betAmount > 2000) {
+        return res.status(400).json({ message: "Maximum bet amount is ₹2000" });
+      }
+      
       // Check if user has sufficient balance
       if (parseFloat(user.balance || "0") < betAmount) {
         return res.status(400).json({ message: "Insufficient balance" });
@@ -110,6 +115,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching active bets:", error);
       res.status(500).json({ message: "Failed to fetch active bets" });
+    }
+  });
+
+  // Get user's recent bets
+  app.get('/api/bets/recent', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const recentBets = await storage.getUserBets(userId, 20);
+      res.json(recentBets);
+    } catch (error) {
+      console.error("Error fetching recent bets:", error);
+      res.status(500).json({ message: "Failed to fetch recent bets" });
     }
   });
 

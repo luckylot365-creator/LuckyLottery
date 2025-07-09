@@ -29,6 +29,15 @@ export default function ModernBettingInterface() {
     queryKey: ["/api/draws/current"],
   });
 
+  // User bets queries
+  const { data: activeBets } = useQuery({
+    queryKey: ["/api/bets/active"],
+  });
+
+  const { data: recentBets } = useQuery({
+    queryKey: ["/api/bets/recent"],
+  });
+
   // Add/remove number from selection
   const toggleNumber = (number: string) => {
     if (selectedNumbers.includes(number)) {
@@ -396,15 +405,20 @@ export default function ModernBettingInterface() {
           </div>
           <input
             type="number"
-            placeholder="Enter amount"
+            placeholder="Enter amount (Max: ₹2000)"
             value={betAmount}
-            onChange={(e) => setBetAmount(e.target.value)}
+            onChange={(e) => {
+              const value = parseFloat(e.target.value) || 0;
+              if (value <= 2000) {
+                setBetAmount(e.target.value);
+              }
+            }}
             className="metawin-input w-full h-14 text-center text-white placeholder-slate-400 rounded-xl text-xl"
             min="1"
             max="2000"
           />
           <div className="grid grid-cols-4 gap-2 mt-4">
-            {[10, 50, 100, 500].map((amount) => (
+            {[10, 50, 100, 2000].map((amount) => (
               <button
                 key={amount}
                 onClick={() => setBetAmount(amount.toString())}
@@ -456,6 +470,80 @@ export default function ModernBettingInterface() {
             </div>
           )}
         </button>
+
+        {/* Current Bets Section */}
+        {activeBets && activeBets.length > 0 && (
+          <div className="metawin-card p-4 animate-slide-up">
+            <div className="flex items-center justify-center gap-2 mb-4">
+              <svg className="w-6 h-6 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
+                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+              </svg>
+              <h3 className="text-white font-bold text-lg">Current Bets</h3>
+            </div>
+            <div className="space-y-3 max-h-60 overflow-y-auto">
+              {activeBets.slice(0, 10).map((bet: any, index: number) => (
+                <div key={index} className="metawin-glass p-3 rounded-lg">
+                  <div className="flex justify-between items-center">
+                    <div>
+                      <div className="text-white font-bold">#{bet.number}</div>
+                      <div className="text-slate-400 text-sm capitalize">{bet.type} • ₹{bet.amount}</div>
+                    </div>
+                    <div className="text-right">
+                      <div className="gold-text font-bold">₹{bet.potentialWin}</div>
+                      <div className="text-slate-400 text-sm">Potential</div>
+                    </div>
+                  </div>
+                </div>
+              ))}
+              {activeBets.length > 10 && (
+                <div className="text-center text-slate-400 text-sm">
+                  +{activeBets.length - 10} more bets
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* Recent Bets Section */}
+        {recentBets && recentBets.length > 0 && (
+          <div className="metawin-card p-4 animate-slide-up">
+            <div className="flex items-center justify-center gap-2 mb-4">
+              <svg className="w-6 h-6 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
+                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clipRule="evenodd" />
+              </svg>
+              <h3 className="text-white font-bold text-lg">Recent Bets</h3>
+            </div>
+            <div className="space-y-3 max-h-60 overflow-y-auto">
+              {recentBets.slice(0, 10).map((bet: any, index: number) => (
+                <div key={index} className="metawin-glass p-3 rounded-lg">
+                  <div className="flex justify-between items-center">
+                    <div>
+                      <div className="text-white font-bold">#{bet.number}</div>
+                      <div className="text-slate-400 text-sm capitalize">{bet.type} • ₹{bet.amount}</div>
+                    </div>
+                    <div className="text-right">
+                      {bet.result === 'win' ? (
+                        <div className="text-green-400 font-bold">+₹{bet.payout}</div>
+                      ) : bet.result === 'loss' ? (
+                        <div className="text-red-400 font-bold">-₹{bet.amount}</div>
+                      ) : (
+                        <div className="text-slate-400">Pending</div>
+                      )}
+                      <div className="text-slate-400 text-sm">
+                        {bet.result === 'win' ? 'Won' : bet.result === 'loss' ? 'Lost' : 'Waiting'}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ))}
+              {recentBets.length > 10 && (
+                <div className="text-center text-slate-400 text-sm">
+                  +{recentBets.length - 10} more bets
+                </div>
+              )}
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
