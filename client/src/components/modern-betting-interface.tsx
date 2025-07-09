@@ -16,6 +16,7 @@ export default function ModernBettingInterface() {
   const [betType, setBetType] = useState("exact");
   const [betAmount, setBetAmount] = useState("");
   const [betRegion, setBetRegion] = useState("K");
+  const [manualInput, setManualInput] = useState("");
   
   const numbers = Array.from({ length: 10 }, (_, i) => i.toString());
 
@@ -177,21 +178,72 @@ export default function ModernBettingInterface() {
       {/* Choose Lucky Number */}
       <div className="bg-gradient-to-br from-purple-800/60 to-violet-800/60 backdrop-blur-sm rounded-xl p-4 border border-purple-400/30">
         <h3 className="text-white font-bold text-lg mb-4 text-center">Choose Your Lucky Number</h3>
-        <div className="grid grid-cols-10 gap-2 mb-4">
-          {numbers.map((number) => (
-            <button
-              key={number}
-              onClick={() => toggleNumber(number)}
-              className={`h-10 w-10 rounded-lg font-bold text-sm transition-all duration-300 ${
-                selectedNumbers.includes(number)
-                  ? 'bg-gradient-to-br from-orange-500 to-red-500 text-white shadow-lg scale-105'
-                  : 'bg-purple-700/50 text-white hover:bg-purple-600/50'
-              }`}
-            >
-              {number}
-            </button>
-          ))}
+        
+        {/* Manual Input */}
+        <div className="mb-4">
+          <Input
+            type="text"
+            placeholder="Enter number (000-999)"
+            value={manualInput}
+            onChange={(e) => {
+              const value = e.target.value.replace(/\D/g, '').slice(0, 3);
+              setManualInput(value);
+            }}
+            className="w-full h-12 text-center bg-purple-700/50 border-purple-400/40 text-white placeholder-purple-200/60 rounded-lg focus:ring-2 focus:ring-orange-500"
+            maxLength={3}
+            onKeyPress={(e) => {
+              if (e.key === 'Enter' && manualInput) {
+                const paddedNumber = manualInput.padStart(3, '0');
+                if (!selectedNumbers.includes(paddedNumber) && selectedNumbers.length < 1000) {
+                  setSelectedNumbers([...selectedNumbers, paddedNumber]);
+                }
+                setManualInput('');
+              }
+            }}
+          />
+          <div className="text-purple-200 text-xs mt-1 text-center">Press Enter to add</div>
         </div>
+        
+        {/* Scrollable Number Grid */}
+        <div className="mb-4">
+          <div className="text-white text-sm mb-2">Quick Select (0-999):</div>
+          <div className="max-h-32 overflow-y-auto border border-purple-400/20 rounded-lg p-2">
+            <div className="grid grid-cols-10 gap-1">
+              {Array.from({ length: 1000 }, (_, i) => i.toString().padStart(3, '0')).map((number) => (
+                <button
+                  key={number}
+                  onClick={() => toggleNumber(number)}
+                  className={`h-8 w-8 text-xs rounded font-bold transition-all duration-200 ${
+                    selectedNumbers.includes(number)
+                      ? 'bg-gradient-to-br from-orange-500 to-red-500 text-white shadow-lg scale-105'
+                      : 'bg-purple-700/50 text-white hover:bg-purple-600/50'
+                  }`}
+                >
+                  {number}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+        
+        {/* Selected Numbers Display */}
+        {selectedNumbers.length > 0 && (
+          <div className="mb-4">
+            <div className="text-white text-sm mb-2">Selected Numbers:</div>
+            <div className="flex flex-wrap gap-2 max-h-20 overflow-y-auto">
+              {selectedNumbers.map((number) => (
+                <span
+                  key={number}
+                  className="bg-orange-500 text-white px-2 py-1 rounded text-xs cursor-pointer hover:bg-red-500 transition-colors"
+                  onClick={() => toggleNumber(number)}
+                >
+                  {number} ×
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
+        
         <div className="text-center text-purple-200 text-sm">
           Selected: {selectedNumbers.length}/1000
         </div>
