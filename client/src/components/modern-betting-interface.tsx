@@ -108,9 +108,9 @@ export default function ModernBettingInterface() {
   };
 
   return (
-    <div className="w-full max-w-md mx-auto space-y-4 p-3 pb-6">
-      {/* Header Section - Logo, Wallet, Menu */}
-      <div className="metawin-card p-3 animate-slide-up sticky top-0 z-10">
+    <div className="w-full max-w-md mx-auto">
+      {/* Header Section - Logo, Wallet, Menu - Sticky to top */}
+      <div className="metawin-card p-3 animate-slide-up sticky top-0 z-10 mb-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-3">
             <div className="w-10 h-10 casino-chip rounded-xl flex items-center justify-center">
@@ -179,235 +179,236 @@ export default function ModernBettingInterface() {
         </div>
       </div>
 
-      {/* Next Lucky Number Countdown */}
-      <div className="metawin-card p-4 text-center animate-slide-up">
-        <h3 className="text-white font-bold text-lg mb-4">Next Draw In</h3>
-        <div className="countdown-display p-4 rounded-xl">
-          <div className="neon-glow font-black text-4xl">2:45:30</div>
-        </div>
-      </div>
-
-      {/* Previous Lucky Numbers */}
-      <div className="metawin-card p-4 animate-slide-up">
-        <h3 className="text-white font-bold text-lg mb-3 text-center">Previous Winners</h3>
-        <div className="grid grid-cols-3 gap-4">
-          {[
-            { region: "K", number: "123" },
-            { region: "L", number: "456" },
-            { region: "M", number: "789" }
-          ].map((item) => (
-            <div key={item.region} className="stats-card p-4 rounded-xl text-center">
-              <div className="text-slate-400 text-sm mb-1">{item.region}</div>
-              <div className="gold-text text-xl font-bold">{item.number}</div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Bet Region */}
-      <div className="metawin-card p-4 animate-slide-up">
-        <h3 className="text-white font-bold text-lg mb-3 text-center">Select Region</h3>
-        <div className="grid grid-cols-3 gap-3">
-          {["K", "L", "M"].map((region) => (
-            <button
-              key={region}
-              onClick={() => setBetRegion(region)}
-              className={`p-4 rounded-xl font-bold text-lg transition-all duration-300 ${
-                betRegion === region
-                  ? 'metawin-button-primary text-white'
-                  : 'metawin-button-secondary text-white hover:scale-105'
-              }`}
-            >
-              {region}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Lucky Number Selection */}
-      <div className="metawin-card p-4 animate-slide-up">
-        <h3 className="text-white font-bold text-lg mb-3 text-center">Enter Lucky Number</h3>
-        
-        {/* Manual Input */}
-        <div className="flex gap-3 mb-4">
-          <input
-            type="text"
-            placeholder="000-999"
-            value={manualInput}
-            onChange={(e) => {
-              const value = e.target.value.replace(/\D/g, '').slice(0, 3);
-              setManualInput(value);
-            }}
-            className="metawin-input flex-1 h-14 text-center text-white placeholder-slate-400 rounded-xl text-xl font-mono"
-            maxLength={3}
-            onKeyPress={(e) => {
-              if (e.key === 'Enter' && manualInput) {
-                const paddedNumber = manualInput.padStart(3, '0');
-                if (!selectedNumbers.includes(paddedNumber) && selectedNumbers.length < 1000) {
-                  setSelectedNumbers([...selectedNumbers, paddedNumber]);
-                }
-                setManualInput('');
-              }
-            }}
-          />
-          <button
-            onClick={() => {
-              if (manualInput) {
-                const paddedNumber = manualInput.padStart(3, '0');
-                if (!selectedNumbers.includes(paddedNumber) && selectedNumbers.length < 1000) {
-                  setSelectedNumbers([...selectedNumbers, paddedNumber]);
-                }
-                setManualInput('');
-              }
-            }}
-            disabled={!manualInput}
-            className="metawin-button-primary px-6 h-14 rounded-xl font-bold disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            Add
-          </button>
+      {/* Content area with padding */}
+      <div className="px-3 space-y-4 pb-6">
+        {/* Next Lucky Number Countdown */}
+        <div className="metawin-card p-4 text-center animate-slide-up">
+          <h3 className="text-white font-bold text-lg mb-4">Next Draw In</h3>
+          <div className="countdown-display p-4 rounded-xl">
+            <div className="neon-glow font-black text-4xl">2:45:30</div>
+          </div>
         </div>
 
-        {/* Quick Pick Numbers - Horizontal Scroll */}
-        <div className="mb-4">
-          <h4 className="text-slate-300 text-sm mb-2">Quick Pick (Scroll to browse all 000-999)</h4>
-          <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-thin scrollbar-thumb-yellow-500 scrollbar-track-black/20">
-            {Array.from({length: 1000}, (_, i) => String(i).padStart(3, '0')).map((number) => (
+        {/* Previous Lucky Numbers */}
+        <div className="metawin-card p-4 animate-slide-up">
+          <h3 className="text-white font-bold text-lg mb-3 text-center">Previous Winners</h3>
+          <div className="grid grid-cols-3 gap-4">
+            {[
+              { region: "K", number: "123" },
+              { region: "L", number: "456" },
+              { region: "M", number: "789" }
+            ].map((item) => (
+              <div key={item.region} className="stats-card p-4 rounded-xl text-center">
+                <div className="text-slate-400 text-sm mb-1">{item.region}</div>
+                <div className="gold-text text-xl font-bold">{item.number}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Bet Region */}
+        <div className="metawin-card p-4 animate-slide-up">
+          <h3 className="text-white font-bold text-lg mb-3 text-center">Select Region</h3>
+          <div className="grid grid-cols-3 gap-3">
+            {["K", "L", "M"].map((region) => (
               <button
-                key={number}
-                onClick={() => {
-                  if (!selectedNumbers.includes(number) && selectedNumbers.length < 1000) {
-                    setSelectedNumbers([...selectedNumbers, number]);
-                  }
-                }}
-                className={`number-button min-w-[60px] h-12 rounded-xl font-bold text-sm flex-shrink-0 ${
-                  selectedNumbers.includes(number) ? 'selected' : ''
+                key={region}
+                onClick={() => setBetRegion(region)}
+                className={`p-4 rounded-xl font-bold text-lg transition-all duration-300 ${
+                  betRegion === region
+                    ? 'metawin-button-primary text-white'
+                    : 'metawin-button-secondary text-white hover:scale-105'
                 }`}
               >
-                {number}
+                {region}
               </button>
             ))}
           </div>
         </div>
 
-        {/* Selected Numbers Display - Inside Same Box */}
-        {selectedNumbers.length > 0 && (
-          <div>
-            <div className="flex items-center justify-between mb-3">
-              <h4 className="text-slate-300 text-sm">Selected Numbers</h4>
-              <span className="text-slate-400 text-sm">{selectedNumbers.length}/1000</span>
-            </div>
-            <div className="flex flex-wrap gap-2 max-h-20 overflow-y-auto mb-3">
-              {selectedNumbers.slice(0, 10).map((number, index) => (
-                <span
-                  key={index}
-                  className="metawin-glass px-3 py-1 rounded-lg text-white font-mono text-sm"
-                >
-                  {number.padStart(3, '0')}
-                </span>
-              ))}
-              {selectedNumbers.length > 10 && (
-                <span className="text-slate-400 px-3 py-1 text-sm">
-                  +{selectedNumbers.length - 10} more
-                </span>
-              )}
-            </div>
-            <button
-              onClick={() => setSelectedNumbers([])}
-              className="w-full p-2 text-red-400 hover:bg-red-500/10 rounded-lg transition-colors text-sm"
-            >
-              Clear All
-            </button>
-          </div>
-        )}
-      </div>
-
-
-
-      {/* Bet Type Selection */}
-      <div className="metawin-card p-4 animate-slide-up">
-        <h3 className="text-white font-bold text-lg mb-4 text-center">Bet Type</h3>
-        <div className="space-y-3">
-          {[
-            { id: "exact", name: "Exact Match", payout: "500x", desc: "Number must match exactly" },
-            { id: "box", name: "Box Match", payout: "80x", desc: "Digits in any order" },
-            { id: "lastDigit", name: "Last Digit", payout: "8x", desc: "Last digit must match" }
-          ].map((type) => (
-            <button
-              key={type.id}
-              onClick={() => setBetType(type.id)}
-              className={`w-full p-4 rounded-xl text-left transition-all duration-300 ${
-                betType === type.id
-                  ? 'metawin-button-primary'
-                  : 'metawin-button-secondary hover:scale-[1.02]'
-              }`}
-            >
-              <div className="flex items-center justify-between">
-                <div>
-                  <div className={`font-semibold ${betType === type.id ? 'text-black' : 'text-white'}`}>{type.name}</div>
-                  <div className={`text-sm ${betType === type.id ? 'text-black' : 'text-slate-400'}`}>{type.desc}</div>
-                </div>
-                <div className={`font-bold text-lg ${betType === type.id ? 'text-black' : 'gold-text'}`}>{type.payout}</div>
-              </div>
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Bet Amount */}
-      <div className="metawin-card p-4 animate-slide-up">
-        <h3 className="text-white font-bold text-lg mb-4 text-center">Bet Amount</h3>
-        <input
-          type="number"
-          placeholder="Enter amount"
-          value={betAmount}
-          onChange={(e) => setBetAmount(e.target.value)}
-          className="metawin-input w-full h-14 text-center text-white placeholder-slate-400 rounded-xl text-xl"
-          min="1"
-          max="2000"
-        />
-        <div className="grid grid-cols-4 gap-2 mt-4">
-          {[10, 50, 100, 500].map((amount) => (
-            <button
-              key={amount}
-              onClick={() => setBetAmount(amount.toString())}
-              className="metawin-button-secondary p-3 rounded-lg text-white font-semibold hover:scale-105 transition-transform"
-            >
-              ₹{amount}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Potential Win Display */}
-      {betAmount && selectedNumbers.length > 0 && (
+        {/* Lucky Number Selection */}
         <div className="metawin-card p-4 animate-slide-up">
-          <div className="text-center">
-            <div className="text-slate-400 mb-2">Potential Win</div>
-            <div className="gold-text text-3xl font-black">
-              ₹{calculatePotentialWin().toLocaleString()}
+          <h3 className="text-white font-bold text-lg mb-3 text-center">Enter Lucky Number</h3>
+          
+          {/* Manual Input */}
+          <div className="flex gap-3 mb-4">
+            <input
+              type="text"
+              placeholder="000-999"
+              value={manualInput}
+              onChange={(e) => {
+                const value = e.target.value.replace(/\D/g, '').slice(0, 3);
+                setManualInput(value);
+              }}
+              className="metawin-input flex-1 h-14 text-center text-white placeholder-slate-400 rounded-xl text-xl font-mono"
+              maxLength={3}
+              onKeyPress={(e) => {
+                if (e.key === 'Enter' && manualInput) {
+                  const paddedNumber = manualInput.padStart(3, '0');
+                  if (!selectedNumbers.includes(paddedNumber) && selectedNumbers.length < 1000) {
+                    setSelectedNumbers([...selectedNumbers, paddedNumber]);
+                  }
+                  setManualInput('');
+                }
+              }}
+            />
+            <button
+              onClick={() => {
+                if (manualInput) {
+                  const paddedNumber = manualInput.padStart(3, '0');
+                  if (!selectedNumbers.includes(paddedNumber) && selectedNumbers.length < 1000) {
+                    setSelectedNumbers([...selectedNumbers, paddedNumber]);
+                  }
+                  setManualInput('');
+                }
+              }}
+              disabled={!manualInput}
+              className="metawin-button-primary px-6 h-14 rounded-xl font-bold disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              Add
+            </button>
+          </div>
+
+          {/* Quick Pick Numbers - Horizontal Scroll */}
+          <div className="mb-4">
+            <h4 className="text-slate-300 text-sm mb-2">Quick Pick (Scroll to browse all 000-999)</h4>
+            <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-thin scrollbar-thumb-yellow-500 scrollbar-track-black/20">
+              {Array.from({length: 1000}, (_, i) => String(i).padStart(3, '0')).map((number) => (
+                <button
+                  key={number}
+                  onClick={() => {
+                    if (!selectedNumbers.includes(number) && selectedNumbers.length < 1000) {
+                      setSelectedNumbers([...selectedNumbers, number]);
+                    }
+                  }}
+                  className={`number-button min-w-[60px] h-12 rounded-xl font-bold text-sm flex-shrink-0 ${
+                    selectedNumbers.includes(number) ? 'selected' : ''
+                  }`}
+                >
+                  {number}
+                </button>
+              ))}
             </div>
-            <div className="text-slate-400 text-sm mt-2">
-              {getBetCondition(betType)}
+          </div>
+
+          {/* Selected Numbers Display - Inside Same Box */}
+          {selectedNumbers.length > 0 && (
+            <div>
+              <div className="flex items-center justify-between mb-3">
+                <h4 className="text-slate-300 text-sm">Selected Numbers</h4>
+                <span className="text-slate-400 text-sm">{selectedNumbers.length}/1000</span>
+              </div>
+              <div className="flex flex-wrap gap-2 max-h-20 overflow-y-auto mb-3">
+                {selectedNumbers.slice(0, 10).map((number, index) => (
+                  <span
+                    key={index}
+                    className="metawin-glass px-3 py-1 rounded-lg text-white font-mono text-sm"
+                  >
+                    {number.padStart(3, '0')}
+                  </span>
+                ))}
+                {selectedNumbers.length > 10 && (
+                  <span className="text-slate-400 px-3 py-1 text-sm">
+                    +{selectedNumbers.length - 10} more
+                  </span>
+                )}
+              </div>
+              <button
+                onClick={() => setSelectedNumbers([])}
+                className="w-full p-2 text-red-400 hover:bg-red-500/10 rounded-lg transition-colors text-sm"
+              >
+                Clear All
+              </button>
             </div>
+          )}
+        </div>
+
+        {/* Bet Type Selection */}
+        <div className="metawin-card p-4 animate-slide-up">
+          <h3 className="text-white font-bold text-lg mb-4 text-center">Bet Type</h3>
+          <div className="space-y-3">
+            {[
+              { id: "exact", name: "Exact Match", payout: "500x", desc: "Number must match exactly" },
+              { id: "box", name: "Box Match", payout: "80x", desc: "Digits in any order" },
+              { id: "lastDigit", name: "Last Digit", payout: "8x", desc: "Last digit must match" }
+            ].map((type) => (
+              <button
+                key={type.id}
+                onClick={() => setBetType(type.id)}
+                className={`w-full p-4 rounded-xl text-left transition-all duration-300 ${
+                  betType === type.id
+                    ? 'metawin-button-primary'
+                    : 'metawin-button-secondary hover:scale-[1.02]'
+                }`}
+              >
+                <div className="flex items-center justify-between">
+                  <div>
+                    <div className={`font-semibold ${betType === type.id ? 'text-black' : 'text-white'}`}>{type.name}</div>
+                    <div className={`text-sm ${betType === type.id ? 'text-black' : 'text-slate-400'}`}>{type.desc}</div>
+                  </div>
+                  <div className={`font-bold text-lg ${betType === type.id ? 'text-black' : 'gold-text'}`}>{type.payout}</div>
+                </div>
+              </button>
+            ))}
           </div>
         </div>
-      )}
 
-      {/* Place Bet Button */}
-      <button
-        onClick={() => placeBetMutation.mutate()}
-        disabled={!selectedNumbers.length || !betAmount || placeBetMutation.isPending}
-        className="w-full metawin-button-primary h-16 rounded-xl font-bold text-lg disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 hover:scale-[1.02]"
-      >
-        {placeBetMutation.isPending ? (
-          <div className="flex items-center justify-center">
-            <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin mr-3"></div>
-            Placing Bets...
+        {/* Bet Amount */}
+        <div className="metawin-card p-4 animate-slide-up">
+          <h3 className="text-white font-bold text-lg mb-4 text-center">Bet Amount</h3>
+          <input
+            type="number"
+            placeholder="Enter amount"
+            value={betAmount}
+            onChange={(e) => setBetAmount(e.target.value)}
+            className="metawin-input w-full h-14 text-center text-white placeholder-slate-400 rounded-xl text-xl"
+            min="1"
+            max="2000"
+          />
+          <div className="grid grid-cols-4 gap-2 mt-4">
+            {[10, 50, 100, 500].map((amount) => (
+              <button
+                key={amount}
+                onClick={() => setBetAmount(amount.toString())}
+                className="metawin-button-secondary p-3 rounded-lg text-white font-semibold hover:scale-105 transition-transform"
+              >
+                ₹{amount}
+              </button>
+            ))}
           </div>
-        ) : (
-          `Place ${selectedNumbers.length} Bet${selectedNumbers.length !== 1 ? 's' : ''}`
+        </div>
+
+        {/* Potential Win Display */}
+        {betAmount && selectedNumbers.length > 0 && (
+          <div className="metawin-card p-4 animate-slide-up">
+            <div className="text-center">
+              <div className="text-slate-400 mb-2">Potential Win</div>
+              <div className="gold-text text-3xl font-black">
+                ₹{calculatePotentialWin().toLocaleString()}
+              </div>
+              <div className="text-slate-400 text-sm mt-2">
+                {getBetCondition(betType)}
+              </div>
+            </div>
+          </div>
         )}
-      </button>
+
+        {/* Place Bet Button */}
+        <button
+          onClick={() => placeBetMutation.mutate()}
+          disabled={!selectedNumbers.length || !betAmount || placeBetMutation.isPending}
+          className="w-full metawin-button-primary h-16 rounded-xl font-bold text-lg disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 hover:scale-[1.02]"
+        >
+          {placeBetMutation.isPending ? (
+            <div className="flex items-center justify-center">
+              <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin mr-3"></div>
+              Placing Bets...
+            </div>
+          ) : (
+            `Place ${selectedNumbers.length} Bet${selectedNumbers.length !== 1 ? 's' : ''}`
+          )}
+        </button>
+      </div>
     </div>
   );
 }
