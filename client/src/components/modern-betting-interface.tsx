@@ -181,27 +181,43 @@ export default function ModernBettingInterface() {
         
         {/* Manual Input */}
         <div className="mb-4">
-          <Input
-            type="text"
-            placeholder="Enter number (000-999)"
-            value={manualInput}
-            onChange={(e) => {
-              const value = e.target.value.replace(/\D/g, '').slice(0, 3);
-              setManualInput(value);
-            }}
-            className="w-full h-12 text-center bg-purple-700/50 border-purple-400/40 text-white placeholder-purple-200/60 rounded-lg focus:ring-2 focus:ring-orange-500"
-            maxLength={3}
-            onKeyPress={(e) => {
-              if (e.key === 'Enter' && manualInput) {
-                const paddedNumber = manualInput.padStart(3, '0');
-                if (!selectedNumbers.includes(paddedNumber) && selectedNumbers.length < 1000) {
-                  setSelectedNumbers([...selectedNumbers, paddedNumber]);
+          <div className="flex gap-2">
+            <Input
+              type="text"
+              placeholder="Enter number (000-999)"
+              value={manualInput}
+              onChange={(e) => {
+                const value = e.target.value.replace(/\D/g, '').slice(0, 3);
+                setManualInput(value);
+              }}
+              className="flex-1 h-12 text-center bg-purple-700/50 border-purple-400/40 text-white placeholder-purple-200/60 rounded-lg focus:ring-2 focus:ring-orange-500"
+              maxLength={3}
+              onKeyPress={(e) => {
+                if (e.key === 'Enter' && manualInput) {
+                  const paddedNumber = manualInput.padStart(3, '0');
+                  if (!selectedNumbers.includes(paddedNumber) && selectedNumbers.length < 1000) {
+                    setSelectedNumbers([...selectedNumbers, paddedNumber]);
+                  }
+                  setManualInput('');
                 }
-                setManualInput('');
-              }
-            }}
-          />
-          <div className="text-purple-200 text-xs mt-1 text-center">Press Enter to add</div>
+              }}
+            />
+            <button
+              onClick={() => {
+                if (manualInput) {
+                  const paddedNumber = manualInput.padStart(3, '0');
+                  if (!selectedNumbers.includes(paddedNumber) && selectedNumbers.length < 1000) {
+                    setSelectedNumbers([...selectedNumbers, paddedNumber]);
+                  }
+                  setManualInput('');
+                }
+              }}
+              disabled={!manualInput}
+              className="px-4 h-12 bg-gradient-to-br from-orange-500 to-red-500 text-white font-bold rounded-lg hover:from-orange-600 hover:to-red-600 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300"
+            >
+              Add
+            </button>
+          </div>
         </div>
         
         {/* Scrollable Number Grid */}
