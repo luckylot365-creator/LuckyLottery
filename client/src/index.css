@@ -157,12 +157,15 @@
 }
 
 .neon-glow {
-  color: #00f5ff;
+  background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 50%, #d97706 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  font-weight: 900;
   text-shadow: 
-    0 0 5px #00f5ff,
-    0 0 10px #00f5ff,
-    0 0 15px #00f5ff,
-    0 0 20px #00f5ff;
+    0 0 10px rgba(251, 191, 36, 0.8),
+    0 0 20px rgba(251, 191, 36, 0.6),
+    0 0 30px rgba(251, 191, 36, 0.4);
 }
 
 .gold-text {
@@ -174,12 +177,13 @@
 }
 
 .number-button {
-  background: linear-gradient(145deg, rgba(15, 23, 42, 0.9), rgba(30, 41, 59, 0.7));
-  border: 1px solid rgba(148, 163, 184, 0.2);
+  background: linear-gradient(145deg, rgba(0, 0, 0, 0.8), rgba(26, 26, 26, 0.6));
+  border: 1px solid rgba(251, 191, 36, 0.3);
   backdrop-filter: blur(16px);
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   position: relative;
   overflow: hidden;
+  color: #fbbf24;
 }
 
 .number-button:hover {
@@ -195,13 +199,13 @@
   box-shadow: 
     0 0 20px rgba(251, 191, 36, 0.6),
     0 0 0 1px rgba(255, 255, 255, 0.2) inset;
+  color: #000000;
 }
 
 .countdown-display {
-  background: linear-gradient(135deg, rgba(239, 68, 68, 0.1), rgba(220, 38, 38, 0.05));
-  border: 1px solid rgba(239, 68, 68, 0.3);
-  color: #fbbf24;
-  text-shadow: 0 0 10px rgba(251, 191, 36, 0.5);
+  background: linear-gradient(135deg, rgba(0, 0, 0, 0.9), rgba(26, 26, 26, 0.7));
+  border: 2px solid rgba(251, 191, 36, 0.5);
+  backdrop-filter: blur(16px);
 }
 
 .stats-card {
