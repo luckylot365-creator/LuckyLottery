@@ -2,422 +2,281 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Professional Casino Design Elements */
 @layer base {
-  body {
-    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 222.2 84% 4.9%;
+    --card: 0 0% 100%;
+    --card-foreground: 222.2 84% 4.9%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222.2 84% 4.9%;
+    --primary: 222.2 47.4% 11.2%;
+    --primary-foreground: 210 40% 98%;
+    --secondary: 210 40% 96%;
+    --secondary-foreground: 222.2 84% 4.9%;
+    --muted: 210 40% 96%;
+    --muted-foreground: 215.4 16.3% 46.9%;
+    --accent: 210 40% 96%;
+    --accent-foreground: 222.2 84% 4.9%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 214.3 31.8% 91.4%;
+    --input: 214.3 31.8% 91.4%;
+    --ring: 222.2 84% 4.9%;
+    --chart-1: 12 76% 61%;
+    --chart-2: 173 58% 39%;
+    --chart-3: 197 37% 24%;
+    --chart-4: 43 74% 66%;
+    --chart-5: 27 87% 67%;
+    --radius: 0.5rem;
   }
-}
 
-@layer utilities {
-  /* Elegant card shadows */
-  .casino-card-shadow {
-    box-shadow: 
-      0 4px 6px -1px rgba(0, 0, 0, 0.3),
-      0 2px 4px -1px rgba(0, 0, 0, 0.1),
-      0 0 0 1px rgba(255, 255, 255, 0.05);
+  .dark {
+    --background: 222.2 84% 4.9%;
+    --foreground: 210 40% 98%;
+    --card: 222.2 84% 4.9%;
+    --card-foreground: 210 40% 98%;
+    --popover: 222.2 84% 4.9%;
+    --popover-foreground: 210 40% 98%;
+    --primary: 210 40% 98%;
+    --primary-foreground: 222.2 47.4% 11.2%;
+    --secondary: 217.2 32.6% 17.5%;
+    --secondary-foreground: 210 40% 98%;
+    --muted: 217.2 32.6% 17.5%;
+    --muted-foreground: 215 20.2% 65.1%;
+    --accent: 217.2 32.6% 17.5%;
+    --accent-foreground: 210 40% 98%;
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 217.2 32.6% 17.5%;
+    --input: 217.2 32.6% 17.5%;
+    --ring: 212.7 26.8% 83.9%;
+    --chart-1: 220 70% 50%;
+    --chart-2: 160 60% 45%;
+    --chart-3: 30 80% 55%;
+    --chart-4: 280 65% 60%;
+    --chart-5: 340 75% 55%;
   }
-  
-  /* Premium gradients */
-  .gradient-gold {
-    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
-  }
-  
-  .gradient-emerald {
-    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-  }
-  
-  .gradient-slate {
-    background: linear-gradient(135deg, #64748b 0%, #475569 100%);
-  }
-  
-  /* Subtle background patterns */
-  .casino-pattern {
-    background-image: 
-      radial-gradient(circle at 25% 25%, rgba(255, 255, 255, 0.02) 0%, transparent 50%),
-      radial-gradient(circle at 75% 75%, rgba(255, 255, 255, 0.02) 0%, transparent 50%);
-  }
-}
-
-:root {
-  --background: hsl(0, 0%, 100%);
-  --foreground: hsl(20, 14.3%, 4.1%);
-  --muted: hsl(60, 4.8%, 95.9%);
-  --muted-foreground: hsl(25, 5.3%, 44.7%);
-  --popover: hsl(0, 0%, 100%);
-  --popover-foreground: hsl(20, 14.3%, 4.1%);
-  --card: hsl(0, 0%, 100%);
-  --card-foreground: hsl(20, 14.3%, 4.1%);
-  --border: hsl(20, 5.9%, 90%);
-  --input: hsl(20, 5.9%, 90%);
-  --primary: hsl(207, 90%, 54%);
-  --primary-foreground: hsl(211, 100%, 99%);
-  --secondary: hsl(60, 4.8%, 95.9%);
-  --secondary-foreground: hsl(24, 9.8%, 10%);
-  --accent: hsl(60, 4.8%, 95.9%);
-  --accent-foreground: hsl(24, 9.8%, 10%);
-  --destructive: hsl(0, 84.2%, 60.2%);
-  --destructive-foreground: hsl(60, 9.1%, 97.8%);
-  --ring: hsl(20, 14.3%, 4.1%);
-  --radius: 0.5rem;
-  
-  /* Casino Theme Colors */
-  --casino-gold: hsl(45, 67%, 55%);
-  --casino-red: hsl(0, 69%, 49%);
-  --casino-green: hsl(158, 64%, 40%);
-  --casino-purple: hsl(249, 76%, 58%);
-  --casino-dark: hsl(0, 0%, 10%);
-  --casino-gray: hsl(215, 16%, 22%);
-}
-
-.dark {
-  --background: hsl(240, 10%, 3.9%);
-  --foreground: hsl(0, 0%, 98%);
-  --muted: hsl(240, 3.7%, 15.9%);
-  --muted-foreground: hsl(240, 5%, 64.9%);
-  --popover: hsl(240, 10%, 3.9%);
-  --popover-foreground: hsl(0, 0%, 98%);
-  --card: hsl(240, 10%, 3.9%);
-  --card-foreground: hsl(0, 0%, 98%);
-  --border: hsl(240, 3.7%, 15.9%);
-  --input: hsl(240, 3.7%, 15.9%);
-  --primary: hsl(207, 90%, 54%);
-  --primary-foreground: hsl(211, 100%, 99%);
-  --secondary: hsl(240, 3.7%, 15.9%);
-  --secondary-foreground: hsl(0, 0%, 98%);
-  --accent: hsl(240, 3.7%, 15.9%);
-  --accent-foreground: hsl(0, 0%, 98%);
-  --destructive: hsl(0, 62.8%, 30.6%);
-  --destructive-foreground: hsl(0, 0%, 98%);
-  --ring: hsl(240, 4.9%, 83.9%);
-  --radius: 0.5rem;
 }
 
 @layer base {
   * {
     @apply border-border;
   }
-
   body {
-    @apply font-sans antialiased bg-background text-foreground;
+    @apply bg-background text-foreground;
+    background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #16213e 100%);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    min-height: 100vh;
   }
 }
 
-@layer components {
-  .casino-card {
-    background: linear-gradient(145deg, 
-      rgba(26, 35, 58, 0.95), 
-      rgba(15, 23, 42, 0.98), 
-      rgba(7, 12, 25, 1)
-    );
-    border: 2px solid rgba(212, 175, 55, 0.6);
-    box-shadow: 
-      0 8px 32px rgba(0, 0, 0, 0.6),
-      inset 0 1px 0 rgba(255, 255, 255, 0.1),
-      0 0 20px rgba(212, 175, 55, 0.2);
-  }
-  
-  .casino-table {
-    background: radial-gradient(ellipse at center, 
-      rgba(34, 139, 34, 0.15) 0%, 
-      rgba(0, 100, 0, 0.1) 40%, 
-      rgba(7, 12, 25, 0.95) 100%
-    );
-    border: 3px solid rgba(212, 175, 55, 0.8);
-    box-shadow: 
-      0 0 50px rgba(212, 175, 55, 0.3),
-      inset 0 0 30px rgba(34, 139, 34, 0.1);
-  }
-  
-  .bet-number {
-    transition: all 0.3s ease;
-  }
-  
-  .bet-number:hover {
-    transform: scale(1.05);
-    box-shadow: 0 0 15px hsl(45, 67%, 55%, 0.6);
-  }
-  
-  .casino-chip {
-    background: radial-gradient(circle at 30% 30%, 
-      rgba(212, 175, 55, 1), 
-      rgba(184, 134, 11, 1), 
-      rgba(146, 64, 14, 0.8)
-    );
-    border: 4px solid rgba(255, 255, 255, 0.9);
-    box-shadow: 
-      0 6px 20px rgba(0, 0, 0, 0.5),
-      inset 0 2px 4px rgba(255, 255, 255, 0.3),
-      inset 0 -2px 4px rgba(0, 0, 0, 0.2),
-      0 0 15px rgba(212, 175, 55, 0.4);
-    position: relative;
-  }
-  
-  .casino-chip::before {
-    content: '';
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: 60%;
-    height: 60%;
-    background: radial-gradient(circle, 
-      rgba(255, 255, 255, 0.2), 
-      transparent 70%
-    );
-    border-radius: 50%;
-    transform: translate(-50%, -50%);
-  }
-  
-  .roulette-number {
-    background: linear-gradient(145deg, 
-      rgba(220, 38, 38, 0.95), 
-      rgba(153, 27, 27, 1)
-    );
-    border: 2px solid rgba(255, 255, 255, 0.3);
-    box-shadow: 
-      0 4px 12px rgba(0, 0, 0, 0.4),
-      inset 0 1px 2px rgba(255, 255, 255, 0.2);
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  }
-  
-  .roulette-number:hover {
-    transform: translateY(-2px) scale(1.05);
-    box-shadow: 
-      0 8px 25px rgba(0, 0, 0, 0.6),
-      0 0 20px rgba(212, 175, 55, 0.5),
-      inset 0 1px 2px rgba(255, 255, 255, 0.3);
-  }
-  
-  .roulette-number.black {
-    background: linear-gradient(145deg, 
-      rgba(30, 30, 30, 0.95), 
-      rgba(0, 0, 0, 1)
-    );
-  }
-  
-  .betting-grid {
-    background: linear-gradient(45deg, 
-      rgba(34, 139, 34, 0.1) 0%, 
-      rgba(0, 100, 0, 0.05) 50%, 
-      rgba(34, 139, 34, 0.1) 100%
-    );
-    border: 3px solid rgba(212, 175, 55, 0.6);
-    box-shadow: 
-      inset 0 0 30px rgba(34, 139, 34, 0.2),
-      0 0 20px rgba(0, 0, 0, 0.5);
-  }
-  
-  .casino-gold {
-    color: hsl(45, 67%, 55%);
-  }
-  
-  .casino-red {
-    color: hsl(0, 69%, 49%);
-  }
-  
-  .casino-green {
-    color: hsl(158, 64%, 40%);
-  }
-  
-  .casino-purple {
-    color: hsl(249, 76%, 58%);
-  }
-  
-  .casino-blue {
-    color: hsl(221, 83%, 53%);
-  }
-  
-  .casino-dark {
-    background-color: hsl(0, 0%, 10%);
-    color: hsl(0, 0%, 100%);
-  }
-  
-  .casino-gray {
-    background-color: hsl(215, 16%, 22%);
-  }
+/* Professional MetaWin-style Design System */
+.metawin-card {
+  background: linear-gradient(145deg, rgba(15, 23, 42, 0.95), rgba(30, 41, 59, 0.9));
+  backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgba(148, 163, 184, 0.12);
+  box-shadow: 
+    0 20px 25px -5px rgba(0, 0, 0, 0.4),
+    0 10px 10px -5px rgba(0, 0, 0, 0.04),
+    0 0 0 1px rgba(255, 255, 255, 0.05) inset;
+  border-radius: 16px;
 }
 
-@layer utilities {
-  .bg-casino-gold {
-    background-color: hsl(45, 67%, 55%);
-  }
-  
-  .bg-casino-red {
-    background-color: hsl(0, 69%, 49%);
-  }
-  
-  .bg-casino-green {
-    background-color: hsl(158, 64%, 40%);
-  }
-  
-  .bg-casino-purple {
-    background-color: hsl(249, 76%, 58%);
-  }
-  
-  .bg-casino-dark {
-    background-color: hsl(0, 0%, 10%);
-  }
-  
-  .bg-casino-gray {
-    background-color: hsl(215, 16%, 22%);
-  }
-  
-  .text-casino-gold {
-    color: hsl(45, 67%, 55%);
-  }
-  
-  .text-casino-red {
-    color: hsl(0, 69%, 49%);
-  }
-  
-  .text-casino-green {
-    color: hsl(158, 64%, 40%);
-  }
-  
-  .text-casino-purple {
-    color: hsl(249, 76%, 58%);
-  }
-  
-  .border-casino-gold {
-    border-color: hsl(45, 67%, 55%);
-  }
-  
-  .border-casino-red {
-    border-color: hsl(0, 69%, 49%);
-  }
-  
-  .border-casino-green {
-    border-color: hsl(158, 64%, 40%);
-  }
-  
-  .border-casino-purple {
-    border-color: hsl(249, 76%, 58%);
-  }
-  
-  .font-playfair {
-    font-family: "Playfair Display", serif;
-  }
+.metawin-glass {
+  background: rgba(15, 23, 42, 0.7);
+  backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgba(148, 163, 184, 0.15);
+  box-shadow: 
+    0 8px 32px 0 rgba(0, 0, 0, 0.37),
+    0 0 0 1px rgba(255, 255, 255, 0.05) inset;
 }
 
-@keyframes chipBounce {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-10px); }
+.metawin-button-primary {
+  background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #a855f7 100%);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 
+    0 4px 15px 0 rgba(99, 102, 241, 0.3),
+    0 0 0 1px rgba(255, 255, 255, 0.1) inset;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-@keyframes glow {
-  from { box-shadow: 0 0 20px hsl(45, 67%, 55%, 0.5); }
-  to { box-shadow: 0 0 30px hsl(45, 67%, 55%, 0.8); }
+.metawin-button-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 
+    0 8px 25px 0 rgba(99, 102, 241, 0.4),
+    0 0 0 1px rgba(255, 255, 255, 0.2) inset;
 }
 
-@keyframes float {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-20px); }
+.metawin-button-secondary {
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.8), rgba(30, 41, 59, 0.6));
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  backdrop-filter: blur(16px);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-@keyframes sparkle {
-  0%, 100% { transform: scale(1) rotate(0deg); opacity: 1; }
-  50% { transform: scale(1.2) rotate(180deg); opacity: 0.7; }
+.metawin-button-secondary:hover {
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.9), rgba(30, 41, 59, 0.8));
+  border-color: rgba(148, 163, 184, 0.3);
 }
 
+.metawin-input {
+  background: rgba(15, 23, 42, 0.8);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  backdrop-filter: blur(16px);
+  transition: all 0.3s ease;
+}
+
+.metawin-input:focus {
+  border-color: rgba(99, 102, 241, 0.5);
+  box-shadow: 
+    0 0 0 3px rgba(99, 102, 241, 0.1),
+    0 0 0 1px rgba(255, 255, 255, 0.05) inset;
+  outline: none;
+}
+
+.casino-chip {
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 50%, #b45309 100%);
+  border: 2px solid #fbbf24;
+  box-shadow: 
+    0 0 20px rgba(251, 191, 36, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.2);
+  position: relative;
+}
+
+.casino-chip::before {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  right: 2px;
+  bottom: 2px;
+  border-radius: inherit;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.1), transparent);
+}
+
+.neon-glow {
+  color: #00f5ff;
+  text-shadow: 
+    0 0 5px #00f5ff,
+    0 0 10px #00f5ff,
+    0 0 15px #00f5ff,
+    0 0 20px #00f5ff;
+}
+
+.gold-text {
+  background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 50%, #d97706 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  font-weight: 700;
+}
+
+.number-button {
+  background: linear-gradient(145deg, rgba(15, 23, 42, 0.9), rgba(30, 41, 59, 0.7));
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  backdrop-filter: blur(16px);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
+}
+
+.number-button:hover {
+  background: linear-gradient(145deg, rgba(99, 102, 241, 0.3), rgba(139, 92, 246, 0.2));
+  border-color: rgba(99, 102, 241, 0.4);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(99, 102, 241, 0.2);
+}
+
+.number-button.selected {
+  background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+  border-color: rgba(255, 255, 255, 0.3);
+  box-shadow: 
+    0 0 20px rgba(99, 102, 241, 0.5),
+    0 0 0 1px rgba(255, 255, 255, 0.2) inset;
+}
+
+.countdown-display {
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.1), rgba(220, 38, 38, 0.05));
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  color: #fbbf24;
+  text-shadow: 0 0 10px rgba(251, 191, 36, 0.5);
+}
+
+.stats-card {
+  background: linear-gradient(145deg, rgba(15, 23, 42, 0.95), rgba(30, 41, 59, 0.8));
+  border: 1px solid rgba(148, 163, 184, 0.15);
+  backdrop-filter: blur(20px);
+  position: relative;
+  overflow: hidden;
+}
+
+.stats-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(99, 102, 241, 0.5), transparent);
+}
+
+.admin-panel-bg {
+  background: 
+    radial-gradient(circle at 20% 80%, rgba(99, 102, 241, 0.1) 0%, transparent 50%),
+    radial-gradient(circle at 80% 20%, rgba(139, 92, 246, 0.1) 0%, transparent 50%),
+    linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #16213e 100%);
+}
+
+.dropdown-menu-modern {
+  background: rgba(15, 23, 42, 0.95);
+  backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  box-shadow: 
+    0 20px 25px -5px rgba(0, 0, 0, 0.5),
+    0 10px 10px -5px rgba(0, 0, 0, 0.04);
+}
+
+/* Smooth animations */
 @keyframes slideInUp {
   from {
-    transform: translateY(100px);
     opacity: 0;
+    transform: translateY(20px);
   }
   to {
+    opacity: 1;
     transform: translateY(0);
-    opacity: 1;
   }
 }
 
-@keyframes neonGlow {
-  0%, 100% {
-    text-shadow: 
-      0 0 5px hsl(45, 67%, 55%),
-      0 0 10px hsl(45, 67%, 55%),
-      0 0 15px hsl(45, 67%, 55%);
-  }
-  50% {
-    text-shadow: 
-      0 0 10px hsl(45, 67%, 55%),
-      0 0 20px hsl(45, 67%, 55%),
-      0 0 30px hsl(45, 67%, 55%);
-  }
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
-@keyframes marquee {
-  0% {
-    transform: translateX(100%);
-  }
-  100% {
-    transform: translateX(-100%);
-  }
+.animate-slide-up {
+  animation: slideInUp 0.3s ease-out;
 }
 
-@keyframes chipGlow {
-  0%, 100% {
-    box-shadow: 
-      0 6px 20px rgba(0, 0, 0, 0.5),
-      inset 0 2px 4px rgba(255, 255, 255, 0.3),
-      inset 0 -2px 4px rgba(0, 0, 0, 0.2),
-      0 0 15px rgba(212, 175, 55, 0.4);
-  }
-  50% {
-    box-shadow: 
-      0 8px 25px rgba(0, 0, 0, 0.6),
-      inset 0 2px 4px rgba(255, 255, 255, 0.4),
-      inset 0 -2px 4px rgba(0, 0, 0, 0.1),
-      0 0 25px rgba(212, 175, 55, 0.7);
-  }
+.animate-fade-in {
+  animation: fadeIn 0.2s ease-out;
 }
 
-@keyframes casinoSpark {
-  0% {
-    opacity: 0;
-    transform: scale(0.5) rotate(0deg);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1) rotate(180deg);
-  }
-  100% {
-    opacity: 0;
-    transform: scale(0.5) rotate(360deg);
-  }
+/* Better scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
 }
 
-.animate-chip-bounce {
-  animation: chipBounce 0.5s ease-in-out;
+::-webkit-scrollbar-track {
+  background: rgba(15, 23, 42, 0.3);
 }
 
-.animate-glow {
-  animation: glow 2s ease-in-out infinite alternate;
+::-webkit-scrollbar-thumb {
+  background: rgba(99, 102, 241, 0.5);
+  border-radius: 3px;
 }
 
-.animate-float {
-  animation: float 3s ease-in-out infinite;
-}
-
-.animate-sparkle {
-  animation: sparkle 2s ease-in-out infinite;
-}
-
-.animate-slide-in-up {
-  animation: slideInUp 0.8s ease-out;
-}
-
-.animate-neon-glow {
-  animation: neonGlow 2s ease-in-out infinite;
-}
-
-.animate-marquee {
-  animation: marquee 30s linear infinite;
-}
-
-.animate-chip-glow {
-  animation: chipGlow 3s ease-in-out infinite;
-}
-
-.animate-casino-spark {
-  animation: casinoSpark 2s ease-in-out infinite;
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(99, 102, 241, 0.7);
 }
