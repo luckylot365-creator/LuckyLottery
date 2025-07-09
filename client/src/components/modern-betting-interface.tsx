@@ -23,8 +23,6 @@ export default function ModernBettingInterface() {
   const [betAmount, setBetAmount] = useState("");
   const [betRegion, setBetRegion] = useState("K");
   const [manualInput, setManualInput] = useState("");
-  
-  const numbers = Array.from({ length: 10 }, (_, i) => i.toString());
 
   // Current draw query
   const { data: currentDraw } = useQuery({
@@ -226,10 +224,12 @@ export default function ModernBettingInterface() {
         </div>
       </div>
 
-      {/* Manual Number Input */}
+      {/* Lucky Number Selection */}
       <div className="metawin-card p-4 animate-slide-up">
         <h3 className="text-white font-bold text-lg mb-3 text-center">Enter Lucky Number</h3>
-        <div className="flex gap-3">
+        
+        {/* Manual Input */}
+        <div className="flex gap-3 mb-4">
           <input
             type="text"
             placeholder="000-999"
@@ -266,23 +266,27 @@ export default function ModernBettingInterface() {
             Add
           </button>
         </div>
-      </div>
 
-      {/* Quick Number Selection */}
-      <div className="metawin-card p-4 animate-slide-up">
-        <h3 className="text-white font-bold text-lg mb-3 text-center">Quick Pick</h3>
-        <div className="grid grid-cols-5 gap-3">
-          {numbers.map((number) => (
-            <button
-              key={number}
-              onClick={() => toggleNumber(number)}
-              className={`number-button h-12 rounded-xl font-bold text-lg ${
-                selectedNumbers.includes(number) ? 'selected' : ''
-              }`}
-            >
-              {number}
-            </button>
-          ))}
+        {/* Quick Pick Numbers - Horizontal Scroll */}
+        <div className="mb-3">
+          <h4 className="text-slate-300 text-sm mb-2">Quick Pick (Scroll to browse all 000-999)</h4>
+          <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-thin scrollbar-thumb-yellow-500 scrollbar-track-black/20">
+            {Array.from({length: 1000}, (_, i) => String(i).padStart(3, '0')).map((number) => (
+              <button
+                key={number}
+                onClick={() => {
+                  if (!selectedNumbers.includes(number) && selectedNumbers.length < 1000) {
+                    setSelectedNumbers([...selectedNumbers, number]);
+                  }
+                }}
+                className={`number-button min-w-[60px] h-12 rounded-xl font-bold text-sm flex-shrink-0 ${
+                  selectedNumbers.includes(number) ? 'selected' : ''
+                }`}
+              >
+                {number}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
