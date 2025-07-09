@@ -110,9 +110,9 @@ export default function ModernBettingInterface() {
   };
 
   return (
-    <div className="w-full max-w-md mx-auto space-y-6 p-4">
+    <div className="w-full max-w-md mx-auto space-y-4 p-3">
       {/* Header Section - Logo, Wallet, Menu */}
-      <div className="metawin-card p-4 animate-slide-up">
+      <div className="metawin-card p-3 animate-slide-up">
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-3">
             <div className="w-10 h-10 casino-chip rounded-xl flex items-center justify-center">
@@ -182,7 +182,7 @@ export default function ModernBettingInterface() {
       </div>
 
       {/* Next Lucky Number Countdown */}
-      <div className="metawin-card p-6 text-center animate-slide-up">
+      <div className="metawin-card p-4 text-center animate-slide-up">
         <h3 className="text-white font-bold text-lg mb-4">Next Draw In</h3>
         <div className="countdown-display p-4 rounded-xl">
           <div className="neon-glow font-black text-4xl">2:45:30</div>
@@ -190,8 +190,8 @@ export default function ModernBettingInterface() {
       </div>
 
       {/* Previous Lucky Numbers */}
-      <div className="metawin-card p-6 animate-slide-up">
-        <h3 className="text-white font-bold text-lg mb-4 text-center">Previous Winners</h3>
+      <div className="metawin-card p-4 animate-slide-up">
+        <h3 className="text-white font-bold text-lg mb-3 text-center">Previous Winners</h3>
         <div className="grid grid-cols-3 gap-4">
           {[
             { region: "K", number: "123" },
@@ -207,8 +207,8 @@ export default function ModernBettingInterface() {
       </div>
 
       {/* Bet Region */}
-      <div className="metawin-card p-6 animate-slide-up">
-        <h3 className="text-white font-bold text-lg mb-4 text-center">Select Region</h3>
+      <div className="metawin-card p-4 animate-slide-up">
+        <h3 className="text-white font-bold text-lg mb-3 text-center">Select Region</h3>
         <div className="grid grid-cols-3 gap-3">
           {["K", "L", "M"].map((region) => (
             <button
@@ -227,8 +227,8 @@ export default function ModernBettingInterface() {
       </div>
 
       {/* Manual Number Input */}
-      <div className="metawin-card p-6 animate-slide-up">
-        <h3 className="text-white font-bold text-lg mb-4 text-center">Enter Lucky Number</h3>
+      <div className="metawin-card p-4 animate-slide-up">
+        <h3 className="text-white font-bold text-lg mb-3 text-center">Enter Lucky Number</h3>
         <div className="flex gap-3">
           <input
             type="text"
@@ -269,8 +269,8 @@ export default function ModernBettingInterface() {
       </div>
 
       {/* Quick Number Selection */}
-      <div className="metawin-card p-6 animate-slide-up">
-        <h3 className="text-white font-bold text-lg mb-4 text-center">Quick Pick</h3>
+      <div className="metawin-card p-4 animate-slide-up">
+        <h3 className="text-white font-bold text-lg mb-3 text-center">Quick Pick</h3>
         <div className="grid grid-cols-5 gap-3">
           {numbers.map((number) => (
             <button
@@ -288,7 +288,7 @@ export default function ModernBettingInterface() {
 
       {/* Selected Numbers Display */}
       {selectedNumbers.length > 0 && (
-        <div className="metawin-card p-6 animate-slide-up">
+        <div className="metawin-card p-4 animate-slide-up">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-white font-bold text-lg">Selected Numbers</h3>
             <span className="text-slate-400">{selectedNumbers.length}/1000</span>
@@ -318,7 +318,7 @@ export default function ModernBettingInterface() {
       )}
 
       {/* Bet Type Selection */}
-      <div className="metawin-card p-6 animate-slide-up">
+      <div className="metawin-card p-4 animate-slide-up">
         <h3 className="text-white font-bold text-lg mb-4 text-center">Bet Type</h3>
         <div className="space-y-3">
           {[
@@ -348,7 +348,7 @@ export default function ModernBettingInterface() {
       </div>
 
       {/* Bet Amount */}
-      <div className="metawin-card p-6 animate-slide-up">
+      <div className="metawin-card p-4 animate-slide-up">
         <h3 className="text-white font-bold text-lg mb-4 text-center">Bet Amount</h3>
         <input
           type="number"
@@ -374,7 +374,7 @@ export default function ModernBettingInterface() {
 
       {/* Potential Win Display */}
       {betAmount && selectedNumbers.length > 0 && (
-        <div className="metawin-card p-6 animate-slide-up">
+        <div className="metawin-card p-4 animate-slide-up">
           <div className="text-center">
             <div className="text-slate-400 mb-2">Potential Win</div>
             <div className="gold-text text-3xl font-black">
