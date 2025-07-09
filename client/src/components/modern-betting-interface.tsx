@@ -183,7 +183,12 @@ export default function ModernBettingInterface() {
       <div className="px-3 space-y-4 pb-6">
         {/* Next Lucky Number Countdown */}
         <div className="metawin-card p-4 text-center animate-slide-up">
-          <h3 className="text-white font-bold text-lg mb-4">Next Draw In</h3>
+          <div className="flex items-center justify-center gap-2 mb-4">
+            <svg className="w-6 h-6 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
+              <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clipRule="evenodd" />
+            </svg>
+            <h3 className="text-white font-bold text-lg">Next Draw In</h3>
+          </div>
           <div className="countdown-display p-4 rounded-xl">
             <div className="neon-glow font-black text-4xl">2:45:30</div>
           </div>
@@ -191,7 +196,12 @@ export default function ModernBettingInterface() {
 
         {/* Previous Lucky Numbers */}
         <div className="metawin-card p-4 animate-slide-up">
-          <h3 className="text-white font-bold text-lg mb-3 text-center">Previous Winners</h3>
+          <div className="flex items-center justify-center gap-2 mb-3">
+            <svg className="w-6 h-6 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
+              <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+            </svg>
+            <h3 className="text-white font-bold text-lg">Previous Winners</h3>
+          </div>
           <div className="grid grid-cols-3 gap-4">
             {[
               { region: "K", number: "123" },
@@ -208,7 +218,12 @@ export default function ModernBettingInterface() {
 
         {/* Bet Region */}
         <div className="metawin-card p-4 animate-slide-up">
-          <h3 className="text-white font-bold text-lg mb-3 text-center">Select Region</h3>
+          <div className="flex items-center justify-center gap-2 mb-3">
+            <svg className="w-6 h-6 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
+              <path fillRule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clipRule="evenodd" />
+            </svg>
+            <h3 className="text-white font-bold text-lg">Select Region</h3>
+          </div>
           <div className="grid grid-cols-3 gap-3">
             {["K", "L", "M"].map((region) => (
               <button
@@ -228,7 +243,12 @@ export default function ModernBettingInterface() {
 
         {/* Lucky Number Selection */}
         <div className="metawin-card p-4 animate-slide-up">
-          <h3 className="text-white font-bold text-lg mb-3 text-center">Enter Lucky Number</h3>
+          <div className="flex items-center justify-center gap-2 mb-3">
+            <svg className="w-6 h-6 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
+              <path fillRule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clipRule="evenodd" />
+            </svg>
+            <h3 className="text-white font-bold text-lg">Enter Lucky Number</h3>
+          </div>
           
           {/* Manual Input */}
           <div className="flex gap-3 mb-4">
@@ -315,8 +335,12 @@ export default function ModernBettingInterface() {
               </div>
               <button
                 onClick={() => setSelectedNumbers([])}
-                className="w-full p-2 text-red-400 hover:bg-red-500/10 rounded-lg transition-colors text-sm"
+                className="w-full p-2 text-red-400 hover:bg-red-500/10 rounded-lg transition-colors text-sm flex items-center justify-center gap-2"
               >
+                <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z" clipRule="evenodd" />
+                  <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
+                </svg>
                 Clear All
               </button>
             </div>
@@ -325,12 +349,17 @@ export default function ModernBettingInterface() {
 
         {/* Bet Type Selection */}
         <div className="metawin-card p-4 animate-slide-up">
-          <h3 className="text-white font-bold text-lg mb-4 text-center">Bet Type</h3>
+          <div className="flex items-center justify-center gap-2 mb-4">
+            <svg className="w-6 h-6 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
+              <path fillRule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+            </svg>
+            <h3 className="text-white font-bold text-lg">Bet Type</h3>
+          </div>
           <div className="space-y-3">
             {[
-              { id: "exact", name: "Exact Match", payout: "500x", desc: "Number must match exactly" },
-              { id: "box", name: "Box Match", payout: "80x", desc: "Digits in any order" },
-              { id: "lastDigit", name: "Last Digit", payout: "8x", desc: "Last digit must match" }
+              { id: "exact", name: "Exact Match", payout: "500x", desc: "Number must match exactly", icon: "🎯" },
+              { id: "box", name: "Box Match", payout: "80x", desc: "Digits in any order", icon: "📦" },
+              { id: "lastDigit", name: "Last Digit", payout: "8x", desc: "Last digit must match", icon: "🔢" }
             ].map((type) => (
               <button
                 key={type.id}
@@ -342,9 +371,12 @@ export default function ModernBettingInterface() {
                 }`}
               >
                 <div className="flex items-center justify-between">
-                  <div>
-                    <div className={`font-semibold ${betType === type.id ? 'text-black' : 'text-white'}`}>{type.name}</div>
-                    <div className={`text-sm ${betType === type.id ? 'text-black' : 'text-slate-400'}`}>{type.desc}</div>
+                  <div className="flex items-center gap-3">
+                    <span className="text-2xl">{type.icon}</span>
+                    <div>
+                      <div className={`font-semibold ${betType === type.id ? 'text-black' : 'text-white'}`}>{type.name}</div>
+                      <div className={`text-sm ${betType === type.id ? 'text-black' : 'text-slate-400'}`}>{type.desc}</div>
+                    </div>
                   </div>
                   <div className={`font-bold text-lg ${betType === type.id ? 'text-black' : 'gold-text'}`}>{type.payout}</div>
                 </div>
@@ -355,7 +387,13 @@ export default function ModernBettingInterface() {
 
         {/* Bet Amount */}
         <div className="metawin-card p-4 animate-slide-up">
-          <h3 className="text-white font-bold text-lg mb-4 text-center">Bet Amount</h3>
+          <div className="flex items-center justify-center gap-2 mb-4">
+            <svg className="w-6 h-6 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
+              <path d="M8.433 7.418c.155-.103.346-.196.567-.267v1.698a2.305 2.305 0 01-.567-.267C8.07 8.34 8 8.114 8 8c0-.114.07-.34.433-.582zM11 12.849v-1.698c.22.071.412.164.567.267.364.243.433.468.433.582 0 .114-.07.34-.433.582a2.305 2.305 0 01-.567.267z" />
+              <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-13a1 1 0 10-2 0v.092a4.535 4.535 0 00-1.676.662C6.602 6.234 6 7.009 6 8c0 .99.602 1.765 1.324 2.246.48.32 1.054.545 1.676.662v1.941c-.391-.127-.68-.317-.843-.504a1 1 0 10-1.51 1.31c.562.649 1.413 1.076 2.353 1.253V15a1 1 0 102 0v-.092a4.535 4.535 0 001.676-.662C13.398 13.766 14 12.991 14 12c0-.99-.602-1.765-1.324-2.246A4.535 4.535 0 0011 9.092V7.151c.391.127.68.317.843.504a1 1 0 101.511-1.31c-.563-.649-1.413-1.076-2.354-1.253V5z" clipRule="evenodd" />
+            </svg>
+            <h3 className="text-white font-bold text-lg">Bet Amount</h3>
+          </div>
           <input
             type="number"
             placeholder="Enter amount"
@@ -382,7 +420,12 @@ export default function ModernBettingInterface() {
         {betAmount && selectedNumbers.length > 0 && (
           <div className="metawin-card p-4 animate-slide-up">
             <div className="text-center">
-              <div className="text-slate-400 mb-2">Potential Win</div>
+              <div className="flex items-center justify-center gap-2 mb-2">
+                <svg className="w-5 h-5 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
+                  <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <div className="text-slate-400">Potential Win</div>
+              </div>
               <div className="gold-text text-3xl font-black">
                 ₹{calculatePotentialWin().toLocaleString()}
               </div>
@@ -405,7 +448,12 @@ export default function ModernBettingInterface() {
               Placing Bets...
             </div>
           ) : (
-            `Place ${selectedNumbers.length} Bet${selectedNumbers.length !== 1 ? 's' : ''}`
+            <div className="flex items-center justify-center gap-2">
+              <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
+                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-8.293l-3-3a1 1 0 00-1.414 0l-3 3a1 1 0 001.414 1.414L9 9.414V13a1 1 0 102 0V9.414l1.293 1.293a1 1 0 001.414-1.414z" clipRule="evenodd" />
+              </svg>
+              {`Place ${selectedNumbers.length} Bet${selectedNumbers.length !== 1 ? 's' : ''}`}
+            </div>
           )}
         </button>
       </div>
