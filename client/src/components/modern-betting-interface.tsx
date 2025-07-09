@@ -108,9 +108,9 @@ export default function ModernBettingInterface() {
   };
 
   return (
-    <div className="w-full max-w-md mx-auto space-y-4 p-3">
+    <div className="w-full max-w-md mx-auto space-y-4 p-3 pb-6">
       {/* Header Section - Logo, Wallet, Menu */}
-      <div className="metawin-card p-3 animate-slide-up">
+      <div className="metawin-card p-3 animate-slide-up sticky top-0 z-10">
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-3">
             <div className="w-10 h-10 casino-chip rounded-xl flex items-center justify-center">
@@ -268,7 +268,7 @@ export default function ModernBettingInterface() {
         </div>
 
         {/* Quick Pick Numbers - Horizontal Scroll */}
-        <div className="mb-3">
+        <div className="mb-4">
           <h4 className="text-slate-300 text-sm mb-2">Quick Pick (Scroll to browse all 000-999)</h4>
           <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-thin scrollbar-thumb-yellow-500 scrollbar-track-black/20">
             {Array.from({length: 1000}, (_, i) => String(i).padStart(3, '0')).map((number) => (
@@ -288,38 +288,40 @@ export default function ModernBettingInterface() {
             ))}
           </div>
         </div>
+
+        {/* Selected Numbers Display - Inside Same Box */}
+        {selectedNumbers.length > 0 && (
+          <div>
+            <div className="flex items-center justify-between mb-3">
+              <h4 className="text-slate-300 text-sm">Selected Numbers</h4>
+              <span className="text-slate-400 text-sm">{selectedNumbers.length}/1000</span>
+            </div>
+            <div className="flex flex-wrap gap-2 max-h-20 overflow-y-auto mb-3">
+              {selectedNumbers.slice(0, 10).map((number, index) => (
+                <span
+                  key={index}
+                  className="metawin-glass px-3 py-1 rounded-lg text-white font-mono text-sm"
+                >
+                  {number.padStart(3, '0')}
+                </span>
+              ))}
+              {selectedNumbers.length > 10 && (
+                <span className="text-slate-400 px-3 py-1 text-sm">
+                  +{selectedNumbers.length - 10} more
+                </span>
+              )}
+            </div>
+            <button
+              onClick={() => setSelectedNumbers([])}
+              className="w-full p-2 text-red-400 hover:bg-red-500/10 rounded-lg transition-colors text-sm"
+            >
+              Clear All
+            </button>
+          </div>
+        )}
       </div>
 
-      {/* Selected Numbers Display */}
-      {selectedNumbers.length > 0 && (
-        <div className="metawin-card p-4 animate-slide-up">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="text-white font-bold text-lg">Selected Numbers</h3>
-            <span className="text-slate-400">{selectedNumbers.length}/1000</span>
-          </div>
-          <div className="flex flex-wrap gap-2 max-h-24 overflow-y-auto">
-            {selectedNumbers.slice(0, 10).map((number, index) => (
-              <span
-                key={index}
-                className="metawin-glass px-3 py-1 rounded-lg text-white font-mono"
-              >
-                {number.padStart(3, '0')}
-              </span>
-            ))}
-            {selectedNumbers.length > 10 && (
-              <span className="text-slate-400 px-3 py-1">
-                +{selectedNumbers.length - 10} more
-              </span>
-            )}
-          </div>
-          <button
-            onClick={() => setSelectedNumbers([])}
-            className="w-full mt-3 p-2 text-red-400 hover:bg-red-500/10 rounded-lg transition-colors"
-          >
-            Clear All
-          </button>
-        </div>
-      )}
+
 
       {/* Bet Type Selection */}
       <div className="metawin-card p-4 animate-slide-up">
@@ -341,10 +343,10 @@ export default function ModernBettingInterface() {
             >
               <div className="flex items-center justify-between">
                 <div>
-                  <div className="text-white font-semibold">{type.name}</div>
-                  <div className="text-slate-400 text-sm">{type.desc}</div>
+                  <div className={`font-semibold ${betType === type.id ? 'text-black' : 'text-white'}`}>{type.name}</div>
+                  <div className={`text-sm ${betType === type.id ? 'text-black' : 'text-slate-400'}`}>{type.desc}</div>
                 </div>
-                <div className="gold-text font-bold text-lg">{type.payout}</div>
+                <div className={`font-bold text-lg ${betType === type.id ? 'text-black' : 'gold-text'}`}>{type.payout}</div>
               </div>
             </button>
           ))}
