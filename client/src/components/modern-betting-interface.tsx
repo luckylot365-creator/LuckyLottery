@@ -1,47 +1,65 @@
 import { useState } from "react";
-import { useAuth } from "@/hooks/useAuth";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { apiRequest } from "@/lib/queryClient";
-import { useToast } from "@/hooks/use-toast";
-import { isUnauthorizedError } from "@/lib/authUtils";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/hooks/useAuth";
+import { isUnauthorizedError } from "@/lib/authUtils";
+import { apiRequest } from "@/lib/queryClient";
 
 export default function ModernBettingInterface() {
   const { user } = useAuth();
   const { toast } = useToast();
   const queryClient = useQueryClient();
   
-  const [selectedNumber, setSelectedNumber] = useState("");
-  const [betAmount, setBetAmount] = useState("100");
-  const [betType, setBetType] = useState<"exact" | "box" | "lastDigit">("exact");
+  const [selectedNumbers, setSelectedNumbers] = useState<string[]>([]);
+  const [betType, setBetType] = useState("exact");
+  const [betAmount, setBetAmount] = useState("");
+  const [betRegion, setBetRegion] = useState("K");
+  
+  const numbers = Array.from({ length: 10 }, (_, i) => i.toString());
 
-  // Fetch current draw
+  // Current draw query
   const { data: currentDraw } = useQuery({
     queryKey: ["/api/draws/current"],
   });
 
+  // Add/remove number from selection
+  const toggleNumber = (number: string) => {
+    if (selectedNumbers.includes(number)) {
+      setSelectedNumbers(selectedNumbers.filter(n => n !== number));
+    } else if (selectedNumbers.length < 1000) {
+      setSelectedNumbers([...selectedNumbers, number]);
+    }
+  };
+
   // Place bet mutation
   const placeBetMutation = useMutation({
     mutationFn: async () => {
-      if (!selectedNumber || !betAmount) {
-        throw new Error("Please select a number and amount");
+      if (!selectedNumbers.length || !betAmount) return;
+      
+      // Place bet for each selected number
+      for (const number of selectedNumbers) {
+        await apiRequest("/api/bets", {
+          method: "POST",
+          body: JSON.stringify({
+            drawId: currentDraw?.id,
+            number: number.padStart(3, '0'),
+            type: betType,
+            amount: parseFloat(betAmount)
+          })
+        });
       }
-      return await apiRequest("/api/bets", "POST", {
-        betNumber: selectedNumber,
-        betType,
-        amount: betAmount,
-        drawId: currentDraw?.id,
-      });
     },
     onSuccess: () => {
       toast({
-        title: "Bet Placed Successfully!",
-        description: `₹${betAmount} on ${selectedNumber} (${betType})`,
+        title: "Bets Placed Successfully!",
+        description: `${selectedNumbers.length} bets placed successfully.`,
       });
-      setSelectedNumber("");
       queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/bets"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/bets/active"] });
+      setSelectedNumbers([]);
+      setBetAmount("");
     },
     onError: (error: Error) => {
       if (isUnauthorizedError(error)) {
@@ -55,189 +73,217 @@ export default function ModernBettingInterface() {
         }, 500);
         return;
       }
+      
       toast({
-        title: "Bet Failed",
+        title: "Error Placing Bet",
         description: error.message,
         variant: "destructive",
       });
     },
   });
 
-  const popularNumbers = ["123", "456", "789", "000", "111", "222", "333", "555", "777", "999"];
-
   const calculatePotentialWin = () => {
     const amount = parseFloat(betAmount) || 0;
+    const multiplier = selectedNumbers.length;
     switch (betType) {
-      case "exact": return amount * 500;
-      case "box": return amount * 80;
-      case "lastDigit": return amount * 8;
+      case "exact": return amount * 500 * multiplier;
+      case "box": return amount * 80 * multiplier;
+      case "lastDigit": return amount * 8 * multiplier;
       default: return 0;
     }
   };
 
+  const getBetCondition = (type: string) => {
+    switch (type) {
+      case "exact": return "Number must match exactly";
+      case "box": return "Digits can be in any order";
+      case "lastDigit": return "Last digit must match";
+      default: return "";
+    }
+  };
+
   return (
-    <div className="w-full max-w-md mx-auto">
-      {/* MetaWin Style Main Card */}
-      <div className="bg-gradient-to-br from-purple-900/80 via-violet-900/80 to-purple-800/80 backdrop-blur-xl rounded-2xl border border-purple-500/20 shadow-2xl overflow-hidden relative">
-        {/* Glass morphism overlay */}
-        <div className="absolute inset-0 bg-gradient-to-br from-white/5 via-transparent to-black/10 pointer-events-none"></div>
-        
-        {/* Balance Header - MetaWin Style */}
-        <div className="relative bg-gradient-to-r from-purple-600 via-violet-600 to-purple-700 p-6 text-center overflow-hidden">
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(255,255,255,0.15),transparent_70%)]"></div>
-          <div className="absolute inset-0 bg-gradient-to-b from-transparent via-white/5 to-black/20"></div>
-          <div className="relative z-10">
-            <div className="flex items-center justify-center space-x-4 mb-3">
-              <div className="w-14 h-14 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-xl flex items-center justify-center shadow-xl border border-white/20">
-                <svg className="w-7 h-7 text-white drop-shadow-md" fill="currentColor" viewBox="0 0 20 20">
-                  <path d="M8.433 7.418c.155-.103.346-.196.567-.267v1.698a2.305 2.305 0 01-.567-.267C8.07 8.34 8 8.114 8 8c0-.114.07-.34.433-.582zM11 12.849v-1.698c.22.071.412.164.567.267.364.243.433.468.433.582 0 .114-.07.34-.433.582a2.305 2.305 0 01-.567.267z" />
-                  <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-13a1 1 0 10-2 0v.092a4.535 4.535 0 00-1.676.662C6.602 6.234 6 7.009 6 8c0 .99.602 1.765 1.324 2.246.48.32 1.054.545 1.676.662v1.941c-.391-.127-.68-.317-.843-.504a1 1 0 10-1.51 1.31c.562.649 1.413 1.076 2.353 1.253V15a1 1 0 102 0v-.092a4.535 4.535 0 001.676-.662C13.398 13.766 14 12.991 14 12c0-.99-.602-1.765-1.324-2.246A4.535 4.535 0 0011 9.092V7.151c.391.127.68.317.843.504a1 1 0 101.51-1.31c-.562-.649-1.413-1.076-2.353-1.253V5z" clipRule="evenodd" />
-                </svg>
-              </div>
-              <div className="text-left">
-                <div className="text-4xl font-black text-white drop-shadow-lg">
-                  ₹{user?.balance ? parseFloat(user.balance).toLocaleString() : "10,000"}
-                </div>
-                <div className="text-white/80 text-sm font-medium tracking-wider uppercase">Available Balance</div>
-              </div>
-            </div>
+    <div className="w-full max-w-md mx-auto space-y-6">
+      {/* Header Section - Logo, Wallet, Menu */}
+      <div className="flex items-center justify-between bg-gradient-to-r from-purple-600 via-violet-600 to-purple-700 p-4 rounded-xl shadow-xl border border-purple-400/30">
+        <div className="flex items-center space-x-3">
+          <div className="w-10 h-10 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-lg flex items-center justify-center">
+            <svg className="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20">
+              <path fillRule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clipRule="evenodd" />
+            </svg>
           </div>
+          <span className="text-white font-bold text-lg">Casino</span>
         </div>
-
-        {/* Number Selection - MetaWin Style */}
-        <div className="relative p-6 space-y-6">
-          <div>
-            <h3 className="text-white font-bold mb-6 text-center text-xl">Choose Your Lucky Number</h3>
-            <div className="grid grid-cols-5 gap-3 mb-6">
-              {popularNumbers.map((number) => (
-                <button
-                  key={number}
-                  onClick={() => setSelectedNumber(number)}
-                  className={`h-16 rounded-xl font-bold text-base transition-all duration-300 shadow-xl border relative overflow-hidden ${
-                    selectedNumber === number
-                      ? 'bg-gradient-to-br from-yellow-400 via-orange-500 to-red-500 text-white shadow-orange-500/50 scale-105 border-orange-400/60'
-                      : 'bg-gradient-to-br from-purple-700/60 via-violet-700/60 to-purple-600/60 text-white hover:from-purple-600/80 hover:via-violet-600/80 hover:to-purple-500/80 shadow-purple-900/30 border-purple-400/30 hover:border-purple-300/50 backdrop-blur-sm'
-                  }`}
-                >
-                  <div className="absolute inset-0 bg-gradient-to-b from-white/10 to-transparent pointer-events-none"></div>
-                  <span className="relative z-10">{number}</span>
-                </button>
-              ))}
-            </div>
-            
-            {/* Custom Number Input - MetaWin Style */}
-            <div className="relative">
-              <Input
-                type="text"
-                placeholder="Enter 000-999"
-                value={selectedNumber}
-                onChange={(e) => {
-                  const value = e.target.value.replace(/\D/g, '').slice(0, 3);
-                  setSelectedNumber(value);
-                }}
-                className="w-full h-16 text-center text-2xl font-mono bg-purple-800/40 border-purple-400/40 text-white placeholder-purple-200/60 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-orange-500 backdrop-blur-sm shadow-lg"
-                maxLength={3}
-              />
-              <div className="absolute inset-0 bg-gradient-to-b from-white/5 to-transparent rounded-xl pointer-events-none"></div>
-            </div>
+        
+        <div className="flex items-center space-x-4">
+          <div className="bg-white/10 px-3 py-1 rounded-lg">
+            <span className="text-white font-bold text-sm">₹{user?.balance ? parseFloat(user.balance).toLocaleString() : "10,000"}</span>
           </div>
-
-          {/* Bet Type Chips - MetaWin Style */}
-          <div className="mb-6">
-            <h3 className="text-white font-bold mb-6 text-center text-xl">Select Bet Type</h3>
-            <div className="grid grid-cols-3 gap-4">
-              {[
-                { type: "exact", name: "Exact", payout: "500x", gradient: "from-red-500 via-pink-500 to-red-600", glowColor: "shadow-red-500/40" },
-                { type: "box", name: "Box", payout: "80x", gradient: "from-emerald-500 via-green-500 to-emerald-600", glowColor: "shadow-emerald-500/40" },
-                { type: "lastDigit", name: "Last", payout: "8x", gradient: "from-blue-500 via-cyan-500 to-blue-600", glowColor: "shadow-blue-500/40" }
-              ].map(({ type, name, payout, gradient, glowColor }) => (
-                <button
-                  key={type}
-                  onClick={() => setBetType(type as any)}
-                  className={`p-4 rounded-xl text-center transition-all duration-300 relative overflow-hidden border ${
-                    betType === type
-                      ? `bg-gradient-to-br ${gradient} text-white shadow-xl ${glowColor} scale-105 border-white/30`
-                      : 'bg-gradient-to-br from-purple-700/50 via-violet-700/50 to-purple-600/50 text-white hover:from-purple-600/70 hover:via-violet-600/70 hover:to-purple-500/70 shadow-lg border-purple-400/30 hover:border-purple-300/50 backdrop-blur-sm'
-                  }`}
-                >
-                  <div className="absolute inset-0 bg-gradient-to-b from-white/10 to-transparent pointer-events-none"></div>
-                  <div className="relative z-10">
-                    <div className="font-bold text-base">{name}</div>
-                    <div className="text-sm opacity-90 mt-1 font-semibold">{payout}</div>
-                  </div>
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Amount Selection - MetaWin Style */}
-          <div className="mb-6">
-            <h3 className="text-white font-bold mb-6 text-center text-xl">Bet Amount</h3>
-            <div className="grid grid-cols-2 gap-4 mb-6">
-              {[100, 500, 1000, 5000].map((amount) => (
-                <button
-                  key={amount}
-                  onClick={() => setBetAmount(amount.toString())}
-                  className={`h-14 rounded-xl font-bold text-lg transition-all duration-300 shadow-xl border relative overflow-hidden ${
-                    betAmount === amount.toString()
-                      ? 'bg-gradient-to-br from-yellow-400 via-orange-500 to-red-500 text-white shadow-orange-500/50 scale-105 border-orange-400/60'
-                      : 'bg-gradient-to-br from-purple-700/50 via-violet-700/50 to-purple-600/50 text-white hover:from-purple-600/70 hover:via-violet-600/70 hover:to-purple-500/70 shadow-lg border-purple-400/30 hover:border-purple-300/50 backdrop-blur-sm'
-                  }`}
-                >
-                  <div className="absolute inset-0 bg-gradient-to-b from-white/10 to-transparent pointer-events-none"></div>
-                  <span className="relative z-10">₹{amount}</span>
-                </button>
-              ))}
-            </div>
-            
-            <Input
-              type="number"
-              placeholder="Custom amount"
-              value={betAmount}
-              onChange={(e) => setBetAmount(e.target.value)}
-              className="w-full h-14 text-center text-lg bg-purple-800/40 border-purple-400/40 text-white placeholder-purple-200/60 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-orange-500 backdrop-blur-sm shadow-lg"
-              min="10"
-              max="10000"
-            />
-            <div className="absolute inset-0 bg-gradient-to-b from-white/5 to-transparent rounded-xl pointer-events-none"></div>
-          </div>
-
-          {/* Potential Win - MetaWin Style */}
-          {betAmount && selectedNumber && (
-            <div className="mb-6 bg-gradient-to-r from-emerald-500 via-teal-500 to-green-500 rounded-xl p-5 text-center text-white shadow-xl shadow-emerald-500/30 border border-emerald-300/30 relative overflow-hidden">
-              <div className="absolute inset-0 bg-gradient-to-b from-white/10 to-transparent pointer-events-none"></div>
-              <div className="relative z-10">
-                <div className="text-sm opacity-90 font-medium">Potential Win</div>
-                <div className="text-3xl font-black mt-1">₹{calculatePotentialWin().toLocaleString()}</div>
-              </div>
-            </div>
-          )}
-
-          {/* Place Bet Button - MetaWin Style */}
-          <Button
-            onClick={() => placeBetMutation.mutate()}
-            disabled={placeBetMutation.isPending || !selectedNumber || !betAmount}
-            className="w-full h-16 text-xl font-black bg-gradient-to-r from-orange-500 via-red-500 to-pink-500 hover:from-orange-600 hover:via-red-600 hover:to-pink-600 text-white rounded-xl shadow-xl shadow-orange-500/40 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 hover:scale-[1.02] border border-white/20 relative overflow-hidden"
-          >
-            <div className="absolute inset-0 bg-gradient-to-b from-white/20 to-transparent pointer-events-none"></div>
-            <div className="relative z-10">
-              {placeBetMutation.isPending ? (
-                <div className="flex items-center space-x-3">
-                  <div className="w-6 h-6 border-3 border-white border-t-transparent rounded-full animate-spin"></div>
-                  <span>Placing Bet...</span>
-                </div>
-              ) : (
-                <div className="flex items-center justify-center space-x-3">
-                  <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
-                    <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clipRule="evenodd" />
-                  </svg>
-                  <span>PLACE BET • ₹{betAmount || 0}</span>
-                </div>
-              )}
-            </div>
-          </Button>
+          <button className="text-white">
+            <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
+              <path fillRule="evenodd" d="M3 5a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM3 10a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM3 15a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z" clipRule="evenodd" />
+            </svg>
+          </button>
         </div>
       </div>
+
+      {/* Next Lucky Number Countdown */}
+      <div className="bg-gradient-to-br from-purple-800/60 to-violet-800/60 backdrop-blur-sm rounded-xl p-4 border border-purple-400/30">
+        <div className="text-center">
+          <h3 className="text-white font-bold text-lg mb-2">Next Lucky Number in:</h3>
+          <div className="text-orange-400 font-black text-3xl">2:45:30</div>
+        </div>
+      </div>
+
+      {/* Previous Lucky Number */}
+      <div className="bg-gradient-to-br from-purple-800/60 to-violet-800/60 backdrop-blur-sm rounded-xl p-4 border border-purple-400/30">
+        <h3 className="text-white font-bold text-lg mb-3 text-center">Previous Lucky Number</h3>
+        <div className="grid grid-cols-3 gap-4 text-center">
+          <div>
+            <div className="text-purple-200 text-sm">K</div>
+            <div className="text-white font-bold text-xl">123</div>
+          </div>
+          <div>
+            <div className="text-purple-200 text-sm">L</div>
+            <div className="text-white font-bold text-xl">456</div>
+          </div>
+          <div>
+            <div className="text-purple-200 text-sm">M</div>
+            <div className="text-white font-bold text-xl">789</div>
+          </div>
+        </div>
+      </div>
+
+      {/* Bet Region */}
+      <div className="bg-gradient-to-br from-purple-800/60 to-violet-800/60 backdrop-blur-sm rounded-xl p-4 border border-purple-400/30">
+        <h3 className="text-white font-bold text-lg mb-4 text-center">Bet Region</h3>
+        <div className="grid grid-cols-3 gap-3">
+          {["K", "L", "M"].map((region) => (
+            <button
+              key={region}
+              onClick={() => setBetRegion(region)}
+              className={`p-3 rounded-lg font-bold transition-all duration-300 ${
+                betRegion === region
+                  ? 'bg-gradient-to-br from-orange-500 to-red-500 text-white shadow-lg'
+                  : 'bg-purple-700/50 text-white hover:bg-purple-600/50'
+              }`}
+            >
+              {region}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Choose Lucky Number */}
+      <div className="bg-gradient-to-br from-purple-800/60 to-violet-800/60 backdrop-blur-sm rounded-xl p-4 border border-purple-400/30">
+        <h3 className="text-white font-bold text-lg mb-4 text-center">Choose Your Lucky Number</h3>
+        <div className="grid grid-cols-10 gap-2 mb-4">
+          {numbers.map((number) => (
+            <button
+              key={number}
+              onClick={() => toggleNumber(number)}
+              className={`h-10 w-10 rounded-lg font-bold text-sm transition-all duration-300 ${
+                selectedNumbers.includes(number)
+                  ? 'bg-gradient-to-br from-orange-500 to-red-500 text-white shadow-lg scale-105'
+                  : 'bg-purple-700/50 text-white hover:bg-purple-600/50'
+              }`}
+            >
+              {number}
+            </button>
+          ))}
+        </div>
+        <div className="text-center text-purple-200 text-sm">
+          Selected: {selectedNumbers.length}/1000
+        </div>
+      </div>
+
+      {/* Select Bet Type */}
+      <div className="bg-gradient-to-br from-purple-800/60 to-violet-800/60 backdrop-blur-sm rounded-xl p-4 border border-purple-400/30">
+        <h3 className="text-white font-bold text-lg mb-4 text-center">Select Bet Type</h3>
+        <div className="grid grid-cols-3 gap-3">
+          {[
+            { type: "exact", name: "Exact", payout: "500x" },
+            { type: "box", name: "Box", payout: "80x" },
+            { type: "lastDigit", name: "Last", payout: "8x" }
+          ].map(({ type, name, payout }) => (
+            <button
+              key={type}
+              onClick={() => setBetType(type)}
+              className={`p-3 rounded-lg text-center transition-all duration-300 ${
+                betType === type
+                  ? 'bg-gradient-to-br from-orange-500 to-red-500 text-white shadow-lg'
+                  : 'bg-purple-700/50 text-white hover:bg-purple-600/50'
+              }`}
+            >
+              <div className="font-bold text-sm">{name}</div>
+              <div className="text-xs opacity-90">{payout}</div>
+            </button>
+          ))}
+        </div>
+        <div className="mt-3 text-center text-purple-200 text-sm">
+          {getBetCondition(betType)}
+        </div>
+      </div>
+
+      {/* Bet Amount */}
+      <div className="bg-gradient-to-br from-purple-800/60 to-violet-800/60 backdrop-blur-sm rounded-xl p-4 border border-purple-400/30">
+        <div className="flex justify-between items-center mb-4">
+          <h3 className="text-white font-bold text-lg">Bet Amount</h3>
+          <div className="text-purple-200 text-sm">
+            Available: ₹{user?.balance ? parseFloat(user.balance).toLocaleString() : "10,000"}
+          </div>
+        </div>
+        
+        <div className="grid grid-cols-4 gap-2 mb-4">
+          {[100, 500, 1000, 2000].map((amount) => (
+            <button
+              key={amount}
+              onClick={() => setBetAmount(amount.toString())}
+              className={`h-10 rounded-lg font-bold text-sm transition-all duration-300 ${
+                betAmount === amount.toString()
+                  ? 'bg-gradient-to-br from-orange-500 to-red-500 text-white shadow-lg'
+                  : 'bg-purple-700/50 text-white hover:bg-purple-600/50'
+              }`}
+            >
+              ₹{amount}
+            </button>
+          ))}
+        </div>
+        
+        <Input
+          type="number"
+          placeholder="Enter amount (Max: ₹2000)"
+          value={betAmount}
+          onChange={(e) => setBetAmount(e.target.value)}
+          className="w-full h-12 text-center bg-purple-700/50 border-purple-400/40 text-white placeholder-purple-200/60 rounded-lg focus:ring-2 focus:ring-orange-500"
+          min="10"
+          max="2000"
+        />
+        
+        {/* Potential Outcome */}
+        {betAmount && selectedNumbers.length > 0 && (
+          <div className="mt-4 bg-gradient-to-r from-emerald-500 to-teal-500 rounded-lg p-3 text-center text-white">
+            <div className="text-sm">Potential Win</div>
+            <div className="text-2xl font-bold">₹{calculatePotentialWin().toLocaleString()}</div>
+          </div>
+        )}
+      </div>
+
+      {/* Place Bet Button */}
+      <Button
+        onClick={() => placeBetMutation.mutate()}
+        disabled={placeBetMutation.isPending || !selectedNumbers.length || !betAmount}
+        className="w-full h-14 text-lg font-bold bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white rounded-xl shadow-xl disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300"
+      >
+        {placeBetMutation.isPending ? (
+          <div className="flex items-center space-x-2">
+            <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+            <span>Placing Bets...</span>
+          </div>
+        ) : (
+          <span>PLACE {selectedNumbers.length} BET{selectedNumbers.length !== 1 ? 'S' : ''} • ₹{betAmount || 0}</span>
+        )}
+      </Button>
     </div>
   );
 }
