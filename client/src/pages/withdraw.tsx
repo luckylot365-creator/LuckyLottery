@@ -265,10 +265,10 @@ export default function Withdraw() {
                           transaction.status === 'pending' ? 'text-yellow-400' :
                           'text-red-400'
                         }`}>
-                          {transaction.status.charAt(0).toUpperCase() + transaction.status.slice(1)}
+                          {transaction.status ? transaction.status.charAt(0).toUpperCase() + transaction.status.slice(1) : 'Unknown'}
                         </div>
                         <div className="text-slate-400 text-xs">
-                          {new Date(transaction.createdAt).toLocaleDateString()}
+                          {transaction.createdAt ? new Date(transaction.createdAt).toLocaleDateString() : 'Unknown date'}
                         </div>
                       </div>
                     </div>

@@ -118,6 +118,13 @@ Changelog:
   - Enhanced visual styling with authentic casino color schemes
   - Added sophisticated betting interface with dramatic styling
   - Implemented professional typography and spacing
+- July 15, 2025. Completed deposit and withdrawal system with admin approval workflow
+  - Fixed default user balance issue (users now start with 0 instead of 25k)
+  - Implemented user deposit requests with admin approval before balance is added
+  - Added withdrawal system that deducts balance immediately and requires admin approval
+  - Enhanced deposit/withdrawal pages with transaction history and status tracking
+  - Fixed API request parameter ordering and null safety issues
+  - Reset existing user balances from 25k to 0 for consistency
 ```
 
 ## User Preferences
