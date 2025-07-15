@@ -23,10 +23,7 @@ export default function Withdraw() {
   // Withdrawal mutation
   const withdrawMutation = useMutation({
     mutationFn: async () => {
-      await apiRequest('/api/withdraw', {
-        method: 'POST',
-        body: { amount, method: method === "upi" ? `UPI (${upiId})` : `Bank (${accountNumber})` }
-      });
+      await apiRequest('POST', '/api/withdraw', { amount, method: method === "upi" ? `UPI (${upiId})` : `Bank (${accountNumber})` });
     },
     onSuccess: () => {
       toast({

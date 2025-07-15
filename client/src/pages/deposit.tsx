@@ -20,10 +20,7 @@ export default function Deposit() {
   // Deposit mutation
   const depositMutation = useMutation({
     mutationFn: async () => {
-      await apiRequest('/api/deposit', {
-        method: 'POST',
-        body: { amount, method }
-      });
+      await apiRequest('POST', '/api/deposit', { amount, method });
     },
     onSuccess: () => {
       toast({
