@@ -268,6 +268,103 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Admin - Get all users (members)
+  app.get('/api/admin/users', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      if (!user?.isAdmin) {
+        return res.status(403).json({ message: "Admin access required" });
+      }
+
+      const users = await storage.getAllUsers();
+      res.json(users);
+    } catch (error) {
+      console.error("Error fetching users:", error);
+      res.status(500).json({ message: "Failed to fetch users" });
+    }
+  });
+
+  // Admin - Get all transactions (deposits and withdrawals)
+  app.get('/api/admin/transactions', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      if (!user?.isAdmin) {
+        return res.status(403).json({ message: "Admin access required" });
+      }
+
+      const transactions = await storage.getAllTransactions();
+      res.json(transactions);
+    } catch (error) {
+      console.error("Error fetching transactions:", error);
+      res.status(500).json({ message: "Failed to fetch transactions" });
+    }
+  });
+
+  // Admin - Update user balance
+  app.post('/api/admin/users/:userId/balance', isAuthenticated, async (req: any, res) => {
+    try {
+      const adminUserId = req.user.claims.sub;
+      const adminUser = await storage.getUser(adminUserId);
+      
+      if (!adminUser?.isAdmin) {
+        return res.status(403).json({ message: "Admin access required" });
+      }
+
+      const { userId } = req.params;
+      const { amount, type, description } = req.body;
+      
+      if (!amount || !type || !description) {
+        return res.status(400).json({ message: "Amount, type, and description are required" });
+      }
+
+      // Update user balance
+      await storage.updateUserBalance(userId, amount);
+      
+      // Create transaction record
+      await storage.createTransaction(userId, {
+        type: type as "deposit" | "withdrawal",
+        amount: amount,
+        status: "completed",
+        description: description,
+        method: "admin_adjustment"
+      });
+
+      res.json({ message: "Balance updated successfully" });
+    } catch (error) {
+      console.error("Error updating user balance:", error);
+      res.status(500).json({ message: "Failed to update balance" });
+    }
+  });
+
+  // Admin - Approve/Reject withdrawal
+  app.post('/api/admin/transactions/:transactionId/status', isAuthenticated, async (req: any, res) => {
+    try {
+      const adminUserId = req.user.claims.sub;
+      const adminUser = await storage.getUser(adminUserId);
+      
+      if (!adminUser?.isAdmin) {
+        return res.status(403).json({ message: "Admin access required" });
+      }
+
+      const { transactionId } = req.params;
+      const { status } = req.body;
+      
+      if (!status || !['completed', 'rejected'].includes(status)) {
+        return res.status(400).json({ message: "Valid status required (completed or rejected)" });
+      }
+
+      await storage.updateTransactionStatus(transactionId, status);
+      res.json({ message: "Transaction status updated successfully" });
+    } catch (error) {
+      console.error("Error updating transaction status:", error);
+      res.status(500).json({ message: "Failed to update transaction status" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

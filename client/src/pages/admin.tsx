@@ -7,6 +7,19 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Badge } from "@/components/ui/badge";
+import { 
+  Users, 
+  DollarSign, 
+  TrendingUp, 
+  TrendingDown, 
+  Clock, 
+  CheckCircle, 
+  XCircle,
+  Calendar,
+  Target
+} from "lucide-react";
 
 export default function Admin() {
   const { toast } = useToast();
@@ -19,6 +32,10 @@ export default function Admin() {
     nextDrawTime: "",
     description: "Next draw countdown timer"
   });
+  const [selectedUserId, setSelectedUserId] = useState("");
+  const [balanceAmount, setBalanceAmount] = useState("");
+  const [balanceType, setBalanceType] = useState("deposit");
+  const [balanceDescription, setBalanceDescription] = useState("");
 
   // Check if user is admin
   useEffect(() => {
@@ -56,6 +73,18 @@ export default function Admin() {
   // Fetch current countdown settings
   const { data: currentCountdownSettings } = useQuery({
     queryKey: ["/api/admin/settings/nextDrawTime"],
+    enabled: !!user?.isAdmin,
+  });
+
+  // Fetch users for members section
+  const { data: allUsers } = useQuery({
+    queryKey: ["/api/admin/users"],
+    enabled: !!user?.isAdmin,
+  });
+
+  // Fetch transactions for deposits/withdrawals
+  const { data: allTransactions } = useQuery({
+    queryKey: ["/api/admin/transactions"],
     enabled: !!user?.isAdmin,
   });
 
@@ -157,6 +186,65 @@ export default function Admin() {
     },
   });
 
+  // Update user balance mutation
+  const updateBalanceMutation = useMutation({
+    mutationFn: async () => {
+      if (!selectedUserId || !balanceAmount || !balanceDescription) {
+        throw new Error("User, amount, and description are required");
+      }
+      await apiRequest(`/api/admin/users/${selectedUserId}/balance`, {
+        method: "POST",
+        body: {
+          amount: balanceAmount,
+          type: balanceType,
+          description: balanceDescription
+        }
+      });
+    },
+    onSuccess: () => {
+      toast({
+        title: "Success",
+        description: "User balance updated successfully",
+      });
+      setSelectedUserId("");
+      setBalanceAmount("");
+      setBalanceDescription("");
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/users"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/transactions"] });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Update transaction status mutation
+  const updateTransactionStatusMutation = useMutation({
+    mutationFn: async ({ transactionId, status }: { transactionId: number; status: string }) => {
+      await apiRequest(`/api/admin/transactions/${transactionId}/status`, {
+        method: "POST",
+        body: { status }
+      });
+    },
+    onSuccess: () => {
+      toast({
+        title: "Success",
+        description: "Transaction status updated successfully",
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/transactions"] });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
   if (isLoading) {
     return (
       <div className="min-h-screen admin-panel-bg flex items-center justify-center">
@@ -176,9 +264,121 @@ export default function Admin() {
           <p className="text-slate-400 text-lg">Advanced Casino Management System</p>
         </div>
         
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          {/* Current Draw Management */}
-          <div className="metawin-card p-6 animate-slide-up">
+        <Tabs defaultValue="dashboard" className="w-full">
+          <TabsList className="grid w-full grid-cols-5 bg-black/40 rounded-xl p-1 mb-8">
+            <TabsTrigger value="dashboard" className="data-[state=active]:bg-gold-500 data-[state=active]:text-black">
+              <Target className="w-4 h-4 mr-2" />
+              Dashboard
+            </TabsTrigger>
+            <TabsTrigger value="draws" className="data-[state=active]:bg-gold-500 data-[state=active]:text-black">
+              <Calendar className="w-4 h-4 mr-2" />
+              Draws
+            </TabsTrigger>
+            <TabsTrigger value="members" className="data-[state=active]:bg-gold-500 data-[state=active]:text-black">
+              <Users className="w-4 h-4 mr-2" />
+              Members
+            </TabsTrigger>
+            <TabsTrigger value="deposits" className="data-[state=active]:bg-gold-500 data-[state=active]:text-black">
+              <TrendingUp className="w-4 h-4 mr-2" />
+              Deposits
+            </TabsTrigger>
+            <TabsTrigger value="withdrawals" className="data-[state=active]:bg-gold-500 data-[state=active]:text-black">
+              <TrendingDown className="w-4 h-4 mr-2" />
+              Withdrawals
+            </TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="dashboard">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+              {/* Admin Stats */}
+              <div className="metawin-card p-6 animate-slide-up">
+                <div className="mb-6">
+                  <h2 className="text-white text-2xl font-bold flex items-center">
+                    <div className="w-8 h-8 casino-chip rounded-lg flex items-center justify-center mr-3">
+                      <Target className="w-4 h-4 text-white" />
+                    </div>
+                    Today's Statistics
+                  </h2>
+                </div>
+                
+                {adminStats && (
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="stats-card p-4 rounded-xl">
+                      <div className="text-center">
+                        <div className="text-2xl font-bold text-white">{adminStats.totalBetsToday}</div>
+                        <div className="text-sm text-slate-400">Total Bets</div>
+                      </div>
+                    </div>
+                    <div className="stats-card p-4 rounded-xl">
+                      <div className="text-center">
+                        <div className="text-2xl font-bold gold-text">₹{adminStats.totalAmountToday}</div>
+                        <div className="text-sm text-slate-400">Total Amount</div>
+                      </div>
+                    </div>
+                    <div className="stats-card p-4 rounded-xl col-span-2">
+                      <div className="text-center">
+                        <div className="text-2xl font-bold text-red-400">₹{adminStats.potentialPayout}</div>
+                        <div className="text-sm text-slate-400">Potential Payout</div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* System Settings */}
+              <div className="metawin-card p-6 animate-slide-up">
+                <div className="mb-6">
+                  <h2 className="text-white text-2xl font-bold flex items-center">
+                    <div className="w-8 h-8 casino-chip rounded-lg flex items-center justify-center mr-3">
+                      <Clock className="w-4 h-4 text-white" />
+                    </div>
+                    System Settings
+                  </h2>
+                </div>
+                
+                <div className="space-y-4">
+                  <div>
+                    <Label htmlFor="nextDrawTime" className="text-white text-sm font-medium mb-2 block">
+                      Next Draw Time
+                    </Label>
+                    <Input
+                      id="nextDrawTime"
+                      type="datetime-local"
+                      value={countdownSettings.nextDrawTime}
+                      onChange={(e) => setCountdownSettings({...countdownSettings, nextDrawTime: e.target.value})}
+                      className="input-modern"
+                    />
+                  </div>
+                  
+                  <div>
+                    <Label htmlFor="description" className="text-white text-sm font-medium mb-2 block">
+                      Description
+                    </Label>
+                    <Input
+                      id="description"
+                      value={countdownSettings.description}
+                      onChange={(e) => setCountdownSettings({...countdownSettings, description: e.target.value})}
+                      className="input-modern"
+                      placeholder="Next draw countdown timer"
+                    />
+                  </div>
+                  
+                  <Button
+                    onClick={() => updateCountdownMutation.mutate()}
+                    disabled={updateCountdownMutation.isPending}
+                    className="w-full metawin-button-primary"
+                  >
+                    {updateCountdownMutation.isPending ? "Updating..." : "Update Settings"}
+                  </Button>
+                </div>
+              </div>
+            </div>
+          </TabsContent>
+
+          <TabsContent value="draws">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+              {/* Current Draw Management */}
+              <div className="metawin-card p-6 animate-slide-up">
             <div className="mb-6">
               <h2 className="text-white text-2xl font-bold flex items-center">
                 <div className="w-8 h-8 casino-chip rounded-lg flex items-center justify-center mr-3">
@@ -421,7 +621,236 @@ export default function Admin() {
               </div>
             </div>
           </div>
-        </div>
+            </div>
+          </TabsContent>
+
+          <TabsContent value="members">
+            <div className="metawin-card p-6">
+              <div className="mb-6">
+                <h2 className="text-white text-2xl font-bold flex items-center">
+                  <div className="w-8 h-8 casino-chip rounded-lg flex items-center justify-center mr-3">
+                    <Users className="w-4 h-4 text-white" />
+                  </div>
+                  Members Management
+                </h2>
+              </div>
+              
+              {/* Balance Update Form */}
+              <div className="mb-6 bg-black/30 p-4 rounded-xl">
+                <h3 className="text-white font-semibold mb-4">Update User Balance</h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                  <div>
+                    <Label className="text-white text-sm">Select User</Label>
+                    <select 
+                      value={selectedUserId} 
+                      onChange={(e) => setSelectedUserId(e.target.value)}
+                      className="w-full p-2 rounded-lg bg-black/40 text-white border border-gray-600"
+                    >
+                      <option value="">Select user...</option>
+                      {allUsers?.map(user => (
+                        <option key={user.id} value={user.id}>
+                          {user.email} - ₹{user.balance || '0.00'}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <Label className="text-white text-sm">Type</Label>
+                    <select 
+                      value={balanceType} 
+                      onChange={(e) => setBalanceType(e.target.value)}
+                      className="w-full p-2 rounded-lg bg-black/40 text-white border border-gray-600"
+                    >
+                      <option value="deposit">Deposit</option>
+                      <option value="withdrawal">Withdrawal</option>
+                    </select>
+                  </div>
+                  <div>
+                    <Label className="text-white text-sm">Amount</Label>
+                    <Input
+                      type="number"
+                      value={balanceAmount}
+                      onChange={(e) => setBalanceAmount(e.target.value)}
+                      placeholder="Enter amount"
+                      className="input-modern"
+                    />
+                  </div>
+                  <div>
+                    <Label className="text-white text-sm">Description</Label>
+                    <Input
+                      value={balanceDescription}
+                      onChange={(e) => setBalanceDescription(e.target.value)}
+                      placeholder="Reason for adjustment"
+                      className="input-modern"
+                    />
+                  </div>
+                </div>
+                <Button
+                  onClick={() => updateBalanceMutation.mutate()}
+                  disabled={updateBalanceMutation.isPending}
+                  className="mt-4 metawin-button-primary"
+                >
+                  {updateBalanceMutation.isPending ? "Updating..." : "Update Balance"}
+                </Button>
+              </div>
+
+              {/* Users Table */}
+              <div className="overflow-x-auto">
+                <table className="w-full text-white">
+                  <thead>
+                    <tr className="border-b border-gray-600">
+                      <th className="text-left py-3 px-4">Email</th>
+                      <th className="text-left py-3 px-4">Balance</th>
+                      <th className="text-left py-3 px-4">Admin</th>
+                      <th className="text-left py-3 px-4">Joined</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {allUsers?.map(user => (
+                      <tr key={user.id} className="border-b border-gray-700/50">
+                        <td className="py-3 px-4">{user.email}</td>
+                        <td className="py-3 px-4 text-green-400">₹{user.balance || '0.00'}</td>
+                        <td className="py-3 px-4">
+                          {user.isAdmin ? (
+                            <Badge className="bg-gold-500 text-black">Admin</Badge>
+                          ) : (
+                            <Badge variant="outline">User</Badge>
+                          )}
+                        </td>
+                        <td className="py-3 px-4 text-gray-400">
+                          {new Date(user.createdAt).toLocaleDateString()}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </TabsContent>
+
+          <TabsContent value="deposits">
+            <div className="metawin-card p-6">
+              <div className="mb-6">
+                <h2 className="text-white text-2xl font-bold flex items-center">
+                  <div className="w-8 h-8 casino-chip rounded-lg flex items-center justify-center mr-3">
+                    <TrendingUp className="w-4 h-4 text-white" />
+                  </div>
+                  Deposit Management
+                </h2>
+              </div>
+              
+              <div className="overflow-x-auto">
+                <table className="w-full text-white">
+                  <thead>
+                    <tr className="border-b border-gray-600">
+                      <th className="text-left py-3 px-4">User</th>
+                      <th className="text-left py-3 px-4">Amount</th>
+                      <th className="text-left py-3 px-4">Method</th>
+                      <th className="text-left py-3 px-4">Status</th>
+                      <th className="text-left py-3 px-4">Date</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {allTransactions?.filter(t => t.type === 'deposit').map(transaction => (
+                      <tr key={transaction.id} className="border-b border-gray-700/50">
+                        <td className="py-3 px-4">{transaction.userEmail}</td>
+                        <td className="py-3 px-4 text-green-400">₹{transaction.amount}</td>
+                        <td className="py-3 px-4">{transaction.method}</td>
+                        <td className="py-3 px-4">
+                          <Badge className={
+                            transaction.status === 'completed' ? 'bg-green-500' :
+                            transaction.status === 'pending' ? 'bg-yellow-500' :
+                            'bg-red-500'
+                          }>
+                            {transaction.status}
+                          </Badge>
+                        </td>
+                        <td className="py-3 px-4 text-gray-400">
+                          {new Date(transaction.createdAt).toLocaleDateString()}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </TabsContent>
+
+          <TabsContent value="withdrawals">
+            <div className="metawin-card p-6">
+              <div className="mb-6">
+                <h2 className="text-white text-2xl font-bold flex items-center">
+                  <div className="w-8 h-8 casino-chip rounded-lg flex items-center justify-center mr-3">
+                    <TrendingDown className="w-4 h-4 text-white" />
+                  </div>
+                  Withdrawal Management
+                </h2>
+              </div>
+              
+              <div className="overflow-x-auto">
+                <table className="w-full text-white">
+                  <thead>
+                    <tr className="border-b border-gray-600">
+                      <th className="text-left py-3 px-4">User</th>
+                      <th className="text-left py-3 px-4">Amount</th>
+                      <th className="text-left py-3 px-4">Method</th>
+                      <th className="text-left py-3 px-4">Status</th>
+                      <th className="text-left py-3 px-4">Date</th>
+                      <th className="text-left py-3 px-4">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {allTransactions?.filter(t => t.type === 'withdrawal').map(transaction => (
+                      <tr key={transaction.id} className="border-b border-gray-700/50">
+                        <td className="py-3 px-4">{transaction.userEmail}</td>
+                        <td className="py-3 px-4 text-red-400">₹{transaction.amount}</td>
+                        <td className="py-3 px-4">{transaction.method}</td>
+                        <td className="py-3 px-4">
+                          <Badge className={
+                            transaction.status === 'completed' ? 'bg-green-500' :
+                            transaction.status === 'pending' ? 'bg-yellow-500' :
+                            'bg-red-500'
+                          }>
+                            {transaction.status}
+                          </Badge>
+                        </td>
+                        <td className="py-3 px-4 text-gray-400">
+                          {new Date(transaction.createdAt).toLocaleDateString()}
+                        </td>
+                        <td className="py-3 px-4">
+                          {transaction.status === 'pending' && (
+                            <div className="flex gap-2">
+                              <Button
+                                size="sm"
+                                onClick={() => updateTransactionStatusMutation.mutate({
+                                  transactionId: transaction.id,
+                                  status: 'completed'
+                                })}
+                                className="bg-green-600 hover:bg-green-700"
+                              >
+                                <CheckCircle className="w-4 h-4" />
+                              </Button>
+                              <Button
+                                size="sm"
+                                onClick={() => updateTransactionStatusMutation.mutate({
+                                  transactionId: transaction.id,
+                                  status: 'rejected'
+                                })}
+                                className="bg-red-600 hover:bg-red-700"
+                              >
+                                <XCircle className="w-4 h-4" />
+                              </Button>
+                            </div>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </TabsContent>
+        </Tabs>
       </div>
     </div>
   );

@@ -60,6 +60,11 @@ export interface IStorage {
   getSystemSetting(key: string): Promise<SystemSettings | undefined>;
   setSystemSetting(key: string, value: string, description?: string): Promise<void>;
   getPreviousDraws(limit?: number): Promise<Draw[]>;
+  
+  // Admin operations
+  getAllUsers(): Promise<User[]>;
+  getAllTransactions(): Promise<Transaction[]>;
+  updateTransactionStatus(transactionId: number, status: string): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -302,17 +307,60 @@ export class DatabaseStorage implements IStorage {
       .values({ key, value, description })
       .onConflictDoUpdate({
         target: systemSettings.key,
-        set: { value, description, updatedAt: new Date() },
+        set: { value, description }
       });
   }
-  
+
   async getPreviousDraws(limit = 3): Promise<Draw[]> {
-    return await db
+    const previousDraws = await db
       .select()
       .from(draws)
-      .where(eq(draws.isCompleted, true))
-      .orderBy(desc(draws.drawDate))
+      .where(and(
+        isNotNull(draws.winningNumber),
+        ne(draws.status, "active")
+      ))
+      .orderBy(desc(draws.createdAt))
       .limit(limit);
+    
+    return previousDraws;
+  }
+
+  async getAllUsers(): Promise<User[]> {
+    const allUsers = await db
+      .select()
+      .from(users)
+      .orderBy(desc(users.createdAt));
+    
+    return allUsers;
+  }
+
+  async getAllTransactions(): Promise<Transaction[]> {
+    const allTransactions = await db
+      .select({
+        id: transactions.id,
+        userId: transactions.userId,
+        type: transactions.type,
+        amount: transactions.amount,
+        status: transactions.status,
+        description: transactions.description,
+        method: transactions.method,
+        createdAt: transactions.createdAt,
+        userEmail: users.email,
+        userFirstName: users.firstName,
+        userLastName: users.lastName
+      })
+      .from(transactions)
+      .leftJoin(users, eq(transactions.userId, users.id))
+      .orderBy(desc(transactions.createdAt));
+    
+    return allTransactions;
+  }
+
+  async updateTransactionStatus(transactionId: number, status: string): Promise<void> {
+    await db
+      .update(transactions)
+      .set({ status })
+      .where(eq(transactions.id, transactionId));
   }
 }
 
