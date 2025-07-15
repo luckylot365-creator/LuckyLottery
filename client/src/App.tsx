@@ -7,6 +7,10 @@ import { useAuth } from "@/hooks/useAuth";
 import ModernLanding from "@/pages/modern-landing";
 import NewHome from "@/pages/new-home";
 import Admin from "@/pages/admin";
+import Profile from "@/pages/profile";
+import Deposit from "@/pages/deposit";
+import Withdraw from "@/pages/withdraw";
+import Settings from "@/pages/settings";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -20,6 +24,10 @@ function Router() {
         <>
           <Route path="/" component={NewHome} />
           <Route path="/admin" component={Admin} />
+          <Route path="/profile" component={Profile} />
+          <Route path="/deposit" component={Deposit} />
+          <Route path="/withdraw" component={Withdraw} />
+          <Route path="/settings" component={Settings} />
         </>
       )}
       <Route component={NotFound} />
