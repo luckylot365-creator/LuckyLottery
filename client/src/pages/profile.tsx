@@ -1,40 +1,16 @@
 import { useAuth } from "@/hooks/useAuth";
-import { Button } from "@/components/ui/button";
-import { useEffect } from "react";
-import { useToast } from "@/hooks/use-toast";
+import PageWrapper from "@/components/page-wrapper";
+import { useLocation } from "wouter";
 
 export default function Profile() {
-  const { user, isAuthenticated, isLoading } = useAuth();
-  const { toast } = useToast();
-
-  useEffect(() => {
-    if (!isLoading && !isAuthenticated) {
-      toast({
-        title: "Unauthorized",
-        description: "You are logged out. Logging in again...",
-        variant: "destructive",
-      });
-      setTimeout(() => {
-        window.location.href = "/api/login";
-      }, 500);
-      return;
-    }
-  }, [isAuthenticated, isLoading, toast]);
-
-  if (isLoading) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-gray-900 via-black to-gray-900 flex items-center justify-center">
-        <div className="w-8 h-8 border-2 border-yellow-400 border-t-transparent rounded-full animate-spin"></div>
-      </div>
-    );
-  }
-
-  if (!isAuthenticated) return null;
+  const { user } = useAuth();
+  const [, setLocation] = useLocation();
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-900 via-black to-gray-900 p-4">
-      <div className="w-full max-w-md mx-auto">
-        {/* Header */}
+    <PageWrapper>
+      <div className="min-h-screen bg-gradient-to-br from-gray-900 via-black to-gray-900 p-4">
+        <div className="w-full max-w-md mx-auto">
+          {/* Header */}
         <div className="metawin-card p-4 mb-4 sticky top-0 z-10">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
@@ -102,7 +78,7 @@ export default function Profile() {
             <h3 className="text-white font-bold text-lg mb-4 text-center">Quick Actions</h3>
             <div className="grid grid-cols-2 gap-3">
               <button
-                onClick={() => window.location.href = "/deposit"}
+                onClick={() => setLocation('/deposit')}
                 className="metawin-button-secondary p-4 rounded-xl text-white font-semibold hover:scale-105 transition-transform"
               >
                 <div className="flex flex-col items-center gap-2">
@@ -114,7 +90,7 @@ export default function Profile() {
               </button>
               
               <button
-                onClick={() => window.location.href = "/withdraw"}
+                onClick={() => setLocation('/withdraw')}
                 className="metawin-button-secondary p-4 rounded-xl text-white font-semibold hover:scale-105 transition-transform"
               >
                 <div className="flex flex-col items-center gap-2">
@@ -140,7 +116,8 @@ export default function Profile() {
             </div>
           </button>
         </div>
+        </div>
       </div>
-    </div>
+    </PageWrapper>
   );
 }

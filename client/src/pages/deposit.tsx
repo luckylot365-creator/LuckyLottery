@@ -1,28 +1,13 @@
 import { useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
-import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
-import { useEffect } from "react";
+import PageWrapper from "@/components/page-wrapper";
 
 export default function Deposit() {
-  const { user, isAuthenticated, isLoading } = useAuth();
+  const { user } = useAuth();
   const { toast } = useToast();
   const [amount, setAmount] = useState("");
   const [method, setMethod] = useState("upi");
-
-  useEffect(() => {
-    if (!isLoading && !isAuthenticated) {
-      toast({
-        title: "Unauthorized",
-        description: "You are logged out. Logging in again...",
-        variant: "destructive",
-      });
-      setTimeout(() => {
-        window.location.href = "/api/login";
-      }, 500);
-      return;
-    }
-  }, [isAuthenticated, isLoading, toast]);
 
   const handleDeposit = () => {
     if (!amount || parseFloat(amount) <= 0) {
@@ -40,20 +25,11 @@ export default function Deposit() {
     });
   };
 
-  if (isLoading) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-gray-900 via-black to-gray-900 flex items-center justify-center">
-        <div className="w-8 h-8 border-2 border-yellow-400 border-t-transparent rounded-full animate-spin"></div>
-      </div>
-    );
-  }
-
-  if (!isAuthenticated) return null;
-
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-900 via-black to-gray-900 p-4">
-      <div className="w-full max-w-md mx-auto">
-        {/* Header */}
+    <PageWrapper>
+      <div className="min-h-screen bg-gradient-to-br from-gray-900 via-black to-gray-900 p-4">
+        <div className="w-full max-w-md mx-auto">
+          {/* Header */}
         <div className="metawin-card p-4 mb-4 sticky top-0 z-10">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
@@ -171,7 +147,8 @@ export default function Deposit() {
             </div>
           </div>
         </div>
+        </div>
       </div>
-    </div>
+    </PageWrapper>
   );
 }
