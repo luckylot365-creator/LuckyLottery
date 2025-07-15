@@ -142,6 +142,86 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // User deposit request
+  app.post('/api/deposit', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { amount, method } = req.body;
+      
+      if (!amount || !method) {
+        return res.status(400).json({ message: "Amount and method are required" });
+      }
+
+      if (parseFloat(amount) <= 0) {
+        return res.status(400).json({ message: "Amount must be greater than 0" });
+      }
+
+      // Create pending deposit transaction
+      await storage.createTransaction(userId, {
+        type: "deposit",
+        amount: amount,
+        status: "pending",
+        description: `Deposit request via ${method}`,
+        method: method
+      });
+
+      res.json({ message: "Deposit request submitted successfully. Please wait for admin approval." });
+    } catch (error) {
+      console.error("Error creating deposit:", error);
+      res.status(500).json({ message: "Failed to create deposit request" });
+    }
+  });
+
+  // User withdrawal request
+  app.post('/api/withdraw', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { amount, method } = req.body;
+      
+      if (!amount || !method) {
+        return res.status(400).json({ message: "Amount and method are required" });
+      }
+
+      if (parseFloat(amount) <= 0) {
+        return res.status(400).json({ message: "Amount must be greater than 0" });
+      }
+
+      // Check user balance
+      const user = await storage.getUser(userId);
+      if (!user || parseFloat(user.balance || "0") < parseFloat(amount)) {
+        return res.status(400).json({ message: "Insufficient balance" });
+      }
+
+      // Deduct balance immediately and create pending withdrawal
+      await storage.updateUserBalance(userId, `-${amount}`);
+      
+      await storage.createTransaction(userId, {
+        type: "withdrawal",
+        amount: amount,
+        status: "pending",
+        description: `Withdrawal request via ${method}`,
+        method: method
+      });
+
+      res.json({ message: "Withdrawal request submitted successfully. Please wait for admin approval." });
+    } catch (error) {
+      console.error("Error creating withdrawal:", error);
+      res.status(500).json({ message: "Failed to create withdrawal request" });
+    }
+  });
+
+  // Get user transactions
+  app.get('/api/transactions', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const transactions = await storage.getUserTransactions(userId, 20);
+      res.json(transactions);
+    } catch (error) {
+      console.error("Error fetching transactions:", error);
+      res.status(500).json({ message: "Failed to fetch transactions" });
+    }
+  });
+
   // Admin routes
   app.get('/api/admin/stats', isAuthenticated, async (req: any, res) => {
     try {
@@ -340,7 +420,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Admin - Approve/Reject withdrawal
+  // Admin - Approve/Reject transactions
   app.post('/api/admin/transactions/:transactionId/status', isAuthenticated, async (req: any, res) => {
     try {
       const adminUserId = req.user.claims.sub;
@@ -357,7 +437,34 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Valid status required (completed or rejected)" });
       }
 
-      await storage.updateTransactionStatus(transactionId, status);
+      // Get the transaction details first
+      const allTransactions = await storage.getAllTransactions();
+      const transaction = allTransactions.find(t => t.id === parseInt(transactionId));
+      
+      if (!transaction) {
+        return res.status(404).json({ message: "Transaction not found" });
+      }
+
+      if (transaction.status !== 'pending') {
+        return res.status(400).json({ message: "Transaction is not pending" });
+      }
+
+      // Handle different transaction types
+      if (status === 'completed') {
+        if (transaction.type === 'deposit') {
+          // Add money to user balance for approved deposits
+          await storage.updateUserBalance(transaction.userId, transaction.amount);
+        }
+        // For withdrawals, money was already deducted when request was made
+      } else if (status === 'rejected') {
+        if (transaction.type === 'withdrawal') {
+          // Return money to user balance for rejected withdrawals
+          await storage.updateUserBalance(transaction.userId, transaction.amount);
+        }
+        // For deposits, no money to return since it wasn't added yet
+      }
+
+      await storage.updateTransactionStatus(parseInt(transactionId), status);
       res.json({ message: "Transaction status updated successfully" });
     } catch (error) {
       console.error("Error updating transaction status:", error);

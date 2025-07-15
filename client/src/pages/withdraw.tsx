@@ -1,16 +1,53 @@
 import { useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
 import PageWrapper from "@/components/page-wrapper";
 
 export default function Withdraw() {
   const { user } = useAuth();
   const { toast } = useToast();
+  const queryClient = useQueryClient();
   const [amount, setAmount] = useState("");
   const [method, setMethod] = useState("upi");
   const [upiId, setUpiId] = useState("");
   const [accountNumber, setAccountNumber] = useState("");
   const [ifscCode, setIfscCode] = useState("");
+
+  // Get user transactions
+  const { data: transactions } = useQuery({
+    queryKey: ['/api/transactions'],
+  });
+
+  // Withdrawal mutation
+  const withdrawMutation = useMutation({
+    mutationFn: async () => {
+      await apiRequest('/api/withdraw', {
+        method: 'POST',
+        body: { amount, method: method === "upi" ? `UPI (${upiId})` : `Bank (${accountNumber})` }
+      });
+    },
+    onSuccess: () => {
+      toast({
+        title: "Withdrawal Request Submitted",
+        description: "Your withdrawal request has been submitted and is pending admin approval.",
+      });
+      setAmount("");
+      setUpiId("");
+      setAccountNumber("");
+      setIfscCode("");
+      queryClient.invalidateQueries({ queryKey: ['/api/transactions'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/auth/user'] });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Withdrawal Failed",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
 
   const handleWithdraw = () => {
     const withdrawAmount = parseFloat(amount);
@@ -52,10 +89,7 @@ export default function Withdraw() {
       return;
     }
 
-    toast({
-      title: "Withdrawal Initiated",
-      description: `Withdrawal of ₹${amount} via ${method.toUpperCase()} initiated. This is a demo - contact support for real withdrawals.`,
-    });
+    withdrawMutation.mutate();
   };
 
   return (
@@ -199,22 +233,59 @@ export default function Withdraw() {
           {/* Withdraw Button */}
           <button
             onClick={handleWithdraw}
-            disabled={!amount || parseFloat(amount) <= 0 || parseFloat(amount) > parseFloat(user?.balance || "0")}
+            disabled={!amount || parseFloat(amount) <= 0 || parseFloat(amount) > parseFloat(user?.balance || "0") || withdrawMutation.isPending}
             className="w-full metawin-button-primary h-16 rounded-xl font-bold text-lg disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 hover:scale-[1.02]"
           >
             <div className="flex items-center justify-center gap-2">
               <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
                 <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-8.293l-3-3a1 1 0 00-1.414 0l-3 3a1 1 0 001.414 1.414L9 9.414V13a1 1 0 102 0V9.414l1.293 1.293a1 1 0 001.414-1.414z" clipRule="evenodd" />
               </svg>
-              Withdraw ₹{amount || "0"}
+              {withdrawMutation.isPending ? "Processing..." : `Withdraw ₹${amount || "0"}`}
             </div>
           </button>
+
+          {/* Recent Withdrawals */}
+          {transactions && transactions.length > 0 && (
+            <div className="metawin-card p-4">
+              <div className="flex items-center gap-2 mb-4">
+                <svg className="w-6 h-6 text-red-400" fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clipRule="evenodd" />
+                </svg>
+                <h3 className="text-white font-bold text-lg">Recent Withdrawals</h3>
+              </div>
+              
+              <div className="space-y-3">
+                {transactions.filter(t => t.type === 'withdrawal').slice(0, 5).map((transaction, index) => (
+                  <div key={index} className="bg-black/30 p-3 rounded-lg">
+                    <div className="flex justify-between items-center">
+                      <div>
+                        <div className="text-white font-semibold">₹{transaction.amount}</div>
+                        <div className="text-slate-400 text-sm">{transaction.method}</div>
+                      </div>
+                      <div className="text-right">
+                        <div className={`text-sm font-medium ${
+                          transaction.status === 'completed' ? 'text-green-400' :
+                          transaction.status === 'pending' ? 'text-yellow-400' :
+                          'text-red-400'
+                        }`}>
+                          {transaction.status.charAt(0).toUpperCase() + transaction.status.slice(1)}
+                        </div>
+                        <div className="text-slate-400 text-xs">
+                          {new Date(transaction.createdAt).toLocaleDateString()}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
 
           {/* Info */}
           <div className="metawin-card p-4">
             <div className="text-center text-slate-400 text-sm">
-              <p className="mb-2">🔒 Secure withdrawals with 24-48 hour processing</p>
-              <p>Minimum withdrawal: ₹100 | Processing fee: ₹10</p>
+              <p className="mb-2">🔒 Secure withdrawals with admin approval required</p>
+              <p>Withdrawals require admin approval and may take 24-48 hours to process</p>
             </div>
           </div>
         </div>

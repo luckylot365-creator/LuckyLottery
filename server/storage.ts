@@ -16,7 +16,7 @@ import {
   type InsertSystemSettings,
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, desc, and, or, sql } from "drizzle-orm";
+import { eq, desc, and, or, sql, isNotNull, ne } from "drizzle-orm";
 
 export interface IStorage {
   // User operations (mandatory for Replit Auth)
@@ -317,7 +317,7 @@ export class DatabaseStorage implements IStorage {
       .from(draws)
       .where(and(
         isNotNull(draws.winningNumber),
-        ne(draws.status, "active")
+        eq(draws.isCompleted, true)
       ))
       .orderBy(desc(draws.createdAt))
       .limit(limit);
@@ -335,25 +335,10 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getAllTransactions(): Promise<Transaction[]> {
-    const allTransactions = await db
-      .select({
-        id: transactions.id,
-        userId: transactions.userId,
-        type: transactions.type,
-        amount: transactions.amount,
-        status: transactions.status,
-        description: transactions.description,
-        method: transactions.method,
-        createdAt: transactions.createdAt,
-        userEmail: users.email,
-        userFirstName: users.firstName,
-        userLastName: users.lastName
-      })
+    return await db
+      .select()
       .from(transactions)
-      .leftJoin(users, eq(transactions.userId, users.id))
       .orderBy(desc(transactions.createdAt));
-    
-    return allTransactions;
   }
 
   async updateTransactionStatus(transactionId: number, status: string): Promise<void> {
