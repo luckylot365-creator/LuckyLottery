@@ -31,9 +31,10 @@ export default function IndividualBettingInterface() {
     digit: { label: "Last Digit", multiplier: 8, description: "Last digit match (8x)" }
   };
 
+  // Generate sample numbers for now (show first 100 for performance)
   const generateNumbers = () => {
     const numbers = [];
-    for (let i = 0; i <= 999; i++) {
+    for (let i = 0; i <= 99; i++) {
       numbers.push(i.toString().padStart(3, '0'));
     }
     return numbers;
@@ -145,11 +146,17 @@ export default function IndividualBettingInterface() {
 
   return (
     <div className="space-y-6">
+      {/* Clear Header */}
+      <div className="text-center bg-purple-600 p-4 rounded-lg">
+        <h2 className="text-2xl font-bold text-white">NEW INDIVIDUAL BETTING SYSTEM</h2>
+        <p className="text-yellow-300">1. Click Number → 2. Choose Bet Type → 3. Set Amount</p>
+      </div>
+      
       {/* Number Selection Grid */}
       <Card className="bg-gradient-to-br from-green-800 to-green-900 border-2 border-yellow-400">
         <CardContent className="p-6">
           <h3 className="text-xl font-bold text-yellow-400 mb-4 text-center">
-            Select Numbers (000-999)
+            Select Numbers (000-099) - Click Any Number to Start
           </h3>
           <div className="grid grid-cols-10 gap-2 max-h-96 overflow-y-auto">
             {generateNumbers().map((number) => (
