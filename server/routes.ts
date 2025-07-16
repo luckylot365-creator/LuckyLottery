@@ -23,48 +23,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Get current draw
   app.get('/api/draws/current', isAuthenticated, async (req, res) => {
     try {
-      let currentDraw = await storage.getCurrentDraw();
-      
-      // If no active draw exists, create today's draw automatically
-      if (!currentDraw) {
-        const today = new Date();
-        const drawTime = new Date();
-        // Set to 12:00 PM GMT+5:30 (6:30 AM UTC)
-        drawTime.setUTCHours(6, 30, 0, 0);
-        
-        // If it's already past today's draw time, set for tomorrow
-        const now = new Date();
-        if (now >= drawTime) {
-          drawTime.setUTCDate(drawTime.getUTCDate() + 1);
-        }
-        
-        const drawData = {
-          drawDate: new Date(drawTime.toDateString()),
-          drawTime: drawTime,
-        };
-        
-        currentDraw = await storage.createDraw(drawData);
-      }
-      
-      // Calculate timer states
-      const now = new Date();
-      const bettingDeadline = new Date(currentDraw.drawTime);
-      const resultTime = new Date(bettingDeadline.getTime() + 30 * 60 * 1000); // 30 minutes after deadline
-      
-      const canPlaceBets = now < bettingDeadline;
-      const isResultPeriod = now >= bettingDeadline && now < resultTime;
-      const isResultReady = now >= resultTime && currentDraw.winningNumber;
-      
-      res.json({
-        ...currentDraw,
-        canPlaceBets,
-        isResultPeriod,
-        isResultReady,
-        bettingDeadline: bettingDeadline.toISOString(),
-        resultTime: resultTime.toISOString(),
-        timeUntilDeadline: Math.max(0, bettingDeadline.getTime() - now.getTime()),
-        timeUntilResult: Math.max(0, resultTime.getTime() - now.getTime()),
-      });
+      const currentDraw = await storage.getCurrentDraw();
+      res.json(currentDraw || {});
     } catch (error) {
       console.error("Error fetching current draw:", error);
       res.status(500).json({ message: "Failed to fetch current draw" });
@@ -81,17 +41,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "User not found" });
       }
 
-      // Check if betting is allowed (before 12 PM GMT+5:30)
+      // Check if current draw exists and is not completed
       const currentDraw = await storage.getCurrentDraw();
-      if (currentDraw) {
-        const now = new Date();
-        const bettingDeadline = new Date(currentDraw.drawTime);
-        
-        if (now >= bettingDeadline) {
-          return res.status(400).json({ 
-            message: "Betting is closed. Results will be announced soon." 
-          });
-        }
+      if (!currentDraw) {
+        return res.status(400).json({ 
+          message: "No active draw available. Please wait for the next draw." 
+        });
+      }
+      
+      if (currentDraw.isCompleted) {
+        return res.status(400).json({ 
+          message: "Betting is closed. Results have been announced." 
+        });
       }
 
       const betData = insertBetSchema.parse(req.body);
@@ -293,7 +254,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Set winning number (admin only)
+  // Set K L M numbers (admin only)
   app.post('/api/admin/draw/result', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
@@ -303,19 +264,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(403).json({ message: "Admin access required" });
       }
 
-      const { drawId, winningNumber } = req.body;
+      const { drawId, kNumber, lNumber, mNumber } = req.body;
       
-      if (!drawId || !winningNumber || !/^\d{3}$/.test(winningNumber)) {
-        return res.status(400).json({ message: "Valid draw ID and 3-digit winning number required" });
+      if (!drawId || !kNumber || !lNumber || !mNumber) {
+        return res.status(400).json({ message: "Draw ID and all K, L, M numbers are required" });
       }
 
-      await storage.updateDrawWinningNumber(drawId, winningNumber);
-      await storage.updateBetResults(drawId, winningNumber);
+      if (!/^\d{3}$/.test(kNumber) || !/^\d{3}$/.test(lNumber) || !/^\d{3}$/.test(mNumber)) {
+        return res.status(400).json({ message: "All numbers must be 3 digits" });
+      }
 
-      res.json({ message: "Results processed successfully" });
+      await storage.updateDrawNumbers(drawId, kNumber, lNumber, mNumber);
+
+      res.json({ message: "K L M numbers updated successfully" });
     } catch (error) {
-      console.error("Error setting winning number:", error);
-      res.status(500).json({ message: "Failed to set winning number" });
+      console.error("Error setting K L M numbers:", error);
+      res.status(500).json({ message: "Failed to set K L M numbers" });
     }
   });
 

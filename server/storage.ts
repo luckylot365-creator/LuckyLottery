@@ -27,7 +27,7 @@ export interface IStorage {
   // Draw operations
   getCurrentDraw(): Promise<Draw | undefined>;
   createDraw(draw: InsertDraw): Promise<Draw>;
-  updateDrawWinningNumber(drawId: number, winningNumber: string): Promise<void>;
+  updateDrawNumbers(drawId: number, kNumber: string, lNumber: string, mNumber: string): Promise<void>;
   getDrawById(id: number): Promise<Draw | undefined>;
   
   // Bet operations
@@ -115,10 +115,10 @@ export class DatabaseStorage implements IStorage {
     return draw;
   }
 
-  async updateDrawWinningNumber(drawId: number, winningNumber: string): Promise<void> {
+  async updateDrawNumbers(drawId: number, kNumber: string, lNumber: string, mNumber: string): Promise<void> {
     await db
       .update(draws)
-      .set({ winningNumber, isCompleted: true })
+      .set({ kNumber, lNumber, mNumber, isCompleted: true })
       .where(eq(draws.id, drawId));
   }
 

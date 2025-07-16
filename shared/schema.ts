@@ -43,8 +43,9 @@ export const users = pgTable("users", {
 export const draws = pgTable("draws", {
   id: serial("id").primaryKey(),
   drawDate: date("draw_date").notNull(),
-  drawTime: timestamp("draw_time"),
-  winningNumber: varchar("winning_number", { length: 3 }),
+  kNumber: varchar("k_number", { length: 3 }),
+  lNumber: varchar("l_number", { length: 3 }),
+  mNumber: varchar("m_number", { length: 3 }),
   isActive: boolean("is_active").default(true),
   isCompleted: boolean("is_completed").default(false),
   createdAt: timestamp("created_at").defaultNow(),

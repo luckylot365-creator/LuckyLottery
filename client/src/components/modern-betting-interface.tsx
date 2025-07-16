@@ -27,33 +27,10 @@ export default function ModernBettingInterface() {
   const [manualInput, setManualInput] = useState("");
   const [timeLeft, setTimeLeft] = useState({ hours: 0, minutes: 0, seconds: 0 });
 
-  // Current draw query with refetch interval
+  // Current draw query
   const { data: currentDraw } = useQuery({
     queryKey: ["/api/draws/current"],
-    refetchInterval: 1000, // Refetch every second for real-time updates
   });
-
-  // Update countdown timer
-  useEffect(() => {
-    const interval = setInterval(() => {
-      if (currentDraw?.timeUntilDeadline) {
-        const timeRemaining = Math.max(0, currentDraw.timeUntilDeadline);
-        const hours = Math.floor(timeRemaining / (1000 * 60 * 60));
-        const minutes = Math.floor((timeRemaining % (1000 * 60 * 60)) / (1000 * 60));
-        const seconds = Math.floor((timeRemaining % (1000 * 60)) / 1000);
-        
-        setTimeLeft({ hours, minutes, seconds });
-        
-        if (timeRemaining <= 0) {
-          queryClient.invalidateQueries({ queryKey: ["/api/draws/current"] });
-        }
-      } else {
-        setTimeLeft({ hours: 0, minutes: 0, seconds: 0 });
-      }
-    }, 1000);
-
-    return () => clearInterval(interval);
-  }, [currentDraw, queryClient]);
 
   // User bets queries
   const { data: activeBets } = useQuery({
@@ -227,25 +204,19 @@ export default function ModernBettingInterface() {
       <div className="px-3 space-y-4 pb-6">
         {/* Next Lucky Number Countdown */}
         <div className="metawin-card p-4 text-center animate-slide-up">
-          <div className="flex items-center justify-center gap-2 mb-4">
-            <svg className="w-6 h-6 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
-              <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clipRule="evenodd" />
-            </svg>
+          <div className="text-center mb-6">
             <h3 className="text-white font-bold text-lg">
-              {currentDraw?.isResultPeriod ? "Results Coming Soon" : "Next Draw In"}
+              Satta Matka - KLM Game
             </h3>
           </div>
           <div className="countdown-display p-4 rounded-xl">
-            <div className="neon-glow font-black text-4xl">
-              {currentDraw?.isResultPeriod 
-                ? `${Math.floor((currentDraw.timeUntilResult || 0) / (1000 * 60))}:${String(Math.floor(((currentDraw.timeUntilResult || 0) % (1000 * 60)) / 1000)).padStart(2, '0')}`
-                : `${timeLeft.hours}:${String(timeLeft.minutes).padStart(2, '0')}:${String(timeLeft.seconds).padStart(2, '0')}`
-              }
+            <div className="neon-glow font-black text-2xl">
+              {currentDraw?.isCompleted ? "Results Announced" : "Place Your Bets"}
             </div>
           </div>
-          {!currentDraw?.canPlaceBets && (
-            <div className="mt-2 text-red-400 text-sm">
-              {currentDraw?.isResultPeriod ? "Results coming soon..." : "Betting is closed"}
+          {currentDraw?.isCompleted && (
+            <div className="mt-2 text-green-400 text-sm">
+              Results have been announced
             </div>
           )}
         </div>
@@ -260,9 +231,9 @@ export default function ModernBettingInterface() {
           </div>
           <div className="grid grid-cols-3 gap-4">
             {[
-              { region: "K", number: currentDraw?.winningNumber || "---" },
-              { region: "L", number: currentDraw?.winningNumber || "---" },
-              { region: "M", number: currentDraw?.winningNumber || "---" }
+              { region: "K", number: currentDraw?.kNumber || "---" },
+              { region: "L", number: currentDraw?.lNumber || "---" },
+              { region: "M", number: currentDraw?.mNumber || "---" }
             ].map((item) => (
               <div key={item.region} className="stats-card p-4 rounded-xl text-center">
                 <div className="text-slate-400 text-sm mb-1">{item.region}</div>
