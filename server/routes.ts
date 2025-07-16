@@ -41,7 +41,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "User not found" });
       }
 
-      // Check if current draw exists and is not completed
+      // Check if current draw exists
       const currentDraw = await storage.getCurrentDraw();
       if (!currentDraw) {
         return res.status(400).json({ 
@@ -49,9 +49,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
       
-      if (currentDraw.isCompleted) {
+      // Check if betting is allowed based on time (only closed 12:00 PM to 12:30 PM)
+      const now = new Date();
+      const currentHour = now.getHours();
+      const currentMinute = now.getMinutes();
+      
+      const isBettingClosedTime = (currentHour === 12 && currentMinute >= 0 && currentMinute < 30);
+      
+      if (isBettingClosedTime) {
         return res.status(400).json({ 
-          message: "Betting is closed. Results have been announced." 
+          message: "Betting is temporarily closed for result announcement (12:00 PM - 12:30 PM). Please try again after 12:30 PM." 
         });
       }
 

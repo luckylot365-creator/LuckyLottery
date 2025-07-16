@@ -211,14 +211,12 @@ export default function ModernBettingInterface() {
           </div>
           <div className="countdown-display p-4 rounded-xl">
             <div className="neon-glow font-black text-2xl">
-              {currentDraw?.isCompleted ? "Results Announced" : "Place Your Bets"}
+              Place Your Bets Now!
             </div>
           </div>
-          {currentDraw?.isCompleted && (
-            <div className="mt-2 text-green-400 text-sm">
-              Results have been announced
-            </div>
-          )}
+          <div className="mt-2 text-yellow-400 text-sm">
+            Betting closes daily from 12:00 PM - 12:30 PM for results
+          </div>
         </div>
 
         {/* Previous Lucky Numbers */}
@@ -476,8 +474,7 @@ export default function ModernBettingInterface() {
             !betAmount || 
             parseFloat(betAmount) < 1 || 
             parseFloat(betAmount) > 2000 || 
-            placeBetMutation.isPending ||
-            !currentDraw?.canPlaceBets
+            placeBetMutation.isPending
           }
           className="w-full metawin-button-primary h-16 rounded-xl font-bold text-lg disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 hover:scale-[1.02]"
         >
