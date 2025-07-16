@@ -3,88 +3,96 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Trash2, Plus } from "lucide-react";
+import { Trash2, Plus, X } from "lucide-react";
 import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { isUnauthorizedError } from "@/lib/authUtils";
 
-interface BetSlip {
+interface IndividualBet {
   id: string;
   number: string;
   betType: "exact" | "box" | "digit";
-  amount: string;
+  amount: number;
   potentialWin: number;
 }
 
 export default function IndividualBettingInterface() {
-  const [betSlips, setBetSlips] = useState<BetSlip[]>([]);
+  const [selectedBets, setSelectedBets] = useState<IndividualBet[]>([]);
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
   const { data: user } = useQuery({ queryKey: ["/api/auth/user"] });
   const { data: currentDraw } = useQuery({ queryKey: ["/api/current-draw"] });
 
-  const betTypeInfo = {
-    exact: { label: "Exact Match", multiplier: 500, description: "Exact number match (500x)" },
-    box: { label: "Box Match", multiplier: 80, description: "Any order match (80x)" },
-    digit: { label: "Last Digit", multiplier: 8, description: "Last digit match (8x)" }
+  const betMultipliers = {
+    exact: 500,
+    box: 80, 
+    digit: 8
   };
 
-  // Generate sample numbers for now (show first 100 for performance)
+  // Generate all numbers from 000-999
   const generateNumbers = () => {
     const numbers = [];
-    for (let i = 0; i <= 99; i++) {
+    for (let i = 0; i <= 999; i++) {
       numbers.push(i.toString().padStart(3, '0'));
     }
     return numbers;
   };
 
-  const addBetSlip = (number: string) => {
-    const newSlip: BetSlip = {
-      id: Math.random().toString(36).substr(2, 9),
+  // Add a new bet for a selected number
+  const addNewBet = (number: string) => {
+    const newBet: IndividualBet = {
+      id: Date.now().toString() + Math.random(),
       number,
       betType: "exact",
-      amount: "",
+      amount: 0,
       potentialWin: 0
     };
-    setBetSlips([...betSlips, newSlip]);
+    setSelectedBets([...selectedBets, newBet]);
   };
 
-  const updateBetSlip = (id: string, field: keyof BetSlip, value: string | number) => {
-    setBetSlips(betSlips.map(slip => {
-      if (slip.id === id) {
-        const updated = { ...slip, [field]: value };
-        if (field === 'amount' || field === 'betType') {
-          const amount = parseFloat(field === 'amount' ? value as string : updated.amount) || 0;
-          const multiplier = betTypeInfo[field === 'betType' ? value as keyof typeof betTypeInfo : updated.betType].multiplier;
-          updated.potentialWin = amount * multiplier;
-        }
-        return updated;
+  // Update bet type for a specific bet
+  const updateBetType = (betId: string, betType: "exact" | "box" | "digit") => {
+    setSelectedBets(bets => bets.map(bet => {
+      if (bet.id === betId) {
+        const potentialWin = bet.amount * betMultipliers[betType];
+        return { ...bet, betType, potentialWin };
       }
-      return slip;
+      return bet;
     }));
   };
 
-  const removeBetSlip = (id: string) => {
-    setBetSlips(betSlips.filter(slip => slip.id !== id));
+  // Update amount for a specific bet
+  const updateBetAmount = (betId: string, amount: number) => {
+    setSelectedBets(bets => bets.map(bet => {
+      if (bet.id === betId) {
+        const potentialWin = amount * betMultipliers[bet.betType];
+        return { ...bet, amount, potentialWin };
+      }
+      return bet;
+    }));
   };
 
+  // Remove a bet
+  const removeBet = (betId: string) => {
+    setSelectedBets(bets => bets.filter(bet => bet.id !== betId));
+  };
+
+  // Place all bets
   const placeBetsMutation = useMutation({
     mutationFn: async () => {
-      const validSlips = betSlips.filter(slip => 
-        slip.amount && parseFloat(slip.amount) > 0 && parseFloat(slip.amount) <= 2000
-      );
+      const validBets = selectedBets.filter(bet => bet.amount > 0 && bet.amount <= 2000);
       
-      if (validSlips.length === 0) {
+      if (validBets.length === 0) {
         throw new Error("No valid bets to place");
       }
 
-      const promises = validSlips.map(slip =>
+      const promises = validBets.map(bet =>
         apiRequest("/api/bets", "POST", {
-          number: slip.number,
-          betType: slip.betType,
-          amount: slip.amount
+          number: bet.number,
+          betType: bet.betType,
+          amount: bet.amount.toString()
         })
       );
 
@@ -92,17 +100,17 @@ export default function IndividualBettingInterface() {
     },
     onSuccess: () => {
       toast({
-        title: "Bets Placed!",
-        description: `Successfully placed ${betSlips.length} bets`,
+        title: "Bets Placed Successfully!",
+        description: `Placed ${selectedBets.length} individual bets`,
       });
-      setBetSlips([]);
+      setSelectedBets([]);
       queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/my-bets"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/bets/active"] });
     },
     onError: (error: Error) => {
       if (isUnauthorizedError(error)) {
         toast({
-          title: "Unauthorized",
+          title: "Unauthorized", 
           description: "You are logged out. Logging in again...",
           variant: "destructive",
         });
@@ -119,8 +127,8 @@ export default function IndividualBettingInterface() {
     },
   });
 
-  const totalBetAmount = betSlips.reduce((sum, slip) => sum + (parseFloat(slip.amount) || 0), 0);
-  const totalPotentialWin = betSlips.reduce((sum, slip) => sum + slip.potentialWin, 0);
+  const totalBetAmount = selectedBets.reduce((sum, bet) => sum + bet.amount, 0);
+  const totalPotentialWin = selectedBets.reduce((sum, bet) => sum + bet.potentialWin, 0);
 
   // Check if betting is closed (12:00-12:30 PM IST)
   const now = new Date();
@@ -146,150 +154,159 @@ export default function IndividualBettingInterface() {
 
   return (
     <div className="space-y-6">
-      {/* Clear Header */}
-      <div className="text-center bg-purple-600 p-4 rounded-lg">
-        <h2 className="text-2xl font-bold text-white">NEW INDIVIDUAL BETTING SYSTEM</h2>
-        <p className="text-yellow-300">1. Click Number → 2. Choose Bet Type → 3. Set Amount</p>
+      {/* Number Selection Grid - Using current design style */}
+      <div className="bg-gradient-to-br from-casino-gray/40 via-casino-dark/60 to-casino-gray/40 rounded-xl border border-casino-gold/30 p-6">
+        <h3 className="text-xl font-bold text-casino-gold mb-4 text-center">
+          Step 1: Select Numbers (000-999)
+        </h3>
+        <p className="text-center text-gray-300 mb-4">Click any number to create an individual bet</p>
+        
+        <div className="grid grid-cols-10 gap-1 max-h-96 overflow-y-auto bg-casino-dark/50 p-4 rounded-lg">
+          {generateNumbers().map((number) => (
+            <Button
+              key={number}
+              onClick={() => addNewBet(number)}
+              className="h-8 text-xs bg-gradient-to-b from-casino-gold to-yellow-600 hover:from-yellow-400 hover:to-casino-gold text-casino-dark font-bold border border-casino-gold/50 shadow-md hover:shadow-lg transform hover:scale-105 transition-all duration-200"
+            >
+              {number}
+            </Button>
+          ))}
+        </div>
       </div>
-      
-      {/* Number Selection Grid */}
-      <Card className="bg-gradient-to-br from-green-800 to-green-900 border-2 border-yellow-400">
-        <CardContent className="p-6">
-          <h3 className="text-xl font-bold text-yellow-400 mb-4 text-center">
-            Select Numbers (000-099) - Click Any Number to Start
+
+      {/* Individual Bet Configurations */}
+      {selectedBets.length > 0 && (
+        <div className="bg-gradient-to-br from-casino-gray/40 via-casino-dark/60 to-casino-gray/40 rounded-xl border border-casino-gold/30 p-6">
+          <h3 className="text-xl font-bold text-casino-gold mb-4 text-center">
+            Step 2 & 3: Configure Each Bet
           </h3>
-          <div className="grid grid-cols-10 gap-2 max-h-96 overflow-y-auto">
-            {generateNumbers().map((number) => (
-              <Button
-                key={number}
-                onClick={() => addBetSlip(number)}
-                className="h-10 bg-gradient-to-b from-yellow-400 to-yellow-600 hover:from-yellow-300 hover:to-yellow-500 text-black font-bold border-2 border-yellow-700 shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200"
+          
+          <div className="space-y-4 max-h-96 overflow-y-auto">
+            {selectedBets.map((bet) => (
+              <div
+                key={bet.id}
+                className="bg-casino-dark/60 p-4 rounded-lg border border-casino-gold/20"
               >
-                {number}
-              </Button>
+                <div className="flex items-center justify-between mb-3">
+                  <Badge className="bg-casino-gold text-casino-dark font-bold text-lg px-3 py-1">
+                    Number: {bet.number}
+                  </Badge>
+                  <Button
+                    onClick={() => removeBet(bet.id)}
+                    size="sm"
+                    variant="destructive"
+                    className="h-8 w-8 p-0"
+                  >
+                    <X className="h-4 w-4" />
+                  </Button>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  {/* Bet Type Selection */}
+                  <div>
+                    <label className="block text-casino-gold font-semibold mb-2">
+                      Bet Type:
+                    </label>
+                    <div className="space-y-2">
+                      <label className="flex items-center gap-2 cursor-pointer">
+                        <input
+                          type="radio"
+                          name={`betType-${bet.id}`}
+                          value="exact"
+                          checked={bet.betType === "exact"}
+                          onChange={() => updateBetType(bet.id, "exact")}
+                          className="text-casino-gold"
+                        />
+                        <span className="text-white text-sm">Exact Match (500x)</span>
+                      </label>
+                      <label className="flex items-center gap-2 cursor-pointer">
+                        <input
+                          type="radio"
+                          name={`betType-${bet.id}`}
+                          value="box"
+                          checked={bet.betType === "box"}
+                          onChange={() => updateBetType(bet.id, "box")}
+                          className="text-casino-gold"
+                        />
+                        <span className="text-white text-sm">Box Match (80x)</span>
+                      </label>
+                      <label className="flex items-center gap-2 cursor-pointer">
+                        <input
+                          type="radio"
+                          name={`betType-${bet.id}`}
+                          value="digit"
+                          checked={bet.betType === "digit"}
+                          onChange={() => updateBetType(bet.id, "digit")}
+                          className="text-casino-gold"
+                        />
+                        <span className="text-white text-sm">Last Digit (8x)</span>
+                      </label>
+                    </div>
+                  </div>
+
+                  {/* Amount Input */}
+                  <div>
+                    <label className="block text-casino-gold font-semibold mb-2">
+                      Bet Amount:
+                    </label>
+                    <Input
+                      type="number"
+                      placeholder="Enter amount"
+                      value={bet.amount || ""}
+                      onChange={(e) => updateBetAmount(bet.id, parseInt(e.target.value) || 0)}
+                      max="2000"
+                      min="1"
+                      className="bg-casino-dark/80 border-casino-gold/50 text-white placeholder-gray-400"
+                    />
+                    <p className="text-xs text-gray-400 mt-1">Max: ₹2000</p>
+                  </div>
+
+                  {/* Potential Win */}
+                  <div>
+                    <label className="block text-casino-gold font-semibold mb-2">
+                      Potential Win:
+                    </label>
+                    <div className="bg-casino-dark/80 p-3 rounded border border-casino-green/50">
+                      <span className="text-casino-green font-bold text-lg">
+                        ₹{bet.potentialWin.toLocaleString()}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
             ))}
           </div>
-        </CardContent>
-      </Card>
 
-      {/* Bet Slips */}
-      {betSlips.length > 0 && (
-        <Card className="bg-gradient-to-br from-purple-800 to-purple-900 border-2 border-yellow-400">
-          <CardContent className="p-6">
-            <h3 className="text-xl font-bold text-yellow-400 mb-4 text-center">
-              Your Bet Slips
-            </h3>
-            <div className="space-y-4">
-              {betSlips.map((slip) => (
-                <div
-                  key={slip.id}
-                  className="bg-gradient-to-r from-green-700 to-green-800 p-4 rounded-lg border-2 border-yellow-400"
-                >
-                  <div className="flex items-center justify-between mb-3">
-                    <div className="flex items-center gap-3">
-                      <Badge className="bg-yellow-400 text-black font-bold text-lg px-3 py-1">
-                        {slip.number}
-                      </Badge>
-                      <Button
-                        onClick={() => removeBetSlip(slip.id)}
-                        size="sm"
-                        variant="destructive"
-                        className="h-8 w-8 p-0"
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    {/* Bet Type Selection */}
-                    <div>
-                      <label className="block text-yellow-400 font-semibold mb-2">
-                        Bet Type:
-                      </label>
-                      <div className="space-y-2">
-                        {Object.entries(betTypeInfo).map(([type, info]) => (
-                          <label key={type} className="flex items-center gap-2 cursor-pointer">
-                            <input
-                              type="radio"
-                              name={`betType-${slip.id}`}
-                              value={type}
-                              checked={slip.betType === type}
-                              onChange={(e) => updateBetSlip(slip.id, 'betType', e.target.value)}
-                              className="text-yellow-400"
-                            />
-                            <span className="text-white text-sm">
-                              {info.label} ({info.multiplier}x)
-                            </span>
-                          </label>
-                        ))}
-                      </div>
-                    </div>
-
-                    {/* Amount Input */}
-                    <div>
-                      <label className="block text-yellow-400 font-semibold mb-2">
-                        Bet Amount:
-                      </label>
-                      <Input
-                        type="number"
-                        placeholder="Enter amount"
-                        value={slip.amount}
-                        onChange={(e) => updateBetSlip(slip.id, 'amount', e.target.value)}
-                        max="2000"
-                        min="1"
-                        className="bg-white/10 border-yellow-400 text-white placeholder-gray-300"
-                      />
-                      <p className="text-xs text-gray-300 mt-1">Max: ₹2000</p>
-                    </div>
-
-                    {/* Potential Win */}
-                    <div>
-                      <label className="block text-yellow-400 font-semibold mb-2">
-                        Potential Win:
-                      </label>
-                      <div className="bg-black/30 p-3 rounded border border-yellow-400">
-                        <span className="text-green-400 font-bold text-lg">
-                          ₹{slip.potentialWin.toLocaleString()}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            {/* Summary */}
-            <div className="mt-6 p-4 bg-black/30 rounded-lg border border-yellow-400">
-              <div className="flex justify-between items-center text-white">
-                <div>
-                  <p className="text-lg">Total Bet Amount: <span className="text-yellow-400 font-bold">₹{totalBetAmount.toLocaleString()}</span></p>
-                  <p className="text-lg">Total Potential Win: <span className="text-green-400 font-bold">₹{totalPotentialWin.toLocaleString()}</span></p>
-                  <p className="text-sm text-gray-300">Your Balance: ₹{user?.balance || '0'}</p>
-                </div>
-                <Button
-                  onClick={() => placeBetsMutation.mutate()}
-                  disabled={placeBetsMutation.isPending || betSlips.length === 0 || totalBetAmount > parseFloat(user?.balance || '0')}
-                  className="bg-gradient-to-r from-green-500 to-green-600 hover:from-green-400 hover:to-green-500 text-white font-bold px-8 py-3 text-lg shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200"
-                >
-                  {placeBetsMutation.isPending ? "Placing Bets..." : `Place ${betSlips.length} Bets`}
-                </Button>
+          {/* Summary and Place Bets */}
+          <div className="mt-6 p-4 bg-casino-dark/60 rounded-lg border border-casino-gold/30">
+            <div className="flex flex-col lg:flex-row lg:justify-between lg:items-center gap-4">
+              <div className="text-white">
+                <p className="text-lg">Total Bet Amount: <span className="text-casino-gold font-bold">₹{totalBetAmount.toLocaleString()}</span></p>
+                <p className="text-lg">Total Potential Win: <span className="text-casino-green font-bold">₹{totalPotentialWin.toLocaleString()}</span></p>
+                <p className="text-sm text-gray-400">Your Balance: ₹{user?.balance || '0'}</p>
               </div>
+              <Button
+                onClick={() => placeBetsMutation.mutate()}
+                disabled={placeBetsMutation.isPending || selectedBets.length === 0 || totalBetAmount > parseFloat(user?.balance || '0')}
+                className="bg-gradient-to-r from-casino-green to-green-700 hover:from-green-600 hover:to-casino-green text-white font-bold px-8 py-3 text-lg shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200"
+              >
+                {placeBetsMutation.isPending ? "Placing Bets..." : `Place ${selectedBets.length} Individual Bets`}
+              </Button>
             </div>
-          </CardContent>
-        </Card>
+          </div>
+        </div>
       )}
 
-      {betSlips.length === 0 && (
-        <Card className="bg-gradient-to-br from-blue-800 to-blue-900 border-2 border-yellow-400">
-          <CardContent className="p-6 text-center">
-            <div className="text-yellow-400 mb-4">
-              <Plus className="h-12 w-12 mx-auto mb-2" />
-              <h3 className="text-xl font-bold">No Bet Slips</h3>
-              <p className="text-white">Click on any number above to start betting</p>
-            </div>
-          </CardContent>
-        </Card>
+      {/* Instructions when no bets selected */}
+      {selectedBets.length === 0 && (
+        <div className="bg-gradient-to-br from-casino-gray/40 via-casino-dark/60 to-casino-gray/40 rounded-xl border border-casino-gold/30 p-6 text-center">
+          <div className="text-casino-gold mb-4">
+            <Plus className="h-12 w-12 mx-auto mb-2" />
+            <h3 className="text-xl font-bold">Individual Betting System</h3>
+            <p className="text-white mt-2">Click any number above to create individual bets with different amounts and bet types</p>
+            <p className="text-gray-400 text-sm mt-2">Each number can have its own bet type and amount</p>
+          </div>
+        </div>
       )}
     </div>
   );
