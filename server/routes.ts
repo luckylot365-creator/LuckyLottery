@@ -366,6 +366,48 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Admin - Get user bet history
+  app.get('/api/admin/users/:userId/bets', isAuthenticated, async (req: any, res) => {
+    try {
+      const adminUserId = req.user.claims.sub;
+      const adminUser = await storage.getUser(adminUserId);
+      
+      if (!adminUser?.isAdmin) {
+        return res.status(403).json({ message: "Admin access required" });
+      }
+
+      const { userId } = req.params;
+      const bets = await storage.getUserBets(userId, 50); // Get last 50 bets
+      res.json(bets);
+    } catch (error) {
+      console.error("Error fetching user bets:", error);
+      res.status(500).json({ message: "Failed to fetch user bets" });
+    }
+  });
+
+  // Admin - Get user transaction history by type
+  app.get('/api/admin/users/:userId/transactions/:type', isAuthenticated, async (req: any, res) => {
+    try {
+      const adminUserId = req.user.claims.sub;
+      const adminUser = await storage.getUser(adminUserId);
+      
+      if (!adminUser?.isAdmin) {
+        return res.status(403).json({ message: "Admin access required" });
+      }
+
+      const { userId, type } = req.params;
+      const allTransactions = await storage.getAllTransactions();
+      const userTransactions = allTransactions
+        .filter(t => t.userId === userId && t.type === type)
+        .slice(0, 50); // Get last 50 transactions
+      
+      res.json(userTransactions);
+    } catch (error) {
+      console.error("Error fetching user transactions:", error);
+      res.status(500).json({ message: "Failed to fetch user transactions" });
+    }
+  });
+
   // Admin - Get all transactions (deposits and withdrawals)
   app.get('/api/admin/transactions', isAuthenticated, async (req: any, res) => {
     try {

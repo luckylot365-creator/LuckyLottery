@@ -21,6 +21,112 @@ import {
   Target
 } from "lucide-react";
 
+// User Bet History Component
+function UserBetHistoryComponent({ userId }: { userId: string }) {
+  const { data: userBets, isLoading } = useQuery({
+    queryKey: [`/api/admin/users/${userId}/bets`],
+  });
+
+  if (isLoading) {
+    return <div className="text-white">Loading bet history...</div>;
+  }
+
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full text-white">
+        <thead>
+          <tr className="border-b border-gray-600">
+            <th className="text-left py-3 px-4">Date</th>
+            <th className="text-left py-3 px-4">Number</th>
+            <th className="text-left py-3 px-4">Type</th>
+            <th className="text-left py-3 px-4">Amount</th>
+            <th className="text-left py-3 px-4">Status</th>
+            <th className="text-left py-3 px-4">Payout</th>
+          </tr>
+        </thead>
+        <tbody>
+          {userBets?.map((bet: any) => (
+            <tr key={bet.id} className="border-b border-gray-700/50">
+              <td className="py-3 px-4 text-gray-400">
+                {new Date(bet.createdAt).toLocaleDateString()}
+              </td>
+              <td className="py-3 px-4 gold-text font-bold">{bet.number}</td>
+              <td className="py-3 px-4">{bet.betType}</td>
+              <td className="py-3 px-4 text-red-400">₹{bet.amount}</td>
+              <td className="py-3 px-4">
+                <Badge className={bet.isWin ? 'bg-green-500' : 'bg-red-500'}>
+                  {bet.isWin ? 'Won' : 'Lost'}
+                </Badge>
+              </td>
+              <td className="py-3 px-4 text-green-400">
+                {bet.isWin ? `₹${bet.payout}` : '-'}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {!userBets?.length && (
+        <div className="text-center py-8 text-gray-400">
+          No bet history found for this user.
+        </div>
+      )}
+    </div>
+  );
+}
+
+// User Transaction History Component
+function UserTransactionHistoryComponent({ userId, type }: { userId: string; type: string }) {
+  const { data: userTransactions, isLoading } = useQuery({
+    queryKey: [`/api/admin/users/${userId}/transactions/${type}`],
+  });
+
+  if (isLoading) {
+    return <div className="text-white">Loading transaction history...</div>;
+  }
+
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full text-white">
+        <thead>
+          <tr className="border-b border-gray-600">
+            <th className="text-left py-3 px-4">Date</th>
+            <th className="text-left py-3 px-4">Amount</th>
+            <th className="text-left py-3 px-4">Method</th>
+            <th className="text-left py-3 px-4">Status</th>
+            <th className="text-left py-3 px-4">Description</th>
+          </tr>
+        </thead>
+        <tbody>
+          {userTransactions?.map((transaction: any) => (
+            <tr key={transaction.id} className="border-b border-gray-700/50">
+              <td className="py-3 px-4 text-gray-400">
+                {new Date(transaction.createdAt).toLocaleDateString()}
+              </td>
+              <td className="py-3 px-4 text-green-400">₹{transaction.amount}</td>
+              <td className="py-3 px-4">{transaction.method}</td>
+              <td className="py-3 px-4">
+                <Badge className={
+                  transaction.status === 'completed' ? 'bg-green-500' :
+                  transaction.status === 'pending' ? 'bg-yellow-500' :
+                  'bg-red-500'
+                }>
+                  {transaction.status}
+                </Badge>
+              </td>
+              <td className="py-3 px-4 text-gray-400">{transaction.description}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {!userTransactions?.length && (
+        <div className="text-center py-8 text-gray-400">
+          No {type} history found for this user.
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function Admin() {
   const { toast } = useToast();
   const { user, isAuthenticated, isLoading } = useAuth();
@@ -36,6 +142,7 @@ export default function Admin() {
   const [balanceAmount, setBalanceAmount] = useState("");
   const [balanceType, setBalanceType] = useState("deposit");
   const [balanceDescription, setBalanceDescription] = useState("");
+  const [selectedUserForHistory, setSelectedUserForHistory] = useState<string | null>(null);
 
   // Check if user is admin
   useEffect(() => {
@@ -711,6 +818,7 @@ export default function Admin() {
                       <th className="text-left py-3 px-4">Balance</th>
                       <th className="text-left py-3 px-4">Admin</th>
                       <th className="text-left py-3 px-4">Joined</th>
+                      <th className="text-left py-3 px-4">Actions</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -728,11 +836,69 @@ export default function Admin() {
                         <td className="py-3 px-4 text-gray-400">
                           {new Date(user.createdAt).toLocaleDateString()}
                         </td>
+                        <td className="py-3 px-4">
+                          <div className="flex gap-2">
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => setSelectedUserForHistory(user.id)}
+                              className="border-gold-500 text-gold-500 hover:bg-gold-500 hover:text-black"
+                            >
+                              View History
+                            </Button>
+                          </div>
+                        </td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
               </div>
+
+              {/* User History Modal */}
+              {selectedUserForHistory && (
+                <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4">
+                  <div className="metawin-card p-6 max-w-4xl w-full max-h-[80vh] overflow-y-auto">
+                    <div className="flex justify-between items-center mb-6">
+                      <h3 className="text-white text-xl font-bold">
+                        User History - {allUsers?.find(u => u.id === selectedUserForHistory)?.email}
+                      </h3>
+                      <Button
+                        variant="ghost"
+                        onClick={() => setSelectedUserForHistory(null)}
+                        className="text-white hover:bg-red-500"
+                      >
+                        ✕
+                      </Button>
+                    </div>
+
+                    <Tabs defaultValue="bets" className="w-full">
+                      <TabsList className="grid w-full grid-cols-3 bg-black/40 rounded-xl p-1 mb-6">
+                        <TabsTrigger value="bets" className="text-white data-[state=active]:bg-gold-500 data-[state=active]:text-black">
+                          Bet History
+                        </TabsTrigger>
+                        <TabsTrigger value="deposits" className="text-white data-[state=active]:bg-gold-500 data-[state=active]:text-black">
+                          Deposits
+                        </TabsTrigger>
+                        <TabsTrigger value="withdrawals" className="text-white data-[state=active]:bg-gold-500 data-[state=active]:text-black">
+                          Withdrawals
+                        </TabsTrigger>
+                      </TabsList>
+
+                      <TabsContent value="bets">
+                        <UserBetHistoryComponent userId={selectedUserForHistory} />
+                      </TabsContent>
+
+                      <TabsContent value="deposits">
+                        <UserTransactionHistoryComponent userId={selectedUserForHistory} type="deposit" />
+                      </TabsContent>
+
+                      <TabsContent value="withdrawals">
+                        <UserTransactionHistoryComponent userId={selectedUserForHistory} type="withdrawal" />
+                      </TabsContent>
+                    </Tabs>
+                  </div>
+                </div>
+              )}
             </div>
           </TabsContent>
 
