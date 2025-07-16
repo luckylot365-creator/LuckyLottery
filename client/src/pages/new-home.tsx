@@ -1,6 +1,6 @@
 import { useAuth } from "@/hooks/useAuth";
 import { useQuery } from "@tanstack/react-query";
-import ModernBettingInterface from "@/components/modern-betting-interface";
+import IndividualBettingInterface from "@/components/individual-betting-interface";
 
 export default function NewHome() {
   const { user, isLoading, isAuthenticated } = useAuth();
@@ -29,7 +29,7 @@ export default function NewHome() {
       
       {/* Main Gaming Area */}
       <div className="flex justify-center items-start min-h-screen py-8 px-4">
-        <ModernBettingInterface />
+        <IndividualBettingInterface />
       </div>
     </div>
   );
