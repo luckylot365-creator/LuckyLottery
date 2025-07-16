@@ -421,19 +421,21 @@ export default function ModernBettingInterface() {
             </button>
           </div>
 
-          {/* Quick Pick Numbers - Popular choices */}
+          {/* All Numbers 000-999 - Scrollable */}
           <div className="mb-4">
-            <h4 className="text-slate-300 text-sm mb-2">Or click a popular number:</h4>
-            <div className="grid grid-cols-6 gap-2">
-              {['000', '001', '123', '456', '789', '999'].map((number) => (
-                <button
-                  key={number}
-                  onClick={() => selectNumber(number)}
-                  className="number-button h-12 rounded-xl font-bold text-sm"
-                >
-                  {number}
-                </button>
-              ))}
+            <h4 className="text-slate-300 text-sm mb-2">Or scroll to pick any number (000-999):</h4>
+            <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-thin scrollbar-thumb-yellow-500 scrollbar-track-black/20 max-h-32 overflow-y-auto">
+              <div className="grid grid-cols-10 gap-2 min-w-max">
+                {Array.from({length: 1000}, (_, i) => String(i).padStart(3, '0')).map((number) => (
+                  <button
+                    key={number}
+                    onClick={() => selectNumber(number)}
+                    className="number-button min-w-[50px] h-10 rounded-xl font-bold text-xs flex-shrink-0"
+                  >
+                    {number}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
 
@@ -622,7 +624,7 @@ export default function ModernBettingInterface() {
                 <div key={index} className="metawin-glass p-3 rounded-lg">
                   <div className="flex justify-between items-center">
                     <div>
-                      <div className="text-white font-bold">#{bet.number}</div>
+                      <div className="text-white font-bold">{bet.number}</div>
                       <div className="text-slate-400 text-sm capitalize">{bet.type} • ₹{bet.amount}</div>
                     </div>
                     <div className="text-right">
@@ -655,7 +657,7 @@ export default function ModernBettingInterface() {
                 <div key={index} className="metawin-glass p-3 rounded-lg">
                   <div className="flex justify-between items-center">
                     <div>
-                      <div className="text-white font-bold">#{bet.number}</div>
+                      <div className="text-white font-bold">{bet.number}</div>
                       <div className="text-slate-400 text-sm capitalize">{bet.type} • ₹{bet.amount}</div>
                     </div>
                     <div className="text-right">
