@@ -5,7 +5,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { useAuth } from "@/hooks/useAuth";
 import ModernLanding from "@/pages/modern-landing";
-import NewHome from "@/pages/new-home";
+import Home from "@/pages/home";
 import Admin from "@/pages/admin";
 import Profile from "@/pages/profile";
 import Deposit from "@/pages/deposit";
@@ -22,7 +22,7 @@ function Router() {
         <Route path="/" component={ModernLanding} />
       ) : (
         <>
-          <Route path="/" component={NewHome} />
+          <Route path="/" component={Home} />
           <Route path="/admin" component={Admin} />
           <Route path="/profile" component={Profile} />
           <Route path="/deposit" component={Deposit} />
