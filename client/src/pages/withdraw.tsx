@@ -27,8 +27,9 @@ export default function Withdraw() {
     },
     onSuccess: () => {
       toast({
-        title: "Withdrawal Request Submitted",
-        description: "Your withdrawal request has been submitted and is pending admin approval.",
+        title: "✅ Withdrawal Request Submitted Successfully",
+        description: "Your withdrawal request has been submitted and is pending admin approval. You will be notified once it's processed.",
+        duration: 5000,
       });
       setAmount("");
       setUpiId("");
@@ -257,7 +258,7 @@ export default function Withdraw() {
                     <div className="flex justify-between items-center">
                       <div>
                         <div className="text-white font-semibold">₹{transaction.amount}</div>
-                        <div className="text-slate-400 text-sm">{transaction.method}</div>
+                        <div className="text-slate-400 text-sm">{transaction.method || 'Withdrawal'}</div>
                       </div>
                       <div className="text-right">
                         <div className={`text-sm font-medium ${

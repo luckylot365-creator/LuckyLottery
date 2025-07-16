@@ -79,8 +79,11 @@ export const transactions = pgTable("transactions", {
   userId: varchar("user_id").notNull().references(() => users.id),
   type: varchar("type").notNull(), // 'bet', 'win', 'deposit', 'withdrawal'
   amount: decimal("amount", { precision: 10, scale: 2 }).notNull(),
+  status: varchar("status").default("pending"), // 'pending', 'completed', 'rejected'
   description: text("description"),
+  method: varchar("method"), // payment/withdrawal method
   createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
 });
 
 // Relations
@@ -139,7 +142,9 @@ export const insertBetSchema = createInsertSchema(bets).pick({
 export const insertTransactionSchema = createInsertSchema(transactions).pick({
   type: true,
   amount: true,
+  status: true,
   description: true,
+  method: true,
 });
 
 // Types

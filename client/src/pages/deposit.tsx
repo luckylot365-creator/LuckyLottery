@@ -24,8 +24,9 @@ export default function Deposit() {
     },
     onSuccess: () => {
       toast({
-        title: "Deposit Request Submitted",
-        description: "Your deposit request has been submitted and is pending admin approval.",
+        title: "✅ Deposit Request Submitted Successfully",
+        description: "Your deposit request has been submitted and is pending admin approval. You will be notified once it's processed.",
+        duration: 5000,
       });
       setAmount("");
       queryClient.invalidateQueries({ queryKey: ['/api/transactions'] });
@@ -183,7 +184,7 @@ export default function Deposit() {
                     <div className="flex justify-between items-center">
                       <div>
                         <div className="text-white font-semibold">₹{transaction.amount}</div>
-                        <div className="text-slate-400 text-sm">{transaction.method}</div>
+                        <div className="text-slate-400 text-sm">{transaction.method || 'Deposit'}</div>
                       </div>
                       <div className="text-right">
                         <div className={`text-sm font-medium ${
