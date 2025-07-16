@@ -20,11 +20,16 @@ export default function ModernBettingInterface() {
   const queryClient = useQueryClient();
   const [, setLocation] = useLocation();
   
-  const [selectedNumbers, setSelectedNumbers] = useState<string[]>([]);
-  const [betType, setBetType] = useState("exact");
-  const [betAmount, setBetAmount] = useState("");
   const [betRegion, setBetRegion] = useState("K");
   const [manualInput, setManualInput] = useState("");
+  const [currentBetType, setCurrentBetType] = useState("exact");
+  const [currentBetAmount, setCurrentBetAmount] = useState("");
+  const [betSlips, setBetSlips] = useState<Array<{
+    number: string;
+    amount: string;
+    betType: string;
+    region: string;
+  }>>([]);
   const [timeLeft, setTimeLeft] = useState({ hours: 0, minutes: 0, seconds: 0 });
 
   // Current draw query
@@ -41,39 +46,69 @@ export default function ModernBettingInterface() {
     queryKey: ["/api/bets/recent"],
   });
 
-  // Add/remove number from selection
-  const toggleNumber = (number: string) => {
-    if (selectedNumbers.includes(number)) {
-      setSelectedNumbers(selectedNumbers.filter(n => n !== number));
-    } else if (selectedNumbers.length < 1000) {
-      setSelectedNumbers([...selectedNumbers, number]);
+  // Add bet slip
+  const addBetSlip = (number: string) => {
+    if (!currentBetAmount || parseFloat(currentBetAmount) < 1) {
+      toast({
+        title: "Invalid Amount",
+        description: "Please enter a valid bet amount (minimum ₹1)",
+        variant: "destructive",
+      });
+      return;
     }
+
+    const existingSlipIndex = betSlips.findIndex(slip => slip.number === number.padStart(3, '0'));
+    
+    if (existingSlipIndex >= 0) {
+      // Update existing bet slip
+      const updatedSlips = [...betSlips];
+      updatedSlips[existingSlipIndex] = {
+        number: number.padStart(3, '0'),
+        amount: currentBetAmount,
+        betType: currentBetType,
+        region: betRegion
+      };
+      setBetSlips(updatedSlips);
+    } else {
+      // Add new bet slip
+      setBetSlips([...betSlips, {
+        number: number.padStart(3, '0'),
+        amount: currentBetAmount,
+        betType: currentBetType,
+        region: betRegion
+      }]);
+    }
+  };
+
+  // Remove bet slip
+  const removeBetSlip = (index: number) => {
+    setBetSlips(betSlips.filter((_, i) => i !== index));
   };
 
   // Place bet mutation
   const placeBetMutation = useMutation({
     mutationFn: async () => {
-      if (!selectedNumbers.length || !betAmount) return;
+      if (!betSlips.length) return;
       
-      // Place bet for each selected number
-      for (const number of selectedNumbers) {
+      // Place bet for each bet slip
+      for (const slip of betSlips) {
         await apiRequest("POST", "/api/bets", {
           drawId: currentDraw?.id,
-          betNumber: number.padStart(3, '0'),
-          betType: betType,
-          amount: betAmount
+          betNumber: slip.number,
+          betType: slip.betType,
+          amount: slip.amount
         });
       }
     },
     onSuccess: () => {
       toast({
         title: "Bets Placed Successfully!",
-        description: `${selectedNumbers.length} bets placed successfully.`,
+        description: `${betSlips.length} bets placed successfully.`,
       });
       queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
       queryClient.invalidateQueries({ queryKey: ["/api/bets/active"] });
-      setSelectedNumbers([]);
-      setBetAmount("");
+      setBetSlips([]);
+      setCurrentBetAmount("");
     },
     onError: (error: Error) => {
       if (isUnauthorizedError(error)) {
@@ -96,15 +131,21 @@ export default function ModernBettingInterface() {
     },
   });
 
-  const calculatePotentialWin = () => {
-    const amount = parseFloat(betAmount) || 0;
-    const multiplier = selectedNumbers.length;
-    switch (betType) {
-      case "exact": return amount * 500 * multiplier;
-      case "box": return amount * 80 * multiplier;
-      case "lastDigit": return amount * 8 * multiplier;
-      default: return 0;
-    }
+  const calculateTotalBetAmount = () => {
+    return betSlips.reduce((total, slip) => total + parseFloat(slip.amount), 0);
+  };
+
+  const calculateTotalPotentialWin = () => {
+    return betSlips.reduce((total, slip) => {
+      const amount = parseFloat(slip.amount);
+      let multiplier = 1;
+      switch (slip.betType) {
+        case "exact": multiplier = 500; break;
+        case "box": multiplier = 80; break;
+        case "lastDigit": multiplier = 8; break;
+      }
+      return total + (amount * multiplier);
+    }, 0);
   };
 
   const getBetCondition = (type: string) => {
@@ -289,10 +330,7 @@ export default function ModernBettingInterface() {
               maxLength={3}
               onKeyPress={(e) => {
                 if (e.key === 'Enter' && manualInput) {
-                  const paddedNumber = manualInput.padStart(3, '0');
-                  if (!selectedNumbers.includes(paddedNumber) && selectedNumbers.length < 1000) {
-                    setSelectedNumbers([...selectedNumbers, paddedNumber]);
-                  }
+                  addBetSlip(manualInput);
                   setManualInput('');
                 }
               }}
@@ -300,10 +338,7 @@ export default function ModernBettingInterface() {
             <button
               onClick={() => {
                 if (manualInput) {
-                  const paddedNumber = manualInput.padStart(3, '0');
-                  if (!selectedNumbers.includes(paddedNumber) && selectedNumbers.length < 1000) {
-                    setSelectedNumbers([...selectedNumbers, paddedNumber]);
-                  }
+                  addBetSlip(manualInput);
                   setManualInput('');
                 }
               }}
@@ -321,13 +356,9 @@ export default function ModernBettingInterface() {
               {Array.from({length: 1000}, (_, i) => String(i).padStart(3, '0')).map((number) => (
                 <button
                   key={number}
-                  onClick={() => {
-                    if (!selectedNumbers.includes(number) && selectedNumbers.length < 1000) {
-                      setSelectedNumbers([...selectedNumbers, number]);
-                    }
-                  }}
+                  onClick={() => addBetSlip(number)}
                   className={`number-button min-w-[60px] h-12 rounded-xl font-bold text-sm flex-shrink-0 ${
-                    selectedNumbers.includes(number) ? 'selected' : ''
+                    betSlips.some(slip => slip.number === number) ? 'selected' : ''
                   }`}
                 >
                   {number}
@@ -336,40 +367,7 @@ export default function ModernBettingInterface() {
             </div>
           </div>
 
-          {/* Selected Numbers Display - Inside Same Box */}
-          {selectedNumbers.length > 0 && (
-            <div>
-              <div className="flex items-center justify-between mb-3">
-                <h4 className="text-slate-300 text-sm">Selected Numbers</h4>
-                <span className="text-slate-400 text-sm">{selectedNumbers.length}/1000</span>
-              </div>
-              <div className="flex flex-wrap gap-2 max-h-20 overflow-y-auto mb-3">
-                {selectedNumbers.slice(0, 10).map((number, index) => (
-                  <span
-                    key={index}
-                    className="metawin-glass px-3 py-1 rounded-lg text-white font-mono text-sm"
-                  >
-                    {number.padStart(3, '0')}
-                  </span>
-                ))}
-                {selectedNumbers.length > 10 && (
-                  <span className="text-slate-400 px-3 py-1 text-sm">
-                    +{selectedNumbers.length - 10} more
-                  </span>
-                )}
-              </div>
-              <button
-                onClick={() => setSelectedNumbers([])}
-                className="w-full p-2 text-red-400 hover:bg-red-500/10 rounded-lg transition-colors text-sm flex items-center justify-center gap-2"
-              >
-                <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                  <path fillRule="evenodd" d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z" clipRule="evenodd" />
-                  <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
-                </svg>
-                Clear All
-              </button>
-            </div>
-          )}
+
         </div>
 
         {/* Bet Type Selection */}
@@ -388,9 +386,9 @@ export default function ModernBettingInterface() {
             ].map((type) => (
               <button
                 key={type.id}
-                onClick={() => setBetType(type.id)}
+                onClick={() => setCurrentBetType(type.id)}
                 className={`w-full p-4 rounded-xl text-left transition-all duration-300 ${
-                  betType === type.id
+                  currentBetType === type.id
                     ? 'metawin-button-primary'
                     : 'metawin-button-secondary hover:scale-[1.02]'
                 }`}
@@ -399,11 +397,11 @@ export default function ModernBettingInterface() {
                   <div className="flex items-center gap-3">
                     <span className="text-2xl">{type.icon}</span>
                     <div>
-                      <div className={`font-semibold ${betType === type.id ? 'text-black' : 'text-white'}`}>{type.name}</div>
-                      <div className={`text-sm ${betType === type.id ? 'text-black' : 'text-slate-400'}`}>{type.desc}</div>
+                      <div className={`font-semibold ${currentBetType === type.id ? 'text-black' : 'text-white'}`}>{type.name}</div>
+                      <div className={`text-sm ${currentBetType === type.id ? 'text-black' : 'text-slate-400'}`}>{type.desc}</div>
                     </div>
                   </div>
-                  <div className={`font-bold text-lg ${betType === type.id ? 'text-black' : 'gold-text'}`}>{type.payout}</div>
+                  <div className={`font-bold text-lg ${currentBetType === type.id ? 'text-black' : 'gold-text'}`}>{type.payout}</div>
                 </div>
               </button>
             ))}
@@ -422,11 +420,11 @@ export default function ModernBettingInterface() {
           <input
             type="number"
             placeholder="Enter amount (Max: ₹2000)"
-            value={betAmount}
+            value={currentBetAmount}
             onChange={(e) => {
               const value = parseFloat(e.target.value) || 0;
               if (value <= 2000) {
-                setBetAmount(e.target.value);
+                setCurrentBetAmount(e.target.value);
               }
             }}
             className="metawin-input w-full h-14 text-center text-white placeholder-slate-400 rounded-xl text-xl"
@@ -437,7 +435,7 @@ export default function ModernBettingInterface() {
             {[10, 50, 100, 2000].map((amount) => (
               <button
                 key={amount}
-                onClick={() => setBetAmount(amount.toString())}
+                onClick={() => setCurrentBetAmount(amount.toString())}
                 className="metawin-button-secondary p-3 rounded-lg text-white font-semibold hover:scale-105 transition-transform"
               >
                 ₹{amount}
@@ -446,21 +444,52 @@ export default function ModernBettingInterface() {
           </div>
         </div>
 
-        {/* Potential Win Display */}
-        {betAmount && selectedNumbers.length > 0 && (
+        {/* Bet Slips Display */}
+        {betSlips.length > 0 && (
           <div className="metawin-card p-4 animate-slide-up">
-            <div className="text-center">
-              <div className="flex items-center justify-center gap-2 mb-2">
-                <svg className="w-5 h-5 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
-                  <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-                <div className="text-slate-400">Potential Win</div>
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-white font-bold text-lg">Your Bet Slips</h3>
+              <span className="text-slate-400 text-sm">{betSlips.length} bets</span>
+            </div>
+            <div className="space-y-3 max-h-60 overflow-y-auto">
+              {betSlips.map((slip, index) => (
+                <div key={index} className="metawin-glass p-3 rounded-lg">
+                  <div className="flex justify-between items-center">
+                    <div>
+                      <div className="text-white font-bold">#{slip.number}</div>
+                      <div className="text-slate-400 text-sm">
+                        {slip.betType === "exact" ? "Exact" : slip.betType === "box" ? "Box" : "Last Digit"} • 
+                        {slip.region} • ₹{slip.amount}
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <div className="text-right">
+                        <div className="gold-text font-bold">
+                          ₹{(parseFloat(slip.amount) * (slip.betType === "exact" ? 500 : slip.betType === "box" ? 80 : 8)).toLocaleString()}
+                        </div>
+                        <div className="text-slate-400 text-sm">Potential</div>
+                      </div>
+                      <button
+                        onClick={() => removeBetSlip(index)}
+                        className="text-red-400 hover:text-red-300 p-1"
+                      >
+                        <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                          <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
+                        </svg>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="mt-4 pt-4 border-t border-slate-700">
+              <div className="flex justify-between text-white">
+                <span>Total Bet Amount:</span>
+                <span className="font-bold">₹{calculateTotalBetAmount().toLocaleString()}</span>
               </div>
-              <div className="gold-text text-3xl font-black">
-                ₹{calculatePotentialWin().toLocaleString()}
-              </div>
-              <div className="text-slate-400 text-sm mt-2">
-                {getBetCondition(betType)}
+              <div className="flex justify-between text-yellow-400">
+                <span>Total Potential Win:</span>
+                <span className="font-bold">₹{calculateTotalPotentialWin().toLocaleString()}</span>
               </div>
             </div>
           </div>
@@ -470,10 +499,7 @@ export default function ModernBettingInterface() {
         <button
           onClick={() => placeBetMutation.mutate()}
           disabled={
-            !selectedNumbers.length || 
-            !betAmount || 
-            parseFloat(betAmount) < 1 || 
-            parseFloat(betAmount) > 2000 || 
+            betSlips.length === 0 || 
             placeBetMutation.isPending
           }
           className="w-full metawin-button-primary h-16 rounded-xl font-bold text-lg disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 hover:scale-[1.02]"
@@ -483,19 +509,12 @@ export default function ModernBettingInterface() {
               <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin mr-3"></div>
               Placing Bets...
             </div>
-          ) : !currentDraw?.canPlaceBets ? (
-            <div className="flex items-center justify-center gap-2">
-              <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
-                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
-              </svg>
-              Betting Closed
-            </div>
           ) : (
             <div className="flex items-center justify-center gap-2">
               <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
                 <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-8.293l-3-3a1 1 0 00-1.414 0l-3 3a1 1 0 001.414 1.414L9 9.414V13a1 1 0 102 0V9.414l1.293 1.293a1 1 0 001.414-1.414z" clipRule="evenodd" />
               </svg>
-              {`Place ${selectedNumbers.length} Bet${selectedNumbers.length !== 1 ? 's' : ''}`}
+              {betSlips.length > 0 ? `Place ${betSlips.length} Bet${betSlips.length !== 1 ? 's' : ''}` : 'Add Numbers to Bet'}
             </div>
           )}
         </button>
