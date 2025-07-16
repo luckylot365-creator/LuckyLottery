@@ -254,78 +254,73 @@ export default function IndividualBettingInterface() {
                   </Button>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  {/* Bet Type Selection */}
-                  <div>
-                    <label className="block text-casino-gold font-semibold mb-2">
-                      Bet Type:
+                {/* Step 1: Choose Bet Type */}
+                <div className="mb-4">
+                  <label className="block text-casino-gold font-semibold mb-3">
+                    Step 1: Choose Bet Type for Number {bet.number}:
+                  </label>
+                  <div className="grid grid-cols-1 gap-3">
+                    <label className="flex items-center gap-3 cursor-pointer bg-casino-dark/40 p-3 rounded border hover:border-casino-gold/50">
+                      <input
+                        type="radio"
+                        name={`betType-${bet.id}`}
+                        value="exact"
+                        checked={bet.betType === "exact"}
+                        onChange={() => updateBetType(bet.id, "exact")}
+                        className="text-casino-gold"
+                      />
+                      <span className="text-white font-semibold">Exact Match - Win 500x your bet amount</span>
                     </label>
-                    <div className="space-y-2">
-                      <label className="flex items-center gap-2 cursor-pointer">
-                        <input
-                          type="radio"
-                          name={`betType-${bet.id}`}
-                          value="exact"
-                          checked={bet.betType === "exact"}
-                          onChange={() => updateBetType(bet.id, "exact")}
-                          className="text-casino-gold"
-                        />
-                        <span className="text-white text-sm">Exact Match (500x)</span>
-                      </label>
-                      <label className="flex items-center gap-2 cursor-pointer">
-                        <input
-                          type="radio"
-                          name={`betType-${bet.id}`}
-                          value="box"
-                          checked={bet.betType === "box"}
-                          onChange={() => updateBetType(bet.id, "box")}
-                          className="text-casino-gold"
-                        />
-                        <span className="text-white text-sm">Box Match (80x)</span>
-                      </label>
-                      <label className="flex items-center gap-2 cursor-pointer">
-                        <input
-                          type="radio"
-                          name={`betType-${bet.id}`}
-                          value="digit"
-                          checked={bet.betType === "digit"}
-                          onChange={() => updateBetType(bet.id, "digit")}
-                          className="text-casino-gold"
-                        />
-                        <span className="text-white text-sm">Last Digit (8x)</span>
-                      </label>
-                    </div>
-                  </div>
-
-                  {/* Amount Input */}
-                  <div>
-                    <label className="block text-casino-gold font-semibold mb-2">
-                      Bet Amount:
+                    <label className="flex items-center gap-3 cursor-pointer bg-casino-dark/40 p-3 rounded border hover:border-casino-gold/50">
+                      <input
+                        type="radio"
+                        name={`betType-${bet.id}`}
+                        value="box"
+                        checked={bet.betType === "box"}
+                        onChange={() => updateBetType(bet.id, "box")}
+                        className="text-casino-gold"
+                      />
+                      <span className="text-white font-semibold">Box Match - Win 80x your bet amount</span>
                     </label>
-                    <Input
-                      type="number"
-                      placeholder="Enter amount"
-                      value={bet.amount || ""}
-                      onChange={(e) => updateBetAmount(bet.id, parseInt(e.target.value) || 0)}
-                      max="2000"
-                      min="1"
-                      className="bg-casino-dark/80 border-casino-gold/50 text-white placeholder-gray-400"
-                    />
-                    <p className="text-xs text-gray-400 mt-1">Max: ₹2000</p>
-                  </div>
-
-                  {/* Potential Win */}
-                  <div>
-                    <label className="block text-casino-gold font-semibold mb-2">
-                      Potential Win:
+                    <label className="flex items-center gap-3 cursor-pointer bg-casino-dark/40 p-3 rounded border hover:border-casino-gold/50">
+                      <input
+                        type="radio"
+                        name={`betType-${bet.id}`}
+                        value="digit"
+                        checked={bet.betType === "digit"}
+                        onChange={() => updateBetType(bet.id, "digit")}
+                        className="text-casino-gold"
+                      />
+                      <span className="text-white font-semibold">Last Digit Match - Win 8x your bet amount</span>
                     </label>
-                    <div className="bg-casino-dark/80 p-3 rounded border border-casino-green/50">
-                      <span className="text-casino-green font-bold text-lg">
-                        ₹{bet.potentialWin.toLocaleString()}
-                      </span>
-                    </div>
                   </div>
                 </div>
+
+                {/* Step 2: Enter Amount */}
+                <div className="mb-4">
+                  <label className="block text-casino-gold font-semibold mb-3">
+                    Step 2: Enter Bet Amount (Max ₹2000):
+                  </label>
+                  <Input
+                    type="number"
+                    placeholder="Enter your bet amount"
+                    value={bet.amount || ""}
+                    onChange={(e) => updateBetAmount(bet.id, parseInt(e.target.value) || 0)}
+                    max="2000"
+                    min="1"
+                    className="bg-casino-dark/80 border-casino-gold/50 text-white placeholder-gray-400 text-lg p-4"
+                  />
+                </div>
+
+                {/* Potential Win Display */}
+                {bet.amount > 0 && (
+                  <div className="bg-casino-green/20 p-4 rounded-lg border border-casino-green/50">
+                    <div className="text-center">
+                      <p className="text-casino-green font-semibold">Potential Win:</p>
+                      <p className="text-casino-green font-bold text-2xl">₹{bet.potentialWin.toLocaleString()}</p>
+                    </div>
+                  </div>
+                )}
               </div>
             ))}
           </div>
