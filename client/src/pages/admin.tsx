@@ -243,8 +243,8 @@ export default function Admin() {
       }
       
       await apiRequest("POST", "/api/admin/draws", {
-        drawDate,
-        drawTime: new Date(drawTime).toISOString(),
+        drawDate: drawDate,
+        drawTime: drawTime,
       });
     },
     onSuccess: () => {

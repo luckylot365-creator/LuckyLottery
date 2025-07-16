@@ -56,14 +56,11 @@ export default function ModernBettingInterface() {
       
       // Place bet for each selected number
       for (const number of selectedNumbers) {
-        await apiRequest("/api/bets", {
-          method: "POST",
-          body: JSON.stringify({
-            drawId: currentDraw?.id,
-            number: number.padStart(3, '0'),
-            type: betType,
-            amount: parseFloat(betAmount)
-          })
+        await apiRequest("POST", "/api/bets", {
+          drawId: currentDraw?.id,
+          betNumber: number.padStart(3, '0'),
+          betType: betType,
+          amount: betAmount
         });
       }
     },
@@ -210,11 +207,20 @@ export default function ModernBettingInterface() {
             <svg className="w-6 h-6 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
               <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clipRule="evenodd" />
             </svg>
-            <h3 className="text-white font-bold text-lg">Next Draw In</h3>
+            <h3 className="text-white font-bold text-lg">
+              {currentDraw?.isResultPeriod ? "Results Coming Soon" : "Next Draw In"}
+            </h3>
           </div>
           <div className="countdown-display p-4 rounded-xl">
-            <div className="neon-glow font-black text-4xl">2:45:30</div>
+            <div className="neon-glow font-black text-4xl">
+              {currentDraw?.isResultPeriod ? "30:00" : "2:45:30"}
+            </div>
           </div>
+          {!currentDraw?.canPlaceBets && (
+            <div className="mt-2 text-red-400 text-sm">
+              Betting is closed
+            </div>
+          )}
         </div>
 
         {/* Previous Lucky Numbers */}
@@ -227,9 +233,9 @@ export default function ModernBettingInterface() {
           </div>
           <div className="grid grid-cols-3 gap-4">
             {[
-              { region: "K", number: "123" },
-              { region: "L", number: "456" },
-              { region: "M", number: "789" }
+              { region: "K", number: currentDraw?.winningNumber || "---" },
+              { region: "L", number: currentDraw?.winningNumber || "---" },
+              { region: "M", number: currentDraw?.winningNumber || "---" }
             ].map((item) => (
               <div key={item.region} className="stats-card p-4 rounded-xl text-center">
                 <div className="text-slate-400 text-sm mb-1">{item.region}</div>
@@ -467,13 +473,27 @@ export default function ModernBettingInterface() {
         {/* Place Bet Button */}
         <button
           onClick={() => placeBetMutation.mutate()}
-          disabled={!selectedNumbers.length || !betAmount || placeBetMutation.isPending}
+          disabled={
+            !selectedNumbers.length || 
+            !betAmount || 
+            parseFloat(betAmount) < 1 || 
+            parseFloat(betAmount) > 2000 || 
+            placeBetMutation.isPending ||
+            !currentDraw?.canPlaceBets
+          }
           className="w-full metawin-button-primary h-16 rounded-xl font-bold text-lg disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 hover:scale-[1.02]"
         >
           {placeBetMutation.isPending ? (
             <div className="flex items-center justify-center">
               <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin mr-3"></div>
               Placing Bets...
+            </div>
+          ) : !currentDraw?.canPlaceBets ? (
+            <div className="flex items-center justify-center gap-2">
+              <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
+                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
+              </svg>
+              Betting Closed
             </div>
           ) : (
             <div className="flex items-center justify-center gap-2">
