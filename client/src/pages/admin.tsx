@@ -13,10 +13,92 @@ import {
   DollarSign, 
   TrendingUp, 
   TrendingDown, 
-  CheckCircle
+  CheckCircle,
+  BarChart3
 } from "lucide-react";
 import { isUnauthorizedError } from "@/lib/authUtils";
 import PageWrapper from "@/components/page-wrapper";
+
+// User History Components
+function UserBetHistoryComponent({ userId }: { userId: string }) {
+  const { data: userBets } = useQuery({
+    queryKey: ["/api/admin/user-bets", userId],
+  });
+
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full text-white">
+        <thead>
+          <tr className="border-b border-gray-600">
+            <th className="text-left py-3 px-4">Date</th>
+            <th className="text-left py-3 px-4">Number</th>
+            <th className="text-left py-3 px-4">Type</th>
+            <th className="text-left py-3 px-4">Amount</th>
+            <th className="text-left py-3 px-4">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {userBets?.map((bet: any) => (
+            <tr key={bet.id} className="border-b border-gray-700/50">
+              <td className="py-3 px-4 text-gray-400">
+                {new Date(bet.createdAt).toLocaleDateString()}
+              </td>
+              <td className="py-3 px-4 font-mono">{bet.betNumber}</td>
+              <td className="py-3 px-4">{bet.betType}</td>
+              <td className="py-3 px-4 text-red-400">₹{bet.amount}</td>
+              <td className="py-3 px-4">
+                <Badge className={bet.isWon ? 'bg-green-500' : 'bg-red-500'}>
+                  {bet.isWon ? 'Won' : 'Lost'}
+                </Badge>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function UserTransactionHistoryComponent({ userId, type }: { userId: string; type: string }) {
+  const { data: transactions } = useQuery({
+    queryKey: ["/api/admin/user-transactions", userId, type],
+  });
+
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full text-white">
+        <thead>
+          <tr className="border-b border-gray-600">
+            <th className="text-left py-3 px-4">Date</th>
+            <th className="text-left py-3 px-4">Amount</th>
+            <th className="text-left py-3 px-4">Method</th>
+            <th className="text-left py-3 px-4">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {transactions?.map((transaction: any) => (
+            <tr key={transaction.id} className="border-b border-gray-700/50">
+              <td className="py-3 px-4 text-gray-400">
+                {new Date(transaction.createdAt).toLocaleDateString()}
+              </td>
+              <td className="py-3 px-4 text-green-400">₹{transaction.amount}</td>
+              <td className="py-3 px-4">{transaction.method}</td>
+              <td className="py-3 px-4">
+                <Badge className={
+                  transaction.status === 'completed' ? 'bg-green-500' :
+                  transaction.status === 'pending' ? 'bg-yellow-500' :
+                  'bg-red-500'
+                }>
+                  {transaction.status}
+                </Badge>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
 
 export default function Admin() {
   const { toast } = useToast();
@@ -28,9 +110,33 @@ export default function Admin() {
   const [lNumber, setLNumber] = useState("");
   const [mNumber, setMNumber] = useState("");
 
+  // User management states
+  const [selectedUserId, setSelectedUserId] = useState("");
+  const [balanceAmount, setBalanceAmount] = useState("");
+  const [balanceType, setBalanceType] = useState("add");
+  const [selectedUserForHistory, setSelectedUserForHistory] = useState<string | null>(null);
+
   // Fetch current draw
   const { data: currentDraw } = useQuery({
     queryKey: ["/api/draws/current"],
+    enabled: !!user?.isAdmin,
+  });
+
+  // Fetch admin stats
+  const { data: adminStats } = useQuery({
+    queryKey: ["/api/admin/stats"],
+    enabled: !!user?.isAdmin,
+  });
+
+  // Fetch all users
+  const { data: allUsers } = useQuery({
+    queryKey: ["/api/admin/users"],
+    enabled: !!user?.isAdmin,
+  });
+
+  // Fetch all transactions
+  const { data: allTransactions } = useQuery({
+    queryKey: ["/api/admin/transactions"],
     enabled: !!user?.isAdmin,
   });
 
@@ -78,6 +184,93 @@ export default function Admin() {
     },
   });
 
+  // Update user balance mutation
+  const updateBalanceMutation = useMutation({
+    mutationFn: async () => {
+      if (!selectedUserId || !balanceAmount) {
+        throw new Error("User ID and amount are required");
+      }
+      
+      const amount = balanceType === "add" ? balanceAmount : `-${balanceAmount}`;
+      await apiRequest("POST", "/api/admin/update-balance", {
+        userId: selectedUserId,
+        amount: amount,
+      });
+    },
+    onSuccess: () => {
+      toast({
+        title: "Success",
+        description: "User balance updated successfully!",
+      });
+      setSelectedUserId("");
+      setBalanceAmount("");
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/users"] });
+    },
+    onError: (error: Error) => {
+      if (isUnauthorizedError(error)) {
+        toast({
+          title: "Unauthorized",
+          description: "You are logged out. Logging in again...",
+          variant: "destructive",
+        });
+        setTimeout(() => {
+          window.location.href = "/api/login";
+        }, 500);
+        return;
+      }
+      toast({
+        title: "Error",
+        description: error.message || "Failed to update balance",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Update transaction status mutation
+  const updateTransactionStatusMutation = useMutation({
+    mutationFn: async ({ transactionId, status, userId, amount, type }: {
+      transactionId: number;
+      status: string;
+      userId: string;
+      amount: string;
+      type: string;
+    }) => {
+      await apiRequest("POST", "/api/admin/update-transaction-status", {
+        transactionId,
+        status,
+        userId,
+        amount,
+        type,
+      });
+    },
+    onSuccess: () => {
+      toast({
+        title: "Success",
+        description: "Transaction status updated successfully!",
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/transactions"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/users"] });
+    },
+    onError: (error: Error) => {
+      if (isUnauthorizedError(error)) {
+        toast({
+          title: "Unauthorized",
+          description: "You are logged out. Logging in again...",
+          variant: "destructive",
+        });
+        setTimeout(() => {
+          window.location.href = "/api/login";
+        }, 500);
+        return;
+      }
+      toast({
+        title: "Error",
+        description: error.message || "Failed to update transaction status",
+        variant: "destructive",
+      });
+    },
+  });
+
   return (
     <PageWrapper requireAuth={true}>
       <div className="min-h-screen bg-black text-white p-6">
@@ -88,12 +281,21 @@ export default function Admin() {
           </div>
 
           <Tabs defaultValue="draws" className="w-full">
-            <TabsList className="grid w-full grid-cols-2 bg-black/40 rounded-xl p-1 mb-8">
+            <TabsList className="grid w-full grid-cols-5 bg-black/40 rounded-xl p-1 mb-8">
               <TabsTrigger value="draws" className="text-white data-[state=active]:bg-gold-500 data-[state=active]:text-black">
-                Set K L M Numbers
+                K L M Numbers
               </TabsTrigger>
               <TabsTrigger value="stats" className="text-white data-[state=active]:bg-gold-500 data-[state=active]:text-black">
                 Statistics
+              </TabsTrigger>
+              <TabsTrigger value="members" className="text-white data-[state=active]:bg-gold-500 data-[state=active]:text-black">
+                Members
+              </TabsTrigger>
+              <TabsTrigger value="deposits" className="text-white data-[state=active]:bg-gold-500 data-[state=active]:text-black">
+                Deposits
+              </TabsTrigger>
+              <TabsTrigger value="withdrawals" className="text-white data-[state=active]:bg-gold-500 data-[state=active]:text-black">
+                Withdrawals
               </TabsTrigger>
             </TabsList>
 
@@ -203,38 +405,373 @@ export default function Admin() {
             </TabsContent>
 
             <TabsContent value="stats">
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div className="metawin-card p-6">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-slate-400 text-sm">Total Users</p>
-                      <p className="text-2xl font-bold text-white">0</p>
+              <div className="metawin-card p-6">
+                <div className="mb-6">
+                  <h2 className="text-white text-2xl font-bold flex items-center">
+                    <div className="w-8 h-8 casino-chip rounded-lg flex items-center justify-center mr-3">
+                      <BarChart3 className="w-4 h-4 text-white" />
                     </div>
-                    <Users className="w-8 h-8 text-blue-400" />
-                  </div>
+                    Today's Statistics
+                  </h2>
                 </div>
-                
-                <div className="metawin-card p-6">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-slate-400 text-sm">Total Deposits</p>
-                      <p className="text-2xl font-bold text-green-400">₹0</p>
+                <div className="grid grid-cols-1 gap-4">
+                  <div className="stats-card p-4 rounded-xl">
+                    <div className="text-slate-400 text-sm">Total Bets Today</div>
+                    <div className="text-white font-bold text-3xl">
+                      {adminStats?.totalBetsToday || 0}
                     </div>
-                    <TrendingUp className="w-8 h-8 text-green-400" />
                   </div>
-                </div>
-                
-                <div className="metawin-card p-6">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-slate-400 text-sm">Total Withdrawals</p>
-                      <p className="text-2xl font-bold text-red-400">₹0</p>
+                  <div className="stats-card p-4 rounded-xl">
+                    <div className="text-slate-400 text-sm">Total Amount Today</div>
+                    <div className="text-green-400 font-bold text-3xl">
+                      ₹{adminStats?.totalAmountToday || "0.00"}
                     </div>
-                    <TrendingDown className="w-8 h-8 text-red-400" />
+                  </div>
+                  <div className="stats-card p-4 rounded-xl">
+                    <div className="text-slate-400 text-sm">Potential Payout</div>
+                    <div className="text-red-400 font-bold text-3xl">
+                      ₹{adminStats?.potentialPayout || "0.00"}
+                    </div>
                   </div>
                 </div>
               </div>
             </TabsContent>
+
+            <TabsContent value="members">
+              <div className="metawin-card p-6">
+                <div className="mb-6">
+                  <h2 className="text-white text-2xl font-bold flex items-center">
+                    <div className="w-8 h-8 casino-chip rounded-lg flex items-center justify-center mr-3">
+                      <Users className="w-4 h-4 text-white" />
+                    </div>
+                    Members Management
+                  </h2>
+                </div>
+                
+                {/* Balance Update Form */}
+                <div className="mb-6 bg-black/30 p-4 rounded-xl">
+                  <h3 className="text-white font-semibold mb-4">Update User Balance</h3>
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div>
+                      <Label className="text-white text-sm">Select User</Label>
+                      <select 
+                        value={selectedUserId} 
+                        onChange={(e) => setSelectedUserId(e.target.value)}
+                        className="w-full p-2 rounded-lg bg-black/40 text-white border border-gray-600"
+                      >
+                        <option value="">Select user...</option>
+                        {allUsers?.map(user => (
+                          <option key={user.id} value={user.id}>
+                            {user.email} - ₹{user.balance || '0.00'}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <Label className="text-white text-sm">Type</Label>
+                      <select 
+                        value={balanceType} 
+                        onChange={(e) => setBalanceType(e.target.value)}
+                        className="w-full p-2 rounded-lg bg-black/40 text-white border border-gray-600"
+                      >
+                        <option value="add">Add Money</option>
+                        <option value="subtract">Subtract Money</option>
+                      </select>
+                    </div>
+                    <div>
+                      <Label className="text-white text-sm">Amount</Label>
+                      <Input
+                        type="number"
+                        value={balanceAmount}
+                        onChange={(e) => setBalanceAmount(e.target.value)}
+                        placeholder="Enter amount"
+                        className="bg-black/40 text-white border-gray-600"
+                      />
+                    </div>
+                    <div>
+                      <Label className="text-white text-sm">&nbsp;</Label>
+                      <Button
+                        onClick={() => updateBalanceMutation.mutate()}
+                        disabled={!selectedUserId || !balanceAmount || updateBalanceMutation.isPending}
+                        className="w-full metawin-button-primary"
+                      >
+                        {updateBalanceMutation.isPending ? "Updating..." : "Update Balance"}
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Users Table */}
+                <div className="overflow-x-auto">
+                  <table className="w-full text-white">
+                    <thead>
+                      <tr className="border-b border-gray-600">
+                        <th className="text-left py-3 px-4">Email</th>
+                        <th className="text-left py-3 px-4">Balance</th>
+                        <th className="text-left py-3 px-4">Role</th>
+                        <th className="text-left py-3 px-4">Joined</th>
+                        <th className="text-left py-3 px-4">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {allUsers?.map(user => (
+                        <tr key={user.id} className="border-b border-gray-700/50">
+                          <td className="py-3 px-4">{user.email}</td>
+                          <td className="py-3 px-4 text-green-400">₹{user.balance || '0.00'}</td>
+                          <td className="py-3 px-4">
+                            {user.isAdmin ? (
+                              <Badge className="bg-gold-500 text-black">Admin</Badge>
+                            ) : (
+                              <Badge variant="outline">User</Badge>
+                            )}
+                          </td>
+                          <td className="py-3 px-4 text-gray-400">
+                            {new Date(user.createdAt).toLocaleDateString()}
+                          </td>
+                          <td className="py-3 px-4">
+                            <div className="flex gap-2">
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => setSelectedUserForHistory(user.id)}
+                                className="border-gold-500 text-gold-500 hover:bg-gold-500 hover:text-black"
+                              >
+                                View History
+                              </Button>
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+
+                {/* User History Modal */}
+                {selectedUserForHistory && (
+                  <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4">
+                    <div className="metawin-card p-6 max-w-4xl w-full max-h-[80vh] overflow-y-auto">
+                      <div className="flex justify-between items-center mb-6">
+                        <h3 className="text-white text-xl font-bold">
+                          User History - {allUsers?.find(u => u.id === selectedUserForHistory)?.email}
+                        </h3>
+                        <Button
+                          variant="ghost"
+                          onClick={() => setSelectedUserForHistory(null)}
+                          className="text-white hover:bg-red-500"
+                        >
+                          ✕
+                        </Button>
+                      </div>
+
+                      <Tabs defaultValue="bets" className="w-full">
+                        <TabsList className="grid w-full grid-cols-3 bg-black/40 rounded-xl p-1 mb-6">
+                          <TabsTrigger value="bets" className="text-white data-[state=active]:bg-gold-500 data-[state=active]:text-black">
+                            Bet History
+                          </TabsTrigger>
+                          <TabsTrigger value="deposits" className="text-white data-[state=active]:bg-gold-500 data-[state=active]:text-black">
+                            Deposits
+                          </TabsTrigger>
+                          <TabsTrigger value="withdrawals" className="text-white data-[state=active]:bg-gold-500 data-[state=active]:text-black">
+                            Withdrawals
+                          </TabsTrigger>
+                        </TabsList>
+
+                        <TabsContent value="bets">
+                          <UserBetHistoryComponent userId={selectedUserForHistory} />
+                        </TabsContent>
+
+                        <TabsContent value="deposits">
+                          <UserTransactionHistoryComponent userId={selectedUserForHistory} type="deposit" />
+                        </TabsContent>
+
+                        <TabsContent value="withdrawals">
+                          <UserTransactionHistoryComponent userId={selectedUserForHistory} type="withdrawal" />
+                        </TabsContent>
+                      </Tabs>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </TabsContent>
+
+            <TabsContent value="deposits">
+              <div className="metawin-card p-6">
+                <div className="mb-6">
+                  <h2 className="text-white text-2xl font-bold flex items-center">
+                    <div className="w-8 h-8 casino-chip rounded-lg flex items-center justify-center mr-3">
+                      <TrendingUp className="w-4 h-4 text-white" />
+                    </div>
+                    Deposit Management
+                  </h2>
+                </div>
+                
+                <div className="overflow-x-auto">
+                  <table className="w-full text-white">
+                    <thead>
+                      <tr className="border-b border-gray-600">
+                        <th className="text-left py-3 px-4">User</th>
+                        <th className="text-left py-3 px-4">Amount</th>
+                        <th className="text-left py-3 px-4">Method</th>
+                        <th className="text-left py-3 px-4">Status</th>
+                        <th className="text-left py-3 px-4">Date</th>
+                        <th className="text-left py-3 px-4">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {allTransactions?.filter(t => t.type === 'deposit').map(transaction => (
+                        <tr key={transaction.id} className="border-b border-gray-700/50">
+                          <td className="py-3 px-4">{transaction.userEmail}</td>
+                          <td className="py-3 px-4 text-green-400">₹{transaction.amount}</td>
+                          <td className="py-3 px-4">{transaction.method}</td>
+                          <td className="py-3 px-4">
+                            <Badge className={
+                              transaction.status === 'completed' ? 'bg-green-500' :
+                              transaction.status === 'pending' ? 'bg-yellow-500' :
+                              'bg-red-500'
+                            }>
+                              {transaction.status}
+                            </Badge>
+                          </td>
+                          <td className="py-3 px-4 text-gray-400">
+                            {new Date(transaction.createdAt).toLocaleDateString()}
+                          </td>
+                          <td className="py-3 px-4">
+                            {transaction.status === 'pending' && (
+                              <div className="flex gap-2">
+                                <Button
+                                  size="sm"
+                                  onClick={() => updateTransactionStatusMutation.mutate({
+                                    transactionId: transaction.id,
+                                    status: 'completed',
+                                    userId: transaction.userId,
+                                    amount: transaction.amount,
+                                    type: transaction.type
+                                  })}
+                                  disabled={updateTransactionStatusMutation.isPending}
+                                  className="bg-green-600 hover:bg-green-700 text-white px-3 py-1 text-xs"
+                                >
+                                  ✓ Approve
+                                </Button>
+                                <Button
+                                  size="sm"
+                                  variant="destructive"
+                                  onClick={() => updateTransactionStatusMutation.mutate({
+                                    transactionId: transaction.id,
+                                    status: 'rejected',
+                                    userId: transaction.userId,
+                                    amount: transaction.amount,
+                                    type: transaction.type
+                                  })}
+                                  disabled={updateTransactionStatusMutation.isPending}
+                                  className="bg-red-600 hover:bg-red-700 text-white px-3 py-1 text-xs"
+                                >
+                                  ✗ Reject
+                                </Button>
+                              </div>
+                            )}
+                            {transaction.status !== 'pending' && (
+                              <span className="text-gray-500 text-sm">
+                                {transaction.status === 'completed' ? 'Approved' : 'Rejected'}
+                              </span>
+                            )}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </TabsContent>
+
+            <TabsContent value="withdrawals">
+              <div className="metawin-card p-6">
+                <div className="mb-6">
+                  <h2 className="text-white text-2xl font-bold flex items-center">
+                    <div className="w-8 h-8 casino-chip rounded-lg flex items-center justify-center mr-3">
+                      <TrendingDown className="w-4 h-4 text-white" />
+                    </div>
+                    Withdrawal Management
+                  </h2>
+                </div>
+                
+                <div className="overflow-x-auto">
+                  <table className="w-full text-white">
+                    <thead>
+                      <tr className="border-b border-gray-600">
+                        <th className="text-left py-3 px-4">User</th>
+                        <th className="text-left py-3 px-4">Amount</th>
+                        <th className="text-left py-3 px-4">Method</th>
+                        <th className="text-left py-3 px-4">Status</th>
+                        <th className="text-left py-3 px-4">Date</th>
+                        <th className="text-left py-3 px-4">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {allTransactions?.filter(t => t.type === 'withdrawal').map(transaction => (
+                        <tr key={transaction.id} className="border-b border-gray-700/50">
+                          <td className="py-3 px-4">{transaction.userEmail}</td>
+                          <td className="py-3 px-4 text-red-400">₹{transaction.amount}</td>
+                          <td className="py-3 px-4">{transaction.method}</td>
+                          <td className="py-3 px-4">
+                            <Badge className={
+                              transaction.status === 'completed' ? 'bg-green-500' :
+                              transaction.status === 'pending' ? 'bg-yellow-500' :
+                              'bg-red-500'
+                            }>
+                              {transaction.status}
+                            </Badge>
+                          </td>
+                          <td className="py-3 px-4 text-gray-400">
+                            {new Date(transaction.createdAt).toLocaleDateString()}
+                          </td>
+                          <td className="py-3 px-4">
+                            {transaction.status === 'pending' && (
+                              <div className="flex gap-2">
+                                <Button
+                                  size="sm"
+                                  onClick={() => updateTransactionStatusMutation.mutate({
+                                    transactionId: transaction.id,
+                                    status: 'completed',
+                                    userId: transaction.userId,
+                                    amount: transaction.amount,
+                                    type: transaction.type
+                                  })}
+                                  disabled={updateTransactionStatusMutation.isPending}
+                                  className="bg-green-600 hover:bg-green-700 text-white px-3 py-1 text-xs"
+                                >
+                                  ✓ Approve
+                                </Button>
+                                <Button
+                                  size="sm"
+                                  variant="destructive"
+                                  onClick={() => updateTransactionStatusMutation.mutate({
+                                    transactionId: transaction.id,
+                                    status: 'rejected',
+                                    userId: transaction.userId,
+                                    amount: transaction.amount,
+                                    type: transaction.type
+                                  })}
+                                  disabled={updateTransactionStatusMutation.isPending}
+                                  className="bg-red-600 hover:bg-red-700 text-white px-3 py-1 text-xs"
+                                >
+                                  ✗ Reject
+                                </Button>
+                              </div>
+                            )}
+                            {transaction.status !== 'pending' && (
+                              <span className="text-gray-500 text-sm">
+                                {transaction.status === 'completed' ? 'Approved' : 'Rejected'}
+                              </span>
+                            )}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </TabsContent>
+
           </Tabs>
         </div>
       </div>
