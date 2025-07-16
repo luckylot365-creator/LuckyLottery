@@ -19,6 +19,7 @@ interface IndividualBet {
 
 export default function IndividualBettingInterface() {
   const [selectedBets, setSelectedBets] = useState<IndividualBet[]>([]);
+  const [manualNumber, setManualNumber] = useState("");
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -31,17 +32,23 @@ export default function IndividualBettingInterface() {
     digit: 8
   };
 
-  // Generate all numbers from 000-999
-  const generateNumbers = () => {
-    const numbers = [];
-    for (let i = 0; i <= 999; i++) {
-      numbers.push(i.toString().padStart(3, '0'));
-    }
-    return numbers;
+  // Generate sample numbers for quick selection
+  const getPopularNumbers = () => {
+    return ['000', '001', '002', '123', '456', '789', '999', '100', '200', '300', '555', '777'];
   };
 
   // Add a new bet for a selected number
   const addNewBet = (number: string) => {
+    // Check if number already exists
+    if (selectedBets.some(bet => bet.number === number)) {
+      toast({
+        title: "Number Already Selected",
+        description: `Number ${number} is already in your bet list`,
+        variant: "destructive",
+      });
+      return;
+    }
+
     const newBet: IndividualBet = {
       id: Date.now().toString() + Math.random(),
       number,
@@ -50,6 +57,23 @@ export default function IndividualBettingInterface() {
       potentialWin: 0
     };
     setSelectedBets([...selectedBets, newBet]);
+  };
+
+  // Add bet from manual input
+  const addManualNumber = () => {
+    const number = manualNumber.padStart(3, '0');
+    
+    if (!manualNumber || isNaN(parseInt(manualNumber)) || parseInt(manualNumber) < 0 || parseInt(manualNumber) > 999) {
+      toast({
+        title: "Invalid Number",
+        description: "Please enter a number between 0-999",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    addNewBet(number);
+    setManualNumber("");
   };
 
   // Update bet type for a specific bet
@@ -154,23 +178,52 @@ export default function IndividualBettingInterface() {
 
   return (
     <div className="space-y-6">
-      {/* Number Selection Grid - Using current design style */}
+      {/* Number Selection Section */}
       <div className="bg-gradient-to-br from-casino-gray/40 via-casino-dark/60 to-casino-gray/40 rounded-xl border border-casino-gold/30 p-6">
         <h3 className="text-xl font-bold text-casino-gold mb-4 text-center">
-          Step 1: Select Numbers (000-999)
+          Select Number to Bet On
         </h3>
-        <p className="text-center text-gray-300 mb-4">Click any number to create an individual bet</p>
         
-        <div className="grid grid-cols-10 gap-1 max-h-96 overflow-y-auto bg-casino-dark/50 p-4 rounded-lg">
-          {generateNumbers().map((number) => (
+        {/* Manual Number Input */}
+        <div className="mb-6">
+          <label className="block text-casino-gold font-semibold mb-2">
+            Enter Number (0-999):
+          </label>
+          <div className="flex gap-2">
+            <Input
+              type="number"
+              placeholder="Enter number (e.g. 123)"
+              value={manualNumber}
+              onChange={(e) => setManualNumber(e.target.value)}
+              max="999"
+              min="0"
+              className="bg-casino-dark/80 border-casino-gold/50 text-white placeholder-gray-400 flex-1"
+            />
             <Button
-              key={number}
-              onClick={() => addNewBet(number)}
-              className="h-8 text-xs bg-gradient-to-b from-casino-gold to-yellow-600 hover:from-yellow-400 hover:to-casino-gold text-casino-dark font-bold border border-casino-gold/50 shadow-md hover:shadow-lg transform hover:scale-105 transition-all duration-200"
+              onClick={addManualNumber}
+              className="bg-gradient-to-r from-casino-gold to-yellow-600 hover:from-yellow-400 hover:to-casino-gold text-casino-dark font-bold px-6"
             >
-              {number}
+              Add Number
             </Button>
-          ))}
+          </div>
+        </div>
+
+        {/* Quick Select Popular Numbers */}
+        <div>
+          <label className="block text-casino-gold font-semibold mb-2">
+            Or Select Popular Numbers:
+          </label>
+          <div className="grid grid-cols-6 gap-2">
+            {getPopularNumbers().map((number) => (
+              <Button
+                key={number}
+                onClick={() => addNewBet(number)}
+                className="h-10 bg-gradient-to-b from-casino-gold to-yellow-600 hover:from-yellow-400 hover:to-casino-gold text-casino-dark font-bold border border-casino-gold/50 shadow-md hover:shadow-lg transform hover:scale-105 transition-all duration-200"
+              >
+                {number}
+              </Button>
+            ))}
+          </div>
         </div>
       </div>
 
