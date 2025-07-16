@@ -623,7 +623,10 @@ export default function ModernBettingInterface() {
                   <div className="flex justify-between items-center">
                     <div>
                       <div className="text-white font-bold">{bet.number}</div>
-                      <div className="text-slate-400 text-sm capitalize">{bet.type} • ₹{bet.amount}</div>
+                      <div className="text-slate-400 text-sm">
+                        {bet.type === "exact" ? "Exact" : bet.type === "box" ? "Box" : "Last Digit"} • 
+                        Region K • ₹{bet.amount}
+                      </div>
                     </div>
                     <div className="text-right">
                       <div className="gold-text font-bold">₹{bet.potentialWin}</div>
@@ -656,7 +659,10 @@ export default function ModernBettingInterface() {
                   <div className="flex justify-between items-center">
                     <div>
                       <div className="text-white font-bold">{bet.number}</div>
-                      <div className="text-slate-400 text-sm capitalize">{bet.type} • ₹{bet.amount}</div>
+                      <div className="text-slate-400 text-sm">
+                        {bet.type === "exact" ? "Exact" : bet.type === "box" ? "Box" : "Last Digit"} • 
+                        Region K • ₹{bet.amount}
+                      </div>
                     </div>
                     <div className="text-right">
                       {bet.result === 'win' ? (
