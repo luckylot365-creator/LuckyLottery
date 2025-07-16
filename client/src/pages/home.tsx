@@ -2,7 +2,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
 import Navigation from "@/components/navigation";
-import BettingPanel from "@/components/betting-panel";
+import IndividualBettingInterface from "@/components/individual-betting-interface";
 import Sidebar from "@/components/sidebar";
 import RecentResults from "@/components/recent-results";
 
@@ -176,7 +176,7 @@ export default function Home() {
 
             {/* Center: Main Betting Area */}
             <div className="col-span-6 p-6">
-              <BettingPanel currentDraw={currentDraw} />
+              <IndividualBettingInterface />
             </div>
 
             {/* Right Sidebar: Betting Controls */}
@@ -188,7 +188,7 @@ export default function Home() {
           {/* Mobile Layout */}
           <div className="lg:hidden p-4 space-y-4">
             {/* Mobile Betting Panel */}
-            <BettingPanel currentDraw={currentDraw} />
+            <IndividualBettingInterface />
             
             {/* Mobile Stats Summary */}
             <div className="grid grid-cols-2 gap-4">
