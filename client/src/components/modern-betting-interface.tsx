@@ -421,21 +421,19 @@ export default function ModernBettingInterface() {
             </button>
           </div>
 
-          {/* All Numbers 000-999 - Scrollable */}
+          {/* All Numbers 000-999 - Single Horizontal Scroll */}
           <div className="mb-4">
             <h4 className="text-slate-300 text-sm mb-2">Or scroll to pick any number (000-999):</h4>
-            <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-thin scrollbar-thumb-yellow-500 scrollbar-track-black/20 max-h-32 overflow-y-auto">
-              <div className="grid grid-cols-10 gap-2 min-w-max">
-                {Array.from({length: 1000}, (_, i) => String(i).padStart(3, '0')).map((number) => (
-                  <button
-                    key={number}
-                    onClick={() => selectNumber(number)}
-                    className="number-button min-w-[50px] h-10 rounded-xl font-bold text-xs flex-shrink-0"
-                  >
-                    {number}
-                  </button>
-                ))}
-              </div>
+            <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-thin scrollbar-thumb-yellow-500 scrollbar-track-black/20">
+              {Array.from({length: 1000}, (_, i) => String(i).padStart(3, '0')).map((number) => (
+                <button
+                  key={number}
+                  onClick={() => selectNumber(number)}
+                  className="number-button min-w-[60px] h-12 rounded-xl font-bold text-sm flex-shrink-0"
+                >
+                  {number}
+                </button>
+              ))}
             </div>
           </div>
 
