@@ -16,6 +16,10 @@ interface BetConfig {
 
 export default function SimpleBetting() {
   const [bets, setBets] = useState<BetConfig[]>([]);
+  const [currentStep, setCurrentStep] = useState<"number" | "betType" | "amount">("number");
+  const [selectedNumber, setSelectedNumber] = useState("");
+  const [selectedBetType, setSelectedBetType] = useState<"exact" | "box" | "digit">("exact");
+  const [selectedAmount, setSelectedAmount] = useState("");
   const [numberInput, setNumberInput] = useState("");
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -26,8 +30,64 @@ export default function SimpleBetting() {
     digit: 8
   };
 
-  // Add a number to bet on
-  const addNumber = () => {
+  // Step 1: Select number
+  const selectNumber = (number: string) => {
+    setSelectedNumber(number);
+    setCurrentStep("betType");
+  };
+
+  // Step 2: Select bet type  
+  const selectBetType = (betType: "exact" | "box" | "digit") => {
+    setSelectedBetType(betType);
+    setCurrentStep("amount");
+  };
+
+  // Step 3: Add complete bet
+  const addCompleteBet = () => {
+    const amount = parseInt(selectedAmount);
+    if (!amount || amount <= 0 || amount > 2000) {
+      toast({
+        title: "Invalid Amount",
+        description: "Enter amount between 1-2000",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (bets.some(bet => bet.number === selectedNumber)) {
+      toast({
+        title: "Number Already Added",
+        description: `Number ${selectedNumber} is already in your bet list`,
+        variant: "destructive",
+      });
+      return;
+    }
+
+    const newBet: BetConfig = {
+      id: Date.now().toString(),
+      number: selectedNumber,
+      betType: selectedBetType,
+      amount: amount,
+      potentialWin: amount * betMultipliers[selectedBetType]
+    };
+
+    setBets([...bets, newBet]);
+    
+    // Reset for next bet
+    setCurrentStep("number");
+    setSelectedNumber("");
+    setSelectedBetType("exact");
+    setSelectedAmount("");
+    setNumberInput("");
+
+    toast({
+      title: "Bet Added",
+      description: `Number ${selectedNumber} added to your bets`,
+    });
+  };
+
+  // Add number from input
+  const addNumberFromInput = () => {
     const num = parseInt(numberInput);
     if (!numberInput || isNaN(num) || num < 0 || num > 999) {
       toast({
@@ -39,25 +99,7 @@ export default function SimpleBetting() {
     }
 
     const number = num.toString().padStart(3, '0');
-    
-    if (bets.some(bet => bet.number === number)) {
-      toast({
-        title: "Number Already Added",
-        description: `Number ${number} is already in your list`,
-        variant: "destructive",
-      });
-      return;
-    }
-
-    const newBet: BetConfig = {
-      id: Date.now().toString(),
-      number,
-      betType: "exact",
-      amount: 0,
-      potentialWin: 0
-    };
-
-    setBets([...bets, newBet]);
+    selectNumber(number);
     setNumberInput("");
   };
 
@@ -141,15 +183,17 @@ export default function SimpleBetting() {
   return (
     <div className="space-y-6 p-6 bg-gradient-to-br from-casino-gray/40 via-casino-dark/60 to-casino-gray/40 rounded-xl border border-casino-gold/30">
       <h2 className="text-2xl font-bold text-casino-gold text-center">
-        Place Your Bets
+        Enter Your Lucky Number
       </h2>
       
-      {/* Add Number Section */}
+      {/* Step 1: Number Selection - Always visible */}
       <div className="bg-casino-dark/60 p-4 rounded-lg border border-casino-gold/20">
         <h3 className="text-lg font-semibold text-casino-gold mb-4">
-          1. Select Number (0-999)
+          Step 1: Choose Your Lucky Number (0-999)
         </h3>
-        <div className="flex gap-3">
+        
+        {/* Manual Input */}
+        <div className="flex gap-3 mb-4">
           <Input
             type="number"
             placeholder="Enter number (e.g. 123)"
@@ -160,34 +204,128 @@ export default function SimpleBetting() {
             className="bg-casino-dark/80 border-casino-gold/50 text-white placeholder-gray-400"
           />
           <Button
-            onClick={addNumber}
+            onClick={addNumberFromInput}
             className="bg-gradient-to-r from-casino-gold to-yellow-600 hover:from-yellow-400 hover:to-casino-gold text-casino-dark font-bold px-6"
           >
-            Add Number
+            Select
           </Button>
+        </div>
+
+        {/* Quick Popular Numbers */}
+        <div>
+          <p className="text-casino-gold mb-3">Or click a popular number:</p>
+          <div className="grid grid-cols-6 gap-2">
+            {['000', '001', '123', '456', '789', '999'].map((num) => (
+              <Button
+                key={num}
+                onClick={() => selectNumber(num)}
+                className="bg-gradient-to-b from-casino-gold to-yellow-600 hover:from-yellow-400 hover:to-casino-gold text-casino-dark font-bold"
+              >
+                {num}
+              </Button>
+            ))}
+          </div>
         </div>
       </div>
 
-      {/* Quick Popular Numbers */}
-      <div className="bg-casino-dark/60 p-4 rounded-lg border border-casino-gold/20">
-        <h3 className="text-lg font-semibold text-casino-gold mb-4">
-          Or Choose Popular Numbers:
-        </h3>
-        <div className="grid grid-cols-6 gap-2">
-          {['000', '001', '123', '456', '789', '999'].map((num) => (
+      {/* Step 2: Bet Type Selection - Only shows after number selected */}
+      {currentStep === "betType" && (
+        <div className="bg-casino-dark/60 p-4 rounded-lg border border-casino-gold/20">
+          <h3 className="text-lg font-semibold text-casino-gold mb-4">
+            Step 2: Choose Bet Type for Number {selectedNumber}
+          </h3>
+          <div className="space-y-3">
             <Button
-              key={num}
-              onClick={() => {
-                setNumberInput(parseInt(num).toString());
-                addNumber();
-              }}
-              className="bg-gradient-to-b from-casino-gold to-yellow-600 hover:from-yellow-400 hover:to-casino-gold text-casino-dark font-bold"
+              onClick={() => selectBetType("exact")}
+              className="w-full p-4 text-left bg-casino-dark/40 hover:bg-casino-gold/20 border border-casino-gold/30 text-white"
             >
-              {num}
+              <div className="flex justify-between items-center">
+                <div>
+                  <div className="font-semibold">Exact Match</div>
+                  <div className="text-sm text-gray-400">Number must match exactly</div>
+                </div>
+                <div className="font-bold text-casino-gold text-lg">500x</div>
+              </div>
             </Button>
-          ))}
+            
+            <Button
+              onClick={() => selectBetType("box")}
+              className="w-full p-4 text-left bg-casino-dark/40 hover:bg-casino-gold/20 border border-casino-gold/30 text-white"
+            >
+              <div className="flex justify-between items-center">
+                <div>
+                  <div className="font-semibold">Box Match</div>
+                  <div className="text-sm text-gray-400">Digits in any order</div>
+                </div>
+                <div className="font-bold text-casino-gold text-lg">80x</div>
+              </div>
+            </Button>
+            
+            <Button
+              onClick={() => selectBetType("digit")}
+              className="w-full p-4 text-left bg-casino-dark/40 hover:bg-casino-gold/20 border border-casino-gold/30 text-white"
+            >
+              <div className="flex justify-between items-center">
+                <div>
+                  <div className="font-semibold">Last Digit Match</div>
+                  <div className="text-sm text-gray-400">Last digit must match</div>
+                </div>
+                <div className="font-bold text-casino-gold text-lg">8x</div>
+              </div>
+            </Button>
+          </div>
         </div>
-      </div>
+      )}
+
+      {/* Step 3: Amount Selection - Only shows after bet type selected */}
+      {currentStep === "amount" && (
+        <div className="bg-casino-dark/60 p-4 rounded-lg border border-casino-gold/20">
+          <h3 className="text-lg font-semibold text-casino-gold mb-4">
+            Step 3: Enter Bet Amount for {selectedNumber} ({selectedBetType === "exact" ? "Exact" : selectedBetType === "box" ? "Box" : "Last Digit"} Match)
+          </h3>
+          <div className="space-y-4">
+            <Input
+              type="number"
+              placeholder="Enter amount (Max ₹2000)"
+              value={selectedAmount}
+              onChange={(e) => setSelectedAmount(e.target.value)}
+              max="2000"
+              min="1"
+              className="bg-casino-dark/80 border-casino-gold/50 text-white placeholder-gray-400 text-lg p-4"
+            />
+            
+            {/* Quick amount buttons */}
+            <div className="grid grid-cols-4 gap-2">
+              {[10, 50, 100, 500].map((amount) => (
+                <Button
+                  key={amount}
+                  onClick={() => setSelectedAmount(amount.toString())}
+                  className="bg-casino-dark/40 hover:bg-casino-gold/20 border border-casino-gold/30 text-white"
+                >
+                  ₹{amount}
+                </Button>
+              ))}
+            </div>
+
+            {/* Potential win display */}
+            {selectedAmount && parseInt(selectedAmount) > 0 && (
+              <div className="bg-casino-green/20 p-4 rounded border border-casino-green/50 text-center">
+                <p className="text-casino-green font-semibold">Potential Win:</p>
+                <p className="text-casino-green font-bold text-2xl">
+                  ₹{(parseInt(selectedAmount) * betMultipliers[selectedBetType]).toLocaleString()}
+                </p>
+              </div>
+            )}
+
+            <Button
+              onClick={addCompleteBet}
+              className="w-full bg-gradient-to-r from-casino-green to-green-600 hover:from-green-500 hover:to-casino-green text-white font-bold text-lg py-4"
+            >
+              Add This Bet
+            </Button>
+          </div>
+        </div>
+      )}
 
       {/* Bet Configuration */}
       {bets.length > 0 && (
