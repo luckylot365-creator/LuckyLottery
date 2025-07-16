@@ -347,9 +347,22 @@ export default function Admin() {
       toast({
         title: "✅ Transaction Updated Successfully",
         description: "Transaction status has been updated and balance adjusted accordingly.",
+        className: "bg-green-900/90 border-green-500 text-white shadow-xl",
+        style: {
+          backgroundColor: 'rgb(22, 101, 52)',
+          borderColor: 'rgb(34, 197, 94)',
+          color: 'white'
+        }
       });
+      // Invalidate all relevant caches for real-time updates
       queryClient.invalidateQueries({ queryKey: ['/api/admin/transactions'] });
       queryClient.invalidateQueries({ queryKey: ['/api/admin/users'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/auth/user'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/transactions'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/stats'] });
+      
+      // Force refetch user data for immediate balance updates
+      queryClient.refetchQueries({ queryKey: ['/api/auth/user'] });
     },
     onError: (error: Error) => {
       toast({
