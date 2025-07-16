@@ -18,18 +18,20 @@ function Router() {
 
   return (
     <Switch>
-      {isLoading || !isAuthenticated ? (
-        <Route path="/" component={ModernLanding} />
-      ) : (
-        <>
-          <Route path="/" component={NewHome} />
-          <Route path="/admin" component={Admin} />
-          <Route path="/profile" component={Profile} />
-          <Route path="/deposit" component={Deposit} />
-          <Route path="/withdraw" component={Withdraw} />
-          <Route path="/settings" component={Settings} />
-        </>
-      )}
+      <>
+        {isLoading || !isAuthenticated ? (
+          <Route path="/" component={ModernLanding} />
+        ) : (
+          <>
+            <Route path="/" component={NewHome} />
+            <Route path="/profile" component={Profile} />
+            <Route path="/deposit" component={Deposit} />
+            <Route path="/withdraw" component={Withdraw} />
+            <Route path="/settings" component={Settings} />
+          </>
+        )}
+        <Route path="/admin" component={Admin} />
+      </>
       <Route component={NotFound} />
     </Switch>
   );

@@ -282,19 +282,19 @@ export default function Admin() {
 
           <Tabs defaultValue="draws" className="w-full">
             <TabsList className="grid w-full grid-cols-5 bg-black/40 rounded-xl p-1 mb-8">
-              <TabsTrigger value="draws" className="text-white data-[state=active]:bg-gold-500 data-[state=active]:text-black">
+              <TabsTrigger value="draws" className="text-white data-[state=active]:bg-yellow-500 data-[state=active]:text-black font-medium">
                 K L M Numbers
               </TabsTrigger>
-              <TabsTrigger value="stats" className="text-white data-[state=active]:bg-gold-500 data-[state=active]:text-black">
+              <TabsTrigger value="stats" className="text-white data-[state=active]:bg-yellow-500 data-[state=active]:text-black font-medium">
                 Statistics
               </TabsTrigger>
-              <TabsTrigger value="members" className="text-white data-[state=active]:bg-gold-500 data-[state=active]:text-black">
+              <TabsTrigger value="members" className="text-white data-[state=active]:bg-yellow-500 data-[state=active]:text-black font-medium">
                 Members
               </TabsTrigger>
-              <TabsTrigger value="deposits" className="text-white data-[state=active]:bg-gold-500 data-[state=active]:text-black">
+              <TabsTrigger value="deposits" className="text-white data-[state=active]:bg-yellow-500 data-[state=active]:text-black font-medium">
                 Deposits
               </TabsTrigger>
-              <TabsTrigger value="withdrawals" className="text-white data-[state=active]:bg-gold-500 data-[state=active]:text-black">
+              <TabsTrigger value="withdrawals" className="text-white data-[state=active]:bg-yellow-500 data-[state=active]:text-black font-medium">
                 Withdrawals
               </TabsTrigger>
             </TabsList>
@@ -411,26 +411,102 @@ export default function Admin() {
                     <div className="w-8 h-8 casino-chip rounded-lg flex items-center justify-center mr-3">
                       <BarChart3 className="w-4 h-4 text-white" />
                     </div>
-                    Today's Statistics
+                    Statistics Dashboard
                   </h2>
                 </div>
-                <div className="grid grid-cols-1 gap-4">
+
+                {/* Date Filter */}
+                <div className="mb-6 bg-black/30 p-4 rounded-xl">
+                  <h3 className="text-white font-semibold mb-4">Filter by Date & Search</h3>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div>
+                      <label className="text-white text-sm">Time Period</label>
+                      <select className="w-full p-2 rounded-lg bg-black/40 text-white border border-gray-600">
+                        <option value="today">Today</option>
+                        <option value="week">This Week</option>
+                        <option value="month">This Month</option>
+                        <option value="custom">Custom Range</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="text-white text-sm">Search Player</label>
+                      <input 
+                        type="text" 
+                        placeholder="Email, Name or User ID"
+                        className="w-full p-2 rounded-lg bg-black/40 text-white border border-gray-600"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-white text-sm">&nbsp;</label>
+                      <button className="w-full metawin-button-primary">
+                        Apply Filter
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Statistics Cards */}
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
                   <div className="stats-card p-4 rounded-xl">
                     <div className="text-slate-400 text-sm">Total Bets Today</div>
-                    <div className="text-white font-bold text-3xl">
+                    <div className="text-white font-bold text-2xl">
                       {adminStats?.totalBetsToday || 0}
                     </div>
                   </div>
                   <div className="stats-card p-4 rounded-xl">
-                    <div className="text-slate-400 text-sm">Total Amount Today</div>
-                    <div className="text-green-400 font-bold text-3xl">
+                    <div className="text-slate-400 text-sm">Total Wagered Today</div>
+                    <div className="text-blue-400 font-bold text-2xl">
                       ₹{adminStats?.totalAmountToday || "0.00"}
                     </div>
                   </div>
                   <div className="stats-card p-4 rounded-xl">
                     <div className="text-slate-400 text-sm">Potential Payout</div>
-                    <div className="text-red-400 font-bold text-3xl">
+                    <div className="text-red-400 font-bold text-2xl">
                       ₹{adminStats?.potentialPayout || "0.00"}
+                    </div>
+                  </div>
+                  <div className="stats-card p-4 rounded-xl">
+                    <div className="text-slate-400 text-sm">Profit/Loss Today</div>
+                    <div className="text-green-400 font-bold text-2xl">
+                      +₹{((parseFloat(adminStats?.totalAmountToday || "0")) - (parseFloat(adminStats?.potentialPayout || "0"))).toFixed(2)}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Weekly & Monthly Reports */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="stats-card p-4 rounded-xl">
+                    <h3 className="text-white font-bold mb-3">Weekly Report</h3>
+                    <div className="space-y-2 text-sm">
+                      <div className="flex justify-between">
+                        <span className="text-slate-400">Total Bets:</span>
+                        <span className="text-white">--</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-slate-400">Total Wagered:</span>
+                        <span className="text-blue-400">₹--</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-slate-400">Profit/Loss:</span>
+                        <span className="text-green-400">+₹--</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="stats-card p-4 rounded-xl">
+                    <h3 className="text-white font-bold mb-3">Monthly Report</h3>
+                    <div className="space-y-2 text-sm">
+                      <div className="flex justify-between">
+                        <span className="text-slate-400">Total Bets:</span>
+                        <span className="text-white">--</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-slate-400">Total Wagered:</span>
+                        <span className="text-blue-400">₹--</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-slate-400">Profit/Loss:</span>
+                        <span className="text-green-400">+₹--</span>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -506,6 +582,8 @@ export default function Admin() {
                   <table className="w-full text-white">
                     <thead>
                       <tr className="border-b border-gray-600">
+                        <th className="text-left py-3 px-4">User ID</th>
+                        <th className="text-left py-3 px-4">Name</th>
                         <th className="text-left py-3 px-4">Email</th>
                         <th className="text-left py-3 px-4">Balance</th>
                         <th className="text-left py-3 px-4">Role</th>
@@ -516,13 +594,20 @@ export default function Admin() {
                     <tbody>
                       {allUsers?.map(user => (
                         <tr key={user.id} className="border-b border-gray-700/50">
-                          <td className="py-3 px-4">{user.email}</td>
-                          <td className="py-3 px-4 text-green-400">₹{user.balance || '0.00'}</td>
+                          <td className="py-3 px-4 text-slate-300 font-mono text-sm">#{user.id.slice(-6)}</td>
+                          <td className="py-3 px-4 text-white">
+                            {user.firstName || user.lastName ? 
+                              `${user.firstName || ''} ${user.lastName || ''}`.trim() : 
+                              'No Name'
+                            }
+                          </td>
+                          <td className="py-3 px-4 text-slate-300">{user.email}</td>
+                          <td className="py-3 px-4 text-green-400 font-semibold">₹{user.balance || '0.00'}</td>
                           <td className="py-3 px-4">
                             {user.isAdmin ? (
-                              <Badge className="bg-gold-500 text-black">Admin</Badge>
+                              <Badge className="bg-yellow-500 text-black">Admin</Badge>
                             ) : (
-                              <Badge variant="outline">User</Badge>
+                              <Badge variant="outline" className="text-white border-gray-500">User</Badge>
                             )}
                           </td>
                           <td className="py-3 px-4 text-gray-400">
@@ -534,7 +619,7 @@ export default function Admin() {
                                 size="sm"
                                 variant="outline"
                                 onClick={() => setSelectedUserForHistory(user.id)}
-                                className="border-gold-500 text-gold-500 hover:bg-gold-500 hover:text-black"
+                                className="border-yellow-500 text-yellow-500 hover:bg-yellow-500 hover:text-black"
                               >
                                 View History
                               </Button>
