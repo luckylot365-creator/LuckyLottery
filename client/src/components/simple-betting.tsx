@@ -178,8 +178,26 @@ export default function SimpleBetting() {
             <Button
               key={num}
               onClick={() => {
-                setNumberInput(parseInt(num).toString());
-                addNumber();
+                const number = num;
+                
+                if (bets.some(bet => bet.number === number)) {
+                  toast({
+                    title: "Number Already Added",
+                    description: `Number ${number} is already in your list`,
+                    variant: "destructive",
+                  });
+                  return;
+                }
+
+                const newBet: BetConfig = {
+                  id: Date.now().toString(),
+                  number,
+                  betType: "exact",
+                  amount: 0,
+                  potentialWin: 0
+                };
+
+                setBets([...bets, newBet]);
               }}
               className="bg-gradient-to-b from-casino-gold to-yellow-600 hover:from-yellow-400 hover:to-casino-gold text-casino-dark font-bold"
             >
