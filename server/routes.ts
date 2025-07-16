@@ -23,8 +23,42 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Get current draw
   app.get('/api/draws/current', isAuthenticated, async (req, res) => {
     try {
-      const draw = await storage.getCurrentDraw();
-      res.json(draw);
+      let currentDraw = await storage.getCurrentDraw();
+      
+      // If no active draw exists, create today's draw automatically
+      if (!currentDraw) {
+        const today = new Date();
+        const drawTime = new Date();
+        // Set to 12:00 PM GMT+5:30 (6:30 AM UTC)
+        drawTime.setUTCHours(6, 30, 0, 0);
+        
+        const drawData = {
+          drawDate: today,
+          drawTime: drawTime,
+        };
+        
+        currentDraw = await storage.createDraw(drawData);
+      }
+      
+      // Calculate timer states
+      const now = new Date();
+      const bettingDeadline = new Date(currentDraw.drawTime);
+      const resultTime = new Date(bettingDeadline.getTime() + 30 * 60 * 1000); // 30 minutes after deadline
+      
+      const canPlaceBets = now < bettingDeadline;
+      const isResultPeriod = now >= bettingDeadline && now < resultTime;
+      const isResultReady = now >= resultTime && currentDraw.winningNumber;
+      
+      res.json({
+        ...currentDraw,
+        canPlaceBets,
+        isResultPeriod,
+        isResultReady,
+        bettingDeadline: bettingDeadline.toISOString(),
+        resultTime: resultTime.toISOString(),
+        timeUntilDeadline: Math.max(0, bettingDeadline.getTime() - now.getTime()),
+        timeUntilResult: Math.max(0, resultTime.getTime() - now.getTime()),
+      });
     } catch (error) {
       console.error("Error fetching current draw:", error);
       res.status(500).json({ message: "Failed to fetch current draw" });
@@ -39,6 +73,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       if (!user) {
         return res.status(404).json({ message: "User not found" });
+      }
+
+      // Check if betting is allowed (before 12 PM GMT+5:30)
+      const currentDraw = await storage.getCurrentDraw();
+      if (currentDraw) {
+        const now = new Date();
+        const bettingDeadline = new Date(currentDraw.drawTime);
+        
+        if (now >= bettingDeadline) {
+          return res.status(400).json({ 
+            message: "Betting is closed. Results will be announced soon." 
+          });
+        }
       }
 
       const betData = insertBetSchema.parse(req.body);
@@ -276,8 +323,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(403).json({ message: "Admin access required" });
       }
 
-      const drawData = insertDrawSchema.parse(req.body);
-      const draw = await storage.createDraw(drawData);
+      // Convert string dates to Date objects before validation
+      const { drawDate, drawTime, ...otherData } = req.body;
+      const drawData = {
+        ...otherData,
+        drawDate: drawDate ? new Date(drawDate) : new Date(),
+        drawTime: drawTime ? new Date(drawTime) : new Date(),
+      };
+
+      const validatedData = insertDrawSchema.parse(drawData);
+      const draw = await storage.createDraw(validatedData);
       
       res.json(draw);
     } catch (error) {

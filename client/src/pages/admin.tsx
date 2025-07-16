@@ -474,7 +474,7 @@ export default function Admin() {
                       type="datetime-local"
                       value={countdownSettings.nextDrawTime}
                       onChange={(e) => setCountdownSettings({...countdownSettings, nextDrawTime: e.target.value})}
-                      className="input-modern"
+                      className="bg-gray-800/80 border-gray-600 text-white placeholder-gray-400"
                     />
                   </div>
                   
@@ -486,7 +486,7 @@ export default function Admin() {
                       id="description"
                       value={countdownSettings.description}
                       onChange={(e) => setCountdownSettings({...countdownSettings, description: e.target.value})}
-                      className="input-modern"
+                      className="bg-gray-800/80 border-gray-600 text-white placeholder-gray-400"
                       placeholder="Next draw countdown timer"
                     />
                   </div>
@@ -520,15 +520,15 @@ export default function Admin() {
 
             {/* Current Draw Info */}
             {currentDraw && (
-              <div className="stats-card p-4 rounded-xl mb-6">
+              <div className="bg-gray-800/60 border border-gray-600 p-4 rounded-xl mb-6">
                 <h3 className="text-lg font-semibold text-white mb-3">Current Draw Status</h3>
                 <div className="grid grid-cols-2 gap-4 text-sm">
                   <div>
-                    <span className="text-slate-400">Draw Date:</span>
+                    <span className="text-gray-300">Draw Date:</span>
                     <span className="ml-2 text-white font-semibold">{currentDraw.drawDate}</span>
                   </div>
                   <div>
-                    <span className="text-slate-400">Status:</span>
+                    <span className="text-gray-300">Status:</span>
                     <span className="ml-2 text-white">
                       {currentDraw.isCompleted ? (
                         <span className="text-green-400">✓ Completed</span>
@@ -539,8 +539,8 @@ export default function Admin() {
                   </div>
                   {currentDraw.winningNumber && (
                     <div className="col-span-2">
-                      <span className="text-slate-400">Winning Number:</span>
-                      <span className="ml-2 gold-text text-lg font-bold">
+                      <span className="text-gray-300">Winning Number:</span>
+                      <span className="ml-2 text-yellow-400 text-lg font-bold">
                         {currentDraw.winningNumber}
                       </span>
                     </div>
@@ -558,7 +558,7 @@ export default function Admin() {
                   placeholder="Enter 3-digit number"
                   value={winningNumber}
                   onChange={(e) => setWinningNumber(e.target.value.replace(/\D/g, '').slice(0, 3))}
-                  className="metawin-input w-full h-14 text-center text-white font-mono text-2xl rounded-xl mt-2"
+                  className="bg-gray-800/80 border border-gray-600 w-full h-14 text-center text-white font-mono text-2xl rounded-xl mt-2 placeholder-gray-400"
                   maxLength={3}
                 />
                 <p className="text-xs text-slate-400 mt-1">Must be between 000-999</p>
@@ -604,7 +604,7 @@ export default function Admin() {
                       type="date"
                       value={drawDate}
                       onChange={(e) => setDrawDate(e.target.value)}
-                      className="metawin-input w-full h-12 text-white rounded-xl"
+                      className="bg-gray-800/80 border border-gray-600 w-full h-12 text-white rounded-xl px-3"
                     />
                   </div>
                   <div>
@@ -613,7 +613,7 @@ export default function Admin() {
                       type="datetime-local"
                       value={drawTime}
                       onChange={(e) => setDrawTime(e.target.value)}
-                      className="metawin-input w-full h-12 text-white rounded-xl"
+                      className="bg-gray-800/80 border border-gray-600 w-full h-12 text-white rounded-xl px-3"
                     />
                   </div>
                 </div>
@@ -644,7 +644,7 @@ export default function Admin() {
                     type="datetime-local"
                     value={countdownSettings.nextDrawTime}
                     onChange={(e) => setCountdownSettings({...countdownSettings, nextDrawTime: e.target.value})}
-                    className="metawin-input w-full h-12 text-white rounded-xl mt-1"
+                    className="bg-gray-800/80 border border-gray-600 w-full h-12 text-white rounded-xl mt-1 px-3"
                   />
                 </div>
                 <div className="mt-3">
@@ -652,7 +652,7 @@ export default function Admin() {
                   <textarea
                     value={countdownSettings.description}
                     onChange={(e) => setCountdownSettings({...countdownSettings, description: e.target.value})}
-                    className="metawin-input w-full h-20 text-white rounded-xl mt-1 resize-none"
+                    className="bg-gray-800/80 border border-gray-600 w-full h-20 text-white rounded-xl mt-1 resize-none px-3 py-2 placeholder-gray-400"
                     placeholder="Timer description..."
                   />
                 </div>
