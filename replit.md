@@ -125,6 +125,13 @@ Changelog:
   - Enhanced deposit/withdrawal pages with transaction history and status tracking
   - Fixed API request parameter ordering and null safety issues
   - Reset existing user balances from 25k to 0 for consistency
+- July 16, 2025. Successfully implemented step-by-step individual betting workflow
+  - Preserved MetaWin casino design with professional styling and animations
+  - Added 3-step betting process: Number selection → Bet type → Amount → Add bet
+  - Individual number entry with manual input and popular number quick picks
+  - Dynamic bet type selection with clear payout information (500x/80x/8x)
+  - Amount input with live potential win calculation and quick amount buttons
+  - Seamless workflow progression maintaining beautiful casino aesthetics
 ```
 
 ## User Preferences
