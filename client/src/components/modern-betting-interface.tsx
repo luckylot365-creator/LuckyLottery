@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -25,11 +25,35 @@ export default function ModernBettingInterface() {
   const [betAmount, setBetAmount] = useState("");
   const [betRegion, setBetRegion] = useState("K");
   const [manualInput, setManualInput] = useState("");
+  const [timeLeft, setTimeLeft] = useState({ hours: 0, minutes: 0, seconds: 0 });
 
-  // Current draw query
+  // Current draw query with refetch interval
   const { data: currentDraw } = useQuery({
     queryKey: ["/api/draws/current"],
+    refetchInterval: 1000, // Refetch every second for real-time updates
   });
+
+  // Update countdown timer
+  useEffect(() => {
+    const interval = setInterval(() => {
+      if (currentDraw?.timeUntilDeadline) {
+        const timeRemaining = Math.max(0, currentDraw.timeUntilDeadline);
+        const hours = Math.floor(timeRemaining / (1000 * 60 * 60));
+        const minutes = Math.floor((timeRemaining % (1000 * 60 * 60)) / (1000 * 60));
+        const seconds = Math.floor((timeRemaining % (1000 * 60)) / 1000);
+        
+        setTimeLeft({ hours, minutes, seconds });
+        
+        if (timeRemaining <= 0) {
+          queryClient.invalidateQueries({ queryKey: ["/api/draws/current"] });
+        }
+      } else {
+        setTimeLeft({ hours: 0, minutes: 0, seconds: 0 });
+      }
+    }, 1000);
+
+    return () => clearInterval(interval);
+  }, [currentDraw, queryClient]);
 
   // User bets queries
   const { data: activeBets } = useQuery({
@@ -213,12 +237,15 @@ export default function ModernBettingInterface() {
           </div>
           <div className="countdown-display p-4 rounded-xl">
             <div className="neon-glow font-black text-4xl">
-              {currentDraw?.isResultPeriod ? "30:00" : "2:45:30"}
+              {currentDraw?.isResultPeriod 
+                ? `${Math.floor((currentDraw.timeUntilResult || 0) / (1000 * 60))}:${String(Math.floor(((currentDraw.timeUntilResult || 0) % (1000 * 60)) / 1000)).padStart(2, '0')}`
+                : `${timeLeft.hours}:${String(timeLeft.minutes).padStart(2, '0')}:${String(timeLeft.seconds).padStart(2, '0')}`
+              }
             </div>
           </div>
           {!currentDraw?.canPlaceBets && (
             <div className="mt-2 text-red-400 text-sm">
-              Betting is closed
+              {currentDraw?.isResultPeriod ? "Results coming soon..." : "Betting is closed"}
             </div>
           )}
         </div>

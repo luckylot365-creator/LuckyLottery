@@ -32,8 +32,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Set to 12:00 PM GMT+5:30 (6:30 AM UTC)
         drawTime.setUTCHours(6, 30, 0, 0);
         
+        // If it's already past today's draw time, set for tomorrow
+        const now = new Date();
+        if (now >= drawTime) {
+          drawTime.setUTCDate(drawTime.getUTCDate() + 1);
+        }
+        
         const drawData = {
-          drawDate: today,
+          drawDate: new Date(drawTime.toDateString()),
           drawTime: drawTime,
         };
         
