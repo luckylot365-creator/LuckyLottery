@@ -653,8 +653,8 @@ export default function ModernBettingInterface() {
               </svg>
               <h3 className="text-white font-bold text-lg">Recent Bets</h3>
             </div>
-            <div className="space-y-3 max-h-60 overflow-y-auto">
-              {recentBets.slice(0, 10).map((bet: any, index: number) => (
+            <div className="space-y-3">
+              {recentBets.slice(0, 5).map((bet: any, index: number) => (
                 <div key={index} className="metawin-glass p-3 rounded-lg">
                   <div className="flex justify-between items-center">
                     <div>
@@ -679,10 +679,15 @@ export default function ModernBettingInterface() {
                   </div>
                 </div>
               ))}
-              {recentBets.length > 10 && (
-                <div className="text-center text-slate-400 text-sm">
-                  +{recentBets.length - 10} more bets
-                </div>
+              {recentBets.length > 5 && (
+                <button className="w-full metawin-glass p-3 rounded-lg text-center text-yellow-400 hover:text-yellow-300 transition-colors duration-200">
+                  <div className="flex items-center justify-center gap-2">
+                    <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                      <path fillRule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clipRule="evenodd" />
+                    </svg>
+                    View All Bets ({recentBets.length})
+                  </div>
+                </button>
               )}
             </div>
           </div>
