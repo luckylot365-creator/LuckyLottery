@@ -420,7 +420,43 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Admin - Approve/Reject transactions
+  // Admin - Update transaction status (approve/reject deposits and withdrawals)
+  app.post('/api/admin/transactions/status', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      if (!user?.isAdmin) {
+        return res.status(403).json({ message: "Admin access required" });
+      }
+
+      const { transactionId, status, userId: targetUserId, amount, type } = req.body;
+      
+      if (!transactionId || !status) {
+        return res.status(400).json({ message: "Transaction ID and status are required" });
+      }
+
+      // Update transaction status
+      await storage.updateTransactionStatus(transactionId, status);
+
+      // If approving a deposit, add balance to user
+      if (status === 'completed' && type === 'deposit' && targetUserId && amount) {
+        await storage.updateUserBalance(targetUserId, amount);
+      }
+      
+      // If rejecting a withdrawal, refund the balance
+      if (status === 'rejected' && type === 'withdrawal' && targetUserId && amount) {
+        await storage.updateUserBalance(targetUserId, amount);
+      }
+
+      res.json({ message: "Transaction status updated successfully" });
+    } catch (error) {
+      console.error("Error updating transaction status:", error);
+      res.status(500).json({ message: "Failed to update transaction status" });
+    }
+  });
+
+  // Admin - Approve/Reject transactions (legacy route)
   app.post('/api/admin/transactions/:transactionId/status', isAuthenticated, async (req: any, res) => {
     try {
       const adminUserId = req.user.claims.sub;

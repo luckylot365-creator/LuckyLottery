@@ -192,13 +192,11 @@ export default function Admin() {
       if (!selectedUserId || !balanceAmount || !balanceDescription) {
         throw new Error("User, amount, and description are required");
       }
-      await apiRequest(`/api/admin/users/${selectedUserId}/balance`, {
-        method: "POST",
-        body: {
-          amount: balanceAmount,
-          type: balanceType,
-          description: balanceDescription
-        }
+      
+      await apiRequest('POST', `/api/admin/users/${selectedUserId}/balance`, {
+        amount: balanceType === 'deposit' ? balanceAmount : `-${balanceAmount}`,
+        type: balanceType,
+        description: balanceDescription
       });
     },
     onSuccess: () => {
@@ -223,22 +221,32 @@ export default function Admin() {
 
   // Update transaction status mutation
   const updateTransactionStatusMutation = useMutation({
-    mutationFn: async ({ transactionId, status }: { transactionId: number; status: string }) => {
-      await apiRequest(`/api/admin/transactions/${transactionId}/status`, {
-        method: "POST",
-        body: { status }
+    mutationFn: async ({ transactionId, status, userId, amount, type }: {
+      transactionId: number;
+      status: string;
+      userId: string;
+      amount: string;
+      type: string;
+    }) => {
+      await apiRequest('POST', '/api/admin/transactions/status', {
+        transactionId,
+        status,
+        userId,
+        amount,
+        type
       });
     },
     onSuccess: () => {
       toast({
-        title: "Success",
-        description: "Transaction status updated successfully",
+        title: "✅ Transaction Updated Successfully",
+        description: "Transaction status has been updated and balance adjusted accordingly.",
       });
-      queryClient.invalidateQueries({ queryKey: ["/api/admin/transactions"] });
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/transactions'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/users'] });
     },
     onError: (error: Error) => {
       toast({
-        title: "Error",
+        title: "Update Failed",
         description: error.message,
         variant: "destructive",
       });
@@ -266,23 +274,23 @@ export default function Admin() {
         
         <Tabs defaultValue="dashboard" className="w-full">
           <TabsList className="grid w-full grid-cols-5 bg-black/40 rounded-xl p-1 mb-8">
-            <TabsTrigger value="dashboard" className="data-[state=active]:bg-gold-500 data-[state=active]:text-black">
+            <TabsTrigger value="dashboard" className="text-white data-[state=active]:bg-gold-500 data-[state=active]:text-black">
               <Target className="w-4 h-4 mr-2" />
               Dashboard
             </TabsTrigger>
-            <TabsTrigger value="draws" className="data-[state=active]:bg-gold-500 data-[state=active]:text-black">
+            <TabsTrigger value="draws" className="text-white data-[state=active]:bg-gold-500 data-[state=active]:text-black">
               <Calendar className="w-4 h-4 mr-2" />
               Draws
             </TabsTrigger>
-            <TabsTrigger value="members" className="data-[state=active]:bg-gold-500 data-[state=active]:text-black">
+            <TabsTrigger value="members" className="text-white data-[state=active]:bg-gold-500 data-[state=active]:text-black">
               <Users className="w-4 h-4 mr-2" />
               Members
             </TabsTrigger>
-            <TabsTrigger value="deposits" className="data-[state=active]:bg-gold-500 data-[state=active]:text-black">
+            <TabsTrigger value="deposits" className="text-white data-[state=active]:bg-gold-500 data-[state=active]:text-black">
               <TrendingUp className="w-4 h-4 mr-2" />
               Deposits
             </TabsTrigger>
-            <TabsTrigger value="withdrawals" className="data-[state=active]:bg-gold-500 data-[state=active]:text-black">
+            <TabsTrigger value="withdrawals" className="text-white data-[state=active]:bg-gold-500 data-[state=active]:text-black">
               <TrendingDown className="w-4 h-4 mr-2" />
               Withdrawals
             </TabsTrigger>
@@ -748,6 +756,7 @@ export default function Admin() {
                       <th className="text-left py-3 px-4">Method</th>
                       <th className="text-left py-3 px-4">Status</th>
                       <th className="text-left py-3 px-4">Date</th>
+                      <th className="text-left py-3 px-4">Actions</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -767,6 +776,46 @@ export default function Admin() {
                         </td>
                         <td className="py-3 px-4 text-gray-400">
                           {new Date(transaction.createdAt).toLocaleDateString()}
+                        </td>
+                        <td className="py-3 px-4">
+                          {transaction.status === 'pending' && (
+                            <div className="flex gap-2">
+                              <Button
+                                size="sm"
+                                onClick={() => updateTransactionStatusMutation.mutate({
+                                  transactionId: transaction.id,
+                                  status: 'completed',
+                                  userId: transaction.userId,
+                                  amount: transaction.amount,
+                                  type: transaction.type
+                                })}
+                                disabled={updateTransactionStatusMutation.isPending}
+                                className="bg-green-600 hover:bg-green-700 text-white px-3 py-1 text-xs"
+                              >
+                                ✓ Approve
+                              </Button>
+                              <Button
+                                size="sm"
+                                variant="destructive"
+                                onClick={() => updateTransactionStatusMutation.mutate({
+                                  transactionId: transaction.id,
+                                  status: 'rejected',
+                                  userId: transaction.userId,
+                                  amount: transaction.amount,
+                                  type: transaction.type
+                                })}
+                                disabled={updateTransactionStatusMutation.isPending}
+                                className="bg-red-600 hover:bg-red-700 text-white px-3 py-1 text-xs"
+                              >
+                                ✗ Reject
+                              </Button>
+                            </div>
+                          )}
+                          {transaction.status !== 'pending' && (
+                            <span className="text-gray-500 text-sm">
+                              {transaction.status === 'completed' ? 'Approved' : 'Rejected'}
+                            </span>
+                          )}
                         </td>
                       </tr>
                     ))}
@@ -824,23 +873,37 @@ export default function Admin() {
                                 size="sm"
                                 onClick={() => updateTransactionStatusMutation.mutate({
                                   transactionId: transaction.id,
-                                  status: 'completed'
+                                  status: 'completed',
+                                  userId: transaction.userId,
+                                  amount: transaction.amount,
+                                  type: transaction.type
                                 })}
-                                className="bg-green-600 hover:bg-green-700"
+                                disabled={updateTransactionStatusMutation.isPending}
+                                className="bg-green-600 hover:bg-green-700 text-white px-3 py-1 text-xs"
                               >
-                                <CheckCircle className="w-4 h-4" />
+                                ✓ Approve
                               </Button>
                               <Button
                                 size="sm"
+                                variant="destructive"
                                 onClick={() => updateTransactionStatusMutation.mutate({
                                   transactionId: transaction.id,
-                                  status: 'rejected'
+                                  status: 'rejected',
+                                  userId: transaction.userId,
+                                  amount: transaction.amount,
+                                  type: transaction.type
                                 })}
-                                className="bg-red-600 hover:bg-red-700"
+                                disabled={updateTransactionStatusMutation.isPending}
+                                className="bg-red-600 hover:bg-red-700 text-white px-3 py-1 text-xs"
                               >
-                                <XCircle className="w-4 h-4" />
+                                ✗ Reject
                               </Button>
                             </div>
+                          )}
+                          {transaction.status !== 'pending' && (
+                            <span className="text-gray-500 text-sm">
+                              {transaction.status === 'completed' ? 'Approved' : 'Rejected'}
+                            </span>
                           )}
                         </td>
                       </tr>
