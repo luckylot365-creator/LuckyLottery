@@ -654,31 +654,39 @@ export default function ModernBettingInterface() {
               <h3 className="text-white font-bold text-lg">Recent Bets</h3>
             </div>
             <div className="space-y-3">
-              {recentBets.slice(0, 5).map((bet: any, index: number) => (
-                <div key={index} className="metawin-glass p-3 rounded-lg">
-                  <div className="flex justify-between items-center">
-                    <div>
-                      <div className="text-white font-bold">{bet.number}</div>
-                      <div className="text-slate-400 text-sm">
-                        {bet.type === "exact" ? "Exact" : bet.type === "box" ? "Box" : "Last Digit"} • 
-                        Region K • ₹{bet.amount}
+              {recentBets.slice(0, 5).map((bet: any, index: number) => {
+                // Check if the bet's draw is completed to determine if results are available
+                const isCompleted = currentDraw?.id !== bet.drawId || currentDraw?.isCompleted;
+                const hasResult = bet.isWinner !== null && isCompleted;
+                const isWinner = bet.isWinner === true;
+                const isLoser = bet.isWinner === false && isCompleted;
+                
+                return (
+                  <div key={index} className="metawin-glass p-3 rounded-lg">
+                    <div className="flex justify-between items-center">
+                      <div>
+                        <div className="text-white font-bold">{bet.betNumber}</div>
+                        <div className="text-slate-400 text-sm">
+                          {bet.betType === "exact" ? "Exact" : bet.betType === "box" ? "Box" : "Last Digit"} • 
+                          Region K • ₹{bet.amount}
+                        </div>
                       </div>
-                    </div>
-                    <div className="text-right">
-                      {bet.result === 'win' ? (
-                        <div className="text-green-400 font-bold">+₹{bet.payout}</div>
-                      ) : bet.result === 'loss' ? (
-                        <div className="text-red-400 font-bold">-₹{bet.amount}</div>
-                      ) : (
-                        <div className="text-slate-400">Pending</div>
-                      )}
-                      <div className="text-slate-400 text-sm">
-                        {bet.result === 'win' ? 'Won' : bet.result === 'loss' ? 'Lost' : 'Waiting'}
+                      <div className="text-right">
+                        {isWinner ? (
+                          <div className="text-green-400 font-bold">+₹{bet.actualWin}</div>
+                        ) : isLoser ? (
+                          <div className="text-red-400 font-bold">-₹{bet.amount}</div>
+                        ) : (
+                          <div className="text-slate-400">Pending</div>
+                        )}
+                        <div className="text-slate-400 text-sm">
+                          {isWinner ? 'Won' : isLoser ? 'Lost' : 'Waiting'}
+                        </div>
                       </div>
                     </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
               {recentBets && recentBets.length > 5 && (
                 <button className="w-full metawin-glass p-3 rounded-lg text-center text-yellow-400 hover:text-yellow-300 transition-colors duration-200">
                   <div className="flex items-center justify-center gap-2">

@@ -306,9 +306,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       await storage.updateDrawNumbers(drawId, kNumber, lNumber, mNumber);
       
       // Process bet results after setting numbers
+      console.log(`Processing bet results for draw ${drawId} with winning number ${kNumber}`);
       await storage.updateBetResults(drawId, kNumber); // Use K number as the main winning number
       
-      console.log(`K L M numbers updated successfully for draw ${drawId}`);
+      console.log(`K L M numbers updated successfully and bet results processed for draw ${drawId}`);
 
       res.json({ message: "K L M numbers updated successfully and results processed" });
     } catch (error) {
