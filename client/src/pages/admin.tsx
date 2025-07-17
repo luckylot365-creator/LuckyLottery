@@ -277,6 +277,105 @@ export default function Admin() {
     },
   });
 
+function HistoryComponent() {
+  const { data: historicalDraws } = useQuery({
+    queryKey: ["/api/admin/draws/history"],
+  });
+
+  return (
+    <div className="space-y-6">
+      {historicalDraws?.map((draw: any) => (
+        <div key={draw.id} className="bg-black/30 rounded-xl p-6 border border-gray-700">
+          {/* Draw Header */}
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center gap-4">
+              <div className="text-white font-bold text-xl">
+                {new Date(draw.drawDate).toLocaleDateString('en-IN', {
+                  weekday: 'long',
+                  year: 'numeric',
+                  month: 'long',
+                  day: 'numeric'
+                })}
+              </div>
+              <Badge className={draw.isCompleted ? 'bg-green-500' : 'bg-yellow-500'}>
+                {draw.isCompleted ? 'Completed' : 'Pending'}
+              </Badge>
+            </div>
+            <div className="text-slate-400 text-sm">
+              Draw #{draw.id}
+            </div>
+          </div>
+
+          {/* Winning Numbers */}
+          <div className="grid grid-cols-3 gap-4 mb-6">
+            <div className="bg-gradient-to-r from-yellow-500 to-orange-500 p-4 rounded-xl text-center">
+              <div className="text-black text-sm font-medium mb-1">K Number</div>
+              <div className="text-black text-3xl font-bold">{draw.kNumber || "---"}</div>
+            </div>
+            <div className="bg-gradient-to-r from-green-500 to-teal-500 p-4 rounded-xl text-center">
+              <div className="text-black text-sm font-medium mb-1">L Number</div>
+              <div className="text-black text-3xl font-bold">{draw.lNumber || "---"}</div>
+            </div>
+            <div className="bg-gradient-to-r from-blue-500 to-purple-500 p-4 rounded-xl text-center">
+              <div className="text-black text-sm font-medium mb-1">M Number</div>
+              <div className="text-black text-3xl font-bold">{draw.mNumber || "---"}</div>
+            </div>
+          </div>
+
+          {/* Statistics */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div className="bg-gray-800/50 p-4 rounded-lg text-center">
+              <div className="text-2xl font-bold text-white">{draw.totalBets || 0}</div>
+              <div className="text-slate-400 text-sm">Total Bets</div>
+            </div>
+            <div className="bg-gray-800/50 p-4 rounded-lg text-center">
+              <div className="text-2xl font-bold text-red-400">₹{draw.totalBetAmount || 0}</div>
+              <div className="text-slate-400 text-sm">Total Bet Amount</div>
+            </div>
+            <div className="bg-gray-800/50 p-4 rounded-lg text-center">
+              <div className="text-2xl font-bold text-green-400">{draw.totalWinners || 0}</div>
+              <div className="text-slate-400 text-sm">Winners</div>
+            </div>
+            <div className="bg-gray-800/50 p-4 rounded-lg text-center">
+              <div className="text-2xl font-bold text-green-400">₹{draw.totalPayout || 0}</div>
+              <div className="text-slate-400 text-sm">Total Payout</div>
+            </div>
+          </div>
+
+          {/* Detailed Breakdown */}
+          <div className="mt-6 bg-black/20 rounded-lg p-4">
+            <h4 className="text-white font-semibold mb-3">Bet Type Breakdown</h4>
+            <div className="grid grid-cols-3 gap-4">
+              <div className="text-center">
+                <div className="text-yellow-400 text-lg font-bold">{draw.exactBets || 0}</div>
+                <div className="text-slate-400 text-sm">Exact Bets</div>
+                <div className="text-green-400 text-sm">₹{draw.exactPayout || 0} payout</div>
+              </div>
+              <div className="text-center">
+                <div className="text-blue-400 text-lg font-bold">{draw.boxBets || 0}</div>
+                <div className="text-slate-400 text-sm">Box Bets</div>
+                <div className="text-green-400 text-sm">₹{draw.boxPayout || 0} payout</div>
+              </div>
+              <div className="text-center">
+                <div className="text-purple-400 text-lg font-bold">{draw.digitBets || 0}</div>
+                <div className="text-slate-400 text-sm">Last Digit Bets</div>
+                <div className="text-green-400 text-sm">₹{draw.digitPayout || 0} payout</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      ))}
+
+      {(!historicalDraws || historicalDraws.length === 0) && (
+        <div className="text-center py-12">
+          <div className="text-gray-400 text-lg">No historical draws found</div>
+          <p className="text-slate-500 mt-2">Previous draws will appear here once they are completed</p>
+        </div>
+      )}
+    </div>
+  );
+}
+
   return (
     <PageWrapper requireAuth={true}>
       <div className="min-h-screen bg-black text-white p-6">
@@ -287,9 +386,12 @@ export default function Admin() {
           </div>
 
           <Tabs defaultValue="draws" className="w-full">
-            <TabsList className="grid w-full grid-cols-5 bg-black/40 rounded-xl p-1 mb-8">
+            <TabsList className="grid w-full grid-cols-6 bg-black/40 rounded-xl p-1 mb-8">
               <TabsTrigger value="draws" className="text-white data-[state=active]:bg-yellow-500 data-[state=active]:text-black font-medium">
                 K L M Numbers
+              </TabsTrigger>
+              <TabsTrigger value="history" className="text-white data-[state=active]:bg-yellow-500 data-[state=active]:text-black font-medium">
+                History
               </TabsTrigger>
               <TabsTrigger value="stats" className="text-white data-[state=active]:bg-yellow-500 data-[state=active]:text-black font-medium">
                 Statistics
@@ -436,6 +538,24 @@ export default function Admin() {
                     </div>
                   )}
                 </div>
+              </div>
+            </TabsContent>
+
+            <TabsContent value="history">
+              <div className="metawin-card p-6">
+                <div className="mb-6">
+                  <h2 className="text-white text-2xl font-bold flex items-center">
+                    <div className="w-8 h-8 casino-chip rounded-lg flex items-center justify-center mr-3">
+                      <svg className="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
+                        <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.414-1.415L11 9.586V6z" clipRule="evenodd" />
+                      </svg>
+                    </div>
+                    Previous Draws & Results
+                  </h2>
+                  <p className="text-slate-400 text-sm mt-2">Complete history of all draws with detailed statistics</p>
+                </div>
+
+                <HistoryComponent />
               </div>
             </TabsContent>
 

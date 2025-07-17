@@ -65,6 +65,7 @@ export interface IStorage {
   getAllUsers(): Promise<User[]>;
   getAllTransactions(): Promise<Transaction[]>;
   updateTransactionStatus(transactionId: number, status: string): Promise<void>;
+  getHistoricalDraws(): Promise<any[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -355,6 +356,58 @@ export class DatabaseStorage implements IStorage {
       .update(transactions)
       .set({ status })
       .where(eq(transactions.id, transactionId));
+  }
+
+  async getHistoricalDraws(): Promise<any[]> {
+    // Get all completed draws with their statistics
+    const historicalDraws = await db
+      .select()
+      .from(draws)
+      .where(eq(draws.isCompleted, true))
+      .orderBy(desc(draws.drawDate));
+
+    // For each draw, calculate statistics
+    const drawsWithStats = await Promise.all(
+      historicalDraws.map(async (draw) => {
+        // Get all bets for this draw
+        const drawBets = await db
+          .select()
+          .from(bets)
+          .where(eq(bets.drawId, draw.id));
+
+        // Calculate statistics
+        const totalBets = drawBets.length;
+        const totalBetAmount = drawBets.reduce((sum, bet) => sum + parseFloat(bet.amount), 0);
+        const winners = drawBets.filter(bet => bet.isWinner);
+        const totalWinners = winners.length;
+        const totalPayout = winners.reduce((sum, bet) => sum + parseFloat(bet.actualWin || "0"), 0);
+
+        // Calculate bet type breakdowns
+        const exactBets = drawBets.filter(bet => bet.betType === 'exact');
+        const boxBets = drawBets.filter(bet => bet.betType === 'box');
+        const digitBets = drawBets.filter(bet => bet.betType === 'digit');
+
+        const exactPayout = exactBets.filter(bet => bet.isWinner).reduce((sum, bet) => sum + parseFloat(bet.actualWin || "0"), 0);
+        const boxPayout = boxBets.filter(bet => bet.isWinner).reduce((sum, bet) => sum + parseFloat(bet.actualWin || "0"), 0);
+        const digitPayout = digitBets.filter(bet => bet.isWinner).reduce((sum, bet) => sum + parseFloat(bet.actualWin || "0"), 0);
+
+        return {
+          ...draw,
+          totalBets,
+          totalBetAmount: totalBetAmount.toFixed(2),
+          totalWinners,
+          totalPayout: totalPayout.toFixed(2),
+          exactBets: exactBets.length,
+          boxBets: boxBets.length,
+          digitBets: digitBets.length,
+          exactPayout: exactPayout.toFixed(2),
+          boxPayout: boxPayout.toFixed(2),
+          digitPayout: digitPayout.toFixed(2),
+        };
+      })
+    );
+
+    return drawsWithStats;
   }
 }
 

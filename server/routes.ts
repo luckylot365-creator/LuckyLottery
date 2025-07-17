@@ -264,6 +264,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Admin routes
+  app.get('/api/admin/draws/history', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      if (!user?.isAdmin) {
+        return res.status(403).json({ message: "Admin access required" });
+      }
+
+      const historicalDraws = await storage.getHistoricalDraws();
+      res.json(historicalDraws);
+    } catch (error) {
+      console.error("Error fetching historical draws:", error);
+      res.status(500).json({ message: "Failed to fetch historical draws" });
+    }
+  });
+
   app.get('/api/admin/stats', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
