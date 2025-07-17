@@ -241,7 +241,7 @@ export default function Admin() {
       amount: string;
       type: string;
     }) => {
-      await apiRequest("POST", "/api/admin/update-transaction-status", {
+      await apiRequest("POST", "/api/admin/transactions/status", {
         transactionId,
         status,
         userId,

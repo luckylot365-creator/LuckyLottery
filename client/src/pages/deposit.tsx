@@ -143,10 +143,10 @@ export default function Deposit() {
                       : 'metawin-button-secondary hover:scale-[1.02]'
                   }`}
                 >
-                  <div className={`font-semibold ${method === paymentMethod.id ? 'text-black' : 'text-white'}`}>
+                  <div className={`font-semibold ${method === paymentMethod.id ? 'text-white' : 'text-white'}`}>
                     {paymentMethod.name}
                   </div>
-                  <div className={`text-sm ${method === paymentMethod.id ? 'text-black' : 'text-slate-400'}`}>
+                  <div className={`text-sm ${method === paymentMethod.id ? 'text-gray-200' : 'text-slate-400'}`}>
                     {paymentMethod.desc}
                   </div>
                 </button>
