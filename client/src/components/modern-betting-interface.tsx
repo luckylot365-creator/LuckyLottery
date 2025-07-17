@@ -38,12 +38,62 @@ export default function ModernBettingInterface() {
     region: string;
   }>>([]);
   const [timeLeft, setTimeLeft] = useState({ hours: 0, minutes: 0, seconds: 0 });
+  const [bettingStatus, setBettingStatus] = useState<"open" | "closed" | "results">("open");
 
   const betMultipliers = {
     exact: 500,
     box: 80,
     digit: 8
   };
+
+  // Calculate countdown timer to 12:30 PM India time (GMT+5:30)
+  useEffect(() => {
+    const updateTimer = () => {
+      const now = new Date();
+      
+      // Convert to India time (UTC+5:30)
+      const indiaTime = new Date(now.getTime() + (5.5 * 60 * 60 * 1000));
+      
+      // Set target time to 12:30 PM today in India
+      const targetTime = new Date(indiaTime);
+      targetTime.setHours(12, 30, 0, 0);
+      
+      // If we've passed 12:30 PM today, set target to tomorrow 12:30 PM
+      if (indiaTime > targetTime) {
+        targetTime.setDate(targetTime.getDate() + 1);
+      }
+      
+      const timeDiff = targetTime.getTime() - indiaTime.getTime();
+      
+      if (timeDiff > 0) {
+        const hours = Math.floor(timeDiff / (1000 * 60 * 60));
+        const minutes = Math.floor((timeDiff % (1000 * 60 * 60)) / (1000 * 60));
+        const seconds = Math.floor((timeDiff % (1000 * 60)) / 1000);
+        
+        setTimeLeft({ hours, minutes, seconds });
+        
+        // Check if we're in the betting closed period (12:00 PM - 12:30 PM)
+        const currentHour = indiaTime.getHours();
+        const currentMinute = indiaTime.getMinutes();
+        
+        if (currentHour === 12 && currentMinute >= 0 && currentMinute < 30) {
+          setBettingStatus("closed");
+        } else if (currentHour === 12 && currentMinute >= 30) {
+          setBettingStatus("results");
+        } else {
+          setBettingStatus("open");
+        }
+      } else {
+        setTimeLeft({ hours: 0, minutes: 0, seconds: 0 });
+        setBettingStatus("closed");
+      }
+    };
+
+    updateTimer();
+    const interval = setInterval(updateTimer, 1000);
+    
+    return () => clearInterval(interval);
+  }, []);
 
   // Step-by-step workflow functions
   const selectNumber = (number: string) => {
@@ -330,7 +380,13 @@ export default function ModernBettingInterface() {
           </div>
           <div className="countdown-display p-4 rounded-xl">
             <div className="neon-glow font-black text-2xl">
-              Place Your Bets Now!
+              {bettingStatus === "open" ? (
+                `Betting Closes in ${timeLeft.hours.toString().padStart(2, '0')}:${timeLeft.minutes.toString().padStart(2, '0')}:${timeLeft.seconds.toString().padStart(2, '0')}`
+              ) : bettingStatus === "closed" ? (
+                "Betting Closed - Awaiting Results"
+              ) : (
+                "Results Available - New Draw Coming Soon"
+              )}
             </div>
           </div>
           <div className="mt-2 text-yellow-400 text-sm">
