@@ -294,10 +294,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "All numbers must be 3 digits" });
       }
 
+      console.log(`Setting K L M numbers for draw ${drawId}: K=${kNumber}, L=${lNumber}, M=${mNumber}`);
+      
       await storage.updateDrawNumbers(drawId, kNumber, lNumber, mNumber);
       
       // Process bet results after setting numbers
       await storage.updateBetResults(drawId, kNumber); // Use K number as the main winning number
+      
+      console.log(`K L M numbers updated successfully for draw ${drawId}`);
 
       res.json({ message: "K L M numbers updated successfully and results processed" });
     } catch (error) {

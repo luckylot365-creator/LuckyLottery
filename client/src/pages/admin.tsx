@@ -117,7 +117,7 @@ export default function Admin() {
   const [selectedUserForHistory, setSelectedUserForHistory] = useState<string | null>(null);
 
   // Fetch current draw
-  const { data: currentDraw } = useQuery({
+  const { data: currentDraw, isLoading: drawLoading } = useQuery({
     queryKey: ["/api/draws/current"],
     enabled: !!user?.isAdmin,
   });
@@ -159,10 +159,16 @@ export default function Admin() {
         title: "Success",
         description: "K L M numbers updated successfully!",
       });
-      setKNumber("");
-      setLNumber("");
-      setMNumber("");
+      // Don't clear the form immediately, let user see what was set
       queryClient.invalidateQueries({ queryKey: ["/api/draws/current"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/stats"] });
+      
+      // Clear after a delay to show success
+      setTimeout(() => {
+        setKNumber("");
+        setLNumber("");
+        setMNumber("");
+      }, 2000);
     },
     onError: (error: Error) => {
       if (isUnauthorizedError(error)) {
@@ -312,7 +318,11 @@ export default function Admin() {
                     </h2>
                   </div>
 
-                  {currentDraw && currentDraw.id ? (
+                  {drawLoading ? (
+                    <div className="text-center py-8">
+                      <div className="text-slate-400">Loading draw information...</div>
+                    </div>
+                  ) : currentDraw && currentDraw.id ? (
                     <div className="space-y-6">
                       <div className="bg-gray-800/60 border border-gray-600 p-4 rounded-xl">
                         <h3 className="text-lg font-semibold text-white mb-2">Today's Draw #{currentDraw.id}</h3>
@@ -394,12 +404,20 @@ export default function Admin() {
                         </div>
                         
                         <Button
-                          onClick={() => setNumbersMutation.mutate()}
+                          onClick={() => {
+                            console.log("Setting numbers:", { drawId: currentDraw.id, kNumber, lNumber, mNumber });
+                            setNumbersMutation.mutate();
+                          }}
                           disabled={kNumber.length !== 3 || lNumber.length !== 3 || mNumber.length !== 3 || setNumbersMutation.isPending}
                           className="w-full metawin-button-primary"
                         >
                           {setNumbersMutation.isPending ? "Updating..." : "Set K L M Numbers"}
                         </Button>
+                        
+                        {/* Debug info */}
+                        <div className="text-xs text-slate-500 mt-2">
+                          Debug: Draw ID: {currentDraw.id} | K: {kNumber} ({kNumber.length}) | L: {lNumber} ({lNumber.length}) | M: {mNumber} ({mNumber.length})
+                        </div>
                       </div>
                     </div>
                   ) : (
