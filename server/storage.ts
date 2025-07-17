@@ -98,13 +98,17 @@ export class DatabaseStorage implements IStorage {
 
   // Draw operations
   async getCurrentDraw(): Promise<Draw | undefined> {
-    const [draw] = await db
+    const today = new Date().toISOString().split('T')[0];
+    
+    // First try to find today's draw (completed or not)
+    const [todayDraw] = await db
       .select()
       .from(draws)
-      .where(and(eq(draws.isActive, true), eq(draws.isCompleted, false)))
+      .where(and(eq(draws.isActive, true), eq(draws.drawDate, today)))
       .orderBy(desc(draws.drawDate))
       .limit(1);
-    return draw;
+    
+    return todayDraw;
   }
 
   async createDraw(drawData: InsertDraw): Promise<Draw> {

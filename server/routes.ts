@@ -62,6 +62,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
       
+      // Don't allow betting on completed draws
+      if (currentDraw.isCompleted) {
+        return res.status(400).json({ 
+          message: "This draw is completed. Results have been announced." 
+        });
+      }
+      
       // Check if betting is allowed based on time (only closed 12:00 PM to 12:30 PM)
       const now = new Date();
       const currentHour = now.getHours();
