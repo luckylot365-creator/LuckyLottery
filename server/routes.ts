@@ -23,8 +23,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Get current draw
   app.get('/api/draws/current', isAuthenticated, async (req, res) => {
     try {
-      const currentDraw = await storage.getCurrentDraw();
-      res.json(currentDraw || {});
+      let currentDraw = await storage.getCurrentDraw();
+      
+      // Auto-create daily draw if none exists
+      if (!currentDraw) {
+        const today = new Date();
+        const todayStr = today.toISOString().split('T')[0];
+        
+        currentDraw = await storage.createDraw({
+          drawDate: todayStr,
+          isActive: true,
+          isCompleted: false,
+        });
+      }
+      
+      res.json(currentDraw);
     } catch (error) {
       console.error("Error fetching current draw:", error);
       res.status(500).json({ message: "Failed to fetch current draw" });
@@ -282,8 +295,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       await storage.updateDrawNumbers(drawId, kNumber, lNumber, mNumber);
+      
+      // Process bet results after setting numbers
+      await storage.updateBetResults(drawId, kNumber); // Use K number as the main winning number
 
-      res.json({ message: "K L M numbers updated successfully" });
+      res.json({ message: "K L M numbers updated successfully and results processed" });
     } catch (error) {
       console.error("Error setting K L M numbers:", error);
       res.status(500).json({ message: "Failed to set K L M numbers" });

@@ -312,14 +312,17 @@ export default function Admin() {
                     </h2>
                   </div>
 
-                  {currentDraw ? (
+                  {currentDraw && currentDraw.id ? (
                     <div className="space-y-6">
                       <div className="bg-gray-800/60 border border-gray-600 p-4 rounded-xl">
-                        <h3 className="text-lg font-semibold text-white mb-2">Today's Draw</h3>
+                        <h3 className="text-lg font-semibold text-white mb-2">Today's Draw #{currentDraw.id}</h3>
                         <p className="text-slate-400 text-sm">
-                          Date: {new Date().toLocaleDateString()}
+                          Date: {new Date(currentDraw.drawDate).toLocaleDateString()}
                         </p>
-                        {(currentDraw.kNumber || currentDraw.lNumber || currentDraw.mNumber) && (
+                        <p className="text-slate-400 text-xs">
+                          Status: {currentDraw.isCompleted ? 'Completed' : 'Active'} | Draw ID: {currentDraw.id}
+                        </p>
+                        {(currentDraw.kNumber || currentDraw.lNumber || currentDraw.mNumber) ? (
                           <div className="mt-3 grid grid-cols-3 gap-4">
                             <div className="text-center">
                               <div className="text-slate-400 text-sm">K</div>
@@ -333,6 +336,10 @@ export default function Admin() {
                               <div className="text-slate-400 text-sm">M</div>
                               <div className="text-green-400 text-xl font-bold">{currentDraw.mNumber || "---"}</div>
                             </div>
+                          </div>
+                        ) : (
+                          <div className="mt-3 text-center text-yellow-400 text-sm">
+                            ⚠️ Numbers not set yet
                           </div>
                         )}
                       </div>
@@ -396,8 +403,18 @@ export default function Admin() {
                       </div>
                     </div>
                   ) : (
-                    <div className="text-center text-slate-400 py-8">
-                      No active draw found.
+                    <div className="text-center py-8">
+                      <div className="text-red-400 text-lg mb-4">⚠️ No Active Draw Found</div>
+                      <p className="text-slate-400 mb-6">Create today's draw to enable betting and number setting.</p>
+                      <Button 
+                        onClick={() => {
+                          // Trigger a refresh to auto-create draw
+                          queryClient.invalidateQueries({ queryKey: ["/api/draws/current"] });
+                        }}
+                        className="metawin-button-primary"
+                      >
+                        Create Today's Draw
+                      </Button>
                     </div>
                   )}
                 </div>
