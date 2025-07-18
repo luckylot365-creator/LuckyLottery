@@ -237,7 +237,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Deduct balance immediately and create pending withdrawal
-      await storage.updateUserBalance(userId, `-${amount}`);
+      const newBalance = (parseFloat(user.balance || "0") - parseFloat(amount)).toFixed(2);
+      await storage.updateUserBalance(userId, newBalance);
       
       await storage.createTransaction(userId, {
         type: "withdrawal",
