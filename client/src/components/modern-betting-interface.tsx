@@ -813,7 +813,7 @@ export default function ModernBettingInterface() {
               </svg>
               <h3 className="text-white font-bold text-lg">Current Bets</h3>
             </div>
-            <div className="space-y-3 max-h-60 overflow-y-auto">
+            <div className="space-y-3">
               {activeBets.slice(0, 5).map((bet: any, index: number) => (
                 <div key={index} className="metawin-glass p-3 rounded-lg">
                   <div className="flex justify-between items-center">
