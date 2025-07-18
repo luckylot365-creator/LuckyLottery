@@ -189,19 +189,17 @@ export default function ModernBettingInterface() {
   // Calculate countdown timer to next 12:00 PM India time (GMT+5:30) when betting closes
   useEffect(() => {
     const updateTimer = () => {
+      // Get current time
       const now = new Date();
       
-      // Convert to India time (UTC+5:30)
-      const indiaTime = new Date(now.getTime() + (5.5 * 60 * 60 * 1000));
+      // Get India time using proper timezone calculation
+      const utcTime = now.getTime() + (now.getTimezoneOffset() * 60000);
+      const indiaTime = new Date(utcTime + (5.5 * 60 * 60 * 1000));
       
-      // Set target time to 12:00 PM (when betting closes)
+      // Target is tomorrow's 12:00 PM since we're already past today's 12:00 PM
       const targetTime = new Date(indiaTime);
+      targetTime.setDate(targetTime.getDate() + 1);
       targetTime.setHours(12, 0, 0, 0);
-      
-      // If we've passed 12:00 PM today, set target to tomorrow 12:00 PM
-      if (indiaTime >= targetTime) {
-        targetTime.setDate(targetTime.getDate() + 1);
-      }
       
       const timeDiff = targetTime.getTime() - indiaTime.getTime();
       
