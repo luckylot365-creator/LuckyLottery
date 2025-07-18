@@ -13,6 +13,87 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useLocation } from "wouter";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+
+function AllBetsModal({ recentBets }: { recentBets: any[] }) {
+  const { data: currentDraw } = useQuery({
+    queryKey: ["/api/draws/current"],
+  });
+
+  return (
+    <Dialog>
+      <DialogTrigger asChild>
+        <button className="w-full metawin-glass p-3 rounded-lg text-center text-yellow-400 hover:text-yellow-300 transition-colors duration-200">
+          <div className="flex items-center justify-center gap-2">
+            <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+              <path fillRule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clipRule="evenodd" />
+            </svg>
+            View All Bets ({recentBets.length})
+          </div>
+        </button>
+      </DialogTrigger>
+      <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto bg-black border border-gray-700">
+        <DialogHeader>
+          <DialogTitle className="text-white text-xl font-bold flex items-center gap-2">
+            <svg className="w-6 h-6 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
+              <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clipRule="evenodd" />
+            </svg>
+            All Recent Bets ({recentBets.length})
+          </DialogTitle>
+        </DialogHeader>
+        
+        <div className="space-y-3 mt-4">
+          {recentBets.map((bet: any, index: number) => {
+            const isCompleted = currentDraw?.id !== bet.drawId || currentDraw?.isCompleted;
+            const hasResult = bet.isWinner !== null && isCompleted;
+            const isWinner = bet.isWinner === true;
+            const isLoser = bet.isWinner === false && isCompleted;
+            
+            return (
+              <div key={index} className="metawin-glass p-4 rounded-lg border border-gray-600">
+                <div className="flex justify-between items-center">
+                  <div>
+                    <div className="text-white font-bold text-lg">{bet.betNumber}</div>
+                    <div className="text-slate-400 text-sm">
+                      {bet.betType === "exact" ? "Exact Match (500x)" : bet.betType === "box" ? "Box Match (80x)" : "Last Digit (8x)"} • 
+                      Region K • ₹{bet.amount}
+                    </div>
+                    <div className="text-slate-500 text-xs mt-1">
+                      Draw #{bet.drawId} • {new Date(bet.createdAt).toLocaleDateString('en-IN', {
+                        day: 'numeric',
+                        month: 'short',
+                        year: 'numeric',
+                        hour: '2-digit',
+                        minute: '2-digit'
+                      })}
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    {isWinner ? (
+                      <div className="text-green-400 font-bold text-lg">+₹{bet.actualWin}</div>
+                    ) : isLoser ? (
+                      <div className="text-red-400 font-bold text-lg">-₹{bet.amount}</div>
+                    ) : (
+                      <div className="text-slate-400 text-lg">Pending</div>
+                    )}
+                    <div className="text-slate-400 text-sm">
+                      {isWinner ? 'Won' : isLoser ? 'Lost' : 'Waiting for Results'}
+                    </div>
+                    {!isCompleted && (
+                      <div className="text-yellow-400 text-xs mt-1">
+                        Potential: ₹{bet.potentialWin}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
 
 export default function ModernBettingInterface() {
   const { user } = useAuth();
@@ -678,9 +759,9 @@ export default function ModernBettingInterface() {
                 <div key={index} className="metawin-glass p-3 rounded-lg">
                   <div className="flex justify-between items-center">
                     <div>
-                      <div className="text-white font-bold">{bet.number}</div>
+                      <div className="text-white font-bold">{bet.betNumber}</div>
                       <div className="text-slate-400 text-sm">
-                        {bet.type === "exact" ? "Exact" : bet.type === "box" ? "Box" : "Last Digit"} • 
+                        {bet.betType === "exact" ? "Exact" : bet.betType === "box" ? "Box" : "Last Digit"} • 
                         Region K • ₹{bet.amount}
                       </div>
                     </div>
@@ -744,14 +825,7 @@ export default function ModernBettingInterface() {
                 );
               })}
               {recentBets && recentBets.length > 5 && (
-                <button className="w-full metawin-glass p-3 rounded-lg text-center text-yellow-400 hover:text-yellow-300 transition-colors duration-200">
-                  <div className="flex items-center justify-center gap-2">
-                    <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                      <path fillRule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clipRule="evenodd" />
-                    </svg>
-                    View All Bets ({recentBets.length})
-                  </div>
-                </button>
+                <AllBetsModal recentBets={recentBets} />
               )}
             </div>
           </div>
