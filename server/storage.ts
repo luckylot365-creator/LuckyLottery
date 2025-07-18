@@ -90,12 +90,8 @@ export class DatabaseStorage implements IStorage {
     return user;
   }
 
-  async updateUserBalance(userId: string, amount: string): Promise<void> {
-    // Get current balance and add the amount
-    const [user] = await db.select().from(users).where(eq(users.id, userId));
-    const currentBalance = parseFloat(user?.balance || "0");
-    const newBalance = currentBalance + parseFloat(amount);
-    
+  async updateUserBalance(userId: string, newBalance: string): Promise<void> {
+    // Set the balance to the exact amount provided
     await db
       .update(users)
       .set({ balance: newBalance.toString(), updatedAt: new Date() })
