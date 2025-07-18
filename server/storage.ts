@@ -26,6 +26,7 @@ export interface IStorage {
   
   // Draw operations
   getCurrentDraw(): Promise<Draw | undefined>;
+  getDrawForNewBets(): Promise<Draw | undefined>;
   createDraw(draw: InsertDraw): Promise<Draw>;
   updateDrawNumbers(drawId: number, kNumber: string, lNumber: string, mNumber: string): Promise<void>;
   getDrawById(id: number): Promise<Draw | undefined>;
@@ -112,6 +113,43 @@ export class DatabaseStorage implements IStorage {
       .limit(1);
     
     return todayDraw;
+  }
+
+  // Get the draw that new bets should be assigned to based on betting cycle
+  async getDrawForNewBets(): Promise<Draw | undefined> {
+    const now = new Date();
+    const utcTime = now.getTime() + (now.getTimezoneOffset() * 60000);
+    const indiaTime = new Date(utcTime + (5.5 * 60 * 60 * 1000));
+    
+    const currentHour = indiaTime.getHours();
+    const currentMinute = indiaTime.getMinutes();
+    
+    // If it's after 12:30 PM today, bets go to tomorrow's draw
+    // Otherwise, bets go to today's draw
+    let targetDate = new Date(indiaTime);
+    if (currentHour > 12 || (currentHour === 12 && currentMinute >= 30)) {
+      targetDate.setDate(targetDate.getDate() + 1);
+    }
+    
+    const targetDateStr = targetDate.toISOString().split('T')[0];
+    
+    let [targetDraw] = await db
+      .select()
+      .from(draws)
+      .where(eq(draws.drawDate, targetDateStr))
+      .limit(1);
+    
+    // If no draw exists for the target date, create one automatically
+    if (!targetDraw) {
+      targetDraw = await this.createDraw({
+        drawDate: targetDateStr,
+        drawTime: new Date(targetDate.setHours(12, 30, 0, 0)), // Results at 12:30 PM
+        isActive: true,
+        isCompleted: false
+      });
+    }
+    
+    return targetDraw;
   }
 
   async createDraw(drawData: InsertDraw): Promise<Draw> {

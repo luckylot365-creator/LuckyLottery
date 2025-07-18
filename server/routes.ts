@@ -54,16 +54,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "User not found" });
       }
 
-      // Check if current draw exists
-      const currentDraw = await storage.getCurrentDraw();
-      if (!currentDraw) {
+      // Get the correct draw for new bets based on betting cycle
+      const targetDraw = await storage.getDrawForNewBets();
+      if (!targetDraw) {
         return res.status(400).json({ 
-          message: "No active draw available. Please wait for the next draw." 
+          message: "No draw available for betting. Please contact admin." 
         });
       }
       
       // Don't allow betting on completed draws
-      if (currentDraw.isCompleted) {
+      if (targetDraw.isCompleted) {
         return res.status(400).json({ 
           message: "This draw is completed. Results have been announced." 
         });
@@ -117,9 +117,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const newBalance = (parseFloat(user.balance || "0") - betAmount).toFixed(2);
       await storage.updateUserBalance(userId, newBalance);
 
-      // Create bet
+      // Create bet with correct drawId based on betting cycle
       const bet = await storage.createBet(userId, {
         ...betData,
+        drawId: targetDraw.id,
         potentialWin,
       });
 

@@ -132,6 +132,12 @@ Changelog:
   - Dynamic bet type selection with clear payout information (500x/80x/8x)
   - Amount input with live potential win calculation and quick amount buttons
   - Seamless workflow progression maintaining beautiful casino aesthetics
+- July 18, 2025. Fixed critical betting cycle logic and timer calculation
+  - Implemented proper betting cycle: bets after 12:30 PM count for next day's draw
+  - Fixed timer to countdown to next 12:00 PM (betting closure) instead of 12:30 PM
+  - Added automatic draw creation for next day when betting after 12:30 PM
+  - Fixed timezone calculation issues causing incorrect countdown display
+  - Added one-draw-per-day validation in admin panel with proper error messaging
 ```
 
 ## User Preferences
