@@ -69,10 +69,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
       
-      // Check if betting is allowed based on time (only closed 12:00 PM to 12:30 PM)
+      // Check if betting is allowed based on time (only closed 12:00 PM to 12:30 PM India Time)
       const now = new Date();
-      const currentHour = now.getHours();
-      const currentMinute = now.getMinutes();
+      // Convert to India time (UTC+5:30)
+      const indiaTime = new Date(now.getTime() + (5.5 * 60 * 60 * 1000));
+      const currentHour = indiaTime.getUTCHours();
+      const currentMinute = indiaTime.getUTCMinutes();
       
       const isBettingClosedTime = (currentHour === 12 && currentMinute >= 0 && currentMinute < 30);
       
