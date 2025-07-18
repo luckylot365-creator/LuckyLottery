@@ -191,16 +191,7 @@ export class DatabaseStorage implements IStorage {
     return bet;
   }
 
-  async getUserBets(userId: string, limit = 10): Promise<Bet[]> {
-    return await db
-      .select()
-      .from(bets)
-      .where(eq(bets.userId, userId))
-      .orderBy(desc(bets.createdAt))
-      .limit(limit);
-  }
-
-  async getActiveBets(userId: string): Promise<Bet[]> {
+  async getUserBets(userId: string, limit = 10): Promise<any[]> {
     return await db
       .select({
         id: bets.id,
@@ -213,6 +204,31 @@ export class DatabaseStorage implements IStorage {
         isWinner: bets.isWinner,
         actualWin: bets.actualWin,
         createdAt: bets.createdAt,
+        drawDate: draws.drawDate,
+        drawCompleted: draws.isCompleted,
+      })
+      .from(bets)
+      .innerJoin(draws, eq(bets.drawId, draws.id))
+      .where(eq(bets.userId, userId))
+      .orderBy(desc(bets.createdAt))
+      .limit(limit);
+  }
+
+  async getActiveBets(userId: string): Promise<any[]> {
+    return await db
+      .select({
+        id: bets.id,
+        userId: bets.userId,
+        drawId: bets.drawId,
+        betNumber: bets.betNumber,
+        betType: bets.betType,
+        amount: bets.amount,
+        potentialWin: bets.potentialWin,
+        isWinner: bets.isWinner,
+        actualWin: bets.actualWin,
+        createdAt: bets.createdAt,
+        drawDate: draws.drawDate,
+        drawCompleted: draws.isCompleted,
       })
       .from(bets)
       .innerJoin(draws, eq(bets.drawId, draws.id))

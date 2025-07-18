@@ -138,6 +138,8 @@ Changelog:
   - Added automatic draw creation for next day when betting after 12:30 PM
   - Fixed timezone calculation issues causing incorrect countdown display
   - Added one-draw-per-day validation in admin panel with proper error messaging
+  - Enhanced betting history display with draw dates and bet placement times
+  - Updated database queries to include draw information with bet records
 ```
 
 ## User Preferences

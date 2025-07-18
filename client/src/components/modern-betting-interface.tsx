@@ -812,23 +812,44 @@ export default function ModernBettingInterface() {
               <h3 className="text-white font-bold text-lg">Current Bets</h3>
             </div>
             <div className="space-y-3">
-              {activeBets.slice(0, 5).map((bet: any, index: number) => (
-                <div key={index} className="metawin-glass p-3 rounded-lg">
-                  <div className="flex justify-between items-center">
-                    <div>
-                      <div className="text-white font-bold">{bet.betNumber}</div>
-                      <div className="text-slate-400 text-sm">
-                        {bet.betType === "exact" ? "Exact" : bet.betType === "box" ? "Box" : "Last Digit"} • 
-                        Region K • ₹{bet.amount}
+              {activeBets.slice(0, 5).map((bet: any, index: number) => {
+                const formatDrawDate = (dateStr: string) => {
+                  const date = new Date(dateStr);
+                  return date.toLocaleDateString('en-IN', { 
+                    day: '2-digit', 
+                    month: 'short', 
+                    year: 'numeric' 
+                  });
+                };
+                
+                const formatBetTime = (dateStr: string) => {
+                  const date = new Date(dateStr);
+                  return date.toLocaleTimeString('en-IN', { 
+                    hour: '2-digit', 
+                    minute: '2-digit' 
+                  });
+                };
+                
+                return (
+                  <div key={index} className="metawin-glass p-3 rounded-lg">
+                    <div className="flex justify-between items-center">
+                      <div>
+                        <div className="text-white font-bold">{bet.betNumber}</div>
+                        <div className="text-slate-400 text-sm">
+                          {bet.betType === "exact" ? "Exact" : bet.betType === "box" ? "Box" : "Last Digit"} • ₹{bet.amount}
+                        </div>
+                        <div className="text-yellow-400 text-xs mt-1">
+                          Draw: {formatDrawDate(bet.drawDate)} • Bet: {formatBetTime(bet.createdAt)}
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        <div className="gold-text font-bold">₹{bet.potentialWin}</div>
+                        <div className="text-slate-400 text-sm">Potential</div>
                       </div>
                     </div>
-                    <div className="text-right">
-                      <div className="gold-text font-bold">₹{bet.potentialWin}</div>
-                      <div className="text-slate-400 text-sm">Potential</div>
-                    </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
               {activeBets.length > 5 && (
                 <AllActiveBetsModal activeBets={activeBets} />
               )}
@@ -848,10 +869,27 @@ export default function ModernBettingInterface() {
             <div className="space-y-3">
               {recentBets.slice(0, 5).map((bet: any, index: number) => {
                 // Check if the bet's draw is completed to determine if results are available
-                const isCompleted = currentDraw?.id !== bet.drawId || currentDraw?.isCompleted;
+                const isCompleted = bet.drawCompleted;
                 const hasResult = bet.isWinner !== null && isCompleted;
                 const isWinner = bet.isWinner === true;
                 const isLoser = bet.isWinner === false && isCompleted;
+                
+                const formatDrawDate = (dateStr: string) => {
+                  const date = new Date(dateStr);
+                  return date.toLocaleDateString('en-IN', { 
+                    day: '2-digit', 
+                    month: 'short', 
+                    year: 'numeric' 
+                  });
+                };
+                
+                const formatBetTime = (dateStr: string) => {
+                  const date = new Date(dateStr);
+                  return date.toLocaleTimeString('en-IN', { 
+                    hour: '2-digit', 
+                    minute: '2-digit' 
+                  });
+                };
                 
                 return (
                   <div key={index} className="metawin-glass p-3 rounded-lg">
@@ -859,8 +897,10 @@ export default function ModernBettingInterface() {
                       <div>
                         <div className="text-white font-bold">{bet.betNumber}</div>
                         <div className="text-slate-400 text-sm">
-                          {bet.betType === "exact" ? "Exact" : bet.betType === "box" ? "Box" : "Last Digit"} • 
-                          Region K • ₹{bet.amount}
+                          {bet.betType === "exact" ? "Exact" : bet.betType === "box" ? "Box" : "Last Digit"} • ₹{bet.amount}
+                        </div>
+                        <div className="text-yellow-400 text-xs mt-1">
+                          Draw: {formatDrawDate(bet.drawDate)} • Bet: {formatBetTime(bet.createdAt)}
                         </div>
                       </div>
                       <div className="text-right">
