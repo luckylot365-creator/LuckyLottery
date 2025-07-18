@@ -349,11 +349,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Convert string dates to Date objects before validation
       const { drawDate, drawTime, ...otherData } = req.body;
+      const targetDate = drawDate ? new Date(drawDate) : new Date();
       const drawData = {
         ...otherData,
-        drawDate: drawDate ? new Date(drawDate) : new Date(),
+        drawDate: targetDate,
         drawTime: drawTime ? new Date(drawTime) : new Date(),
       };
+
+      // Check if a draw already exists for this date
+      const existingDraw = await storage.getDrawByDate(targetDate);
+      if (existingDraw) {
+        const dateStr = targetDate.toLocaleDateString('en-IN');
+        return res.status(400).json({ 
+          message: `A draw already exists for ${dateStr}. Only one draw per day is allowed.` 
+        });
+      }
 
       const validatedData = insertDrawSchema.parse(drawData);
       const draw = await storage.createDraw(validatedData);
