@@ -140,6 +140,14 @@ Changelog:
   - Added one-draw-per-day validation in admin panel with proper error messaging
   - Enhanced betting history display with draw dates and bet placement times
   - Updated database queries to include draw information with bet records
+- July 18, 2025. **CRITICAL FINANCIAL BUG FIXES** - Production-ready balance system
+  - **FIXED**: Withdrawal bug that was setting balances to negative amounts instead of subtracting
+  - **ADDED**: Safe balance calculation system using transaction history as source of truth  
+  - **ADDED**: Transaction-based balance verification to prevent calculation errors
+  - **ADDED**: Admin balance verification endpoints for monitoring and correction
+  - **UPDATED**: All balance operations (bets, withdrawals, deposits) now use accurate calculations
+  - **PROTECTED**: Against future balance corruption through comprehensive validation system
+  - These fixes are ESSENTIAL for production - prevent financial losses and user complaints
 ```
 
 ## User Preferences

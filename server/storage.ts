@@ -23,6 +23,8 @@ export interface IStorage {
   getUser(id: string): Promise<User | undefined>;
   upsertUser(user: UpsertUser): Promise<User>;
   updateUserBalance(userId: string, amount: string): Promise<void>;
+  calculateUserBalanceFromTransactions(userId: string): Promise<string>;
+  verifyAndFixUserBalance(userId: string): Promise<{ previousBalance: string, calculatedBalance: string, wasFixed: boolean }>;
   
   // Draw operations
   getCurrentDraw(): Promise<Draw | undefined>;
@@ -98,6 +100,71 @@ export class DatabaseStorage implements IStorage {
       .update(users)
       .set({ balance: newBalance.toString(), updatedAt: new Date() })
       .where(eq(users.id, userId));
+  }
+
+  // NEW: Calculate user balance from all transactions (SAFE METHOD)
+  async calculateUserBalanceFromTransactions(userId: string): Promise<string> {
+    const userTransactions = await db
+      .select()
+      .from(transactions)
+      .where(and(
+        eq(transactions.userId, userId),
+        ne(transactions.status, 'rejected') // Exclude rejected transactions
+      ));
+
+    let balance = 0;
+    
+    for (const transaction of userTransactions) {
+      const amount = parseFloat(transaction.amount);
+      
+      switch (transaction.type) {
+        case 'deposit':
+          if (transaction.status === 'completed') {
+            balance += amount;
+          }
+          break;
+        case 'withdrawal':
+          if (transaction.status === 'completed') {
+            balance -= amount; // Withdrawal amounts are stored as positive, but reduce balance
+          }
+          break;
+        case 'bet':
+          balance -= Math.abs(amount); // Bet amounts should be negative in DB, but ensure they reduce balance
+          break;
+        case 'win':
+          balance += amount;
+          break;
+      }
+    }
+    
+    return balance.toFixed(2);
+  }
+
+  // NEW: Verify and fix user balance if needed
+  async verifyAndFixUserBalance(userId: string): Promise<{ 
+    previousBalance: string, 
+    calculatedBalance: string, 
+    wasFixed: boolean 
+  }> {
+    const user = await this.getUser(userId);
+    if (!user) {
+      throw new Error('User not found');
+    }
+    
+    const previousBalance = user.balance || "0.00";
+    const calculatedBalance = await this.calculateUserBalanceFromTransactions(userId);
+    
+    const wasFixed = previousBalance !== calculatedBalance;
+    
+    if (wasFixed) {
+      await this.updateUserBalance(userId, calculatedBalance);
+    }
+    
+    return {
+      previousBalance,
+      calculatedBalance,
+      wasFixed
+    };
   }
 
   // Draw operations

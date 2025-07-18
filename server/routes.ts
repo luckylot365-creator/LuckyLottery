@@ -92,8 +92,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Maximum bet amount is ₹2000" });
       }
       
-      // Check if user has sufficient balance
-      if (parseFloat(user.balance || "0") < betAmount) {
+      // FIXED: Check user balance using accurate calculation from transactions
+      const currentBalance = await storage.calculateUserBalanceFromTransactions(userId);
+      if (parseFloat(currentBalance) < betAmount) {
         return res.status(400).json({ message: "Insufficient balance" });
       }
 
@@ -113,8 +114,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       const potentialWin = (betAmount * multiplier).toFixed(2);
 
-      // Deduct bet amount from user balance
-      const newBalance = (parseFloat(user.balance || "0") - betAmount).toFixed(2);
+      // FIXED: Deduct bet amount from calculated balance
+      const newBalance = (parseFloat(currentBalance) - betAmount).toFixed(2);
       await storage.updateUserBalance(userId, newBalance);
 
       // Create bet with correct drawId based on betting cycle
@@ -230,14 +231,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Amount must be greater than 0" });
       }
 
-      // Check user balance
-      const user = await storage.getUser(userId);
-      if (!user || parseFloat(user.balance || "0") < parseFloat(amount)) {
+      // FIXED: Get accurate balance from transactions before checking
+      const currentBalance = await storage.calculateUserBalanceFromTransactions(userId);
+      if (parseFloat(currentBalance) < parseFloat(amount)) {
         return res.status(400).json({ message: "Insufficient balance" });
       }
 
-      // Deduct balance immediately and create pending withdrawal
-      const newBalance = (parseFloat(user.balance || "0") - parseFloat(amount)).toFixed(2);
+      // FIXED: Properly calculate new balance after withdrawal
+      const newBalance = (parseFloat(currentBalance) - parseFloat(amount)).toFixed(2);
       await storage.updateUserBalance(userId, newBalance);
       
       await storage.createTransaction(userId, {
@@ -550,6 +551,55 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error updating user balance:", error);
       res.status(500).json({ message: "Failed to update balance" });
+    }
+  });
+
+  // Admin - Verify and fix user balance 
+  app.post('/api/admin/verify-balance/:userId', isAuthenticated, async (req: any, res) => {
+    try {
+      const adminUserId = req.user.claims.sub;
+      const adminUser = await storage.getUser(adminUserId);
+      
+      if (!adminUser?.isAdmin) {
+        return res.status(403).json({ message: "Admin access required" });
+      }
+
+      const { userId } = req.params;
+      const balanceCheck = await storage.verifyAndFixUserBalance(userId);
+      
+      res.json({
+        message: balanceCheck.wasFixed ? "Balance was corrected" : "Balance is accurate",
+        ...balanceCheck
+      });
+    } catch (error) {
+      console.error("Error verifying balance:", error);
+      res.status(500).json({ message: "Failed to verify balance" });
+    }
+  });
+
+  // Admin - Get calculated balance for user
+  app.get('/api/admin/calculate-balance/:userId', isAuthenticated, async (req: any, res) => {
+    try {
+      const adminUserId = req.user.claims.sub;
+      const adminUser = await storage.getUser(adminUserId);
+      
+      if (!adminUser?.isAdmin) {
+        return res.status(403).json({ message: "Admin access required" });
+      }
+
+      const { userId } = req.params;
+      const user = await storage.getUser(userId);
+      const calculatedBalance = await storage.calculateUserBalanceFromTransactions(userId);
+      
+      res.json({
+        userId,
+        currentBalance: user?.balance || "0.00",
+        calculatedBalance,
+        needsCorrection: user?.balance !== calculatedBalance
+      });
+    } catch (error) {
+      console.error("Error calculating balance:", error);
+      res.status(500).json({ message: "Failed to calculate balance" });
     }
   });
 
