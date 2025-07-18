@@ -700,7 +700,7 @@ export default function ModernBettingInterface() {
                   <button
                     key={amount}
                     onClick={() => setSelectedAmount(amount.toString())}
-                    className="metawin-button-secondary h-12 rounded-xl font-bold text-sm"
+                    className="metawin-button-secondary h-12 rounded-xl font-bold text-sm text-white"
                   >
                     ₹{amount}
                   </button>
