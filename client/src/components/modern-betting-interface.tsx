@@ -196,10 +196,15 @@ export default function ModernBettingInterface() {
       const utcTime = now.getTime() + (now.getTimezoneOffset() * 60000);
       const indiaTime = new Date(utcTime + (5.5 * 60 * 60 * 1000));
       
-      // Target is tomorrow's 12:00 PM since we're already past today's 12:00 PM
+      // FIXED: Calculate next 12:00 PM properly
       const targetTime = new Date(indiaTime);
-      targetTime.setDate(targetTime.getDate() + 1);
       targetTime.setHours(12, 0, 0, 0);
+      
+      // If current time is past 12:30 PM today, target tomorrow's 12:00 PM
+      // Otherwise, target today's 12:00 PM
+      if (indiaTime.getHours() > 12 || (indiaTime.getHours() === 12 && indiaTime.getMinutes() >= 30)) {
+        targetTime.setDate(targetTime.getDate() + 1);
+      }
       
       const timeDiff = targetTime.getTime() - indiaTime.getTime();
       
