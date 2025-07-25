@@ -330,11 +330,11 @@ export default function IndividualBettingInterface() {
               <div className="text-white">
                 <p className="text-lg">Total Bet Amount: <span className="text-casino-gold font-bold">₹{totalBetAmount.toLocaleString()}</span></p>
                 <p className="text-lg">Total Potential Win: <span className="text-casino-green font-bold">₹{totalPotentialWin.toLocaleString()}</span></p>
-                <p className="text-sm text-gray-400">Your Balance: ₹{user?.balance || '0'}</p>
+                <p className="text-sm text-gray-400">Your Balance: ₹{(user as any)?.balance || '0'}</p>
               </div>
               <Button
                 onClick={() => placeBetsMutation.mutate()}
-                disabled={placeBetsMutation.isPending || selectedBets.length === 0 || totalBetAmount > parseFloat(user?.balance || '0')}
+                disabled={placeBetsMutation.isPending || selectedBets.length === 0 || totalBetAmount > parseFloat((user as any)?.balance || '0')}
                 className="bg-gradient-to-r from-casino-green to-green-700 hover:from-green-600 hover:to-casino-green text-white font-bold px-8 py-3 text-lg shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200"
               >
                 {placeBetsMutation.isPending ? "Placing Bets..." : `Place ${selectedBets.length} Individual Bets`}

@@ -189,11 +189,12 @@ Changelog:
   - **ADDED**: Display draw date with results for better context
   - **REMOVED**: Incorrect "No results announced yet" message when results are actually available
   - **USER FEEDBACK**: Now correctly shows today's winning numbers (K: 527, L: 678, M: 483) with date
-- July 25, 2025. **UI Z-INDEX OVERLAP FIX** - Fixed component layering issue
-  - **FIXED**: Resolved overlapping problem where "select region and enter luck number" sections were covering header
-  - **UPDATED**: Adjusted z-index values - header (z-50), betting sections (z-10), modal (z-9999)
-  - **REMOVED**: Sticky positioning from header to prevent layer conflicts
-  - **USER COMPLAINT**: Critical UI issue was blocking proper betting interface interaction
+- July 25, 2025. **UI COMPONENT SWITCH FIX** - Resolved layout overlapping by switching interfaces
+  - **SWITCHED**: From complex modern-betting-interface to cleaner individual-betting-interface component
+  - **FIXED**: Eliminated overlapping "select region and enter luck number" sections completely
+  - **UPDATED**: Both desktop and mobile layouts now use individual-betting-interface
+  - **RESOLVED**: All z-index and positioning conflicts by using proper component architecture
+  - **USER VERIFICATION**: Interface now displays correctly with step-by-step betting workflow
 - July 25, 2025. **LAST RESULTS FALLBACK** - Show previous winners when current unavailable
   - **ADDED**: Backend now returns most recent draw results when current draw has no results
   - **ENHANCED**: Frontend displays latest available results with "(Latest Available)" indicator
