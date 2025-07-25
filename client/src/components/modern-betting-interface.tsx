@@ -961,7 +961,7 @@ export default function ModernBettingInterface() {
                       <div>
                         <div className="text-white font-bold">{bet.betNumber}</div>
                         <div className="text-slate-400 text-sm">
-                          {bet.betType === "exact" ? "Exact" : bet.betType === "box" ? "Box" : "Last Digit"} • ₹{bet.amount}
+                          {bet.betType === "exact" ? "Exact" : bet.betType === "box" ? "Box" : "Last Digit"} • {bet.betRegion || 'Kerala'} • ₹{bet.amount}
                         </div>
                         <div className="text-yellow-400 text-xs mt-1">
                           Draw: {formatDrawDate(bet.drawDate)} • Bet: {formatBetTime(bet.createdAt)}
@@ -1022,7 +1022,7 @@ export default function ModernBettingInterface() {
                       <div>
                         <div className="text-white font-bold">{bet.betNumber}</div>
                         <div className="text-slate-400 text-sm">
-                          {bet.betType === "exact" ? "Exact" : bet.betType === "box" ? "Box" : "Last Digit"} • ₹{bet.amount}
+                          {bet.betType === "exact" ? "Exact" : bet.betType === "box" ? "Box" : "Last Digit"} • {bet.betRegion || 'Kerala'} • ₹{bet.amount}
                         </div>
                         <div className="text-yellow-400 text-xs mt-1">
                           Draw: {formatDrawDate(bet.drawDate)} • Bet: {formatBetTime(bet.createdAt)}
