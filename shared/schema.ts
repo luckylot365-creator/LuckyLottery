@@ -139,7 +139,7 @@ export const insertBetSchema = createInsertSchema(bets).pick({
   betRegion: z.enum(["K", "L", "M"]),
   amount: z.string().refine((val) => {
     const num = parseFloat(val);
-    return num >= 1 && num <= 2000;
+    return !isNaN(num) && num >= 1 && num <= 2000;
   }, "Amount must be between ₹1 and ₹2,000"),
 });
 

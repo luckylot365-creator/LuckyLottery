@@ -438,6 +438,12 @@ export default function ModernBettingInterface() {
   // Individual bet placement mutation for step-by-step workflow
   const placeIndividualBetMutation = useMutation({
     mutationFn: async () => {
+      // Validate amount before sending
+      const amount = parseFloat(selectedAmount);
+      if (!selectedAmount || isNaN(amount) || amount < 1 || amount > 2000) {
+        throw new Error("Amount must be between ₹1 and ₹2,000");
+      }
+      
       await apiRequest("POST", "/api/bets", {
         drawId: currentDraw?.id,
         betNumber: selectedNumber,
@@ -811,7 +817,7 @@ export default function ModernBettingInterface() {
                 </button>
                 <button
                   onClick={() => placeIndividualBetMutation.mutate()}
-                  disabled={placeIndividualBetMutation.isPending}
+                  disabled={placeIndividualBetMutation.isPending || !selectedAmount || parseFloat(selectedAmount) < 1}
                   className="metawin-button-primary h-14 rounded-xl font-bold text-sm"
                 >
                   {placeIndividualBetMutation.isPending ? "Placing..." : "Place Now"}

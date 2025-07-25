@@ -84,6 +84,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
 
+      console.log("Bet request body:", req.body);
       const betData = insertBetSchema.parse(req.body);
       const betAmount = parseFloat(betData.amount);
       
