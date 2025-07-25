@@ -1076,25 +1076,26 @@ function PreviousResultsModal() {
       </button>
 
       {isOpen && (
-        <>
+        <div
+          className="fixed inset-0"
+          style={{ 
+            zIndex: 2147483647,
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0
+          }}
+        >
           <div 
-            className="fixed inset-0 bg-black/95"
-            style={{ 
-              zIndex: 999999,
-              position: 'fixed',
-              top: 0,
-              left: 0,
-              right: 0,
-              bottom: 0
-            }}
+            className="absolute inset-0 bg-black/95"
             onClick={() => setIsOpen(false)}
           />
           <div 
-            className="fixed inset-0 flex items-center justify-center p-4 pointer-events-none"
-            style={{ zIndex: 9999999 }}
+            className="absolute inset-0 flex items-center justify-center p-4"
           >
             <div 
-              className="bg-gray-900 rounded-xl max-w-2xl w-full max-h-[80vh] overflow-hidden shadow-2xl border border-gray-600 pointer-events-auto"
+              className="bg-gray-900 rounded-xl max-w-2xl w-full max-h-[80vh] overflow-hidden shadow-2xl border border-gray-600 relative"
               onClick={(e) => e.stopPropagation()}
             >
             <div className="flex items-center justify-between p-6 border-b border-gray-700">
@@ -1187,7 +1188,7 @@ function PreviousResultsModal() {
             </div>
             </div>
           </div>
-        </>
+        </div>
       )}
     </>
   );
