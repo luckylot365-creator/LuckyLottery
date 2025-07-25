@@ -181,6 +181,12 @@ export default function ModernBettingInterface() {
   const [bettingStatus, setBettingStatus] = useState<"open" | "closed" | "results">("open");
   const [timerMessage, setTimerMessage] = useState("Loading...");
 
+  // Check if current draw has results announced
+  const hasResultsForToday = currentDraw && (currentDraw as any).kNumber && (currentDraw as any).lNumber && (currentDraw as any).mNumber;
+  
+  // Get results to display (current results or last results)
+  const resultsToShow = hasResultsForToday ? currentDraw : (currentDraw as any)?.lastResults;
+
   const betMultipliers = {
     exact: 500,
     box: 80,
@@ -200,12 +206,6 @@ export default function ModernBettingInterface() {
         const currentMinute = indiaTime.getMinutes();
         
         let targetTime = new Date(indiaTime);
-        
-        // Check if current draw has results announced
-        const hasResultsForToday = currentDraw && (currentDraw as any).kNumber && (currentDraw as any).lNumber && (currentDraw as any).mNumber;
-        
-        // Get results to display (current results or last results)
-        const resultsToShow = hasResultsForToday ? currentDraw : (currentDraw as any)?.lastResults;
         
         if (hasResultsForToday) {
           // Results are already available - show countdown to next day
