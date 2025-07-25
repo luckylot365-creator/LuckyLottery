@@ -195,6 +195,11 @@ Changelog:
   - **UPDATED**: Both desktop and mobile layouts now use individual-betting-interface
   - **RESOLVED**: All z-index and positioning conflicts by using proper component architecture
   - **USER VERIFICATION**: Interface now displays correctly with step-by-step betting workflow
+- July 25, 2025. **MODAL Z-INDEX FINAL FIX** - Fixed Previous Results History popup display
+  - **RESOLVED**: Removed z-index conflicts from betting sections that were overlapping modal
+  - **ENHANCED**: Set modal z-index to 9999999 to appear above all other elements
+  - **CONFIRMED**: Previous Results History modal now displays properly without being covered
+  - **USER REQUEST**: Critical UI fix to prevent modal from being hidden behind other components
 - July 25, 2025. **LAST RESULTS FALLBACK** - Show previous winners when current unavailable
   - **ADDED**: Backend now returns most recent draw results when current draw has no results
   - **ENHANCED**: Frontend displays latest available results with "(Latest Available)" indicator
