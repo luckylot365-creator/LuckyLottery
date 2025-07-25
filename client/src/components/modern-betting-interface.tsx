@@ -618,11 +618,14 @@ export default function ModernBettingInterface() {
 
         {/* Previous Lucky Numbers */}
         <div className="metawin-card p-4 animate-slide-up">
-          <div className="flex items-center justify-center gap-2 mb-3">
-            <svg className="w-6 h-6 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
-              <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-            </svg>
-            <h3 className="text-white font-bold text-lg">Previous Winners</h3>
+          <div className="flex items-center justify-between mb-3">
+            <div className="flex items-center gap-2">
+              <svg className="w-6 h-6 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+              </svg>
+              <h3 className="text-white font-bold text-lg">Latest Winners</h3>
+            </div>
+            <PreviousResultsModal />
           </div>
           <div className="grid grid-cols-3 gap-4">
             {[
@@ -1020,5 +1023,142 @@ export default function ModernBettingInterface() {
         )}
       </div>
     </div>
+  );
+}
+
+// Modal to show all previous results with win/loss stats
+function PreviousResultsModal() {
+  const [isOpen, setIsOpen] = useState(false);
+  
+  // Fetch historical draws
+  const { data: historicalDraws, isLoading } = useQuery({
+    queryKey: ["/api/admin/draws/history"],
+    enabled: isOpen,
+  });
+
+  return (
+    <>
+      <button
+        onClick={() => setIsOpen(true)}
+        className="metawin-button-primary px-4 py-2 rounded-lg font-bold text-sm text-white"
+      >
+        View All
+      </button>
+
+      {isOpen && (
+        <div className="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50 p-4">
+          <div className="bg-gray-900 rounded-xl max-w-2xl w-full max-h-[80vh] overflow-hidden">
+            <div className="flex items-center justify-between p-6 border-b border-gray-700">
+              <div>
+                <h3 className="text-white font-bold text-xl">Previous Results History</h3>
+                <p className="text-slate-400 text-sm mt-1">Complete history with winning numbers</p>
+              </div>
+              <button
+                onClick={() => setIsOpen(false)}
+                className="text-gray-400 hover:text-white transition-colors"
+              >
+                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+            
+            <div className="p-6 overflow-y-auto max-h-[60vh]">
+              {isLoading ? (
+                <div className="flex items-center justify-center py-12">
+                  <div className="w-8 h-8 border-2 border-yellow-400 border-t-transparent rounded-full animate-spin"></div>
+                  <span className="text-white ml-3">Loading results...</span>
+                </div>
+              ) : historicalDraws && historicalDraws.length > 0 ? (
+                <div className="space-y-4">
+                  {historicalDraws.map((draw: any) => {
+                    const formatDate = (dateStr: string) => {
+                      const date = new Date(dateStr);
+                      return date.toLocaleDateString('en-IN', { 
+                        weekday: 'short',
+                        day: '2-digit', 
+                        month: 'short', 
+                        year: 'numeric' 
+                      });
+                    };
+
+                    const totalBets = draw.totalBets || 0;
+                    const totalAmount = parseFloat(draw.totalAmount || '0');
+                    const totalWinnings = parseFloat(draw.totalWinnings || '0');
+                    const totalWinners = draw.totalWinners || 0;
+
+                    return (
+                      <div key={draw.id} className="metawin-glass p-4 rounded-xl border border-gray-700">
+                        <div className="flex justify-between items-start mb-3">
+                          <div>
+                            <h4 className="text-white font-bold text-lg">
+                              {formatDate(draw.drawDate)}
+                            </h4>
+                            <p className="text-slate-400 text-sm">Draw #{draw.id}</p>
+                          </div>
+                          <div className="text-right">
+                            <div className="text-slate-400 text-sm">Status</div>
+                            <div className={`font-bold text-sm ${draw.isCompleted ? 'text-green-400' : 'text-yellow-400'}`}>
+                              {draw.isCompleted ? 'Completed' : 'Pending'}
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Winning Numbers */}
+                        <div className="grid grid-cols-3 gap-3 mb-4">
+                          <div className="bg-gradient-to-r from-yellow-500 to-orange-500 p-3 rounded-lg text-center">
+                            <div className="text-black text-xs font-medium">K Number</div>
+                            <div className="text-black text-xl font-bold">
+                              {draw.kNumber || "---"}
+                            </div>
+                          </div>
+                          <div className="bg-gradient-to-r from-green-500 to-teal-500 p-3 rounded-lg text-center">
+                            <div className="text-black text-xs font-medium">L Number</div>
+                            <div className="text-black text-xl font-bold">
+                              {draw.lNumber || "---"}
+                            </div>
+                          </div>
+                          <div className="bg-gradient-to-r from-blue-500 to-purple-500 p-3 rounded-lg text-center">
+                            <div className="text-black text-xs font-medium">M Number</div>
+                            <div className="text-black text-xl font-bold">
+                              {draw.mNumber || "---"}
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Statistics */}
+                        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-center">
+                          <div className="bg-black/20 p-2 rounded-lg">
+                            <div className="text-slate-400 text-xs">Total Bets</div>
+                            <div className="text-white font-bold">{totalBets}</div>
+                          </div>
+                          <div className="bg-black/20 p-2 rounded-lg">
+                            <div className="text-slate-400 text-xs">Bet Amount</div>
+                            <div className="text-white font-bold">₹{totalAmount.toLocaleString()}</div>
+                          </div>
+                          <div className="bg-black/20 p-2 rounded-lg">
+                            <div className="text-slate-400 text-xs">Winners</div>
+                            <div className="text-green-400 font-bold">{totalWinners}</div>
+                          </div>
+                          <div className="bg-black/20 p-2 rounded-lg">
+                            <div className="text-slate-400 text-xs">Winnings</div>
+                            <div className="text-green-400 font-bold">₹{totalWinnings.toLocaleString()}</div>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div className="text-center py-12">
+                  <div className="text-gray-400 text-lg">No previous results found</div>
+                  <p className="text-slate-500 mt-2">Historical draws will appear here once completed</p>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+    </>
   );
 }

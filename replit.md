@@ -171,6 +171,12 @@ Changelog:
   - **ENHANCED**: Admin interface with clear warnings about betting cycle timing
   - **IMPROVED**: Backend API now supports setting results for any date, not just current draw
   - **USER REQUEST**: Essential feature for proper daily lottery operations
+- July 25, 2025. **PREVIOUS WINNERS HISTORY FEATURE** - Comprehensive results view
+  - **ADDED**: "View All" button in Previous Winners section for complete historical data
+  - **IMPLEMENTED**: Full-screen modal showing all draw results with dates and statistics
+  - **INCLUDED**: Win/loss statistics, total bets, bet amounts, winners count, and total winnings
+  - **DESIGNED**: Professional interface with colorful K/L/M number displays and completion status
+  - **USER REQUEST**: Essential visibility into historical lottery performance and results
 ```
 
 ## User Preferences
