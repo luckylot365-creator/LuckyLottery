@@ -152,6 +152,13 @@ Changelog:
   - **FIXED**: Countdown timer was hard-coded to show next day's 12:00 PM (showing 26 hours instead of 2 hours)
   - **UPDATED**: Timer now correctly calculates today's vs tomorrow's betting closure based on current time
   - **NOTE**: This is a recurring issue that needs attention - timer logic should be thoroughly tested
+- July 25, 2025. **CRITICAL BUG FIX** - Region-based betting system implementation
+  - **ADDED**: betRegion field to database schema to track K, L, M betting regions
+  - **FIXED**: Betting result calculation to check against correct K/L/M numbers based on bet region
+  - **CORRECTED**: Removed incorrect winnings from legacy bets that were winning against wrong numbers
+  - **UPDATED**: Frontend betting interface to include region selection
+  - **ENHANCED**: Admin panel to properly display and manage K, L, M numbers separately
+  - User balance corrected from 15900.00 to 9200.00 by removing 12000.00 in incorrect winnings
 ```
 
 ## User Preferences
