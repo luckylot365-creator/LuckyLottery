@@ -642,7 +642,7 @@ export default function ModernBettingInterface() {
         </div>
 
         {/* Bet Region */}
-        <div className="metawin-card p-4 animate-slide-up relative" style={{ zIndex: 1 }}>
+        <div className="metawin-card p-4 animate-slide-up">
           <div className="flex items-center justify-center gap-2 mb-3">
             <svg className="w-6 h-6 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
               <path fillRule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clipRule="evenodd" />
@@ -667,7 +667,7 @@ export default function ModernBettingInterface() {
         </div>
 
         {/* Lucky Number Selection */}
-        <div className="metawin-card p-4 animate-slide-up relative" style={{ zIndex: 1 }}>
+        <div className="metawin-card p-4 animate-slide-up">
           <div className="flex items-center justify-center gap-2 mb-3">
             <svg className="w-6 h-6 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
               <path fillRule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clipRule="evenodd" />
@@ -1046,16 +1046,27 @@ function PreviousResultsModal() {
       </button>
 
       {isOpen && (
-        <div 
-          className="fixed inset-0 bg-black bg-opacity-95 flex items-center justify-center p-4"
-          style={{ zIndex: 999999 }}
-          onClick={(e) => e.stopPropagation()}
-        >
+        <>
           <div 
-            className="bg-gray-900 rounded-xl max-w-2xl w-full max-h-[80vh] overflow-hidden shadow-2xl border border-gray-600"
+            className="fixed inset-0 bg-black/95"
+            style={{ 
+              zIndex: 999999,
+              position: 'fixed',
+              top: 0,
+              left: 0,
+              right: 0,
+              bottom: 0
+            }}
+            onClick={() => setIsOpen(false)}
+          />
+          <div 
+            className="fixed inset-0 flex items-center justify-center p-4 pointer-events-none"
             style={{ zIndex: 1000000 }}
-            onClick={(e) => e.stopPropagation()}
           >
+            <div 
+              className="bg-gray-900 rounded-xl max-w-2xl w-full max-h-[80vh] overflow-hidden shadow-2xl border border-gray-600 pointer-events-auto"
+              onClick={(e) => e.stopPropagation()}
+            >
             <div className="flex items-center justify-between p-6 border-b border-gray-700">
               <div>
                 <h3 className="text-white font-bold text-xl">Previous Results History</h3>
@@ -1144,8 +1155,9 @@ function PreviousResultsModal() {
                 </div>
               )}
             </div>
+            </div>
           </div>
-        </div>
+        </>
       )}
     </>
   );
