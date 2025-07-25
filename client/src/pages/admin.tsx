@@ -386,12 +386,9 @@ function HistoryComponent() {
           </div>
 
           <Tabs defaultValue="draws" className="w-full">
-            <TabsList className="grid w-full grid-cols-6 bg-black/40 rounded-xl p-1 mb-8">
+            <TabsList className="grid w-full grid-cols-5 bg-black/40 rounded-xl p-1 mb-8">
               <TabsTrigger value="draws" className="text-white data-[state=active]:bg-yellow-500 data-[state=active]:text-black font-medium">
-                K L M Numbers
-              </TabsTrigger>
-              <TabsTrigger value="history" className="text-white data-[state=active]:bg-yellow-500 data-[state=active]:text-black font-medium">
-                History
+                Results
               </TabsTrigger>
               <TabsTrigger value="stats" className="text-white data-[state=active]:bg-yellow-500 data-[state=active]:text-black font-medium">
                 Statistics
@@ -416,7 +413,7 @@ function HistoryComponent() {
                       <div className="w-8 h-8 casino-chip rounded-lg flex items-center justify-center mr-3">
                         <CheckCircle className="w-4 h-4 text-white" />
                       </div>
-                      Set K L M Numbers
+                      Daily Results Management
                     </h2>
                   </div>
 
@@ -456,69 +453,83 @@ function HistoryComponent() {
                         )}
                       </div>
 
-                      <div className="space-y-4">
-                        <div className="grid grid-cols-3 gap-4">
-                          <div>
-                            <Label htmlFor="kNumber" className="text-white text-sm font-medium mb-2 block">K Number</Label>
-                            <Input
-                              id="kNumber"
-                              type="text"
-                              value={kNumber}
-                              onChange={(e) => {
-                                const value = e.target.value.replace(/\D/g, '').slice(0, 3);
-                                setKNumber(value);
-                              }}
-                              className="bg-gray-800/80 border-gray-600 text-white text-center text-xl font-mono"
-                              placeholder="000"
-                              maxLength={3}
-                            />
+                      <div className="space-y-6">
+                        {/* Single Number Input Interface */}
+                        <div className="bg-black/20 rounded-xl p-6 border border-gray-700">
+                          <h3 className="text-white font-semibold mb-4 flex items-center">
+                            <div className="w-6 h-6 casino-chip rounded-lg flex items-center justify-center mr-2">
+                              <span className="text-white text-xs font-bold">#</span>
+                            </div>
+                            Set Today's Winning Numbers
+                          </h3>
+                          
+                          <div className="grid grid-cols-3 gap-4 mb-6">
+                            <div className="text-center">
+                              <Input
+                                type="text"
+                                value={kNumber}
+                                onChange={(e) => {
+                                  const value = e.target.value.replace(/\D/g, '').slice(0, 3);
+                                  setKNumber(value);
+                                }}
+                                className="bg-gradient-to-r from-yellow-500 to-orange-500 border-0 text-black text-center text-2xl font-bold h-16 rounded-xl"
+                                placeholder="000"
+                                maxLength={3}
+                              />
+                              <div className="text-white text-sm font-medium mt-2">K Number</div>
+                            </div>
+                            <div className="text-center">
+                              <Input
+                                type="text"
+                                value={lNumber}
+                                onChange={(e) => {
+                                  const value = e.target.value.replace(/\D/g, '').slice(0, 3);
+                                  setLNumber(value);
+                                }}
+                                className="bg-gradient-to-r from-green-500 to-teal-500 border-0 text-black text-center text-2xl font-bold h-16 rounded-xl"
+                                placeholder="000"
+                                maxLength={3}
+                              />
+                              <div className="text-white text-sm font-medium mt-2">L Number</div>
+                            </div>
+                            <div className="text-center">
+                              <Input
+                                type="text"
+                                value={mNumber}
+                                onChange={(e) => {
+                                  const value = e.target.value.replace(/\D/g, '').slice(0, 3);
+                                  setMNumber(value);
+                                }}
+                                className="bg-gradient-to-r from-blue-500 to-purple-500 border-0 text-black text-center text-2xl font-bold h-16 rounded-xl"
+                                placeholder="000"
+                                maxLength={3}
+                              />
+                              <div className="text-white text-sm font-medium mt-2">M Number</div>
+                            </div>
                           </div>
-                          <div>
-                            <Label htmlFor="lNumber" className="text-white text-sm font-medium mb-2 block">L Number</Label>
-                            <Input
-                              id="lNumber"
-                              type="text"
-                              value={lNumber}
-                              onChange={(e) => {
-                                const value = e.target.value.replace(/\D/g, '').slice(0, 3);
-                                setLNumber(value);
-                              }}
-                              className="bg-gray-800/80 border-gray-600 text-white text-center text-xl font-mono"
-                              placeholder="000"
-                              maxLength={3}
-                            />
-                          </div>
-                          <div>
-                            <Label htmlFor="mNumber" className="text-white text-sm font-medium mb-2 block">M Number</Label>
-                            <Input
-                              id="mNumber"
-                              type="text"
-                              value={mNumber}
-                              onChange={(e) => {
-                                const value = e.target.value.replace(/\D/g, '').slice(0, 3);
-                                setMNumber(value);
-                              }}
-                              className="bg-gray-800/80 border-gray-600 text-white text-center text-xl font-mono"
-                              placeholder="000"
-                              maxLength={3}
-                            />
-                          </div>
+                          
+                          <Button
+                            onClick={() => setNumbersMutation.mutate()}
+                            disabled={kNumber.length !== 3 || lNumber.length !== 3 || mNumber.length !== 3 || setNumbersMutation.isPending}
+                            className="w-full metawin-button-primary h-14 text-lg font-bold"
+                          >
+                            {setNumbersMutation.isPending ? "Announcing Results..." : "🎯 Announce Results"}
+                          </Button>
                         </div>
-                        
-                        <Button
-                          onClick={() => {
-                            console.log("Setting numbers:", { drawId: currentDraw.id, kNumber, lNumber, mNumber });
-                            setNumbersMutation.mutate();
-                          }}
-                          disabled={kNumber.length !== 3 || lNumber.length !== 3 || mNumber.length !== 3 || setNumbersMutation.isPending}
-                          className="w-full metawin-button-primary"
-                        >
-                          {setNumbersMutation.isPending ? "Updating..." : "Set K L M Numbers"}
-                        </Button>
-                        
-                        {/* Debug info */}
-                        <div className="text-xs text-slate-500 mt-2">
-                          Debug: Draw ID: {currentDraw.id} | K: {kNumber} ({kNumber.length}) | L: {lNumber} ({lNumber.length}) | M: {mNumber} ({mNumber.length})
+
+                        {/* Draw History Below */}
+                        <div className="space-y-4">
+                          <div className="flex items-center justify-between">
+                            <h3 className="text-white text-xl font-bold flex items-center">
+                              <div className="w-6 h-6 casino-chip rounded-lg flex items-center justify-center mr-2">
+                                <svg className="w-3 h-3 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                  <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.414-1.415L11 9.586V6z" clipRule="evenodd" />
+                                </svg>
+                              </div>
+                              Previous Results
+                            </h3>
+                          </div>
+                          <HistoryComponent />
                         </div>
                       </div>
                     </div>
@@ -541,23 +552,7 @@ function HistoryComponent() {
               </div>
             </TabsContent>
 
-            <TabsContent value="history">
-              <div className="metawin-card p-6">
-                <div className="mb-6">
-                  <h2 className="text-white text-2xl font-bold flex items-center">
-                    <div className="w-8 h-8 casino-chip rounded-lg flex items-center justify-center mr-3">
-                      <svg className="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
-                        <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.414-1.415L11 9.586V6z" clipRule="evenodd" />
-                      </svg>
-                    </div>
-                    Previous Draws & Results
-                  </h2>
-                  <p className="text-slate-400 text-sm mt-2">Complete history of all draws with detailed statistics</p>
-                </div>
 
-                <HistoryComponent />
-              </div>
-            </TabsContent>
 
             <TabsContent value="stats">
               <div className="metawin-card p-6">
