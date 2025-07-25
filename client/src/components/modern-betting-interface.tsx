@@ -499,7 +499,7 @@ export default function ModernBettingInterface() {
   return (
     <div className="w-full max-w-md mx-auto">
       {/* Header Section - Logo, Wallet, Menu */}
-      <div className="metawin-card p-3 animate-slide-up relative z-50 mb-4">
+      <div className="metawin-card p-3 animate-slide-up mb-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-3">
             <div className="w-10 h-10 casino-chip rounded-xl flex items-center justify-center">
