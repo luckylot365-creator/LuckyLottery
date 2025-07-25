@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -1066,6 +1067,110 @@ function PreviousResultsModal() {
     enabled: isOpen,
   });
 
+  const modalContent = isOpen ? (
+    <div
+      className="fixed inset-0 bg-black/95 flex items-center justify-center p-4"
+      style={{ 
+        position: 'fixed',
+        top: 0,
+        left: 0,
+        right: 0,
+        bottom: 0,
+        zIndex: 999999999
+      }}
+      onClick={() => setIsOpen(false)}
+    >
+      <div 
+        className="bg-gray-900 rounded-xl max-w-2xl w-full max-h-[80vh] overflow-hidden shadow-2xl border border-gray-600"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-center justify-between p-6 border-b border-gray-700">
+          <div>
+            <h3 className="text-white font-bold text-xl">Previous Results History</h3>
+            <p className="text-slate-400 text-sm mt-1">Complete history with winning numbers</p>
+          </div>
+          <button
+            onClick={() => setIsOpen(false)}
+            className="text-gray-400 hover:text-white transition-colors"
+          >
+            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+        
+        <div className="p-6 overflow-y-auto max-h-[60vh]">
+          {isLoading ? (
+            <div className="flex items-center justify-center py-12">
+              <div className="w-8 h-8 border-2 border-yellow-400 border-t-transparent rounded-full animate-spin"></div>
+              <span className="text-white ml-3">Loading results...</span>
+            </div>
+          ) : historicalDraws && historicalDraws.length > 0 ? (
+            <div className="space-y-4">
+              {historicalDraws.map((draw: any) => {
+                const formatDate = (dateStr: string) => {
+                  const date = new Date(dateStr);
+                  return date.toLocaleDateString('en-IN', { 
+                    weekday: 'short',
+                    day: '2-digit', 
+                    month: 'short', 
+                    year: 'numeric' 
+                  });
+                };
+
+                return (
+                  <div key={draw.id} className="metawin-glass p-4 rounded-xl border border-gray-700">
+                    <div className="flex justify-between items-start mb-4">
+                      <div>
+                        <h4 className="text-white font-bold text-lg">
+                          {formatDate(draw.drawDate)}
+                        </h4>
+                        <p className="text-slate-400 text-sm">Draw #{draw.id}</p>
+                      </div>
+                      <div className="text-right">
+                        <div className="text-slate-400 text-sm">Status</div>
+                        <div className={`font-bold text-sm ${draw.isCompleted ? 'text-green-400' : 'text-yellow-400'}`}>
+                          {draw.isCompleted ? 'Completed' : 'Pending'}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Winning Numbers */}
+                    <div className="grid grid-cols-3 gap-3">
+                      <div className="bg-gradient-to-r from-yellow-500 to-orange-500 p-4 rounded-lg text-center">
+                        <div className="text-black text-sm font-medium mb-1">K Number</div>
+                        <div className="text-black text-2xl font-bold">
+                          {draw.kNumber || "---"}
+                        </div>
+                      </div>
+                      <div className="bg-gradient-to-r from-green-500 to-teal-500 p-4 rounded-lg text-center">
+                        <div className="text-black text-sm font-medium mb-1">L Number</div>
+                        <div className="text-black text-2xl font-bold">
+                          {draw.lNumber || "---"}
+                        </div>
+                      </div>
+                      <div className="bg-gradient-to-r from-blue-500 to-purple-500 p-4 rounded-lg text-center">
+                        <div className="text-black text-sm font-medium mb-1">M Number</div>
+                        <div className="text-black text-2xl font-bold">
+                          {draw.mNumber || "---"}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="text-center py-12">
+              <div className="text-gray-400 text-lg">No previous results found</div>
+              <p className="text-slate-500 mt-2">Historical draws will appear here once completed</p>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  ) : null;
+
   return (
     <>
       <button
@@ -1074,123 +1179,7 @@ function PreviousResultsModal() {
       >
         View All
       </button>
-
-      {isOpen && (
-        <div
-          className="fixed inset-0"
-          style={{ 
-            zIndex: 2147483647,
-            position: 'fixed',
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0
-          }}
-        >
-          <div 
-            className="absolute inset-0 bg-black/95"
-            onClick={() => setIsOpen(false)}
-          />
-          <div 
-            className="absolute inset-0 flex items-center justify-center p-4"
-          >
-            <div 
-              className="bg-gray-900 rounded-xl max-w-2xl w-full max-h-[80vh] overflow-hidden shadow-2xl border border-gray-600"
-              style={{ zIndex: 2147483647, position: 'relative' }}
-              onClick={(e) => e.stopPropagation()}
-            >
-            <div className="flex items-center justify-between p-6 border-b border-gray-700">
-              <div>
-                <h3 className="text-white font-bold text-xl">Previous Results History</h3>
-                <p className="text-slate-400 text-sm mt-1">Complete history with winning numbers</p>
-              </div>
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setIsOpen(false);
-                }}
-                className="text-gray-400 hover:text-white transition-colors"
-              >
-                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                </svg>
-              </button>
-            </div>
-            
-            <div className="p-6 overflow-y-auto max-h-[60vh]">
-              {isLoading ? (
-                <div className="flex items-center justify-center py-12">
-                  <div className="w-8 h-8 border-2 border-yellow-400 border-t-transparent rounded-full animate-spin"></div>
-                  <span className="text-white ml-3">Loading results...</span>
-                </div>
-              ) : historicalDraws && historicalDraws.length > 0 ? (
-                <div className="space-y-4">
-                  {historicalDraws.map((draw: any) => {
-                    const formatDate = (dateStr: string) => {
-                      const date = new Date(dateStr);
-                      return date.toLocaleDateString('en-IN', { 
-                        weekday: 'short',
-                        day: '2-digit', 
-                        month: 'short', 
-                        year: 'numeric' 
-                      });
-                    };
-
-
-
-                    return (
-                      <div key={draw.id} className="metawin-glass p-4 rounded-xl border border-gray-700">
-                        <div className="flex justify-between items-start mb-4">
-                          <div>
-                            <h4 className="text-white font-bold text-lg">
-                              {formatDate(draw.drawDate)}
-                            </h4>
-                            <p className="text-slate-400 text-sm">Draw #{draw.id}</p>
-                          </div>
-                          <div className="text-right">
-                            <div className="text-slate-400 text-sm">Status</div>
-                            <div className={`font-bold text-sm ${draw.isCompleted ? 'text-green-400' : 'text-yellow-400'}`}>
-                              {draw.isCompleted ? 'Completed' : 'Pending'}
-                            </div>
-                          </div>
-                        </div>
-
-                        {/* Winning Numbers */}
-                        <div className="grid grid-cols-3 gap-3">
-                          <div className="bg-gradient-to-r from-yellow-500 to-orange-500 p-4 rounded-lg text-center">
-                            <div className="text-black text-sm font-medium mb-1">K Number</div>
-                            <div className="text-black text-2xl font-bold">
-                              {draw.kNumber || "---"}
-                            </div>
-                          </div>
-                          <div className="bg-gradient-to-r from-green-500 to-teal-500 p-4 rounded-lg text-center">
-                            <div className="text-black text-sm font-medium mb-1">L Number</div>
-                            <div className="text-black text-2xl font-bold">
-                              {draw.lNumber || "---"}
-                            </div>
-                          </div>
-                          <div className="bg-gradient-to-r from-blue-500 to-purple-500 p-4 rounded-lg text-center">
-                            <div className="text-black text-sm font-medium mb-1">M Number</div>
-                            <div className="text-black text-2xl font-bold">
-                              {draw.mNumber || "---"}
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              ) : (
-                <div className="text-center py-12">
-                  <div className="text-gray-400 text-lg">No previous results found</div>
-                  <p className="text-slate-500 mt-2">Historical draws will appear here once completed</p>
-                </div>
-              )}
-            </div>
-            </div>
-          </div>
-        </div>
-      )}
+      {typeof document !== 'undefined' && createPortal(modalContent, document.body)}
     </>
   );
 }
