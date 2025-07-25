@@ -178,6 +178,12 @@ Changelog:
   - **ENHANCED**: Higher z-index (z-[100]) to prevent overlay issues with other UI elements
   - **DESIGNED**: Clean interface with colorful K/L/M number displays focused on historical results
   - **USER REQUEST**: Essential visibility into historical lottery numbers without sensitive betting data
+- July 25, 2025. **SMART COUNTDOWN TIMER** - Context-aware status display
+  - **FIXED**: Countdown timer now shows relevant information based on current draw status
+  - **ADDED**: Dynamic messages: "Next draw betting closes in" when results are already available
+  - **ENHANCED**: Winners section shows "Today's Winners" when results are announced, "Previous Winners" otherwise
+  - **IMPROVED**: Clear status indication - shows "No results announced yet" when appropriate
+  - **USER FEEDBACK**: Timer now makes logical sense instead of showing confusing "new draw coming soon" messages
 ```
 
 ## User Preferences

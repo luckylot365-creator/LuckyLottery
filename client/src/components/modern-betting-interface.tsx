@@ -201,8 +201,16 @@ export default function ModernBettingInterface() {
         
         let targetTime = new Date(indiaTime);
         
-        // Determine what event we're counting down to based on current time
-        if (currentHour < 12) {
+        // Check if current draw has results (if today's draw is completed)
+        const hasResultsForToday = currentDraw && (currentDraw as any).isCompleted && (currentDraw as any).kNumber && (currentDraw as any).lNumber && (currentDraw as any).mNumber;
+        
+        if (hasResultsForToday) {
+          // Results are already available - show countdown to next day
+          targetTime.setDate(targetTime.getDate() + 1);
+          targetTime.setHours(12, 0, 0, 0);
+          setBettingStatus("open");
+          setTimerMessage("Next draw betting closes in");
+        } else if (currentHour < 12) {
           // Before 12 PM - count down to betting closure (12:00 PM today)
           targetTime.setHours(12, 0, 0, 0);
           setBettingStatus("open");
@@ -212,18 +220,12 @@ export default function ModernBettingInterface() {
           targetTime.setHours(12, 30, 0, 0);
           setBettingStatus("closed");
           setTimerMessage("Results announced in");
-        } else if (currentHour === 12 && currentMinute >= 30 && currentMinute < 60) {
-          // 12:30 PM - 1:00 PM - results are being announced
-          setBettingStatus("results");
-          setTimerMessage("Results available! New draw opens soon");
+        } else {
+          // After 12:30 PM and no results yet - waiting for admin to announce
+          setBettingStatus("closed");
+          setTimerMessage("Waiting for results announcement");
           setTimeLeft({ hours: 0, minutes: 0, seconds: 0 });
           return;
-        } else {
-          // After 1:00 PM - count down to next day's betting closure (12:00 PM tomorrow)
-          targetTime.setDate(targetTime.getDate() + 1);
-          targetTime.setHours(12, 0, 0, 0);
-          setBettingStatus("open");
-          setTimerMessage("Next draw betting closes in");
         }
         
         const timeDiff = targetTime.getTime() - indiaTime.getTime();
@@ -611,22 +613,31 @@ export default function ModernBettingInterface() {
               <svg className="w-6 h-6 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
                 <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
               </svg>
-              <h3 className="text-white font-bold text-lg">Latest Winners</h3>
+              <h3 className="text-white font-bold text-lg">
+                {(currentDraw as any)?.isCompleted ? "Today's Winners" : "Previous Winners"}
+              </h3>
             </div>
             <PreviousResultsModal />
           </div>
-          <div className="grid grid-cols-3 gap-4">
-            {[
-              { region: "K", number: currentDraw?.kNumber || "---" },
-              { region: "L", number: currentDraw?.lNumber || "---" },
-              { region: "M", number: currentDraw?.mNumber || "---" }
-            ].map((item) => (
-              <div key={item.region} className="stats-card p-4 rounded-xl text-center">
-                <div className="text-slate-400 text-sm mb-1">{item.region}</div>
-                <div className="gold-text text-xl font-bold">{item.number}</div>
-              </div>
-            ))}
-          </div>
+          {(currentDraw as any)?.isCompleted && (currentDraw as any)?.kNumber ? (
+            <div className="grid grid-cols-3 gap-4">
+              {[
+                { region: "K", number: (currentDraw as any).kNumber },
+                { region: "L", number: (currentDraw as any).lNumber },
+                { region: "M", number: (currentDraw as any).mNumber }
+              ].map((item) => (
+                <div key={item.region} className="stats-card p-4 rounded-xl text-center">
+                  <div className="text-slate-400 text-sm mb-1">{item.region}</div>
+                  <div className="gold-text text-xl font-bold">{item.number}</div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="text-center py-6">
+              <div className="text-slate-400 text-lg">No results announced yet</div>
+              <div className="text-slate-500 text-sm mt-1">Results will be announced at 12:30 PM</div>
+            </div>
+          )}
         </div>
 
         {/* Bet Region */}
