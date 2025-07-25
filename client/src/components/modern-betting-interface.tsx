@@ -168,7 +168,7 @@ export default function ModernBettingInterface() {
   // Step-by-step workflow states
   const [currentStep, setCurrentStep] = useState<"number" | "betType" | "amount">("number");
   const [selectedNumber, setSelectedNumber] = useState("");
-  const [selectedBetType, setSelectedBetType] = useState<"exact" | "box" | "digit">("exact");
+  const [selectedBetType, setSelectedBetType] = useState<"exact" | "box" | "lastDigit">("exact");
   const [selectedAmount, setSelectedAmount] = useState("");
   
   const [betSlips, setBetSlips] = useState<Array<{
@@ -183,7 +183,7 @@ export default function ModernBettingInterface() {
   const betMultipliers = {
     exact: 500,
     box: 80,
-    digit: 8
+    lastDigit: 8
   };
 
   // ROBUST: Calculate countdown timer to next 12:00 PM India time (GMT+5:30) 
@@ -276,7 +276,7 @@ export default function ModernBettingInterface() {
     setCurrentStep("betType");
   };
 
-  const selectBetType = (betType: "exact" | "box" | "digit") => {
+  const selectBetType = (betType: "exact" | "box" | "lastDigit") => {
     setSelectedBetType(betType);
     setCurrentStep("amount");
   };
@@ -684,11 +684,11 @@ export default function ModernBettingInterface() {
               {[
                 { id: "exact", name: "Exact Match", payout: "500x", desc: "Number must match exactly", icon: "🎯" },
                 { id: "box", name: "Box Match", payout: "80x", desc: "Digits in any order", icon: "📦" },
-                { id: "digit", name: "Last Digit", payout: "8x", desc: "Last digit must match", icon: "🔢" }
+                { id: "lastDigit", name: "Last Digit", payout: "8x", desc: "Last digit must match", icon: "🔢" }
               ].map((type) => (
                 <button
                   key={type.id}
-                  onClick={() => selectBetType(type.id as "exact" | "box" | "digit")}
+                  onClick={() => selectBetType(type.id as "exact" | "box" | "lastDigit")}
                   className="w-full p-4 rounded-xl text-left transition-all duration-300 metawin-button-secondary hover:scale-[1.02]"
                 >
                   <div className="flex items-center justify-between">
