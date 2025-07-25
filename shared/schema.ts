@@ -43,6 +43,7 @@ export const users = pgTable("users", {
 export const draws = pgTable("draws", {
   id: serial("id").primaryKey(),
   drawDate: date("draw_date").notNull(),
+  drawTime: timestamp("draw_time"),
   kNumber: varchar("k_number", { length: 3 }),
   lNumber: varchar("l_number", { length: 3 }),
   mNumber: varchar("m_number", { length: 3 }),

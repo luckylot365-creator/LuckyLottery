@@ -44,7 +44,7 @@ function AllBetsModal({ recentBets }: { recentBets: any[] }) {
         
         <div className="space-y-3 mt-4">
           {recentBets.map((bet: any, index: number) => {
-            const isCompleted = currentDraw?.id !== bet.drawId || currentDraw?.isCompleted;
+            const isCompleted = (currentDraw as any)?.id !== bet.drawId || (currentDraw as any)?.isCompleted;
             const hasResult = bet.isWinner !== null && isCompleted;
             const isWinner = bet.isWinner === true;
             const isLoser = bet.isWinner === false && isCompleted;
@@ -516,7 +516,7 @@ export default function ModernBettingInterface() {
           <div className="flex items-center space-x-4">
             <div className="metawin-glass px-4 py-2 rounded-xl">
               <div className="gold-text text-lg font-bold">
-                ₹{user?.balance ? parseFloat(user.balance).toLocaleString() : "10,000"}
+                ₹{(user as any)?.balance ? parseFloat((user as any).balance).toLocaleString() : "10,000"}
               </div>
             </div>
             

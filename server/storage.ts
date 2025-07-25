@@ -39,7 +39,7 @@ export interface IStorage {
   createBet(userId: string, bet: InsertBet & { potentialWin: string }): Promise<Bet>;
   getUserBets(userId: string, limit?: number): Promise<Bet[]>;
   getActiveBets(userId: string): Promise<Bet[]>;
-  updateBetResults(drawId: number, winningNumber: string): Promise<void>;
+  updateBetResults(drawId: number, winningNumber: string, kNumber?: string, lNumber?: string, mNumber?: string): Promise<void>;
   getBetsByDraw(drawId: number): Promise<Bet[]>;
   
   // Transaction operations
@@ -318,7 +318,7 @@ export class DatabaseStorage implements IStorage {
       .orderBy(desc(bets.createdAt));
   }
 
-  async updateBetResults(drawId: number, kNumber: string, lNumber: string, mNumber: string): Promise<void> {
+  async updateBetResults(drawId: number, winningNumber: string, kNumber?: string, lNumber?: string, mNumber?: string): Promise<void> {
     // Get all bets for this draw
     const drawBets = await db.select().from(bets).where(eq(bets.drawId, drawId));
     
