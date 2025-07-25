@@ -1046,7 +1046,7 @@ function PreviousResultsModal() {
       </button>
 
       {isOpen && (
-        <div className="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50 p-4">
+        <div className="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-[100] p-4">
           <div className="bg-gray-900 rounded-xl max-w-2xl w-full max-h-[80vh] overflow-hidden">
             <div className="flex items-center justify-between p-6 border-b border-gray-700">
               <div>
@@ -1082,14 +1082,11 @@ function PreviousResultsModal() {
                       });
                     };
 
-                    const totalBets = draw.totalBets || 0;
-                    const totalAmount = parseFloat(draw.totalAmount || '0');
-                    const totalWinnings = parseFloat(draw.totalWinnings || '0');
-                    const totalWinners = draw.totalWinners || 0;
+
 
                     return (
                       <div key={draw.id} className="metawin-glass p-4 rounded-xl border border-gray-700">
-                        <div className="flex justify-between items-start mb-3">
+                        <div className="flex justify-between items-start mb-4">
                           <div>
                             <h4 className="text-white font-bold text-lg">
                               {formatDate(draw.drawDate)}
@@ -1105,44 +1102,24 @@ function PreviousResultsModal() {
                         </div>
 
                         {/* Winning Numbers */}
-                        <div className="grid grid-cols-3 gap-3 mb-4">
-                          <div className="bg-gradient-to-r from-yellow-500 to-orange-500 p-3 rounded-lg text-center">
-                            <div className="text-black text-xs font-medium">K Number</div>
-                            <div className="text-black text-xl font-bold">
+                        <div className="grid grid-cols-3 gap-3">
+                          <div className="bg-gradient-to-r from-yellow-500 to-orange-500 p-4 rounded-lg text-center">
+                            <div className="text-black text-sm font-medium mb-1">K Number</div>
+                            <div className="text-black text-2xl font-bold">
                               {draw.kNumber || "---"}
                             </div>
                           </div>
-                          <div className="bg-gradient-to-r from-green-500 to-teal-500 p-3 rounded-lg text-center">
-                            <div className="text-black text-xs font-medium">L Number</div>
-                            <div className="text-black text-xl font-bold">
+                          <div className="bg-gradient-to-r from-green-500 to-teal-500 p-4 rounded-lg text-center">
+                            <div className="text-black text-sm font-medium mb-1">L Number</div>
+                            <div className="text-black text-2xl font-bold">
                               {draw.lNumber || "---"}
                             </div>
                           </div>
-                          <div className="bg-gradient-to-r from-blue-500 to-purple-500 p-3 rounded-lg text-center">
-                            <div className="text-black text-xs font-medium">M Number</div>
-                            <div className="text-black text-xl font-bold">
+                          <div className="bg-gradient-to-r from-blue-500 to-purple-500 p-4 rounded-lg text-center">
+                            <div className="text-black text-sm font-medium mb-1">M Number</div>
+                            <div className="text-black text-2xl font-bold">
                               {draw.mNumber || "---"}
                             </div>
-                          </div>
-                        </div>
-
-                        {/* Statistics */}
-                        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-center">
-                          <div className="bg-black/20 p-2 rounded-lg">
-                            <div className="text-slate-400 text-xs">Total Bets</div>
-                            <div className="text-white font-bold">{totalBets}</div>
-                          </div>
-                          <div className="bg-black/20 p-2 rounded-lg">
-                            <div className="text-slate-400 text-xs">Bet Amount</div>
-                            <div className="text-white font-bold">₹{totalAmount.toLocaleString()}</div>
-                          </div>
-                          <div className="bg-black/20 p-2 rounded-lg">
-                            <div className="text-slate-400 text-xs">Winners</div>
-                            <div className="text-green-400 font-bold">{totalWinners}</div>
-                          </div>
-                          <div className="bg-black/20 p-2 rounded-lg">
-                            <div className="text-slate-400 text-xs">Winnings</div>
-                            <div className="text-green-400 font-bold">₹{totalWinnings.toLocaleString()}</div>
                           </div>
                         </div>
                       </div>

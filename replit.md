@@ -173,10 +173,11 @@ Changelog:
   - **USER REQUEST**: Essential feature for proper daily lottery operations
 - July 25, 2025. **PREVIOUS WINNERS HISTORY FEATURE** - Comprehensive results view
   - **ADDED**: "View All" button in Previous Winners section for complete historical data
-  - **IMPLEMENTED**: Full-screen modal showing all draw results with dates and statistics
-  - **INCLUDED**: Win/loss statistics, total bets, bet amounts, winners count, and total winnings
-  - **DESIGNED**: Professional interface with colorful K/L/M number displays and completion status
-  - **USER REQUEST**: Essential visibility into historical lottery performance and results
+  - **IMPLEMENTED**: Full-screen modal showing all draw results with dates and completion status
+  - **REMOVED**: Winner statistics and betting data (players should not see this information)
+  - **ENHANCED**: Higher z-index (z-[100]) to prevent overlay issues with other UI elements
+  - **DESIGNED**: Clean interface with colorful K/L/M number displays focused on historical results
+  - **USER REQUEST**: Essential visibility into historical lottery numbers without sensitive betting data
 ```
 
 ## User Preferences
