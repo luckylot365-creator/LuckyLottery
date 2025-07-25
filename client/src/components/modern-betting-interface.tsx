@@ -1091,7 +1091,7 @@ function PreviousResultsModal() {
           />
           <div 
             className="fixed inset-0 flex items-center justify-center p-4 pointer-events-none"
-            style={{ zIndex: 9999 }}
+            style={{ zIndex: 9999999 }}
           >
             <div 
               className="bg-gray-900 rounded-xl max-w-2xl w-full max-h-[80vh] overflow-hidden shadow-2xl border border-gray-600 pointer-events-auto"
