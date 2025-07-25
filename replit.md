@@ -184,6 +184,11 @@ Changelog:
   - **ENHANCED**: Winners section shows "Today's Winners" when results are announced, "Previous Winners" otherwise
   - **IMPROVED**: Clear status indication - shows "No results announced yet" when appropriate
   - **USER FEEDBACK**: Timer now makes logical sense instead of showing confusing "new draw coming soon" messages
+- July 25, 2025. **RESULTS DISPLAY FIX** - Show actual announced results
+  - **FIXED**: Changed detection logic to check for K/L/M numbers instead of isCompleted flag
+  - **ADDED**: Display draw date with results for better context
+  - **REMOVED**: Incorrect "No results announced yet" message when results are actually available
+  - **USER FEEDBACK**: Now correctly shows today's winning numbers (K: 527, L: 678, M: 483) with date
 ```
 
 ## User Preferences
