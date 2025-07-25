@@ -1046,8 +1046,8 @@ function PreviousResultsModal() {
       </button>
 
       {isOpen && (
-        <div className="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-[100] p-4">
-          <div className="bg-gray-900 rounded-xl max-w-2xl w-full max-h-[80vh] overflow-hidden">
+        <div className="fixed inset-0 bg-black bg-opacity-90 flex items-center justify-center z-[9999] p-4">
+          <div className="bg-gray-900 rounded-xl max-w-2xl w-full max-h-[80vh] overflow-hidden relative z-[10000] shadow-2xl border border-gray-600">
             <div className="flex items-center justify-between p-6 border-b border-gray-700">
               <div>
                 <h3 className="text-white font-bold text-xl">Previous Results History</h3>
