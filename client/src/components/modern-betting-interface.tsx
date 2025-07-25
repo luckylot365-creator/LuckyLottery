@@ -1095,7 +1095,8 @@ function PreviousResultsModal() {
             className="absolute inset-0 flex items-center justify-center p-4"
           >
             <div 
-              className="bg-gray-900 rounded-xl max-w-2xl w-full max-h-[80vh] overflow-hidden shadow-2xl border border-gray-600 relative"
+              className="bg-gray-900 rounded-xl max-w-2xl w-full max-h-[80vh] overflow-hidden shadow-2xl border border-gray-600"
+              style={{ zIndex: 2147483647, position: 'relative' }}
               onClick={(e) => e.stopPropagation()}
             >
             <div className="flex items-center justify-between p-6 border-b border-gray-700">
