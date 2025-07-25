@@ -116,6 +116,13 @@ export default function Admin() {
   
   // Date selection for results
   const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0]);
+  
+  // Payment methods states
+  const [upiQrCode, setUpiQrCode] = useState("");
+  const [bankName, setBankName] = useState("");
+  const [accountName, setAccountName] = useState("");
+  const [accountNumber, setAccountNumber] = useState("");
+  const [ifscCode, setIfscCode] = useState("");
 
   // User management states
   const [selectedUserId, setSelectedUserId] = useState("");
@@ -144,6 +151,12 @@ export default function Admin() {
   // Fetch all transactions
   const { data: allTransactions } = useQuery({
     queryKey: ["/api/admin/transactions"],
+    enabled: !!user?.isAdmin,
+  });
+
+  // Fetch payment methods
+  const { data: paymentMethods } = useQuery({
+    queryKey: ["/api/payment-methods"],
     enabled: !!user?.isAdmin,
   });
 
@@ -282,6 +295,74 @@ export default function Admin() {
     },
   });
 
+  // UPI QR Code mutation
+  const updateUpiMutation = useMutation({
+    mutationFn: async () => {
+      if (!upiQrCode) {
+        throw new Error("UPI QR Code URL is required");
+      }
+      
+      await apiRequest("POST", "/api/payment-methods", {
+        type: "upi",
+        name: "Main UPI",
+        upiQrCode: upiQrCode,
+        isActive: true
+      });
+    },
+    onSuccess: () => {
+      toast({
+        title: "Success", 
+        description: "UPI QR Code updated successfully!",
+      });
+      setUpiQrCode("");
+      queryClient.invalidateQueries({ queryKey: ["/api/payment-methods"] });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Bank account mutation
+  const addBankMutation = useMutation({
+    mutationFn: async () => {
+      if (!bankName || !accountName || !accountNumber || !ifscCode) {
+        throw new Error("All bank details are required");
+      }
+      
+      await apiRequest("POST", "/api/payment-methods", {
+        type: "bank",
+        name: bankName,
+        bankName: bankName,
+        accountName: accountName,
+        accountNumber: accountNumber,
+        ifscCode: ifscCode,
+        isActive: true
+      });
+    },
+    onSuccess: () => {
+      toast({
+        title: "Success",
+        description: "Bank account added successfully!",
+      });
+      setBankName("");
+      setAccountName("");
+      setAccountNumber("");
+      setIfscCode("");
+      queryClient.invalidateQueries({ queryKey: ["/api/payment-methods"] });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
 function HistoryComponent() {
   const { data: historicalDraws } = useQuery({
     queryKey: ["/api/admin/draws/history"],
@@ -391,7 +472,7 @@ function HistoryComponent() {
           </div>
 
           <Tabs defaultValue="draws" className="w-full">
-            <TabsList className="grid w-full grid-cols-5 bg-black/40 rounded-xl p-1 mb-8">
+            <TabsList className="grid w-full grid-cols-6 bg-black/40 rounded-xl p-1 mb-8">
               <TabsTrigger value="draws" className="text-white data-[state=active]:bg-yellow-500 data-[state=active]:text-black font-medium">
                 Results
               </TabsTrigger>
@@ -400,6 +481,9 @@ function HistoryComponent() {
               </TabsTrigger>
               <TabsTrigger value="members" className="text-white data-[state=active]:bg-yellow-500 data-[state=active]:text-black font-medium">
                 Members
+              </TabsTrigger>
+              <TabsTrigger value="payments" className="text-white data-[state=active]:bg-yellow-500 data-[state=active]:text-black font-medium">
+                Payments
               </TabsTrigger>
               <TabsTrigger value="deposits" className="text-white data-[state=active]:bg-yellow-500 data-[state=active]:text-black font-medium">
                 Deposits
@@ -845,6 +929,163 @@ function HistoryComponent() {
                     </div>
                   </div>
                 )}
+              </div>
+            </TabsContent>
+
+            <TabsContent value="payments">
+              <div className="max-w-4xl mx-auto space-y-6">
+                {/* UPI QR Code Management */}
+                <div className="metawin-card p-6">
+                  <div className="mb-6">
+                    <h2 className="text-white text-2xl font-bold flex items-center">
+                      <div className="w-8 h-8 casino-chip rounded-lg flex items-center justify-center mr-3">
+                        <CreditCard className="w-4 h-4 text-white" />
+                      </div>
+                      UPI QR Code Management
+                    </h2>
+                    <p className="text-slate-400 text-sm mt-2">Upload and manage UPI QR code for user payments</p>
+                  </div>
+
+                  <div className="bg-black/30 rounded-xl p-4 mb-4">
+                    <h3 className="text-white font-semibold mb-3">Current UPI QR Code</h3>
+                    {paymentMethods?.upiQrCode ? (
+                      <div className="flex items-center gap-4">
+                        <div className="bg-white p-2 rounded-lg">
+                          <img 
+                            src={paymentMethods.upiQrCode} 
+                            alt="Current UPI QR Code" 
+                            className="w-24 h-24 object-cover"
+                          />
+                        </div>
+                        <div>
+                          <div className="text-green-400 font-semibold">✓ UPI QR Code Active</div>
+                          <div className="text-slate-400 text-sm">Users can scan this code for payments</div>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="text-red-400">No UPI QR Code configured</div>
+                    )}
+                  </div>
+
+                  <div className="space-y-4">
+                    <div>
+                      <Label className="text-white text-sm">UPI QR Code Image URL</Label>
+                      <Input
+                        type="url"
+                        placeholder="https://example.com/qr-code.png"
+                        value={upiQrCode}
+                        onChange={(e) => setUpiQrCode(e.target.value)}
+                        className="bg-gray-800/80 border-gray-600 text-white"
+                      />
+                      <p className="text-slate-400 text-xs mt-1">Upload QR code image to a hosting service and paste the URL here</p>
+                    </div>
+                    
+                    <Button
+                      onClick={() => updateUpiMutation.mutate()}
+                      disabled={!upiQrCode || updateUpiMutation.isPending}
+                      className="metawin-button-primary"
+                    >
+                      {updateUpiMutation.isPending ? "Updating..." : "Update UPI QR Code"}
+                    </Button>
+                  </div>
+                </div>
+
+                {/* Bank Account Management */}
+                <div className="metawin-card p-6">
+                  <div className="mb-6">
+                    <h2 className="text-white text-2xl font-bold flex items-center">
+                      <div className="w-8 h-8 casino-chip rounded-lg flex items-center justify-center mr-3">
+                        <DollarSign className="w-4 h-4 text-white" />
+                      </div>
+                      Bank Account Management
+                    </h2>
+                    <p className="text-slate-400 text-sm mt-2">Add and manage bank accounts for user transfers</p>
+                  </div>
+
+                  {/* Current Bank Accounts */}
+                  <div className="bg-black/30 rounded-xl p-4 mb-6">
+                    <h3 className="text-white font-semibold mb-3">Current Bank Accounts</h3>
+                    {paymentMethods?.bankAccounts && paymentMethods.bankAccounts.length > 0 ? (
+                      <div className="space-y-3">
+                        {paymentMethods.bankAccounts.map((bank: any, index: number) => (
+                          <div key={index} className="bg-gray-800/50 border border-gray-600 rounded-lg p-4">
+                            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                              <div>
+                                <div className="text-slate-400 text-sm">Bank Name</div>
+                                <div className="text-white font-semibold">{bank.bankName}</div>
+                              </div>
+                              <div>
+                                <div className="text-slate-400 text-sm">Account Name</div>
+                                <div className="text-white font-semibold">{bank.accountName}</div>
+                              </div>
+                              <div>
+                                <div className="text-slate-400 text-sm">Account Number</div>
+                                <div className="text-white font-mono">{bank.accountNumber}</div>
+                              </div>
+                              <div>
+                                <div className="text-slate-400 text-sm">IFSC Code</div>
+                                <div className="text-white font-mono">{bank.ifscCode}</div>
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <div className="text-red-400">No bank accounts configured</div>
+                    )}
+                  </div>
+
+                  {/* Add New Bank Account */}
+                  <div className="space-y-4">
+                    <h3 className="text-white font-semibold">Add New Bank Account</h3>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div>
+                        <Label className="text-white text-sm">Bank Name</Label>
+                        <Input
+                          placeholder="e.g. State Bank of India"
+                          value={bankName}
+                          onChange={(e) => setBankName(e.target.value)}
+                          className="bg-gray-800/80 border-gray-600 text-white"
+                        />
+                      </div>
+                      <div>
+                        <Label className="text-white text-sm">Account Name</Label>
+                        <Input
+                          placeholder="e.g. Royal Casino Pvt Ltd"
+                          value={accountName}
+                          onChange={(e) => setAccountName(e.target.value)}
+                          className="bg-gray-800/80 border-gray-600 text-white"
+                        />
+                      </div>
+                      <div>
+                        <Label className="text-white text-sm">Account Number</Label>
+                        <Input
+                          placeholder="e.g. 12345678901234"
+                          value={accountNumber}
+                          onChange={(e) => setAccountNumber(e.target.value)}
+                          className="bg-gray-800/80 border-gray-600 text-white"
+                        />
+                      </div>
+                      <div>
+                        <Label className="text-white text-sm">IFSC Code</Label>
+                        <Input
+                          placeholder="e.g. SBIN0001234"
+                          value={ifscCode}
+                          onChange={(e) => setIfscCode(e.target.value)}
+                          className="bg-gray-800/80 border-gray-600 text-white"
+                        />
+                      </div>
+                    </div>
+                    
+                    <Button
+                      onClick={() => addBankMutation.mutate()}
+                      disabled={!bankName || !accountName || !accountNumber || !ifscCode || addBankMutation.isPending}
+                      className="metawin-button-primary"
+                    >
+                      {addBankMutation.isPending ? "Adding..." : "Add Bank Account"}
+                    </Button>
+                  </div>
+                </div>
               </div>
             </TabsContent>
 
