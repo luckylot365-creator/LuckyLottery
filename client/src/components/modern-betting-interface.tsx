@@ -179,6 +179,7 @@ export default function ModernBettingInterface() {
   }>>([]);
   const [timeLeft, setTimeLeft] = useState({ hours: 0, minutes: 0, seconds: 0 });
   const [bettingStatus, setBettingStatus] = useState<"open" | "closed" | "results">("open");
+  const [timerMessage, setTimerMessage] = useState("Loading...");
 
   const betMultipliers = {
     exact: 500,
@@ -186,7 +187,7 @@ export default function ModernBettingInterface() {
     lastDigit: 8
   };
 
-  // ROBUST: Calculate countdown timer to next 12:00 PM India time (GMT+5:30) 
+  // Smart countdown timer - shows time until next important event
   useEffect(() => {
     const updateTimer = () => {
       try {
@@ -195,78 +196,58 @@ export default function ModernBettingInterface() {
         const utcTime = now.getTime() + (now.getTimezoneOffset() * 60000);
         const indiaTime = new Date(utcTime + (5.5 * 60 * 60 * 1000));
         
-        // Get current India time components
         const currentHour = indiaTime.getHours();
         const currentMinute = indiaTime.getMinutes();
         
-        // Calculate target time (next 12:00 PM)
-        const targetTime = new Date(indiaTime);
-        targetTime.setHours(12, 0, 0, 0);
+        let targetTime = new Date(indiaTime);
         
-        // LOGIC: Determine if we need today's or tomorrow's 12:00 PM
-        const isPastBettingClosure = currentHour > 12 || (currentHour === 12 && currentMinute >= 30);
-        
-        if (isPastBettingClosure) {
-          // After 12:30 PM today -> next betting closes tomorrow at 12:00 PM
+        // Determine what event we're counting down to based on current time
+        if (currentHour < 12) {
+          // Before 12 PM - count down to betting closure (12:00 PM today)
+          targetTime.setHours(12, 0, 0, 0);
+          setBettingStatus("open");
+          setTimerMessage("Betting closes in");
+        } else if (currentHour === 12 && currentMinute < 30) {
+          // 12:00 PM - 12:30 PM - count down to results (12:30 PM today)
+          targetTime.setHours(12, 30, 0, 0);
+          setBettingStatus("closed");
+          setTimerMessage("Results announced in");
+        } else if (currentHour === 12 && currentMinute >= 30 && currentMinute < 60) {
+          // 12:30 PM - 1:00 PM - results are being announced
+          setBettingStatus("results");
+          setTimerMessage("Results available! New draw opens soon");
+          setTimeLeft({ hours: 0, minutes: 0, seconds: 0 });
+          return;
+        } else {
+          // After 1:00 PM - count down to next day's betting closure (12:00 PM tomorrow)
           targetTime.setDate(targetTime.getDate() + 1);
+          targetTime.setHours(12, 0, 0, 0);
+          setBettingStatus("open");
+          setTimerMessage("Next draw betting closes in");
         }
-        // Otherwise -> betting closes today at 12:00 PM
         
         const timeDiff = targetTime.getTime() - indiaTime.getTime();
         
-        // VALIDATION: Ensure timer makes sense (should be 0-24 hours)
-        const maxValidHours = 24 * 60 * 60 * 1000; // 24 hours in milliseconds
-        if (timeDiff < 0 || timeDiff > maxValidHours) {
-          console.error('Timer calculation error:', {
-            currentIndiaTime: indiaTime.toISOString(),
-            targetTime: targetTime.toISOString(),
-            timeDiffHours: timeDiff / (1000 * 60 * 60)
-          });
-          // Fallback to tomorrow
-          const fallbackTarget = new Date(indiaTime);
-          fallbackTarget.setDate(fallbackTarget.getDate() + 1);
-          fallbackTarget.setHours(12, 0, 0, 0);
-          const fallbackDiff = fallbackTarget.getTime() - indiaTime.getTime();
-          setTimeLeft({
-            hours: Math.floor(fallbackDiff / (1000 * 60 * 60)),
-            minutes: Math.floor((fallbackDiff % (1000 * 60 * 60)) / (1000 * 60)),
-            seconds: Math.floor((fallbackDiff % (1000 * 60)) / 1000)
-          });
-          return;
-        }
-        
         if (timeDiff > 0) {
-        const hours = Math.floor(timeDiff / (1000 * 60 * 60));
-        const minutes = Math.floor((timeDiff % (1000 * 60 * 60)) / (1000 * 60));
-        const seconds = Math.floor((timeDiff % (1000 * 60)) / 1000);
-        
-        setTimeLeft({ hours, minutes, seconds });
-        
-        // Check if we're in the betting closed period (12:00 PM - 12:30 PM)
-        const currentHour = indiaTime.getHours();
-        const currentMinute = indiaTime.getMinutes();
-        
-        if (currentHour === 12 && currentMinute >= 0 && currentMinute < 30) {
-          setBettingStatus("closed");
-        } else if (currentHour === 12 && currentMinute >= 30) {
-          setBettingStatus("results");
-        } else {
-          setBettingStatus("open");
-        }
+          setTimeLeft({
+            hours: Math.floor(timeDiff / (1000 * 60 * 60)),
+            minutes: Math.floor((timeDiff % (1000 * 60 * 60)) / (1000 * 60)),
+            seconds: Math.floor((timeDiff % (1000 * 60)) / 1000)
+          });
         } else {
           setTimeLeft({ hours: 0, minutes: 0, seconds: 0 });
-          setBettingStatus("closed");
         }
+        
       } catch (error) {
         console.error('Timer calculation error:', error);
         setTimeLeft({ hours: 0, minutes: 0, seconds: 0 });
         setBettingStatus("open");
+        setTimerMessage("Loading...");
       }
     };
 
     updateTimer();
     const interval = setInterval(updateTimer, 1000);
-    
     return () => clearInterval(interval);
   }, []);
 
@@ -608,17 +589,18 @@ export default function ModernBettingInterface() {
           </div>
           <div className="countdown-display p-4 rounded-xl">
             <div className="neon-glow font-black text-2xl">
-              {bettingStatus === "open" ? (
-                `Betting Closes in ${timeLeft.hours.toString().padStart(2, '0')}:${timeLeft.minutes.toString().padStart(2, '0')}:${timeLeft.seconds.toString().padStart(2, '0')}`
-              ) : bettingStatus === "closed" ? (
-                "Betting Closed - Awaiting Results"
+              {timeLeft.hours === 0 && timeLeft.minutes === 0 && timeLeft.seconds === 0 && bettingStatus === "results" ? (
+                timerMessage
               ) : (
-                "Results Available - New Draw Coming Soon"
+                `${timeLeft.hours.toString().padStart(2, '0')}:${timeLeft.minutes.toString().padStart(2, '0')}:${timeLeft.seconds.toString().padStart(2, '0')}`
               )}
+            </div>
+            <div className="text-center gold-text font-semibold text-sm mt-2">
+              {timerMessage}
             </div>
           </div>
           <div className="mt-2 text-yellow-400 text-sm">
-            Betting closes daily from 12:00 PM - 12:30 PM for results
+            Daily lottery game • Results announced 12:30 PM IST
           </div>
         </div>
 
