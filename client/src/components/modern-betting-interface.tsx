@@ -399,6 +399,7 @@ export default function ModernBettingInterface() {
           drawId: currentDraw?.id,
           betNumber: slip.number,
           betType: slip.betType,
+          betRegion: slip.region,
           amount: slip.amount
         });
       }
@@ -434,6 +435,52 @@ export default function ModernBettingInterface() {
     },
   });
 
+  // Individual bet placement mutation for step-by-step workflow
+  const placeIndividualBetMutation = useMutation({
+    mutationFn: async () => {
+      await apiRequest("POST", "/api/bets", {
+        drawId: currentDraw?.id,
+        betNumber: selectedNumber,
+        betType: selectedBetType,
+        betRegion: betRegion,
+        amount: selectedAmount
+      });
+    },
+    onSuccess: () => {
+      toast({
+        title: "Bet Placed Successfully!",
+        description: `Your ${selectedBetType === "exact" ? "Exact Match" : selectedBetType === "box" ? "Box Match" : "Last Digit"} bet on ${selectedNumber} for ₹${selectedAmount} has been placed.`,
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/bets/active"] });
+      
+      // Reset to start
+      setCurrentStep("number");
+      setSelectedNumber("");
+      setSelectedBetType("exact");
+      setSelectedAmount("");
+    },
+    onError: (error: Error) => {
+      if (isUnauthorizedError(error)) {
+        toast({
+          title: "Unauthorized",
+          description: "You are logged out. Logging in again...",
+          variant: "destructive",
+        });
+        setTimeout(() => {
+          window.location.href = "/api/login";
+        }, 500);
+        return;
+      }
+      
+      toast({
+        title: "Error Placing Bet",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
   const calculateTotalBetAmount = () => {
     return betSlips.reduce((total, slip) => total + parseFloat(slip.amount), 0);
   };
@@ -445,7 +492,7 @@ export default function ModernBettingInterface() {
       switch (slip.betType) {
         case "exact": multiplier = 500; break;
         case "box": multiplier = 80; break;
-        case "digit": multiplier = 8; break;
+        case "lastDigit": multiplier = 8; break;
       }
       return total + (amount * multiplier);
     }, 0);
@@ -752,12 +799,21 @@ export default function ModernBettingInterface() {
                 </div>
               )}
 
-              <button
-                onClick={addCompleteBet}
-                className="w-full metawin-button-primary h-14 rounded-xl font-bold text-lg"
-              >
-                Add This Bet
-              </button>
+              <div className="grid grid-cols-2 gap-3">
+                <button
+                  onClick={addCompleteBet}
+                  className="metawin-button-secondary h-14 rounded-xl font-bold text-sm"
+                >
+                  Add to Slip
+                </button>
+                <button
+                  onClick={() => placeIndividualBetMutation.mutate()}
+                  disabled={placeIndividualBetMutation.isPending}
+                  className="metawin-button-primary h-14 rounded-xl font-bold text-sm"
+                >
+                  {placeIndividualBetMutation.isPending ? "Placing..." : "Place Now"}
+                </button>
+              </div>
             </div>
           </div>
         )}

@@ -308,13 +308,26 @@ export class DatabaseStorage implements IStorage {
       .orderBy(desc(bets.createdAt));
   }
 
-  async updateBetResults(drawId: number, winningNumber: string): Promise<void> {
+  async updateBetResults(drawId: number, kNumber: string, lNumber: string, mNumber: string): Promise<void> {
     // Get all bets for this draw
     const drawBets = await db.select().from(bets).where(eq(bets.drawId, drawId));
     
     for (const bet of drawBets) {
       let isWinner = false;
       let actualWin = "0.00";
+      
+      // Determine which winning number to compare against based on bet region
+      let winningNumber = "";
+      if (bet.betRegion === "K") {
+        winningNumber = kNumber;
+      } else if (bet.betRegion === "L") {
+        winningNumber = lNumber;
+      } else if (bet.betRegion === "M") {
+        winningNumber = mNumber;
+      } else {
+        // For legacy bets without region, default to K
+        winningNumber = kNumber;
+      }
       
       if (bet.betType === "exact" && bet.betNumber === winningNumber) {
         isWinner = true;
@@ -327,7 +340,7 @@ export class DatabaseStorage implements IStorage {
           actualWin = bet.potentialWin;
         }
       } else if (bet.betType === "lastDigit") {
-        if (bet.betNumber === winningNumber.slice(-1)) {
+        if (bet.betNumber.slice(-1) === winningNumber.slice(-1)) {
           isWinner = true;
           actualWin = bet.potentialWin;
         }

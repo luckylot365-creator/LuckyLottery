@@ -67,6 +67,7 @@ export const bets = pgTable("bets", {
   drawId: integer("draw_id").notNull().references(() => draws.id),
   betNumber: varchar("bet_number", { length: 3 }).notNull(),
   betType: varchar("bet_type").notNull(), // 'exact', 'box', 'lastDigit'
+  betRegion: varchar("bet_region", { length: 1 }), // 'K', 'L', 'M'
   amount: decimal("amount", { precision: 10, scale: 2 }).notNull(),
   potentialWin: decimal("potential_win", { precision: 10, scale: 2 }).notNull(),
   isWinner: boolean("is_winner"),
@@ -130,14 +131,16 @@ export const insertBetSchema = createInsertSchema(bets).pick({
   drawId: true,
   betNumber: true,
   betType: true,
+  betRegion: true,
   amount: true,
 }).extend({
   betNumber: z.string().regex(/^\d{3}$/, "Must be a 3-digit number"),
   betType: z.enum(["exact", "box", "lastDigit"]),
+  betRegion: z.enum(["K", "L", "M"]),
   amount: z.string().refine((val) => {
     const num = parseFloat(val);
-    return num >= 10 && num <= 10000;
-  }, "Amount must be between ₹10 and ₹10,000"),
+    return num >= 1 && num <= 2000;
+  }, "Amount must be between ₹1 and ₹2,000"),
 });
 
 export const insertTransactionSchema = createInsertSchema(transactions).pick({
