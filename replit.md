@@ -148,6 +148,10 @@ Changelog:
   - **UPDATED**: All balance operations (bets, withdrawals, deposits) now use accurate calculations
   - **PROTECTED**: Against future balance corruption through comprehensive validation system
   - These fixes are ESSENTIAL for production - prevent financial losses and user complaints
+- July 25, 2025. **TIMER BUG FIX** - Recurring countdown calculation error
+  - **FIXED**: Countdown timer was hard-coded to show next day's 12:00 PM (showing 26 hours instead of 2 hours)
+  - **UPDATED**: Timer now correctly calculates today's vs tomorrow's betting closure based on current time
+  - **NOTE**: This is a recurring issue that needs attention - timer logic should be thoroughly tested
 ```
 
 ## User Preferences

@@ -186,29 +186,56 @@ export default function ModernBettingInterface() {
     digit: 8
   };
 
-  // Calculate countdown timer to next 12:00 PM India time (GMT+5:30) when betting closes
+  // ROBUST: Calculate countdown timer to next 12:00 PM India time (GMT+5:30) 
   useEffect(() => {
     const updateTimer = () => {
-      // Get current time
-      const now = new Date();
-      
-      // Get India time using proper timezone calculation
-      const utcTime = now.getTime() + (now.getTimezoneOffset() * 60000);
-      const indiaTime = new Date(utcTime + (5.5 * 60 * 60 * 1000));
-      
-      // FIXED: Calculate next 12:00 PM properly
-      const targetTime = new Date(indiaTime);
-      targetTime.setHours(12, 0, 0, 0);
-      
-      // If current time is past 12:30 PM today, target tomorrow's 12:00 PM
-      // Otherwise, target today's 12:00 PM
-      if (indiaTime.getHours() > 12 || (indiaTime.getHours() === 12 && indiaTime.getMinutes() >= 30)) {
-        targetTime.setDate(targetTime.getDate() + 1);
-      }
-      
-      const timeDiff = targetTime.getTime() - indiaTime.getTime();
-      
-      if (timeDiff > 0) {
+      try {
+        // Get current time in India timezone (UTC+5:30)
+        const now = new Date();
+        const utcTime = now.getTime() + (now.getTimezoneOffset() * 60000);
+        const indiaTime = new Date(utcTime + (5.5 * 60 * 60 * 1000));
+        
+        // Get current India time components
+        const currentHour = indiaTime.getHours();
+        const currentMinute = indiaTime.getMinutes();
+        
+        // Calculate target time (next 12:00 PM)
+        const targetTime = new Date(indiaTime);
+        targetTime.setHours(12, 0, 0, 0);
+        
+        // LOGIC: Determine if we need today's or tomorrow's 12:00 PM
+        const isPastBettingClosure = currentHour > 12 || (currentHour === 12 && currentMinute >= 30);
+        
+        if (isPastBettingClosure) {
+          // After 12:30 PM today -> next betting closes tomorrow at 12:00 PM
+          targetTime.setDate(targetTime.getDate() + 1);
+        }
+        // Otherwise -> betting closes today at 12:00 PM
+        
+        const timeDiff = targetTime.getTime() - indiaTime.getTime();
+        
+        // VALIDATION: Ensure timer makes sense (should be 0-24 hours)
+        const maxValidHours = 24 * 60 * 60 * 1000; // 24 hours in milliseconds
+        if (timeDiff < 0 || timeDiff > maxValidHours) {
+          console.error('Timer calculation error:', {
+            currentIndiaTime: indiaTime.toISOString(),
+            targetTime: targetTime.toISOString(),
+            timeDiffHours: timeDiff / (1000 * 60 * 60)
+          });
+          // Fallback to tomorrow
+          const fallbackTarget = new Date(indiaTime);
+          fallbackTarget.setDate(fallbackTarget.getDate() + 1);
+          fallbackTarget.setHours(12, 0, 0, 0);
+          const fallbackDiff = fallbackTarget.getTime() - indiaTime.getTime();
+          setTimeLeft({
+            hours: Math.floor(fallbackDiff / (1000 * 60 * 60)),
+            minutes: Math.floor((fallbackDiff % (1000 * 60 * 60)) / (1000 * 60)),
+            seconds: Math.floor((fallbackDiff % (1000 * 60)) / 1000)
+          });
+          return;
+        }
+        
+        if (timeDiff > 0) {
         const hours = Math.floor(timeDiff / (1000 * 60 * 60));
         const minutes = Math.floor((timeDiff % (1000 * 60 * 60)) / (1000 * 60));
         const seconds = Math.floor((timeDiff % (1000 * 60)) / 1000);
@@ -226,9 +253,14 @@ export default function ModernBettingInterface() {
         } else {
           setBettingStatus("open");
         }
-      } else {
+        } else {
+          setTimeLeft({ hours: 0, minutes: 0, seconds: 0 });
+          setBettingStatus("closed");
+        }
+      } catch (error) {
+        console.error('Timer calculation error:', error);
         setTimeLeft({ hours: 0, minutes: 0, seconds: 0 });
-        setBettingStatus("closed");
+        setBettingStatus("open");
       }
     };
 
