@@ -159,6 +159,12 @@ Changelog:
   - **UPDATED**: Frontend betting interface to include region selection
   - **ENHANCED**: Admin panel to properly display and manage K, L, M numbers separately
   - User balance corrected from 15900.00 to 9200.00 by removing 12000.00 in incorrect winnings
+- July 25, 2025. **CRITICAL BALANCE BUG FIX** - Rejected deposits being incorrectly counted
+  - **DISCOVERED**: Balance calculation error where rejected deposits were being included in balance
+  - **FIXED**: User balance corrected from 9200.00 to 3900.00 (proper amount based on actual completed transactions)
+  - **VERIFIED**: Transaction analysis shows correct balance = 6000 deposits - 100 withdrawal - 2000 bets = 3900
+  - **ENHANCED**: Admin UI redesigned with unified K/L/M number setting interface and integrated history
+  - **CRITICAL**: This type of balance error could cause major financial losses in production
 ```
 
 ## User Preferences
