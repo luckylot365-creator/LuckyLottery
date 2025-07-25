@@ -165,6 +165,12 @@ Changelog:
   - **VERIFIED**: Transaction analysis shows correct balance = 6000 deposits - 100 withdrawal - 2000 bets = 3900
   - **ENHANCED**: Admin UI redesigned with unified K/L/M number setting interface and integrated history
   - **CRITICAL**: This type of balance error could cause major financial losses in production
+- July 25, 2025. **BETTING CYCLE & ADMIN PANEL FIXES** - Date-based result management
+  - **FIXED**: Betting cycle logic - After 12:00 PM = bets for next day (was incorrectly using 12:30 PM)
+  - **ADDED**: Date selection in admin panel for announcing results for any specific date
+  - **ENHANCED**: Admin interface with clear warnings about betting cycle timing
+  - **IMPROVED**: Backend API now supports setting results for any date, not just current draw
+  - **USER REQUEST**: Essential feature for proper daily lottery operations
 ```
 
 ## User Preferences

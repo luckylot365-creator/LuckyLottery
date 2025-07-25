@@ -14,7 +14,12 @@ import {
   TrendingUp, 
   TrendingDown, 
   CheckCircle,
-  BarChart3
+  BarChart3,
+  CalendarDays,
+  CreditCard,
+  ArrowUpDown,
+  Search,
+  X
 } from "lucide-react";
 import { isUnauthorizedError } from "@/lib/authUtils";
 import PageWrapper from "@/components/page-wrapper";
@@ -109,6 +114,9 @@ export default function Admin() {
   const [kNumber, setKNumber] = useState("");
   const [lNumber, setLNumber] = useState("");
   const [mNumber, setMNumber] = useState("");
+  
+  // Date selection for results
+  const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0]);
 
   // User management states
   const [selectedUserId, setSelectedUserId] = useState("");
@@ -143,12 +151,12 @@ export default function Admin() {
   // Set K L M numbers mutation
   const setNumbersMutation = useMutation({
     mutationFn: async () => {
-      if (!currentDraw?.id || !kNumber || !lNumber || !mNumber) {
-        throw new Error("Draw ID and all K, L, M numbers are required");
+      if (!selectedDate || !kNumber || !lNumber || !mNumber) {
+        throw new Error("Date and all K, L, M numbers are required");
       }
       
       await apiRequest("POST", "/api/admin/draw/result", {
-        drawId: currentDraw.id,
+        drawDate: selectedDate,
         kNumber,
         lNumber,
         mNumber,
@@ -415,6 +423,38 @@ function HistoryComponent() {
                       </div>
                       Daily Results Management
                     </h2>
+                    <p className="text-slate-400 text-sm mt-2">⚠️ After 12:00 PM = Results for next day | Before 12:00 PM = Results for today</p>
+                  </div>
+
+                  {/* Date Selection for Results */}
+                  <div className="bg-black/30 rounded-xl p-4 mb-6">
+                    <h3 className="text-white font-semibold mb-3 flex items-center">
+                      <CalendarDays className="w-4 h-4 mr-2" />
+                      Select Date for Results
+                    </h3>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <Label className="text-white text-sm">Result Date</Label>
+                        <Input
+                          type="date"
+                          value={selectedDate}
+                          onChange={(e) => setSelectedDate(e.target.value)}
+                          className="bg-gray-800/80 border-gray-600 text-white"
+                          max={new Date().toISOString().split('T')[0]}
+                        />
+                      </div>
+                      <div className="flex items-end">
+                        <Button
+                          onClick={() => {
+                            const today = new Date().toISOString().split('T')[0];
+                            setSelectedDate(today);
+                          }}
+                          className="metawin-button-secondary w-full"
+                        >
+                          Today's Results
+                        </Button>
+                      </div>
+                    </div>
                   </div>
 
                   {drawLoading ? (

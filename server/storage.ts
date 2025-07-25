@@ -191,10 +191,10 @@ export class DatabaseStorage implements IStorage {
     const currentHour = indiaTime.getHours();
     const currentMinute = indiaTime.getMinutes();
     
-    // If it's after 12:30 PM today, bets go to tomorrow's draw
-    // Otherwise, bets go to today's draw
+    // CRITICAL: After 12:00 PM today = bets for tomorrow's draw
+    // Before 12:00 PM today = bets for today's draw
     let targetDate = new Date(indiaTime);
-    if (currentHour > 12 || (currentHour === 12 && currentMinute >= 30)) {
+    if (currentHour >= 12) {
       targetDate.setDate(targetDate.getDate() + 1);
     }
     
@@ -241,6 +241,15 @@ export class DatabaseStorage implements IStorage {
 
   async getDrawByDate(date: Date): Promise<Draw | undefined> {
     const dateStr = date.toISOString().split('T')[0];
+    const [draw] = await db
+      .select()
+      .from(draws)
+      .where(eq(draws.drawDate, dateStr))
+      .limit(1);
+    return draw;
+  }
+  
+  async getDrawByDateString(dateStr: string): Promise<Draw | undefined> {
     const [draw] = await db
       .select()
       .from(draws)

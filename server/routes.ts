@@ -313,25 +313,38 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(403).json({ message: "Admin access required" });
       }
 
-      const { drawId, kNumber, lNumber, mNumber } = req.body;
+      const { drawDate, kNumber, lNumber, mNumber } = req.body;
       
-      if (!drawId || !kNumber || !lNumber || !mNumber) {
-        return res.status(400).json({ message: "Draw ID and all K, L, M numbers are required" });
+      if (!drawDate || !kNumber || !lNumber || !mNumber) {
+        return res.status(400).json({ message: "Draw date and all K, L, M numbers are required" });
       }
 
       if (!/^\d{3}$/.test(kNumber) || !/^\d{3}$/.test(lNumber) || !/^\d{3}$/.test(mNumber)) {
         return res.status(400).json({ message: "All numbers must be 3 digits" });
       }
 
-      console.log(`Setting K L M numbers for draw ${drawId}: K=${kNumber}, L=${lNumber}, M=${mNumber}`);
+      // Find or create draw for the specified date
+      let draw = await storage.getDrawByDateString(drawDate);
       
-      await storage.updateDrawNumbers(drawId, kNumber, lNumber, mNumber);
+      if (!draw) {
+        // Create draw for the specified date
+        draw = await storage.createDraw({
+          drawDate: drawDate,
+          drawTime: new Date(drawDate + 'T12:30:00.000Z'),
+          isActive: true,
+          isCompleted: false
+        });
+      }
+      
+      console.log(`Setting K L M numbers for draw ${draw.id} (${drawDate}): K=${kNumber}, L=${lNumber}, M=${mNumber}`);
+      
+      await storage.updateDrawNumbers(draw.id, kNumber, lNumber, mNumber);
       
       // Process bet results after setting numbers
-      console.log(`Processing bet results for draw ${drawId} with K=${kNumber}, L=${lNumber}, M=${mNumber}`);
-      await storage.updateBetResults(drawId, kNumber, lNumber, mNumber);
+      console.log(`Processing bet results for draw ${draw.id} with K=${kNumber}, L=${lNumber}, M=${mNumber}`);
+      await storage.updateBetResults(draw.id, kNumber, lNumber, mNumber);
       
-      console.log(`K L M numbers updated successfully and bet results processed for draw ${drawId}`);
+      console.log(`K L M numbers updated successfully and bet results processed for draw ${draw.id}`);
 
       res.json({ message: "K L M numbers updated successfully and results processed" });
     } catch (error) {
