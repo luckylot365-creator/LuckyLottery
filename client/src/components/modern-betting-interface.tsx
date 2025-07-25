@@ -127,7 +127,7 @@ function AllActiveBetsModal({ activeBets }: { activeBets: any[] }) {
                   <div className="text-white font-bold text-lg">{bet.betNumber}</div>
                   <div className="text-slate-400 text-sm">
                     {bet.betType === "exact" ? "Exact Match (500x)" : bet.betType === "box" ? "Box Match (80x)" : "Last Digit (8x)"} • 
-                    Region K • ₹{bet.amount}
+                    Region {bet.betRegion || 'Kerala'} • ₹{bet.amount}
                   </div>
                   <div className="text-slate-500 text-xs mt-1">
                     Draw #{bet.drawId} • {new Date(bet.createdAt).toLocaleDateString('en-IN', {
@@ -161,7 +161,7 @@ export default function ModernBettingInterface() {
   const queryClient = useQueryClient();
   const [, setLocation] = useLocation();
   
-  const [betRegion, setBetRegion] = useState("K");
+  const [betRegion, setBetRegion] = useState("Kerala");
   const [manualInput, setManualInput] = useState("");
   const [currentBetType, setCurrentBetType] = useState("exact");
   const [currentBetAmount, setCurrentBetAmount] = useState("");
@@ -208,7 +208,7 @@ export default function ModernBettingInterface() {
         let targetTime = new Date(indiaTime);
         
         // Check if current draw has results announced
-        const hasResultsForToday = currentDraw && (currentDraw as any).kNumber && (currentDraw as any).lNumber && (currentDraw as any).mNumber;
+        const hasResultsForToday = currentDraw && (currentDraw as any).keralaNumber && (currentDraw as any).maharashtraNumber;
         
         if (hasResultsForToday) {
           // Results are already available - show countdown to next day
@@ -620,13 +620,12 @@ export default function ModernBettingInterface() {
             </div>
             <PreviousResultsModal />
           </div>
-          {currentDraw && (currentDraw as any).kNumber ? (
+          {currentDraw && (currentDraw as any).keralaNumber ? (
             <div>
-              <div className="grid grid-cols-3 gap-4 mb-3">
+              <div className="grid grid-cols-2 gap-4 mb-3">
                 {[
-                  { region: "K", number: (currentDraw as any).kNumber },
-                  { region: "L", number: (currentDraw as any).lNumber },
-                  { region: "M", number: (currentDraw as any).mNumber }
+                  { region: "Kerala", number: (currentDraw as any).keralaNumber },
+                  { region: "Maharashtra", number: (currentDraw as any).maharashtraNumber }
                 ].map((item) => (
                   <div key={item.region} className="stats-card p-4 rounded-xl text-center">
                     <div className="text-slate-400 text-sm mb-1">{item.region}</div>
@@ -642,13 +641,12 @@ export default function ModernBettingInterface() {
                 })}
               </div>
             </div>
-          ) : (currentDraw as any)?.lastResults ? (
+          ) : (currentDraw as any)?.lastResults && (currentDraw as any).lastResults.keralaNumber ? (
             <div>
-              <div className="grid grid-cols-3 gap-4 mb-3">
+              <div className="grid grid-cols-2 gap-4 mb-3">
                 {[
-                  { region: "K", number: (currentDraw as any).lastResults.kNumber },
-                  { region: "L", number: (currentDraw as any).lastResults.lNumber },
-                  { region: "M", number: (currentDraw as any).lastResults.mNumber }
+                  { region: "Kerala", number: (currentDraw as any).lastResults.keralaNumber },
+                  { region: "Maharashtra", number: (currentDraw as any).lastResults.maharashtraNumber }
                 ].map((item) => (
                   <div key={item.region} className="stats-card p-4 rounded-xl text-center">
                     <div className="text-slate-400 text-sm mb-1">{item.region}</div>
@@ -680,8 +678,8 @@ export default function ModernBettingInterface() {
             </svg>
             <h3 className="text-white font-bold text-lg">Select Region</h3>
           </div>
-          <div className="grid grid-cols-3 gap-3">
-            {["K", "L", "M"].map((region) => (
+          <div className="grid grid-cols-2 gap-3">
+            {["Kerala", "Maharashtra"].map((region) => (
               <button
                 key={region}
                 onClick={() => setBetRegion(region)}
@@ -1136,23 +1134,17 @@ function PreviousResultsModal() {
                     </div>
 
                     {/* Winning Numbers */}
-                    <div className="grid grid-cols-3 gap-3">
+                    <div className="grid grid-cols-2 gap-3">
                       <div className="bg-gradient-to-r from-yellow-500 to-orange-500 p-4 rounded-lg text-center">
-                        <div className="text-black text-sm font-medium mb-1">K Number</div>
+                        <div className="text-black text-sm font-medium mb-1">Kerala</div>
                         <div className="text-black text-2xl font-bold">
-                          {draw.kNumber || "---"}
+                          {draw.keralaNumber || "---"}
                         </div>
                       </div>
                       <div className="bg-gradient-to-r from-green-500 to-teal-500 p-4 rounded-lg text-center">
-                        <div className="text-black text-sm font-medium mb-1">L Number</div>
+                        <div className="text-black text-sm font-medium mb-1">Maharashtra</div>
                         <div className="text-black text-2xl font-bold">
-                          {draw.lNumber || "---"}
-                        </div>
-                      </div>
-                      <div className="bg-gradient-to-r from-blue-500 to-purple-500 p-4 rounded-lg text-center">
-                        <div className="text-black text-sm font-medium mb-1">M Number</div>
-                        <div className="text-black text-2xl font-bold">
-                          {draw.mNumber || "---"}
+                          {draw.maharashtraNumber || "---"}
                         </div>
                       </div>
                     </div>

@@ -47,6 +47,8 @@ export const draws = pgTable("draws", {
   kNumber: varchar("k_number", { length: 3 }),
   lNumber: varchar("l_number", { length: 3 }),
   mNumber: varchar("m_number", { length: 3 }),
+  keralaNumber: varchar("kerala_number", { length: 3 }),
+  maharashtraNumber: varchar("maharashtra_number", { length: 3 }),
   isActive: boolean("is_active").default(true),
   isCompleted: boolean("is_completed").default(false),
   createdAt: timestamp("created_at").defaultNow(),
@@ -68,7 +70,7 @@ export const bets = pgTable("bets", {
   drawId: integer("draw_id").notNull().references(() => draws.id),
   betNumber: varchar("bet_number", { length: 3 }).notNull(),
   betType: varchar("bet_type").notNull(), // 'exact', 'box', 'lastDigit'
-  betRegion: varchar("bet_region", { length: 1 }), // 'K', 'L', 'M'
+  betRegion: varchar("bet_region", { length: 12 }), // 'K', 'L', 'M', 'Kerala', 'Maharashtra'
   amount: decimal("amount", { precision: 10, scale: 2 }).notNull(),
   potentialWin: decimal("potential_win", { precision: 10, scale: 2 }).notNull(),
   isWinner: boolean("is_winner"),

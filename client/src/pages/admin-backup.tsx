@@ -131,9 +131,8 @@ export default function Admin() {
   const { toast } = useToast();
   const { user, isAuthenticated, isLoading } = useAuth();
   const queryClient = useQueryClient();
-  const [kNumber, setKNumber] = useState("");
-  const [lNumber, setLNumber] = useState("");
-  const [mNumber, setMNumber] = useState("");
+  const [keralaNumber, setKeralaNumber] = useState("");
+  const [maharashtraNumber, setMaharashtraNumber] = useState("");
   const [drawDate, setDrawDate] = useState("");
   const [drawTime, setDrawTime] = useState("");
   const [countdownSettings, setCountdownSettings] = useState({
@@ -207,28 +206,26 @@ export default function Admin() {
     }
   }, [currentCountdownSettings]);
 
-  // Set K L M numbers mutation
+  // Set Kerala and Maharashtra numbers mutation
   const setNumbersMutation = useMutation({
     mutationFn: async () => {
-      if (!currentDraw?.id || !kNumber || !lNumber || !mNumber) {
-        throw new Error("Draw ID and all K, L, M numbers are required");
+      if (!currentDraw?.id || !keralaNumber || !maharashtraNumber) {
+        throw new Error("Draw ID and both Kerala and Maharashtra numbers are required");
       }
       
       await apiRequest("POST", "/api/admin/draw/result", {
         drawId: currentDraw.id,
-        kNumber,
-        lNumber,
-        mNumber,
+        keralaNumber,
+        maharashtraNumber,
       });
     },
     onSuccess: () => {
       toast({
         title: "Success",
-        description: "K L M numbers updated successfully!",
+        description: "Kerala and Maharashtra numbers updated successfully!",
       });
-      setKNumber("");
-      setLNumber("");
-      setMNumber("");
+      setKeralaNumber("");
+      setMaharashtraNumber("");
       queryClient.invalidateQueries({ queryKey: ["/api/draws/current"] });
       queryClient.invalidateQueries({ queryKey: ["/api/admin/stats"] });
     },

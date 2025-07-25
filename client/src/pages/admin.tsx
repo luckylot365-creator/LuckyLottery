@@ -110,10 +110,9 @@ export default function Admin() {
   const { user, isAuthenticated, isLoading } = useAuth();
   const queryClient = useQueryClient();
   
-  // K L M number states
-  const [kNumber, setKNumber] = useState("");
-  const [lNumber, setLNumber] = useState("");
-  const [mNumber, setMNumber] = useState("");
+  // Kerala and Maharashtra number states
+  const [keralaNumber, setKeralaNumber] = useState("");
+  const [maharashtraNumber, setMaharashtraNumber] = useState("");
   
   // Date selection for results
   const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0]);
@@ -148,24 +147,23 @@ export default function Admin() {
     enabled: !!user?.isAdmin,
   });
 
-  // Set K L M numbers mutation
+  // Set Kerala and Maharashtra numbers mutation
   const setNumbersMutation = useMutation({
     mutationFn: async () => {
-      if (!selectedDate || !kNumber || !lNumber || !mNumber) {
-        throw new Error("Date and all K, L, M numbers are required");
+      if (!selectedDate || !keralaNumber || !maharashtraNumber) {
+        throw new Error("Date and both Kerala and Maharashtra numbers are required");
       }
       
       await apiRequest("POST", "/api/admin/draw/result", {
         drawDate: selectedDate,
-        kNumber,
-        lNumber,
-        mNumber,
+        keralaNumber,
+        maharashtraNumber,
       });
     },
     onSuccess: () => {
       toast({
         title: "Success",
-        description: "K L M numbers updated successfully!",
+        description: "Kerala and Maharashtra numbers updated successfully!",
       });
       // Don't clear the form immediately, let user see what was set
       queryClient.invalidateQueries({ queryKey: ["/api/draws/current"] });
@@ -173,9 +171,8 @@ export default function Admin() {
       
       // Clear after a delay to show success
       setTimeout(() => {
-        setKNumber("");
-        setLNumber("");
-        setMNumber("");
+        setKeralaNumber("");
+        setMaharashtraNumber("");
       }, 2000);
     },
     onError: (error: Error) => {
@@ -192,7 +189,7 @@ export default function Admin() {
       }
       toast({
         title: "Error",
-        description: error.message || "Failed to set K L M numbers",
+        description: error.message || "Failed to set Kerala and Maharashtra numbers",
         variant: "destructive",
       });
     },
@@ -414,7 +411,7 @@ function HistoryComponent() {
 
             <TabsContent value="draws">
               <div className="max-w-4xl mx-auto">
-                {/* Set K L M Numbers */}
+                {/* Set Kerala and Maharashtra Numbers */}
                 <div className="metawin-card p-6 animate-slide-up">
                   <div className="mb-6">
                     <h2 className="text-white text-2xl font-bold flex items-center">
@@ -471,19 +468,15 @@ function HistoryComponent() {
                         <p className="text-slate-400 text-xs">
                           Status: {currentDraw.isCompleted ? 'Completed' : 'Active'} | Draw ID: {currentDraw.id}
                         </p>
-                        {(currentDraw.kNumber || currentDraw.lNumber || currentDraw.mNumber) ? (
-                          <div className="mt-3 grid grid-cols-3 gap-4">
+                        {(currentDraw.keralaNumber || currentDraw.maharashtraNumber) ? (
+                          <div className="mt-3 grid grid-cols-2 gap-4">
                             <div className="text-center">
-                              <div className="text-slate-400 text-sm">K</div>
-                              <div className="text-green-400 text-xl font-bold">{currentDraw.kNumber || "---"}</div>
+                              <div className="text-slate-400 text-sm">Kerala</div>
+                              <div className="text-green-400 text-xl font-bold">{currentDraw.keralaNumber || "---"}</div>
                             </div>
                             <div className="text-center">
-                              <div className="text-slate-400 text-sm">L</div>
-                              <div className="text-green-400 text-xl font-bold">{currentDraw.lNumber || "---"}</div>
-                            </div>
-                            <div className="text-center">
-                              <div className="text-slate-400 text-sm">M</div>
-                              <div className="text-green-400 text-xl font-bold">{currentDraw.mNumber || "---"}</div>
+                              <div className="text-slate-400 text-sm">Maharashtra</div>
+                              <div className="text-green-400 text-xl font-bold">{currentDraw.maharashtraNumber || "---"}</div>
                             </div>
                           </div>
                         ) : (
@@ -503,54 +496,40 @@ function HistoryComponent() {
                             Set Today's Winning Numbers
                           </h3>
                           
-                          <div className="grid grid-cols-3 gap-4 mb-6">
+                          <div className="grid grid-cols-2 gap-6 mb-6">
                             <div className="text-center">
                               <Input
                                 type="text"
-                                value={kNumber}
+                                value={keralaNumber}
                                 onChange={(e) => {
                                   const value = e.target.value.replace(/\D/g, '').slice(0, 3);
-                                  setKNumber(value);
+                                  setKeralaNumber(value);
                                 }}
                                 className="bg-gradient-to-r from-yellow-500 to-orange-500 border-0 text-black text-center text-2xl font-bold h-16 rounded-xl"
                                 placeholder="000"
                                 maxLength={3}
                               />
-                              <div className="text-white text-sm font-medium mt-2">K Number</div>
+                              <div className="text-white text-sm font-medium mt-2">Kerala Number</div>
                             </div>
                             <div className="text-center">
                               <Input
                                 type="text"
-                                value={lNumber}
+                                value={maharashtraNumber}
                                 onChange={(e) => {
                                   const value = e.target.value.replace(/\D/g, '').slice(0, 3);
-                                  setLNumber(value);
+                                  setMaharashtraNumber(value);
                                 }}
                                 className="bg-gradient-to-r from-green-500 to-teal-500 border-0 text-black text-center text-2xl font-bold h-16 rounded-xl"
                                 placeholder="000"
                                 maxLength={3}
                               />
-                              <div className="text-white text-sm font-medium mt-2">L Number</div>
-                            </div>
-                            <div className="text-center">
-                              <Input
-                                type="text"
-                                value={mNumber}
-                                onChange={(e) => {
-                                  const value = e.target.value.replace(/\D/g, '').slice(0, 3);
-                                  setMNumber(value);
-                                }}
-                                className="bg-gradient-to-r from-blue-500 to-purple-500 border-0 text-black text-center text-2xl font-bold h-16 rounded-xl"
-                                placeholder="000"
-                                maxLength={3}
-                              />
-                              <div className="text-white text-sm font-medium mt-2">M Number</div>
+                              <div className="text-white text-sm font-medium mt-2">Maharashtra Number</div>
                             </div>
                           </div>
                           
                           <Button
                             onClick={() => setNumbersMutation.mutate()}
-                            disabled={kNumber.length !== 3 || lNumber.length !== 3 || mNumber.length !== 3 || setNumbersMutation.isPending}
+                            disabled={keralaNumber.length !== 3 || maharashtraNumber.length !== 3 || setNumbersMutation.isPending}
                             className="w-full metawin-button-primary h-14 text-lg font-bold"
                           >
                             {setNumbersMutation.isPending ? "Announcing Results..." : "🎯 Announce Results"}

@@ -216,6 +216,15 @@ Changelog:
   - **ENHANCED**: 22 hours of daily betting availability (12:01 AM to 12:00 PM)
   - **LOGIC**: Bets after 2:00 PM count for next day's draw with results announced next day at 2:00 PM
   - **USER REQUEST**: More processing time for result calculation and announcement
+- July 25, 2025. **MAJOR SYSTEM RESTRUCTURE** - Removed M region and renamed K/L to Kerala/Maharashtra
+  - **REMOVED**: M region completely from entire application - database, frontend, and backend
+  - **RENAMED**: K region to "Kerala" and L region to "Maharashtra" throughout all interfaces
+  - **MIGRATED**: Database schema from kNumber/lNumber/mNumber to keralaNumber/maharashtraNumber
+  - **UPDATED**: All admin panels to show Kerala/Maharashtra inputs instead of K/L/M
+  - **CHANGED**: Betting interface regions from K/L/M buttons to Kerala/Maharashtra selection
+  - **MODIFIED**: Results display to show 2-column layout with Kerala and Maharashtra numbers
+  - **FIXED**: All historical results modals and betting history to reflect new naming
+  - **CRITICAL**: This is a fundamental architectural change affecting all user-facing elements
 ```
 
 ## User Preferences

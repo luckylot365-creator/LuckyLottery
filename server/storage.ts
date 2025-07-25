@@ -228,10 +228,10 @@ export class DatabaseStorage implements IStorage {
     return draw;
   }
 
-  async updateDrawNumbers(drawId: number, kNumber: string, lNumber: string, mNumber: string): Promise<void> {
+  async updateDrawNumbers(drawId: number, keralaNumber: string, maharashtraNumber: string): Promise<void> {
     await db
       .update(draws)
-      .set({ kNumber, lNumber, mNumber, isCompleted: true })
+      .set({ keralaNumber, maharashtraNumber, isCompleted: true })
       .where(eq(draws.id, drawId));
   }
 
@@ -318,7 +318,7 @@ export class DatabaseStorage implements IStorage {
       .orderBy(desc(bets.createdAt));
   }
 
-  async updateBetResults(drawId: number, winningNumber: string, kNumber?: string, lNumber?: string, mNumber?: string): Promise<void> {
+  async updateBetResults(drawId: number, keralaNumber?: string, maharashtraNumber?: string): Promise<void> {
     // Get all bets for this draw
     const drawBets = await db.select().from(bets).where(eq(bets.drawId, drawId));
     
@@ -328,15 +328,13 @@ export class DatabaseStorage implements IStorage {
       
       // Determine which winning number to compare against based on bet region
       let winningNumber = "";
-      if (bet.betRegion === "K") {
-        winningNumber = kNumber;
-      } else if (bet.betRegion === "L") {
-        winningNumber = lNumber;
-      } else if (bet.betRegion === "M") {
-        winningNumber = mNumber;
+      if (bet.betRegion === "Kerala") {
+        winningNumber = keralaNumber;
+      } else if (bet.betRegion === "Maharashtra") {
+        winningNumber = maharashtraNumber;
       } else {
-        // For legacy bets without region, default to K
-        winningNumber = kNumber;
+        // For legacy bets without region, default to Kerala
+        winningNumber = keralaNumber || "";
       }
       
       if (bet.betType === "exact" && bet.betNumber === winningNumber) {
