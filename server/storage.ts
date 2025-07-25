@@ -14,6 +14,9 @@ import {
   type InsertTransaction,
   type SystemSettings,
   type InsertSystemSettings,
+  paymentMethods,
+  type PaymentMethod,
+  type InsertPaymentMethod,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, or, sql, isNotNull, ne } from "drizzle-orm";
@@ -71,6 +74,12 @@ export interface IStorage {
   getAllTransactions(): Promise<Transaction[]>;
   updateTransactionStatus(transactionId: number, status: string): Promise<void>;
   getHistoricalDraws(): Promise<any[]>;
+  
+  // Payment Methods operations
+  getPaymentMethods(): Promise<{ upiQrCode?: string; bankAccounts: PaymentMethod[] }>;
+  createPaymentMethod(paymentMethod: InsertPaymentMethod): Promise<PaymentMethod>;
+  updatePaymentMethod(id: number, paymentMethod: Partial<InsertPaymentMethod>): Promise<void>;
+  deletePaymentMethod(id: number): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -573,6 +582,41 @@ export class DatabaseStorage implements IStorage {
     );
 
     return drawsWithStats;
+  }
+
+  // Payment Methods operations
+  async getPaymentMethods(): Promise<{ upiQrCode?: string; bankAccounts: PaymentMethod[] }> {
+    const methods = await db.select().from(paymentMethods).where(eq(paymentMethods.isActive, true));
+    
+    const upiMethod = methods.find(m => m.type === 'upi');
+    const bankMethods = methods.filter(m => m.type === 'bank');
+
+    return {
+      upiQrCode: upiMethod?.upiQrCode || undefined,
+      bankAccounts: bankMethods
+    };
+  }
+
+  async createPaymentMethod(paymentMethodData: InsertPaymentMethod): Promise<PaymentMethod> {
+    const [paymentMethod] = await db
+      .insert(paymentMethods)
+      .values(paymentMethodData)
+      .returning();
+    return paymentMethod;
+  }
+
+  async updatePaymentMethod(id: number, paymentMethodData: Partial<InsertPaymentMethod>): Promise<void> {
+    await db
+      .update(paymentMethods)
+      .set({ ...paymentMethodData, updatedAt: new Date() })
+      .where(eq(paymentMethods.id, id));
+  }
+
+  async deletePaymentMethod(id: number): Promise<void> {
+    await db
+      .update(paymentMethods)
+      .set({ isActive: false, updatedAt: new Date() })
+      .where(eq(paymentMethods.id, id));
   }
 }
 

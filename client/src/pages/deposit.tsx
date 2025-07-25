@@ -4,6 +4,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import PageWrapper from "@/components/page-wrapper";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 export default function Deposit() {
   const { user } = useAuth();
@@ -11,10 +12,17 @@ export default function Deposit() {
   const queryClient = useQueryClient();
   const [amount, setAmount] = useState("");
   const [method, setMethod] = useState("upi");
+  const [showUpiModal, setShowUpiModal] = useState(false);
+  const [showBankModal, setShowBankModal] = useState(false);
 
   // Get user transactions
   const { data: transactions } = useQuery({
     queryKey: ['/api/transactions'],
+  });
+
+  // Get payment methods
+  const { data: paymentMethods } = useQuery({
+    queryKey: ['/api/payment-methods'],
   });
 
   // Deposit mutation
@@ -130,13 +138,18 @@ export default function Deposit() {
             <div className="space-y-3">
               {[
                 { id: "upi", name: "UPI Payment", desc: "PhonePe, Google Pay, Paytm" },
-                { id: "card", name: "Debit/Credit Card", desc: "Visa, MasterCard, RuPay" },
-                { id: "netbanking", name: "Net Banking", desc: "All major banks supported" },
-                { id: "wallet", name: "Digital Wallet", desc: "PayTM, Amazon Pay" }
+                { id: "banktransfer", name: "Bank Transfer", desc: "All major banks supported" }
               ].map((paymentMethod) => (
                 <button
                   key={paymentMethod.id}
-                  onClick={() => setMethod(paymentMethod.id)}
+                  onClick={() => {
+                    setMethod(paymentMethod.id);
+                    if (paymentMethod.id === "upi") {
+                      setShowUpiModal(true);
+                    } else if (paymentMethod.id === "banktransfer") {
+                      setShowBankModal(true);
+                    }
+                  }}
                   className={`w-full p-4 rounded-xl text-left transition-all duration-300 ${
                     method === paymentMethod.id
                       ? 'metawin-button-primary'
@@ -214,6 +227,99 @@ export default function Deposit() {
           </div>
         </div>
         </div>
+
+        {/* UPI QR Code Modal */}
+        <Dialog open={showUpiModal} onOpenChange={setShowUpiModal}>
+          <DialogContent className="max-w-md bg-black border border-gray-700">
+            <DialogHeader>
+              <DialogTitle className="text-white text-xl font-bold text-center">
+                UPI Payment
+              </DialogTitle>
+            </DialogHeader>
+            <div className="text-center p-4">
+              {paymentMethods?.upiQrCode ? (
+                <div className="space-y-4">
+                  <div className="bg-white p-4 rounded-lg mx-auto max-w-xs">
+                    <img 
+                      src={paymentMethods.upiQrCode} 
+                      alt="UPI QR Code" 
+                      className="w-full h-auto"
+                    />
+                  </div>
+                  <div className="text-slate-300">
+                    <p className="mb-2">Scan the QR code with any UPI app:</p>
+                    <p className="text-sm text-slate-400">PhonePe • Google Pay • Paytm • BHIM</p>
+                  </div>
+                  <div className="bg-yellow-500/10 border border-yellow-500/30 rounded-lg p-3">
+                    <p className="text-yellow-400 text-sm">
+                      💡 After payment, submit your deposit request with the amount
+                    </p>
+                  </div>
+                </div>
+              ) : (
+                <div className="text-slate-400 py-8">
+                  <svg className="w-16 h-16 mx-auto mb-4 opacity-50" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+                  </svg>
+                  <p>UPI QR Code not available</p>
+                  <p className="text-sm">Please contact admin</p>
+                </div>
+              )}
+            </div>
+          </DialogContent>
+        </Dialog>
+
+        {/* Bank Transfer Modal */}
+        <Dialog open={showBankModal} onOpenChange={setShowBankModal}>
+          <DialogContent className="max-w-lg bg-black border border-gray-700">
+            <DialogHeader>
+              <DialogTitle className="text-white text-xl font-bold text-center">
+                Bank Transfer Details
+              </DialogTitle>
+            </DialogHeader>
+            <div className="p-4">
+              {paymentMethods?.bankAccounts && paymentMethods.bankAccounts.length > 0 ? (
+                <div className="space-y-4">
+                  {paymentMethods.bankAccounts.map((bank: any, index: number) => (
+                    <div key={index} className="bg-gray-800/50 border border-gray-600 rounded-lg p-4">
+                      <div className="space-y-3">
+                        <div>
+                          <label className="text-slate-400 text-sm">Bank Name</label>
+                          <div className="text-white font-semibold">{bank.bankName}</div>
+                        </div>
+                        <div>
+                          <label className="text-slate-400 text-sm">Account Name</label>
+                          <div className="text-white font-semibold">{bank.accountName}</div>
+                        </div>
+                        <div>
+                          <label className="text-slate-400 text-sm">Account Number</label>
+                          <div className="text-white font-mono">{bank.accountNumber}</div>
+                        </div>
+                        <div>
+                          <label className="text-slate-400 text-sm">IFSC Code</label>
+                          <div className="text-white font-mono">{bank.ifscCode}</div>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                  <div className="bg-blue-500/10 border border-blue-500/30 rounded-lg p-3">
+                    <p className="text-blue-400 text-sm">
+                      💡 After transfer, submit your deposit request with the exact amount
+                    </p>
+                  </div>
+                </div>
+              ) : (
+                <div className="text-slate-400 py-8 text-center">
+                  <svg className="w-16 h-16 mx-auto mb-4 opacity-50" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M4 4a2 2 0 00-2 2v8a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2H4zm0 2h12v8H4V6z" clipRule="evenodd" />
+                  </svg>
+                  <p>Bank details not available</p>
+                  <p className="text-sm">Please contact admin</p>
+                </div>
+              )}
+            </div>
+          </DialogContent>
+        </Dialog>
       </div>
     </PageWrapper>
   );

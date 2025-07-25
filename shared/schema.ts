@@ -63,6 +63,21 @@ export const systemSettings = pgTable("system_settings", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+// Payment methods table for admin configuration
+export const paymentMethods = pgTable("payment_methods", {
+  id: serial("id").primaryKey(),
+  type: varchar("type", { length: 20 }).notNull(), // 'upi' or 'bank'
+  name: varchar("name", { length: 100 }).notNull(),
+  upiQrCode: text("upi_qr_code"), // URL or base64 for UPI QR code
+  bankName: varchar("bank_name", { length: 100 }),
+  accountName: varchar("account_name", { length: 100 }),
+  accountNumber: varchar("account_number", { length: 50 }),
+  ifscCode: varchar("ifsc_code", { length: 20 }),
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 // Bets table
 export const bets = pgTable("bets", {
   id: serial("id").primaryKey(),
@@ -139,11 +154,17 @@ export const insertBetSchema = createInsertSchema(bets).pick({
 }).extend({
   betNumber: z.string().regex(/^\d{3}$/, "Must be a 3-digit number"),
   betType: z.enum(["exact", "box", "lastDigit"]),
-  betRegion: z.enum(["K", "L", "M"]),
+  betRegion: z.enum(["Kerala", "Maharashtra"]),
   amount: z.string().refine((val) => {
     const num = parseFloat(val);
     return !isNaN(num) && num >= 1 && num <= 2000;
   }, "Amount must be between ₹1 and ₹2,000"),
+});
+
+export const insertPaymentMethodSchema = createInsertSchema(paymentMethods).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
 });
 
 export const insertTransactionSchema = createInsertSchema(transactions).pick({
@@ -163,5 +184,7 @@ export type Draw = typeof draws.$inferSelect;
 export type InsertDraw = z.infer<typeof insertDrawSchema>;
 export type Bet = typeof bets.$inferSelect;
 export type InsertBet = z.infer<typeof insertBetSchema>;
+export type PaymentMethod = typeof paymentMethods.$inferSelect;
+export type InsertPaymentMethod = z.infer<typeof insertPaymentMethodSchema>;
 export type Transaction = typeof transactions.$inferSelect;
 export type InsertTransaction = z.infer<typeof insertTransactionSchema>;
