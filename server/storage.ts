@@ -33,6 +33,7 @@ export interface IStorage {
   updateDrawNumbers(drawId: number, kNumber: string, lNumber: string, mNumber: string): Promise<void>;
   getDrawById(id: number): Promise<Draw | undefined>;
   getDrawByDate(date: Date): Promise<Draw | undefined>;
+  getMostRecentDrawWithResults(): Promise<Draw | undefined>;
   
   // Bet operations
   createBet(userId: string, bet: InsertBet & { potentialWin: string }): Promise<Bet>;
@@ -380,6 +381,20 @@ export class DatabaseStorage implements IStorage {
 
   async getBetsByDraw(drawId: number): Promise<Bet[]> {
     return await db.select().from(bets).where(eq(bets.drawId, drawId));
+  }
+
+  async getMostRecentDrawWithResults(): Promise<Draw | undefined> {
+    const [draw] = await db
+      .select()
+      .from(draws)
+      .where(and(
+        isNotNull(draws.kNumber),
+        isNotNull(draws.lNumber),
+        isNotNull(draws.mNumber)
+      ))
+      .orderBy(desc(draws.drawDate))
+      .limit(1);
+    return draw;
   }
 
   // Transaction operations

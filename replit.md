@@ -189,6 +189,11 @@ Changelog:
   - **ADDED**: Display draw date with results for better context
   - **REMOVED**: Incorrect "No results announced yet" message when results are actually available
   - **USER FEEDBACK**: Now correctly shows today's winning numbers (K: 527, L: 678, M: 483) with date
+- July 25, 2025. **LAST RESULTS FALLBACK** - Show previous winners when current unavailable
+  - **ADDED**: Backend now returns most recent draw results when current draw has no results
+  - **ENHANCED**: Frontend displays latest available results with "(Latest Available)" indicator
+  - **IMPROVED**: Users always see some winning numbers instead of empty "no results" message
+  - **USER REQUEST**: Keep last numbers with date when current results not announced yet
 ```
 
 ## User Preferences
