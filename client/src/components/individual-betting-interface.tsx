@@ -154,12 +154,11 @@ export default function IndividualBettingInterface() {
   const totalBetAmount = selectedBets.reduce((sum, bet) => sum + bet.amount, 0);
   const totalPotentialWin = selectedBets.reduce((sum, bet) => sum + bet.potentialWin, 0);
 
-  // Check if betting is closed (12:00-12:30 PM IST)
+  // Check if betting is closed (12:00-2:00 PM IST)
   const now = new Date();
   const istTime = new Date(now.getTime() + (5.5 * 60 * 60 * 1000));
   const hour = istTime.getUTCHours();
-  const minute = istTime.getUTCMinutes();
-  const isBettingClosed = hour === 12 && minute >= 0 && minute < 30;
+  const isBettingClosed = hour >= 12 && hour < 14;
 
   if (isBettingClosed) {
     return (
@@ -169,7 +168,7 @@ export default function IndividualBettingInterface() {
             Betting Closed
           </h3>
           <p className="text-red-600 dark:text-red-400">
-            Betting is closed during result announcement (12:00 PM - 12:30 PM IST)
+            Betting is closed for result processing (12:00 PM - 2:00 PM IST)
           </p>
         </CardContent>
       </Card>

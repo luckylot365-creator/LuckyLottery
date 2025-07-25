@@ -95,18 +95,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
       
-      // Check if betting is allowed based on time (only closed 12:00 PM to 12:30 PM India Time)
+      // Check if betting is allowed based on time (closed 12:00 PM to 2:00 PM India Time)
       const now = new Date();
       // Convert to India time (UTC+5:30)
       const indiaTime = new Date(now.getTime() + (5.5 * 60 * 60 * 1000));
       const currentHour = indiaTime.getUTCHours();
-      const currentMinute = indiaTime.getUTCMinutes();
       
-      const isBettingClosedTime = (currentHour === 12 && currentMinute >= 0 && currentMinute < 30);
+      const isBettingClosedTime = (currentHour >= 12 && currentHour < 14);
       
       if (isBettingClosedTime) {
         return res.status(400).json({ 
-          message: "Betting is temporarily closed for result announcement (12:00 PM - 12:30 PM). Please try again after 12:30 PM." 
+          message: "Betting is closed for result processing (12:00 PM - 2:00 PM). Please try again after 2:00 PM." 
         });
       }
 

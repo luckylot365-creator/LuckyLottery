@@ -220,13 +220,13 @@ export default function ModernBettingInterface() {
           targetTime.setHours(12, 0, 0, 0);
           setBettingStatus("open");
           setTimerMessage("Betting closes in");
-        } else if (currentHour === 12 && currentMinute < 30) {
-          // 12:00 PM - 12:30 PM - count down to results (12:30 PM today)
-          targetTime.setHours(12, 30, 0, 0);
+        } else if (currentHour < 14) {
+          // 12:00 PM - 2:00 PM - count down to results (2:00 PM today)
+          targetTime.setHours(14, 0, 0, 0);
           setBettingStatus("closed");
           setTimerMessage("Results announced in");
         } else {
-          // After 12:30 PM and no results yet - waiting for admin to announce
+          // After 2:00 PM and no results yet - waiting for admin to announce
           setBettingStatus("closed");
           setTimerMessage("Waiting for results announcement");
           setTimeLeft({ hours: 0, minutes: 0, seconds: 0 });
@@ -602,7 +602,7 @@ export default function ModernBettingInterface() {
             </div>
           </div>
           <div className="mt-2 text-yellow-400 text-sm">
-            Daily lottery game • Results announced 12:30 PM IST
+            Daily lottery game • Results announced 2:00 PM IST
           </div>
         </div>
 
@@ -666,7 +666,7 @@ export default function ModernBettingInterface() {
           ) : (
             <div className="text-center py-6">
               <div className="text-slate-400 text-lg">No results available</div>
-              <div className="text-slate-500 text-sm mt-1">Results will be announced at 12:30 PM</div>
+              <div className="text-slate-500 text-sm mt-1">Results will be announced at 2:00 PM</div>
             </div>
           )}
         </div>

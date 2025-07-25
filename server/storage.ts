@@ -211,7 +211,7 @@ export class DatabaseStorage implements IStorage {
     if (!targetDraw) {
       targetDraw = await this.createDraw({
         drawDate: targetDateStr,
-        drawTime: new Date(targetDate.setHours(12, 30, 0, 0)), // Results at 12:30 PM
+        drawTime: new Date(targetDate.setHours(14, 0, 0, 0)), // Results at 2:00 PM
         isActive: true,
         isCompleted: false
       });

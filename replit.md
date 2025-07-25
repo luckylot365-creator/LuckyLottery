@@ -194,6 +194,12 @@ Changelog:
   - **ENHANCED**: Frontend displays latest available results with "(Latest Available)" indicator
   - **IMPROVED**: Users always see some winning numbers instead of empty "no results" message
   - **USER REQUEST**: Keep last numbers with date when current results not announced yet
+- July 25, 2025. **BETTING SCHEDULE EXTENSION** - Extended closure period from 30 minutes to 2 hours
+  - **UPDATED**: Betting now closed from 12:00 PM to 2:00 PM (2 hours instead of 30 minutes)
+  - **CHANGED**: Results announcement moved from 12:30 PM to 2:00 PM IST
+  - **ENHANCED**: 22 hours of daily betting availability (12:01 AM to 12:00 PM)
+  - **LOGIC**: Bets after 2:00 PM count for next day's draw with results announced next day at 2:00 PM
+  - **USER REQUEST**: More processing time for result calculation and announcement
 ```
 
 ## User Preferences
