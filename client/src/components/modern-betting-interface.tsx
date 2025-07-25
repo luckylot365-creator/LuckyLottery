@@ -57,7 +57,7 @@ function AllBetsModal({ recentBets }: { recentBets: any[] }) {
                     <div className="text-white font-bold text-lg">{bet.betNumber}</div>
                     <div className="text-slate-400 text-sm">
                       {bet.betType === "exact" ? "Exact Match (500x)" : bet.betType === "box" ? "Box Match (80x)" : "Last Digit (8x)"} • 
-                      Region K • ₹{bet.amount}
+                      Region {bet.betRegion || 'Kerala'} • ₹{bet.amount}
                     </div>
                     <div className="text-slate-500 text-xs mt-1">
                       Draw #{bet.drawId} • {new Date(bet.createdAt).toLocaleDateString('en-IN', {
