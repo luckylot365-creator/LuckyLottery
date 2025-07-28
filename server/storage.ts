@@ -33,7 +33,7 @@ export interface IStorage {
   getCurrentDraw(): Promise<Draw | undefined>;
   getDrawForNewBets(): Promise<Draw | undefined>;
   createDraw(draw: InsertDraw): Promise<Draw>;
-  updateDrawNumbers(drawId: number, kNumber: string, lNumber: string, mNumber: string): Promise<void>;
+  updateDrawNumbers(drawId: number, keralaNumber: string, maharashtraNumber: string): Promise<void>;
   getDrawById(id: number): Promise<Draw | undefined>;
   getDrawByDate(date: Date): Promise<Draw | undefined>;
   getMostRecentDrawWithResults(): Promise<Draw | undefined>;
@@ -42,7 +42,7 @@ export interface IStorage {
   createBet(userId: string, bet: InsertBet & { potentialWin: string }): Promise<Bet>;
   getUserBets(userId: string, limit?: number): Promise<Bet[]>;
   getActiveBets(userId: string): Promise<Bet[]>;
-  updateBetResults(drawId: number, winningNumber: string, kNumber?: string, lNumber?: string, mNumber?: string): Promise<void>;
+  updateBetResults(drawId: number, keralaNumber?: string, maharashtraNumber?: string): Promise<void>;
   getBetsByDraw(drawId: number): Promise<Bet[]>;
   
   // Transaction operations
@@ -397,9 +397,8 @@ export class DatabaseStorage implements IStorage {
       .select()
       .from(draws)
       .where(and(
-        isNotNull(draws.kNumber),
-        isNotNull(draws.lNumber),
-        isNotNull(draws.mNumber)
+        isNotNull(draws.keralaNumber),
+        isNotNull(draws.maharashtraNumber)
       ))
       .orderBy(desc(draws.drawDate))
       .limit(1);

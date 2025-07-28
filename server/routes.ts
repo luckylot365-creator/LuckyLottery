@@ -38,20 +38,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       // If current draw has no results, get the most recent draw with results for display
-      if (!currentDraw.kNumber) {
-        const recentDrawWithResults = await storage.getMostRecentDrawWithResults();
-        if (recentDrawWithResults) {
-          // Return both current draw info and most recent results
-          res.json({
-            ...currentDraw,
-            lastResults: recentDrawWithResults
-          });
-          return;
-        }
-      }
-      
-      // If current draw has no results, get the most recent draw with results for display
-      if (!currentDraw.kNumber) {
+      if (!currentDraw.keralaNumber) {
         const recentDrawWithResults = await storage.getMostRecentDrawWithResults();
         if (recentDrawWithResults) {
           // Return both current draw info and most recent results
