@@ -66,7 +66,7 @@ export default function ModernLanding() {
         
         {/* CTA Button - LuckyLottery365 Style */}
         <a
-          href="/api/login"
+          href="/"
           className="block w-full bg-gradient-to-r from-orange-500 via-red-500 to-pink-500 hover:from-orange-600 hover:via-red-600 hover:to-pink-600 text-white font-black py-6 px-8 rounded-2xl transition-all duration-300 shadow-xl hover:scale-105 transform border border-white/20 relative overflow-hidden"
         >
           <div className="absolute inset-0 bg-gradient-to-b from-white/20 to-transparent pointer-events-none"></div>

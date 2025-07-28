@@ -36,7 +36,7 @@ export default function Home() {
         <div className="text-center">
           <h1 className="text-4xl font-bold text-casino-gold mb-4">Access Denied</h1>
           <p className="text-gray-300 mb-6">Please log in to access the casino.</p>
-          <Link href="/api/login" className="bg-casino-gold text-casino-dark px-6 py-2 rounded-lg font-semibold hover:bg-yellow-500 transition-colors">
+          <Link href="/" className="bg-casino-gold text-casino-dark px-6 py-2 rounded-lg font-semibold hover:bg-yellow-500 transition-colors">
             Login
           </Link>
         </div>

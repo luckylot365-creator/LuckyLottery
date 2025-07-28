@@ -146,7 +146,7 @@ export default function Landing() {
             
             <div className="space-y-4">
               <Button 
-                onClick={() => window.location.href = '/api/login'}
+                onClick={() => window.location.href = '/'}
                 className="bg-gradient-to-r from-casino-gold via-yellow-500 to-casino-gold hover:from-yellow-500 hover:via-casino-gold hover:to-yellow-500 text-casino-dark font-bold py-6 px-12 text-xl rounded-xl transition-all transform hover:scale-110 shadow-2xl animate-pulse"
                 style={{
                   boxShadow: '0 0 30px rgba(234, 179, 8, 0.6), inset 0 1px 2px rgba(255,255,255,0.2)'
