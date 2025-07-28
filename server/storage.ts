@@ -426,9 +426,9 @@ export class DatabaseStorage implements IStorage {
       // Determine which winning number to compare against based on bet region
       let winningNumber = "";
       if (bet.betRegion === "Kerala") {
-        winningNumber = keralaNumber;
+        winningNumber = keralaNumber || "";
       } else if (bet.betRegion === "Maharashtra") {
-        winningNumber = maharashtraNumber;
+        winningNumber = maharashtraNumber || "";
       } else {
         // For legacy bets without region, default to Kerala
         winningNumber = keralaNumber || "";
@@ -597,7 +597,7 @@ export class DatabaseStorage implements IStorage {
       .select()
       .from(draws)
       .where(and(
-        isNotNull(draws.winningNumber),
+        or(isNotNull(draws.keralaNumber), isNotNull(draws.maharashtraNumber)),
         eq(draws.isCompleted, true)
       ))
       .orderBy(desc(draws.createdAt))

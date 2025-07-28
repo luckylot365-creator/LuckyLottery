@@ -25,7 +25,7 @@ function Router() {
         ) : (
           <>
             {/* Check if user needs to complete registration */}
-            {user && !user.isProfileComplete ? (
+            {user && !(user as any).isProfileComplete ? (
               <Route path="/" component={UserRegistration} />
             ) : (
               <>
