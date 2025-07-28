@@ -38,7 +38,7 @@ export default function Landing() {
               <i className="fas fa-crown text-casino-gold text-8xl drop-shadow-lg"></i>
               <h1 className="text-8xl font-playfair font-bold text-casino-gold drop-shadow-2xl">Royal Casino</h1>
             </div>
-            <p className="text-3xl text-gray-300 font-playfair mb-4">Premium Satta Matka Experience</p>
+            <p className="text-3xl text-gray-300 font-playfair mb-4">Premium LuckyLottery365 Experience</p>
             <div className="flex items-center justify-center space-x-2 text-casino-gold">
               <i className="fas fa-star"></i>
               <span className="text-lg">India's Most Trusted Gaming Platform</span>
@@ -48,7 +48,7 @@ export default function Landing() {
 
           {/* Live Demo Section */}
           <div className="mb-12">
-            <Card className="casino-card border-casino-gold/50 bg-gradient-to-br from-casino-gray/40 to-casino-dark/60 backdrop-blur">
+            <Card className="lottery-card border-casino-gold/50 bg-gradient-to-br from-casino-gray/40 to-casino-dark/60 backdrop-blur">
               <CardContent className="p-8">
                 <h3 className="text-2xl font-playfair font-bold text-casino-gold mb-6 text-center">
                   🎰 Live Demo - Yesterday's Winning Number
@@ -88,7 +88,7 @@ export default function Landing() {
 
           {/* Game Types */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
-            <Card className="casino-card border-casino-red/50 bg-gradient-to-br from-casino-red/10 to-transparent hover:scale-105 transition-transform duration-300">
+            <Card className="lottery-card border-casino-red/50 bg-gradient-to-br from-casino-red/10 to-transparent hover:scale-105 transition-transform duration-300">
               <CardContent className="p-8 text-center">
                 <div className="w-24 h-24 bg-gradient-to-br from-casino-red to-red-800 rounded-full flex items-center justify-center mx-auto mb-6 shadow-lg">
                   <i className="fas fa-bullseye text-white text-3xl"></i>
@@ -103,7 +103,7 @@ export default function Landing() {
               </CardContent>
             </Card>
             
-            <Card className="casino-card border-casino-green/50 bg-gradient-to-br from-casino-green/10 to-transparent hover:scale-105 transition-transform duration-300">
+            <Card className="lottery-card border-casino-green/50 bg-gradient-to-br from-casino-green/10 to-transparent hover:scale-105 transition-transform duration-300">
               <CardContent className="p-8 text-center">
                 <div className="w-24 h-24 bg-gradient-to-br from-casino-green to-green-800 rounded-full flex items-center justify-center mx-auto mb-6 shadow-lg">
                   <i className="fas fa-cubes text-white text-3xl"></i>
@@ -118,7 +118,7 @@ export default function Landing() {
               </CardContent>
             </Card>
             
-            <Card className="casino-card border-casino-purple/50 bg-gradient-to-br from-casino-purple/10 to-transparent hover:scale-105 transition-transform duration-300">
+            <Card className="lottery-card border-casino-purple/50 bg-gradient-to-br from-casino-purple/10 to-transparent hover:scale-105 transition-transform duration-300">
               <CardContent className="p-8 text-center">
                 <div className="w-24 h-24 bg-gradient-to-br from-casino-purple to-purple-800 rounded-full flex items-center justify-center mx-auto mb-6 shadow-lg">
                   <i className="fas fa-hashtag text-white text-3xl"></i>
@@ -140,7 +140,7 @@ export default function Landing() {
               Ready to Win Big?
             </h2>
             <p className="text-xl text-gray-300 mb-8 max-w-3xl mx-auto">
-              Join thousands of players in India's most exciting Satta Matka experience. 
+              Join thousands of players in India's most exciting LuckyLottery365 experience. 
               Start with ₹25,000 play money and test your luck today!
             </p>
             
@@ -176,7 +176,7 @@ export default function Landing() {
 
           {/* Enhanced Features */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <Card className="casino-card border-casino-gold/30 hover:border-casino-gold/60 transition-all duration-300 hover:scale-105">
+            <Card className="lottery-card border-casino-gold/30 hover:border-casino-gold/60 transition-all duration-300 hover:scale-105">
               <CardContent className="p-8 text-center">
                 <i className="fas fa-shield-alt text-casino-gold text-4xl mb-4"></i>
                 <h3 className="text-xl font-semibold text-white mb-3">Secure & Safe</h3>
@@ -184,7 +184,7 @@ export default function Landing() {
               </CardContent>
             </Card>
             
-            <Card className="casino-card border-casino-gold/30 hover:border-casino-gold/60 transition-all duration-300 hover:scale-105">
+            <Card className="lottery-card border-casino-gold/30 hover:border-casino-gold/60 transition-all duration-300 hover:scale-105">
               <CardContent className="p-8 text-center">
                 <i className="fas fa-clock text-casino-gold text-4xl mb-4"></i>
                 <h3 className="text-xl font-semibold text-white mb-3">Daily Draws</h3>
@@ -192,7 +192,7 @@ export default function Landing() {
               </CardContent>
             </Card>
             
-            <Card className="casino-card border-casino-gold/30 hover:border-casino-gold/60 transition-all duration-300 hover:scale-105">
+            <Card className="lottery-card border-casino-gold/30 hover:border-casino-gold/60 transition-all duration-300 hover:scale-105">
               <CardContent className="p-8 text-center">
                 <i className="fas fa-trophy text-casino-gold text-4xl mb-4"></i>
                 <h3 className="text-xl font-semibold text-white mb-3">Big Payouts</h3>

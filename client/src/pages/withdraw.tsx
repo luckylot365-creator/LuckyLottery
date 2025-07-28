@@ -95,12 +95,12 @@ export default function Withdraw() {
       <div className="min-h-screen bg-gradient-to-br from-gray-900 via-black to-gray-900 p-4">
         <div className="w-full max-w-md mx-auto">
           {/* Header */}
-        <div className="metawin-card p-4 mb-4 sticky top-0 z-10">
+        <div className="luckylottery-card p-4 mb-4 sticky top-0 z-10">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <button 
                 onClick={() => window.history.back()}
-                className="metawin-button-secondary p-2 rounded-lg"
+                className="luckylottery-button-secondary p-2 rounded-lg"
               >
                 <svg className="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20">
                   <path fillRule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" clipRule="evenodd" />
@@ -113,7 +113,7 @@ export default function Withdraw() {
 
         <div className="space-y-4">
           {/* Available Balance */}
-          <div className="metawin-card p-4">
+          <div className="luckylottery-card p-4">
             <div className="text-center">
               <p className="text-slate-400 mb-2">Available Balance</p>
               <div className="gold-text text-3xl font-bold">
@@ -123,7 +123,7 @@ export default function Withdraw() {
           </div>
 
           {/* Withdrawal Amount */}
-          <div className="metawin-card p-4">
+          <div className="luckylottery-card p-4">
             <div className="flex items-center gap-2 mb-4">
               <svg className="w-6 h-6 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
                 <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
@@ -136,7 +136,7 @@ export default function Withdraw() {
               placeholder="Enter withdrawal amount"
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
-              className="metawin-input w-full h-14 text-center text-white placeholder-slate-400 rounded-xl text-xl mb-4"
+              className="luckylottery-input w-full h-14 text-center text-white placeholder-slate-400 rounded-xl text-xl mb-4"
               min="1"
               max={user?.balance || "0"}
             />
@@ -147,7 +147,7 @@ export default function Withdraw() {
                   key={index}
                   onClick={() => setAmount(preset.toString())}
                   disabled={preset > parseFloat(user?.balance || "0")}
-                  className="metawin-button-secondary p-3 rounded-lg text-white font-semibold hover:scale-105 transition-transform disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="luckylottery-button-secondary p-3 rounded-lg text-white font-semibold hover:scale-105 transition-transform disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {index === 3 ? "All" : `₹${preset}`}
                 </button>
@@ -156,7 +156,7 @@ export default function Withdraw() {
           </div>
 
           {/* Withdrawal Methods */}
-          <div className="metawin-card p-4">
+          <div className="luckylottery-card p-4">
             <div className="flex items-center gap-2 mb-4">
               <svg className="w-6 h-6 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
                 <path fillRule="evenodd" d="M4 4a2 2 0 00-2 2v4a2 2 0 002 2V6h10a2 2 0 00-2-2H4zm2 6a2 2 0 012-2h8a2 2 0 012 2v4a2 2 0 01-2 2H8a2 2 0 01-2-2v-4zm6 4a2 2 0 100-4 2 2 0 000 4z" clipRule="evenodd" />
@@ -174,8 +174,8 @@ export default function Withdraw() {
                   onClick={() => setMethod(withdrawalMethod.id)}
                   className={`w-full p-4 rounded-xl text-left transition-all duration-300 ${
                     method === withdrawalMethod.id
-                      ? 'metawin-button-primary'
-                      : 'metawin-button-secondary hover:scale-[1.02]'
+                      ? 'luckylottery-button-primary'
+                      : 'luckylottery-button-secondary hover:scale-[1.02]'
                   }`}
                 >
                   <div className={`font-semibold ${method === withdrawalMethod.id ? 'text-black' : 'text-white'}`}>
@@ -197,7 +197,7 @@ export default function Withdraw() {
                   placeholder="yourname@paytm"
                   value={upiId}
                   onChange={(e) => setUpiId(e.target.value)}
-                  className="metawin-input w-full h-12 text-white placeholder-slate-400 rounded-lg"
+                  className="luckylottery-input w-full h-12 text-white placeholder-slate-400 rounded-lg"
                 />
               </div>
             )}
@@ -211,7 +211,7 @@ export default function Withdraw() {
                     placeholder="Enter account number"
                     value={accountNumber}
                     onChange={(e) => setAccountNumber(e.target.value)}
-                    className="metawin-input w-full h-12 text-white placeholder-slate-400 rounded-lg"
+                    className="luckylottery-input w-full h-12 text-white placeholder-slate-400 rounded-lg"
                   />
                 </div>
                 <div>
@@ -221,7 +221,7 @@ export default function Withdraw() {
                     placeholder="Enter IFSC code"
                     value={ifscCode}
                     onChange={(e) => setIfscCode(e.target.value)}
-                    className="metawin-input w-full h-12 text-white placeholder-slate-400 rounded-lg"
+                    className="luckylottery-input w-full h-12 text-white placeholder-slate-400 rounded-lg"
                   />
                 </div>
               </div>
@@ -232,7 +232,7 @@ export default function Withdraw() {
           <button
             onClick={handleWithdraw}
             disabled={!amount || parseFloat(amount) <= 0 || parseFloat(amount) > parseFloat(user?.balance || "0") || withdrawMutation.isPending}
-            className="w-full metawin-button-primary h-16 rounded-xl font-bold text-lg disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 hover:scale-[1.02]"
+            className="w-full luckylottery-button-primary h-16 rounded-xl font-bold text-lg disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 hover:scale-[1.02]"
           >
             <div className="flex items-center justify-center gap-2">
               <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
@@ -244,7 +244,7 @@ export default function Withdraw() {
 
           {/* Recent Withdrawals */}
           {transactions && transactions.length > 0 && (
-            <div className="metawin-card p-4">
+            <div className="luckylottery-card p-4">
               <div className="flex items-center gap-2 mb-4">
                 <svg className="w-6 h-6 text-red-400" fill="currentColor" viewBox="0 0 20 20">
                   <path fillRule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clipRule="evenodd" />
@@ -280,7 +280,7 @@ export default function Withdraw() {
           )}
 
           {/* Info */}
-          <div className="metawin-card p-4">
+          <div className="luckylottery-card p-4">
             <div className="text-center text-slate-400 text-sm">
               <p className="mb-2">🔒 Secure withdrawals with admin approval required</p>
               <p>Withdrawals require admin approval and may take 24-48 hours to process</p>

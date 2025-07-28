@@ -391,7 +391,7 @@ export default function Admin() {
     <div className="min-h-screen admin-panel-bg relative overflow-hidden">
       <div className="max-w-6xl mx-auto px-6 py-8">
         <div className="mb-8 text-center">
-          <h1 className="gold-text text-5xl font-black mb-3">MetaWin Admin</h1>
+          <h1 className="gold-text text-5xl font-black mb-3">LuckyLottery365 Admin</h1>
           <p className="text-slate-400 text-lg">Advanced Casino Management System</p>
         </div>
         
@@ -422,7 +422,7 @@ export default function Admin() {
           <TabsContent value="dashboard">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
               {/* Admin Stats */}
-              <div className="metawin-card p-6 animate-slide-up">
+              <div className="luckylottery-card p-6 animate-slide-up">
                 <div className="mb-6">
                   <h2 className="text-white text-2xl font-bold flex items-center">
                     <div className="w-8 h-8 casino-chip rounded-lg flex items-center justify-center mr-3">
@@ -457,7 +457,7 @@ export default function Admin() {
               </div>
 
               {/* System Settings */}
-              <div className="metawin-card p-6 animate-slide-up">
+              <div className="luckylottery-card p-6 animate-slide-up">
                 <div className="mb-6">
                   <h2 className="text-white text-2xl font-bold flex items-center">
                     <div className="w-8 h-8 casino-chip rounded-lg flex items-center justify-center mr-3">
@@ -497,7 +497,7 @@ export default function Admin() {
                   <Button
                     onClick={() => updateCountdownMutation.mutate()}
                     disabled={updateCountdownMutation.isPending}
-                    className="w-full metawin-button-primary"
+                    className="w-full luckylottery-button-primary"
                   >
                     {updateCountdownMutation.isPending ? "Updating..." : "Update Settings"}
                   </Button>
@@ -509,7 +509,7 @@ export default function Admin() {
           <TabsContent value="draws">
             <div className="max-w-4xl mx-auto">
               {/* Set K L M Numbers */}
-              <div className="metawin-card p-6 animate-slide-up">
+              <div className="luckylottery-card p-6 animate-slide-up">
                 <div className="mb-6">
                   <h2 className="text-white text-2xl font-bold flex items-center">
                     <div className="w-8 h-8 casino-chip rounded-lg flex items-center justify-center mr-3">
@@ -596,7 +596,7 @@ export default function Admin() {
                       <Button
                         onClick={() => setNumbersMutation.mutate()}
                         disabled={kNumber.length !== 3 || lNumber.length !== 3 || mNumber.length !== 3 || setNumbersMutation.isPending}
-                        className="w-full metawin-button-primary"
+                        className="w-full luckylottery-button-primary"
                       >
                         {setNumbersMutation.isPending ? "Updating..." : "Set K L M Numbers"}
                       </Button>
@@ -614,7 +614,7 @@ export default function Admin() {
         {/* Previous Draws & Stats */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mt-8">
           {/* Previous Draws */}
-          <div className="metawin-card p-6 animate-slide-up">
+          <div className="luckylottery-card p-6 animate-slide-up">
             <div className="mb-6">
               <h2 className="text-white text-2xl font-bold flex items-center">
                 <div className="w-8 h-8 casino-chip rounded-lg flex items-center justify-center mr-3">
@@ -653,7 +653,7 @@ export default function Admin() {
           </div>
 
           {/* Admin Stats */}
-          <div className="metawin-card p-6 animate-slide-up">
+          <div className="luckylottery-card p-6 animate-slide-up">
             <div className="mb-6">
               <h2 className="text-white text-2xl font-bold flex items-center">
                 <div className="w-8 h-8 casino-chip rounded-lg flex items-center justify-center mr-3">
@@ -689,7 +689,7 @@ export default function Admin() {
           </TabsContent>
 
           <TabsContent value="members">
-            <div className="metawin-card p-6">
+            <div className="luckylottery-card p-6">
               <div className="mb-6">
                 <h2 className="text-white text-2xl font-bold flex items-center">
                   <div className="w-8 h-8 casino-chip rounded-lg flex items-center justify-center mr-3">
@@ -752,7 +752,7 @@ export default function Admin() {
                 <Button
                   onClick={() => updateBalanceMutation.mutate()}
                   disabled={updateBalanceMutation.isPending}
-                  className="mt-4 metawin-button-primary"
+                  className="mt-4 luckylottery-button-primary"
                 >
                   {updateBalanceMutation.isPending ? "Updating..." : "Update Balance"}
                 </Button>
@@ -806,7 +806,7 @@ export default function Admin() {
               {/* User History Modal */}
               {selectedUserForHistory && (
                 <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4">
-                  <div className="metawin-card p-6 max-w-4xl w-full max-h-[80vh] overflow-y-auto">
+                  <div className="luckylottery-card p-6 max-w-4xl w-full max-h-[80vh] overflow-y-auto">
                     <div className="flex justify-between items-center mb-6">
                       <h3 className="text-white text-xl font-bold">
                         User History - {allUsers?.find(u => u.id === selectedUserForHistory)?.email}
@@ -852,7 +852,7 @@ export default function Admin() {
           </TabsContent>
 
           <TabsContent value="deposits">
-            <div className="metawin-card p-6">
+            <div className="luckylottery-card p-6">
               <div className="mb-6">
                 <h2 className="text-white text-2xl font-bold flex items-center">
                   <div className="w-8 h-8 casino-chip rounded-lg flex items-center justify-center mr-3">
@@ -941,7 +941,7 @@ export default function Admin() {
           </TabsContent>
 
           <TabsContent value="withdrawals">
-            <div className="metawin-card p-6">
+            <div className="luckylottery-card p-6">
               <div className="mb-6">
                 <h2 className="text-white text-2xl font-bold flex items-center">
                   <div className="w-8 h-8 casino-chip rounded-lg flex items-center justify-center mr-3">

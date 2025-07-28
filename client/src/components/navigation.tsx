@@ -17,13 +17,13 @@ export default function Navigation() {
               </svg>
             </div>
             <div>
-              <h1 className="text-2xl font-black text-white drop-shadow-md">MetaCasino</h1>
+              <h1 className="text-2xl font-black text-white drop-shadow-md">LuckyLottery365</h1>
               <p className="text-xs text-purple-200 hidden sm:block font-medium">Premium Gaming Experience</p>
             </div>
           </Link>
           
           <div className="flex items-center space-x-4">
-            {/* Balance Display - MetaWin Style */}
+            {/* Balance Display - LuckyLottery365 Style */}
             <div className="bg-white/10 backdrop-blur-sm rounded-xl px-4 py-2 border border-white/20">
               <div className="flex items-center space-x-2">
                 <div className="w-6 h-6 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-full flex items-center justify-center">
@@ -38,7 +38,7 @@ export default function Navigation() {
               </div>
             </div>
             
-            {/* User Profile - MetaWin Style */}
+            {/* User Profile - LuckyLottery365 Style */}
             <div className="flex items-center space-x-3">
               {user?.profileImageUrl ? (
                 <img 

@@ -89,12 +89,12 @@ export default function Deposit() {
       <div className="min-h-screen bg-gradient-to-br from-gray-900 via-black to-gray-900 p-4">
         <div className="w-full max-w-md mx-auto">
           {/* Header */}
-        <div className="metawin-card p-4 mb-4 sticky top-0 z-10">
+        <div className="luckylottery-card p-4 mb-4 sticky top-0 z-10">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <button 
                 onClick={() => window.history.back()}
-                className="metawin-button-secondary p-2 rounded-lg"
+                className="luckylottery-button-secondary p-2 rounded-lg"
               >
                 <svg className="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20">
                   <path fillRule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" clipRule="evenodd" />
@@ -107,7 +107,7 @@ export default function Deposit() {
 
         <div className="space-y-4">
           {/* Current Balance */}
-          <div className="metawin-card p-4">
+          <div className="luckylottery-card p-4">
             <div className="text-center">
               <p className="text-slate-400 mb-2">Current Balance</p>
               <div className="gold-text text-3xl font-bold">
@@ -117,7 +117,7 @@ export default function Deposit() {
           </div>
 
           {/* Deposit Amount */}
-          <div className="metawin-card p-4">
+          <div className="luckylottery-card p-4">
             <div className="flex items-center gap-2 mb-4">
               <svg className="w-6 h-6 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
                 <path d="M8.433 7.418c.155-.103.346-.196.567-.267v1.698a2.305 2.305 0 01-.567-.267C8.07 8.34 8 8.114 8 8c0-.114.07-.34.433-.582zM11 12.849v-1.698c.22.071.412.164.567.267.364.243.433.468.433.582 0 .114-.07.34-.433.582a2.305 2.305 0 01-.567.267z" />
@@ -131,7 +131,7 @@ export default function Deposit() {
               placeholder="Enter deposit amount"
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
-              className="metawin-input w-full h-14 text-center text-white placeholder-slate-400 rounded-xl text-xl mb-4"
+              className="luckylottery-input w-full h-14 text-center text-white placeholder-slate-400 rounded-xl text-xl mb-4"
               min="1"
             />
 
@@ -140,7 +140,7 @@ export default function Deposit() {
                 <button
                   key={preset}
                   onClick={() => setAmount(preset.toString())}
-                  className="metawin-button-secondary p-3 rounded-lg text-white font-semibold hover:scale-105 transition-transform"
+                  className="luckylottery-button-secondary p-3 rounded-lg text-white font-semibold hover:scale-105 transition-transform"
                 >
                   ₹{preset}
                 </button>
@@ -149,7 +149,7 @@ export default function Deposit() {
           </div>
 
           {/* Payment Methods */}
-          <div className="metawin-card p-4">
+          <div className="luckylottery-card p-4">
             <div className="flex items-center gap-2 mb-4">
               <svg className="w-6 h-6 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
                 <path fillRule="evenodd" d="M4 4a2 2 0 00-2 2v4a2 2 0 002 2V6h10a2 2 0 00-2-2H4zm2 6a2 2 0 012-2h8a2 2 0 012 2v4a2 2 0 01-2 2H8a2 2 0 01-2-2v-4zm6 4a2 2 0 100-4 2 2 0 000 4z" clipRule="evenodd" />
@@ -169,8 +169,8 @@ export default function Deposit() {
                     }}
                     className={`w-full p-4 rounded-xl text-left transition-all duration-300 ${
                       method === paymentMethod.id
-                        ? 'metawin-button-primary'
-                        : 'metawin-button-secondary hover:scale-[1.02]'
+                        ? 'luckylottery-button-primary'
+                        : 'luckylottery-button-secondary hover:scale-[1.02]'
                     }`}
                   >
                     <div className={`font-semibold ${method === paymentMethod.id ? 'text-white' : 'text-white'}`}>
@@ -271,7 +271,7 @@ export default function Deposit() {
           <button
             onClick={handleDeposit}
             disabled={!amount || parseFloat(amount) <= 0 || !method || depositMutation.isPending}
-            className="w-full metawin-button-primary h-16 rounded-xl font-bold text-lg disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 hover:scale-[1.02]"
+            className="w-full luckylottery-button-primary h-16 rounded-xl font-bold text-lg disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 hover:scale-[1.02]"
           >
             <div className="flex items-center justify-center gap-2">
               <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
@@ -285,19 +285,19 @@ export default function Deposit() {
 
           {/* Recent Deposits */}
           {depositsError ? (
-            <div className="metawin-card p-4">
+            <div className="luckylottery-card p-4">
               <div className="text-center text-slate-400">
                 <p>Unable to load recent deposits</p>
                 <button 
                   onClick={() => refetchDeposits()}
-                  className="metawin-button-secondary px-4 py-2 rounded-lg mt-2 text-sm"
+                  className="luckylottery-button-secondary px-4 py-2 rounded-lg mt-2 text-sm"
                 >
                   Try Again
                 </button>
               </div>
             </div>
           ) : (
-            <div className="metawin-card p-4">
+            <div className="luckylottery-card p-4">
               <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center gap-2">
                   <svg className="w-6 h-6 text-green-400" fill="currentColor" viewBox="0 0 20 20">
@@ -349,7 +349,7 @@ export default function Deposit() {
           )}
 
           {/* Recent Withdrawals */}
-          <div className="metawin-card p-4">
+          <div className="luckylottery-card p-4">
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2">
                 <svg className="w-6 h-6 text-red-400" fill="currentColor" viewBox="0 0 20 20">
@@ -400,7 +400,7 @@ export default function Deposit() {
           </div>
 
           {/* Info */}
-          <div className="metawin-card p-4">
+          <div className="luckylottery-card p-4">
             <div className="text-center text-slate-400 text-sm">
               <p className="mb-2">🔒 Secure payments powered by industry standards</p>
               <p>Deposits require admin approval before being added to your balance</p>

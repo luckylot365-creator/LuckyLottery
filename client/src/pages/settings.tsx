@@ -23,12 +23,12 @@ export default function Settings() {
       <div className="min-h-screen bg-gradient-to-br from-gray-900 via-black to-gray-900 p-4">
         <div className="w-full max-w-md mx-auto">
           {/* Header */}
-        <div className="metawin-card p-4 mb-4 sticky top-0 z-10">
+        <div className="luckylottery-card p-4 mb-4 sticky top-0 z-10">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <button 
                 onClick={() => window.history.back()}
-                className="metawin-button-secondary p-2 rounded-lg"
+                className="luckylottery-button-secondary p-2 rounded-lg"
               >
                 <svg className="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20">
                   <path fillRule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" clipRule="evenodd" />
@@ -41,7 +41,7 @@ export default function Settings() {
 
         <div className="space-y-4">
           {/* Account Settings */}
-          <div className="metawin-card p-4">
+          <div className="luckylottery-card p-4">
             <div className="flex items-center gap-2 mb-4">
               <svg className="w-6 h-6 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
                 <path fillRule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clipRule="evenodd" />
@@ -50,7 +50,7 @@ export default function Settings() {
             </div>
 
             <div className="space-y-3">
-              <button className="w-full metawin-button-secondary p-4 rounded-xl text-left">
+              <button className="w-full luckylottery-button-secondary p-4 rounded-xl text-left">
                 <div className="flex justify-between items-center">
                   <div>
                     <div className="text-white font-semibold">Change Password</div>
@@ -62,7 +62,7 @@ export default function Settings() {
                 </div>
               </button>
 
-              <button className="w-full metawin-button-secondary p-4 rounded-xl text-left">
+              <button className="w-full luckylottery-button-secondary p-4 rounded-xl text-left">
                 <div className="flex justify-between items-center">
                   <div>
                     <div className="text-white font-semibold">Email Preferences</div>
@@ -77,7 +77,7 @@ export default function Settings() {
           </div>
 
           {/* Game Settings */}
-          <div className="metawin-card p-4">
+          <div className="luckylottery-card p-4">
             <div className="flex items-center gap-2 mb-4">
               <svg className="w-6 h-6 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
                 <path fillRule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clipRule="evenodd" />
@@ -143,7 +143,7 @@ export default function Settings() {
           </div>
 
           {/* Responsible Gaming */}
-          <div className="metawin-card p-4">
+          <div className="luckylottery-card p-4">
             <div className="flex items-center gap-2 mb-4">
               <svg className="w-6 h-6 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
                 <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
@@ -152,7 +152,7 @@ export default function Settings() {
             </div>
 
             <div className="space-y-3">
-              <button className="w-full metawin-button-secondary p-4 rounded-xl text-left">
+              <button className="w-full luckylottery-button-secondary p-4 rounded-xl text-left">
                 <div className="flex justify-between items-center">
                   <div>
                     <div className="text-white font-semibold">Daily Limits</div>
@@ -164,7 +164,7 @@ export default function Settings() {
                 </div>
               </button>
 
-              <button className="w-full metawin-button-secondary p-4 rounded-xl text-left">
+              <button className="w-full luckylottery-button-secondary p-4 rounded-xl text-left">
                 <div className="flex justify-between items-center">
                   <div>
                     <div className="text-white font-semibold">Time Limits</div>
@@ -179,7 +179,7 @@ export default function Settings() {
           </div>
 
           {/* Support */}
-          <div className="metawin-card p-4">
+          <div className="luckylottery-card p-4">
             <div className="flex items-center gap-2 mb-4">
               <svg className="w-6 h-6 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
                 <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
@@ -188,7 +188,7 @@ export default function Settings() {
             </div>
 
             <div className="space-y-3">
-              <button className="w-full metawin-button-secondary p-4 rounded-xl text-left">
+              <button className="w-full luckylottery-button-secondary p-4 rounded-xl text-left">
                 <div className="flex justify-between items-center">
                   <div>
                     <div className="text-white font-semibold">Help & FAQ</div>
@@ -200,7 +200,7 @@ export default function Settings() {
                 </div>
               </button>
 
-              <button className="w-full metawin-button-secondary p-4 rounded-xl text-left">
+              <button className="w-full luckylottery-button-secondary p-4 rounded-xl text-left">
                 <div className="flex justify-between items-center">
                   <div>
                     <div className="text-white font-semibold">Terms & Conditions</div>
@@ -212,7 +212,7 @@ export default function Settings() {
                 </div>
               </button>
 
-              <button className="w-full metawin-button-secondary p-4 rounded-xl text-left">
+              <button className="w-full luckylottery-button-secondary p-4 rounded-xl text-left">
                 <div className="flex justify-between items-center">
                   <div>
                     <div className="text-white font-semibold">Privacy Policy</div>
@@ -229,7 +229,7 @@ export default function Settings() {
           {/* Save Button */}
           <button
             onClick={handleSaveSettings}
-            className="w-full metawin-button-primary h-14 rounded-xl font-bold text-lg transition-all duration-300 hover:scale-[1.02]"
+            className="w-full luckylottery-button-primary h-14 rounded-xl font-bold text-lg transition-all duration-300 hover:scale-[1.02]"
           >
             Save Settings
           </button>

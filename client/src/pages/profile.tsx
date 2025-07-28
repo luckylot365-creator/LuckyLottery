@@ -11,12 +11,12 @@ export default function Profile() {
       <div className="min-h-screen bg-gradient-to-br from-gray-900 via-black to-gray-900 p-4">
         <div className="w-full max-w-md mx-auto">
           {/* Header */}
-        <div className="metawin-card p-4 mb-4 sticky top-0 z-10">
+        <div className="luckylottery-card p-4 mb-4 sticky top-0 z-10">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <button 
                 onClick={() => window.history.back()}
-                className="metawin-button-secondary p-2 rounded-lg"
+                className="luckylottery-button-secondary p-2 rounded-lg"
               >
                 <svg className="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20">
                   <path fillRule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" clipRule="evenodd" />
@@ -29,7 +29,7 @@ export default function Profile() {
 
         {/* Profile Information */}
         <div className="space-y-4">
-          <div className="metawin-card p-6">
+          <div className="luckylottery-card p-6">
             <div className="text-center mb-6">
               <div className="w-20 h-20 mx-auto bg-gradient-to-br from-yellow-400 to-yellow-600 rounded-full flex items-center justify-center mb-4">
                 <svg className="w-10 h-10 text-white" fill="currentColor" viewBox="0 0 20 20">
@@ -46,7 +46,7 @@ export default function Profile() {
             </div>
 
             <div className="space-y-4">
-              <div className="metawin-glass p-4 rounded-lg">
+              <div className="luckylottery-glass p-4 rounded-lg">
                 <div className="flex justify-between items-center">
                   <span className="text-slate-300">Account Balance</span>
                   <span className="gold-text text-2xl font-bold">
@@ -55,14 +55,14 @@ export default function Profile() {
                 </div>
               </div>
 
-              <div className="metawin-glass p-4 rounded-lg">
+              <div className="luckylottery-glass p-4 rounded-lg">
                 <div className="flex justify-between items-center">
                   <span className="text-slate-300">Account Status</span>
                   <span className="text-green-400 font-semibold">Active</span>
                 </div>
               </div>
 
-              <div className="metawin-glass p-4 rounded-lg">
+              <div className="luckylottery-glass p-4 rounded-lg">
                 <div className="flex justify-between items-center">
                   <span className="text-slate-300">Member Since</span>
                   <span className="text-slate-300">
@@ -74,12 +74,12 @@ export default function Profile() {
           </div>
 
           {/* Quick Actions */}
-          <div className="metawin-card p-4">
+          <div className="luckylottery-card p-4">
             <h3 className="text-white font-bold text-lg mb-4 text-center">Quick Actions</h3>
             <div className="grid grid-cols-2 gap-3">
               <button
                 onClick={() => setLocation('/deposit')}
-                className="metawin-button-secondary p-4 rounded-xl text-white font-semibold hover:scale-105 transition-transform"
+                className="luckylottery-button-secondary p-4 rounded-xl text-white font-semibold hover:scale-105 transition-transform"
               >
                 <div className="flex flex-col items-center gap-2">
                   <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
@@ -91,7 +91,7 @@ export default function Profile() {
               
               <button
                 onClick={() => setLocation('/withdraw')}
-                className="metawin-button-secondary p-4 rounded-xl text-white font-semibold hover:scale-105 transition-transform"
+                className="luckylottery-button-secondary p-4 rounded-xl text-white font-semibold hover:scale-105 transition-transform"
               >
                 <div className="flex flex-col items-center gap-2">
                   <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
@@ -106,7 +106,7 @@ export default function Profile() {
           {/* Logout */}
           <button
             onClick={() => window.location.href = "/api/logout"}
-            className="w-full metawin-button-secondary p-4 rounded-xl text-red-400 font-semibold hover:bg-red-500/10 transition-colors"
+            className="w-full luckylottery-button-secondary p-4 rounded-xl text-red-400 font-semibold hover:bg-red-500/10 transition-colors"
           >
             <div className="flex items-center justify-center gap-2">
               <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">

@@ -248,6 +248,21 @@ Changelog:
   - **ENHANCED**: Button shows "Select Payment Method" until a method is chosen
   - **OPTIMIZED**: Cleaner, more intuitive interface without hidden modal dialogs
   - **FIXED**: Transaction display issues by increasing limits and adding cache refresh options
+- July 28, 2025. **TRANSACTION HISTORY REDESIGN** - Split deposits and withdrawals into separate organized sections
+  - **SPLIT**: Transaction history into "Recent Deposits" and "Recent Withdrawals" sections
+  - **LIMITED**: Each section shows only 5 most recent items for cleaner interface
+  - **ADDED**: "View All" buttons with functional modal dialogs for complete transaction history
+  - **ENHANCED**: Separate API endpoints for better performance (dedicated /api/deposits endpoint)
+  - **IMPROVED**: Visual organization with appropriate icons (green up for deposits, red down for withdrawals)
+  - **FIXED**: TypeScript errors that were causing sections to disappear
+- July 28, 2025. **COMPLETE REBRANDING TO LUCKYLOTTERY365** - Updated all application branding consistently
+  - **RENAMED**: All "MetaWin" references to "LuckyLottery365" throughout application
+  - **UPDATED**: "Satta Matka - KLM Game" to "LuckyLottery365 - Daily Lottery" 
+  - **CHANGED**: CSS class prefixes from "metawin-" to "luckylottery-" for consistency
+  - **MODIFIED**: Landing page title from "MetaCasino" to "LuckyLottery365"
+  - **REPLACED**: All casino terminology with lottery-appropriate language
+  - **ENHANCED**: Professional branding consistency across all user interfaces
+  - **USER REQUEST**: Essential for proper brand identity and user recognition
 ```
 
 ## User Preferences

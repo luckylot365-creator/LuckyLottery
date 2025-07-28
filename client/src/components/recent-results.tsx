@@ -43,7 +43,7 @@ export default function RecentResults() {
 
   return (
     <div className="mt-8">
-      <Card className="casino-card border-casino-gold/30">
+      <Card className="lottery-card border-casino-gold/30">
         <CardHeader>
           <CardTitle className="text-xl font-playfair font-semibold text-casino-gold flex items-center">
             <i className="fas fa-history text-casino-gold mr-2"></i>

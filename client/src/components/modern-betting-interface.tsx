@@ -24,7 +24,7 @@ function AllBetsModal({ recentBets }: { recentBets: any[] }) {
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <button className="w-full metawin-glass p-3 rounded-lg text-center text-yellow-400 hover:text-yellow-300 transition-colors duration-200">
+        <button className="w-full luckylottery-glass p-3 rounded-lg text-center text-yellow-400 hover:text-yellow-300 transition-colors duration-200">
           <div className="flex items-center justify-center gap-2">
             <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
               <path fillRule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clipRule="evenodd" />
@@ -51,7 +51,7 @@ function AllBetsModal({ recentBets }: { recentBets: any[] }) {
             const isLoser = bet.isWinner === false && isCompleted;
             
             return (
-              <div key={index} className="metawin-glass p-4 rounded-lg border border-gray-600">
+              <div key={index} className="luckylottery-glass p-4 rounded-lg border border-gray-600">
                 <div className="flex justify-between items-center">
                   <div>
                     <div className="text-white font-bold text-lg">{bet.betNumber}</div>
@@ -100,7 +100,7 @@ function AllActiveBetsModal({ activeBets }: { activeBets: any[] }) {
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <button className="w-full metawin-glass p-3 rounded-lg text-center text-yellow-400 hover:text-yellow-300 transition-colors duration-200">
+        <button className="w-full luckylottery-glass p-3 rounded-lg text-center text-yellow-400 hover:text-yellow-300 transition-colors duration-200">
           <div className="flex items-center justify-center gap-2">
             <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
               <path fillRule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clipRule="evenodd" />
@@ -121,7 +121,7 @@ function AllActiveBetsModal({ activeBets }: { activeBets: any[] }) {
         
         <div className="space-y-3 mt-4">
           {activeBets.map((bet: any, index: number) => (
-            <div key={index} className="metawin-glass p-4 rounded-lg border border-gray-600">
+            <div key={index} className="luckylottery-glass p-4 rounded-lg border border-gray-600">
               <div className="flex justify-between items-center">
                 <div>
                   <div className="text-white font-bold text-lg">{bet.betNumber}</div>
@@ -500,7 +500,7 @@ export default function ModernBettingInterface() {
   return (
     <div className="w-full max-w-md mx-auto">
       {/* Header Section - Logo, Wallet, Menu */}
-      <div className="metawin-card p-3 animate-slide-up mb-4">
+      <div className="luckylottery-card p-3 animate-slide-up mb-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-3">
             <div className="w-10 h-10 casino-chip rounded-xl flex items-center justify-center">
@@ -509,13 +509,13 @@ export default function ModernBettingInterface() {
               </svg>
             </div>
             <div>
-              <h1 className="text-white font-bold text-xl">MetaWin</h1>
+              <h1 className="text-white font-bold text-xl">LuckyLottery365</h1>
               <p className="text-slate-400 text-sm">Casino</p>
             </div>
           </div>
           
           <div className="flex items-center space-x-4">
-            <div className="metawin-glass px-4 py-2 rounded-xl">
+            <div className="luckylottery-glass px-4 py-2 rounded-xl">
               <div className="gold-text text-lg font-bold">
                 ₹{(user as any)?.balance ? parseFloat((user as any).balance).toLocaleString() : "10,000"}
               </div>
@@ -523,7 +523,7 @@ export default function ModernBettingInterface() {
             
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <button className="metawin-button-secondary p-3 rounded-xl text-white hover:scale-105 transition-transform">
+                <button className="luckylottery-button-secondary p-3 rounded-xl text-white hover:scale-105 transition-transform">
                   <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
                     <path fillRule="evenodd" d="M3 5a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM3 10a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM3 15a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z" clipRule="evenodd" />
                   </svg>
@@ -584,10 +584,10 @@ export default function ModernBettingInterface() {
       {/* Content area with padding */}
       <div className="px-3 space-y-4 pb-6">
         {/* Next Lucky Number Countdown */}
-        <div className="metawin-card p-4 text-center animate-slide-up">
+        <div className="luckylottery-card p-4 text-center animate-slide-up">
           <div className="text-center mb-6">
             <h3 className="text-white font-bold text-lg">
-              Satta Matka - KLM Game
+              LuckyLottery365 - Daily Lottery
             </h3>
           </div>
           <div className="countdown-display p-4 rounded-xl">
@@ -608,7 +608,7 @@ export default function ModernBettingInterface() {
         </div>
 
         {/* Previous Lucky Numbers */}
-        <div className="metawin-card p-4 animate-slide-up">
+        <div className="luckylottery-card p-4 animate-slide-up">
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2">
               <svg className="w-6 h-6 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
@@ -671,7 +671,7 @@ export default function ModernBettingInterface() {
         </div>
 
         {/* Bet Region */}
-        <div className="metawin-card p-4 animate-slide-up">
+        <div className="luckylottery-card p-4 animate-slide-up">
           <div className="flex items-center justify-center gap-2 mb-3">
             <svg className="w-6 h-6 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
               <path fillRule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clipRule="evenodd" />
@@ -685,8 +685,8 @@ export default function ModernBettingInterface() {
                 onClick={() => setBetRegion(region)}
                 className={`p-4 rounded-xl font-bold text-lg transition-all duration-300 ${
                   betRegion === region
-                    ? 'metawin-button-primary text-white'
-                    : 'metawin-button-secondary text-white hover:scale-105'
+                    ? 'luckylottery-button-primary text-white'
+                    : 'luckylottery-button-secondary text-white hover:scale-105'
                 }`}
               >
                 {region}
@@ -696,7 +696,7 @@ export default function ModernBettingInterface() {
         </div>
 
         {/* Lucky Number Selection */}
-        <div className="metawin-card p-4 animate-slide-up">
+        <div className="luckylottery-card p-4 animate-slide-up">
           <div className="flex items-center justify-center gap-2 mb-3">
             <svg className="w-6 h-6 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
               <path fillRule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clipRule="evenodd" />
@@ -714,7 +714,7 @@ export default function ModernBettingInterface() {
                 const value = e.target.value.replace(/\D/g, '').slice(0, 3);
                 setManualInput(value);
               }}
-              className="metawin-input flex-1 h-14 text-center text-white placeholder-slate-400 rounded-xl text-xl font-mono"
+              className="luckylottery-input flex-1 h-14 text-center text-white placeholder-slate-400 rounded-xl text-xl font-mono"
               maxLength={3}
               onKeyPress={(e) => {
                 if (e.key === 'Enter' && manualInput) {
@@ -725,7 +725,7 @@ export default function ModernBettingInterface() {
             <button
               onClick={addNumberFromInput}
               disabled={!manualInput}
-              className="metawin-button-primary px-6 h-14 rounded-xl font-bold disabled:opacity-50 disabled:cursor-not-allowed"
+              className="luckylottery-button-primary px-6 h-14 rounded-xl font-bold disabled:opacity-50 disabled:cursor-not-allowed"
             >
               Select
             </button>
@@ -752,7 +752,7 @@ export default function ModernBettingInterface() {
 
         {/* Step 2: Bet Type Selection - Only shows after number selected */}
         {currentStep === "betType" && (
-          <div className="metawin-card p-4 animate-slide-up">
+          <div className="luckylottery-card p-4 animate-slide-up">
             <div className="flex items-center justify-center gap-2 mb-4">
               <svg className="w-6 h-6 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
                 <path fillRule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
@@ -768,7 +768,7 @@ export default function ModernBettingInterface() {
                 <button
                   key={type.id}
                   onClick={() => selectBetType(type.id as "exact" | "box" | "lastDigit")}
-                  className="w-full p-4 rounded-xl text-left transition-all duration-300 metawin-button-secondary hover:scale-[1.02]"
+                  className="w-full p-4 rounded-xl text-left transition-all duration-300 luckylottery-button-secondary hover:scale-[1.02]"
                 >
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
@@ -788,7 +788,7 @@ export default function ModernBettingInterface() {
 
         {/* Step 3: Amount Selection - Only shows after bet type selected */}
         {currentStep === "amount" && (
-          <div className="metawin-card p-4 animate-slide-up">
+          <div className="luckylottery-card p-4 animate-slide-up">
             <div className="flex items-center justify-center gap-2 mb-4">
               <svg className="w-6 h-6 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
                 <path d="M8.433 7.418c.155-.103.346-.196.567-.267v1.698a2.305 2.305 0 01-.567-.267C8.07 8.34 8 8.114 8 8c0-.114.07-.34.433-.582zM11 12.849v-1.698c.22.071.412.164.567.267.364.243.433.468.433.582 0 .114-.07.34-.433.582a2.305 2.305 0 01-.567.267z" />
@@ -805,7 +805,7 @@ export default function ModernBettingInterface() {
                 onChange={(e) => setSelectedAmount(e.target.value)}
                 max="2000"
                 min="1"
-                className="metawin-input w-full h-14 text-center text-white placeholder-slate-400 rounded-xl text-xl"
+                className="luckylottery-input w-full h-14 text-center text-white placeholder-slate-400 rounded-xl text-xl"
               />
               
               {/* Quick amount buttons */}
@@ -814,7 +814,7 @@ export default function ModernBettingInterface() {
                   <button
                     key={amount}
                     onClick={() => setSelectedAmount(amount.toString())}
-                    className="metawin-button-secondary h-12 rounded-xl font-bold text-sm text-white"
+                    className="luckylottery-button-secondary h-12 rounded-xl font-bold text-sm text-white"
                   >
                     ₹{amount}
                   </button>
@@ -834,14 +834,14 @@ export default function ModernBettingInterface() {
               <div className="grid grid-cols-2 gap-3">
                 <button
                   onClick={addCompleteBet}
-                  className="metawin-button-secondary h-14 rounded-xl font-bold text-sm"
+                  className="luckylottery-button-secondary h-14 rounded-xl font-bold text-sm"
                 >
                   Add to Slip
                 </button>
                 <button
                   onClick={() => placeIndividualBetMutation.mutate()}
                   disabled={placeIndividualBetMutation.isPending || !selectedAmount || parseFloat(selectedAmount) < 1}
-                  className="metawin-button-primary h-14 rounded-xl font-bold text-sm"
+                  className="luckylottery-button-primary h-14 rounded-xl font-bold text-sm"
                 >
                   {placeIndividualBetMutation.isPending ? "Placing..." : "Place Now"}
                 </button>
@@ -854,14 +854,14 @@ export default function ModernBettingInterface() {
 
         {/* Bet Slips Display */}
         {betSlips.length > 0 && (
-          <div className="metawin-card p-4 animate-slide-up">
+          <div className="luckylottery-card p-4 animate-slide-up">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-white font-bold text-lg">Your Bet Slips</h3>
               <span className="text-slate-400 text-sm">{betSlips.length} bets</span>
             </div>
             <div className="space-y-3 max-h-60 overflow-y-auto">
               {betSlips.map((slip, index) => (
-                <div key={index} className="metawin-glass p-3 rounded-lg">
+                <div key={index} className="luckylottery-glass p-3 rounded-lg">
                   <div className="flex justify-between items-center">
                     <div>
                       <div className="text-white font-bold">#{slip.number}</div>
@@ -910,7 +910,7 @@ export default function ModernBettingInterface() {
             betSlips.length === 0 || 
             placeBetMutation.isPending
           }
-          className="w-full metawin-button-primary h-16 rounded-xl font-bold text-lg disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 hover:scale-[1.02]"
+          className="w-full luckylottery-button-primary h-16 rounded-xl font-bold text-lg disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 hover:scale-[1.02]"
         >
           {placeBetMutation.isPending ? (
             <div className="flex items-center justify-center">
@@ -929,7 +929,7 @@ export default function ModernBettingInterface() {
 
         {/* Current Bets Section */}
         {activeBets && activeBets.length > 0 && (
-          <div className="metawin-card p-4 animate-slide-up">
+          <div className="luckylottery-card p-4 animate-slide-up">
             <div className="flex items-center justify-center gap-2 mb-4">
               <svg className="w-6 h-6 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
                 <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
@@ -956,7 +956,7 @@ export default function ModernBettingInterface() {
                 };
                 
                 return (
-                  <div key={index} className="metawin-glass p-3 rounded-lg">
+                  <div key={index} className="luckylottery-glass p-3 rounded-lg">
                     <div className="flex justify-between items-center">
                       <div>
                         <div className="text-white font-bold">{bet.betNumber}</div>
@@ -984,7 +984,7 @@ export default function ModernBettingInterface() {
 
         {/* Recent Bets Section */}
         {recentBets && recentBets.length > 0 && (
-          <div className="metawin-card p-4 animate-slide-up">
+          <div className="luckylottery-card p-4 animate-slide-up">
             <div className="flex items-center justify-center gap-2 mb-4">
               <svg className="w-6 h-6 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
                 <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clipRule="evenodd" />
@@ -1017,7 +1017,7 @@ export default function ModernBettingInterface() {
                 };
                 
                 return (
-                  <div key={index} className="metawin-glass p-3 rounded-lg">
+                  <div key={index} className="luckylottery-glass p-3 rounded-lg">
                     <div className="flex justify-between items-center">
                       <div>
                         <div className="text-white font-bold">{bet.betNumber}</div>
@@ -1117,7 +1117,7 @@ function PreviousResultsModal() {
                 };
 
                 return (
-                  <div key={draw.id} className="metawin-glass p-4 rounded-xl border border-gray-700">
+                  <div key={draw.id} className="luckylottery-glass p-4 rounded-xl border border-gray-700">
                     <div className="flex justify-between items-start mb-4">
                       <div>
                         <h4 className="text-white font-bold text-lg">
@@ -1167,7 +1167,7 @@ function PreviousResultsModal() {
     <>
       <button
         onClick={() => setIsOpen(true)}
-        className="metawin-button-primary px-4 py-2 rounded-lg font-bold text-sm text-white"
+        className="luckylottery-button-primary px-4 py-2 rounded-lg font-bold text-sm text-white"
       >
         View All
       </button>

@@ -1,24 +1,24 @@
 export default function ModernLanding() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-900 via-violet-900 to-indigo-900 casino-pattern flex items-center justify-center relative overflow-hidden">
+    <div className="min-h-screen bg-gradient-to-br from-purple-900 via-violet-900 to-indigo-900 lottery-pattern flex items-center justify-center relative overflow-hidden">
       {/* Background Pattern */}
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_80%,rgba(168,85,247,0.15),transparent_50%)] pointer-events-none"></div>
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_20%,rgba(139,92,246,0.15),transparent_50%)] pointer-events-none"></div>
       <div className="text-center max-w-lg mx-auto p-8">
-        {/* Logo - MetaWin Style */}
+        {/* Logo - LuckyLottery365 Style */}
         <div className="mb-8 relative">
-          <div className="w-28 h-28 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-3xl flex items-center justify-center mx-auto mb-6 shadow-2xl casino-card-shadow border border-white/20">
+          <div className="w-28 h-28 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-3xl flex items-center justify-center mx-auto mb-6 shadow-2xl lottery-card-shadow border border-white/20">
             <svg className="w-14 h-14 text-white drop-shadow-lg" fill="currentColor" viewBox="0 0 20 20">
               <path fillRule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clipRule="evenodd" />
             </svg>
           </div>
-          <h1 className="text-6xl font-black text-white mb-3 drop-shadow-lg">MetaCasino</h1>
-          <p className="text-purple-200 text-xl font-medium">Premium Gaming Experience</p>
+          <h1 className="text-6xl font-black text-white mb-3 drop-shadow-lg">LuckyLottery365</h1>
+          <p className="text-purple-200 text-xl font-medium">Daily Lottery Experience</p>
         </div>
         
-        {/* Features - MetaWin Style */}
+        {/* Features - LuckyLottery365 Style */}
         <div className="space-y-4 mb-10">
-          <div className="bg-purple-800/40 backdrop-blur-sm rounded-2xl p-5 border border-purple-500/30 casino-card-shadow relative overflow-hidden">
+          <div className="bg-purple-800/40 backdrop-blur-sm rounded-2xl p-5 border border-purple-500/30 lottery-card-shadow relative overflow-hidden">
             <div className="absolute inset-0 bg-gradient-to-br from-white/5 via-transparent to-black/10 pointer-events-none"></div>
             <div className="flex items-center space-x-4">
               <div className="w-12 h-12 bg-gradient-to-br from-emerald-500 to-teal-500 rounded-xl flex items-center justify-center">
@@ -33,7 +33,7 @@ export default function ModernLanding() {
             </div>
           </div>
           
-          <div className="bg-purple-800/40 backdrop-blur-sm rounded-2xl p-5 border border-purple-500/30 casino-card-shadow relative overflow-hidden">
+          <div className="bg-purple-800/40 backdrop-blur-sm rounded-2xl p-5 border border-purple-500/30 lottery-card-shadow relative overflow-hidden">
             <div className="absolute inset-0 bg-gradient-to-br from-white/5 via-transparent to-black/10 pointer-events-none"></div>
             <div className="relative flex items-center space-x-4">
               <div className="w-12 h-12 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-xl flex items-center justify-center shadow-lg">
@@ -48,7 +48,7 @@ export default function ModernLanding() {
             </div>
           </div>
           
-          <div className="bg-purple-800/40 backdrop-blur-sm rounded-2xl p-5 border border-purple-500/30 casino-card-shadow relative overflow-hidden">
+          <div className="bg-purple-800/40 backdrop-blur-sm rounded-2xl p-5 border border-purple-500/30 lottery-card-shadow relative overflow-hidden">
             <div className="absolute inset-0 bg-gradient-to-br from-white/5 via-transparent to-black/10 pointer-events-none"></div>
             <div className="relative flex items-center space-x-4">
               <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-violet-500 rounded-xl flex items-center justify-center shadow-lg">
@@ -64,7 +64,7 @@ export default function ModernLanding() {
           </div>
         </div>
         
-        {/* CTA Button - MetaWin Style */}
+        {/* CTA Button - LuckyLottery365 Style */}
         <a
           href="/api/login"
           className="block w-full bg-gradient-to-r from-orange-500 via-red-500 to-pink-500 hover:from-orange-600 hover:via-red-600 hover:to-pink-600 text-white font-black py-6 px-8 rounded-2xl transition-all duration-300 shadow-xl hover:scale-105 transform border border-white/20 relative overflow-hidden"

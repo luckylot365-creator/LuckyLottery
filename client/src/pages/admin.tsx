@@ -492,7 +492,7 @@ function HistoryComponent() {
             <TabsContent value="draws">
               <div className="max-w-4xl mx-auto">
                 {/* Set Kerala and Maharashtra Numbers */}
-                <div className="metawin-card p-6 animate-slide-up">
+                <div className="luckylottery-card p-6 animate-slide-up">
                   <div className="mb-6">
                     <h2 className="text-white text-2xl font-bold flex items-center">
                       <div className="w-8 h-8 casino-chip rounded-lg flex items-center justify-center mr-3">
@@ -526,7 +526,7 @@ function HistoryComponent() {
                             const today = new Date().toISOString().split('T')[0];
                             setSelectedDate(today);
                           }}
-                          className="metawin-button-secondary w-full"
+                          className="luckylottery-button-secondary w-full"
                         >
                           Today's Results
                         </Button>
@@ -610,7 +610,7 @@ function HistoryComponent() {
                           <Button
                             onClick={() => setNumbersMutation.mutate()}
                             disabled={keralaNumber.length !== 3 || maharashtraNumber.length !== 3 || setNumbersMutation.isPending}
-                            className="w-full metawin-button-primary h-14 text-lg font-bold"
+                            className="w-full luckylottery-button-primary h-14 text-lg font-bold"
                           >
                             {setNumbersMutation.isPending ? "Announcing Results..." : "🎯 Announce Results"}
                           </Button>
@@ -641,7 +641,7 @@ function HistoryComponent() {
                           // Trigger a refresh to auto-create draw
                           queryClient.invalidateQueries({ queryKey: ["/api/draws/current"] });
                         }}
-                        className="metawin-button-primary"
+                        className="luckylottery-button-primary"
                       >
                         Create Today's Draw
                       </Button>
@@ -654,7 +654,7 @@ function HistoryComponent() {
 
 
             <TabsContent value="stats">
-              <div className="metawin-card p-6">
+              <div className="luckylottery-card p-6">
                 <div className="mb-6">
                   <h2 className="text-white text-2xl font-bold flex items-center">
                     <div className="w-8 h-8 casino-chip rounded-lg flex items-center justify-center mr-3">
@@ -687,7 +687,7 @@ function HistoryComponent() {
                     </div>
                     <div>
                       <label className="text-white text-sm">&nbsp;</label>
-                      <button className="w-full metawin-button-primary">
+                      <button className="w-full luckylottery-button-primary">
                         Apply Filter
                       </button>
                     </div>
@@ -763,7 +763,7 @@ function HistoryComponent() {
             </TabsContent>
 
             <TabsContent value="members">
-              <div className="metawin-card p-6">
+              <div className="luckylottery-card p-6">
                 <div className="mb-6">
                   <h2 className="text-white text-2xl font-bold flex items-center">
                     <div className="w-8 h-8 casino-chip rounded-lg flex items-center justify-center mr-3">
@@ -818,7 +818,7 @@ function HistoryComponent() {
                       <Button
                         onClick={() => updateBalanceMutation.mutate()}
                         disabled={!selectedUserId || !balanceAmount || updateBalanceMutation.isPending}
-                        className="w-full metawin-button-primary"
+                        className="w-full luckylottery-button-primary"
                       >
                         {updateBalanceMutation.isPending ? "Updating..." : "Update Balance"}
                       </Button>
@@ -883,7 +883,7 @@ function HistoryComponent() {
                 {/* User History Modal */}
                 {selectedUserForHistory && (
                   <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4">
-                    <div className="metawin-card p-6 max-w-4xl w-full max-h-[80vh] overflow-y-auto">
+                    <div className="luckylottery-card p-6 max-w-4xl w-full max-h-[80vh] overflow-y-auto">
                       <div className="flex justify-between items-center mb-6">
                         <h3 className="text-white text-xl font-bold">
                           User History - {allUsers?.find(u => u.id === selectedUserForHistory)?.email}
@@ -931,7 +931,7 @@ function HistoryComponent() {
             <TabsContent value="payments">
               <div className="max-w-4xl mx-auto space-y-6">
                 {/* UPI QR Code Management */}
-                <div className="metawin-card p-6">
+                <div className="luckylottery-card p-6">
                   <div className="mb-6">
                     <h2 className="text-white text-2xl font-bold flex items-center">
                       <div className="w-8 h-8 casino-chip rounded-lg flex items-center justify-center mr-3">
@@ -979,7 +979,7 @@ function HistoryComponent() {
                     <Button
                       onClick={() => updateUpiMutation.mutate()}
                       disabled={!upiQrCode || updateUpiMutation.isPending}
-                      className="metawin-button-primary"
+                      className="luckylottery-button-primary"
                     >
                       {updateUpiMutation.isPending ? "Updating..." : "Update UPI QR Code"}
                     </Button>
@@ -987,7 +987,7 @@ function HistoryComponent() {
                 </div>
 
                 {/* Bank Account Management */}
-                <div className="metawin-card p-6">
+                <div className="luckylottery-card p-6">
                   <div className="mb-6">
                     <h2 className="text-white text-2xl font-bold flex items-center">
                       <div className="w-8 h-8 casino-chip rounded-lg flex items-center justify-center mr-3">
@@ -1076,7 +1076,7 @@ function HistoryComponent() {
                     <Button
                       onClick={() => addBankMutation.mutate()}
                       disabled={!bankName || !accountName || !accountNumber || !ifscCode || addBankMutation.isPending}
-                      className="metawin-button-primary"
+                      className="luckylottery-button-primary"
                     >
                       {addBankMutation.isPending ? "Adding..." : "Add Bank Account"}
                     </Button>
@@ -1086,7 +1086,7 @@ function HistoryComponent() {
             </TabsContent>
 
             <TabsContent value="deposits">
-              <div className="metawin-card p-6">
+              <div className="luckylottery-card p-6">
                 <div className="mb-6">
                   <h2 className="text-white text-2xl font-bold flex items-center">
                     <div className="w-8 h-8 casino-chip rounded-lg flex items-center justify-center mr-3">
@@ -1175,7 +1175,7 @@ function HistoryComponent() {
             </TabsContent>
 
             <TabsContent value="withdrawals">
-              <div className="metawin-card p-6">
+              <div className="luckylottery-card p-6">
                 <div className="mb-6">
                   <h2 className="text-white text-2xl font-bold flex items-center">
                     <div className="w-8 h-8 casino-chip rounded-lg flex items-center justify-center mr-3">
