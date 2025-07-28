@@ -393,18 +393,14 @@ function HistoryComponent() {
           </div>
 
           {/* Winning Numbers */}
-          <div className="grid grid-cols-3 gap-4 mb-6">
+          <div className="grid grid-cols-2 gap-4 mb-6">
             <div className="bg-gradient-to-r from-yellow-500 to-orange-500 p-4 rounded-xl text-center">
-              <div className="text-black text-sm font-medium mb-1">K Number</div>
-              <div className="text-black text-3xl font-bold">{draw.kNumber || "---"}</div>
+              <div className="text-black text-sm font-medium mb-1">Kerala Number</div>
+              <div className="text-black text-3xl font-bold">{draw.keralaNumber || "---"}</div>
             </div>
             <div className="bg-gradient-to-r from-green-500 to-teal-500 p-4 rounded-xl text-center">
-              <div className="text-black text-sm font-medium mb-1">L Number</div>
-              <div className="text-black text-3xl font-bold">{draw.lNumber || "---"}</div>
-            </div>
-            <div className="bg-gradient-to-r from-blue-500 to-purple-500 p-4 rounded-xl text-center">
-              <div className="text-black text-sm font-medium mb-1">M Number</div>
-              <div className="text-black text-3xl font-bold">{draw.mNumber || "---"}</div>
+              <div className="text-black text-sm font-medium mb-1">Maharashtra Number</div>
+              <div className="text-black text-3xl font-bold">{draw.maharashtraNumber || "---"}</div>
             </div>
           </div>
 
