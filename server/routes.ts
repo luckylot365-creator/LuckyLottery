@@ -650,16 +650,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Update transaction status
       await storage.updateTransactionStatus(transactionId, status);
 
-      // If approving a deposit, recalculate balance from transactions instead of adding
-      if (status === 'completed' && type === 'deposit' && targetUserId) {
+      // CRITICAL SAFETY: Use safe approval method to prevent balance calculation bugs
+      if ((status === 'completed' || status === 'rejected') && targetUserId) {
+        console.log(`[ADMIN_APPROVAL] Admin ${userId} ${status} transaction ${transactionId} for user ${targetUserId}`);
+        
+        // Always recalculate balance from transactions - NEVER add/subtract amounts
         const correctBalance = await storage.calculateUserBalanceFromTransactions(targetUserId);
         await storage.updateUserBalance(targetUserId, correctBalance);
-      }
-      
-      // If rejecting a withdrawal, recalculate balance from transactions instead of adding
-      if (status === 'rejected' && type === 'withdrawal' && targetUserId) {
-        const correctBalance = await storage.calculateUserBalanceFromTransactions(targetUserId);
-        await storage.updateUserBalance(targetUserId, correctBalance);
+        
+        console.log(`[ADMIN_APPROVAL] Balance recalculated for user ${targetUserId}: ${correctBalance}`);
       }
 
       res.json({ message: "Transaction status updated successfully" });
@@ -698,11 +697,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Transaction is not pending" });
       }
 
-      // Handle different transaction types - recalculate balance from transactions
+      // CRITICAL SAFETY: Handle different transaction types - recalculate balance from transactions
       if (status === 'completed' || status === 'rejected') {
+        console.log(`[LEGACY_APPROVAL] Admin ${adminUserId} ${status} transaction ${transactionId} for user ${transaction.userId}`);
+        
         // Always recalculate balance from all transactions instead of adding/subtracting
         const correctBalance = await storage.calculateUserBalanceFromTransactions(transaction.userId);
         await storage.updateUserBalance(transaction.userId, correctBalance);
+        
+        console.log(`[LEGACY_APPROVAL] Balance recalculated for user ${transaction.userId}: ${correctBalance}`);
       }
 
       await storage.updateTransactionStatus(parseInt(transactionId), status);
@@ -768,6 +771,92 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error deleting payment method:", error);
       res.status(500).json({ message: "Failed to delete payment method" });
+    }
+  });
+
+  // SAFETY: Balance audit endpoints to prevent future balance calculation bugs
+  app.get('/api/admin/balance-audit', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      if (!user?.isAdmin) {
+        return res.status(403).json({ message: "Admin access required" });
+      }
+
+      console.log('[BALANCE_AUDIT] Starting system-wide balance audit');
+      const allUsers = await storage.getAllUsers();
+      const auditResults = [];
+
+      for (const userToCheck of allUsers) {
+        const calculatedBalance = await storage.calculateUserBalanceFromTransactions(userToCheck.id);
+        const discrepancy = userToCheck.balance !== calculatedBalance;
+        
+        auditResults.push({
+          userId: userToCheck.id,
+          email: userToCheck.email,
+          currentBalance: userToCheck.balance,
+          calculatedBalance,
+          discrepancy,
+          difference: discrepancy ? (parseFloat(userToCheck.balance) - parseFloat(calculatedBalance)).toFixed(2) : '0.00'
+        });
+
+        if (discrepancy) {
+          console.log(`[BALANCE_AUDIT] DISCREPANCY: User ${userToCheck.id} has balance ${userToCheck.balance} but should be ${calculatedBalance}`);
+        }
+      }
+
+      const discrepancies = auditResults.filter(r => r.discrepancy);
+      console.log(`[BALANCE_AUDIT] Completed. Found ${discrepancies.length} discrepancies out of ${allUsers.length} users`);
+
+      res.json({
+        totalUsers: allUsers.length,
+        discrepancies: discrepancies.length,
+        auditResults,
+        timestamp: new Date().toISOString()
+      });
+    } catch (error) {
+      console.error("Error performing balance audit:", error);
+      res.status(500).json({ message: "Failed to perform balance audit" });
+    }
+  });
+
+  // SAFETY: Fix all balance discrepancies 
+  app.post('/api/admin/fix-all-balances', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      if (!user?.isAdmin) {
+        return res.status(403).json({ message: "Admin access required" });
+      }
+
+      console.log(`[BALANCE_FIX] Admin ${userId} initiated system-wide balance fix`);
+      const allUsers = await storage.getAllUsers();
+      const fixResults = [];
+
+      for (const userToFix of allUsers) {
+        const result = await storage.verifyAndFixUserBalance(userToFix.id);
+        if (result.wasFixed) {
+          fixResults.push({
+            userId: userToFix.id,
+            email: userToFix.email,
+            previousBalance: result.previousBalance,
+            correctedBalance: result.calculatedBalance
+          });
+        }
+      }
+
+      console.log(`[BALANCE_FIX] Fixed ${fixResults.length} balance discrepancies`);
+
+      res.json({
+        message: `Fixed ${fixResults.length} balance discrepancies`,
+        fixedUsers: fixResults,
+        timestamp: new Date().toISOString()
+      });
+    } catch (error) {
+      console.error("Error fixing balances:", error);
+      res.status(500).json({ message: "Failed to fix balances" });
     }
   });
 

@@ -105,6 +105,21 @@ export class DatabaseStorage implements IStorage {
   }
 
   async updateUserBalance(userId: string, newBalance: string): Promise<void> {
+    // SAFETY: Log all balance updates for audit trail
+    console.log(`[BALANCE_UPDATE] User ${userId}: Setting balance to ${newBalance}`);
+    
+    // SAFETY: Validate amount is a valid number
+    const numericAmount = parseFloat(newBalance);
+    if (isNaN(numericAmount) || numericAmount < 0) {
+      throw new Error(`Invalid balance amount: ${newBalance}`);
+    }
+    
+    // SAFETY: Get current balance for comparison
+    const currentUser = await this.getUser(userId);
+    if (currentUser) {
+      console.log(`[BALANCE_UPDATE] User ${userId}: Previous balance ${currentUser.balance} -> New balance ${newBalance}`);
+    }
+    
     // Set the balance to the exact amount provided
     await db
       .update(users)
@@ -114,12 +129,20 @@ export class DatabaseStorage implements IStorage {
 
   // NEW: Calculate user balance from all transactions (SAFE METHOD)
   async calculateUserBalanceFromTransactions(userId: string): Promise<string> {
+    console.log(`[BALANCE_CALC] Starting balance calculation for user ${userId}`);
+    
     const userTransactions = await db
       .select()
       .from(transactions)
       .where(eq(transactions.userId, userId));
 
+    console.log(`[BALANCE_CALC] Found ${userTransactions.length} transactions for user ${userId}`);
+
     let balance = 0;
+    let approvedDeposits = 0;
+    let approvedWithdrawals = 0;
+    let totalBets = 0;
+    let totalWins = 0;
     
     for (const transaction of userTransactions) {
       const amount = parseFloat(transaction.amount);
@@ -129,24 +152,39 @@ export class DatabaseStorage implements IStorage {
           // SECURITY: Only count APPROVED/COMPLETED deposits
           if (transaction.status === 'completed' || transaction.status === 'approved') {
             balance += amount;
+            approvedDeposits += amount;
+            console.log(`[BALANCE_CALC] Added approved deposit: ${amount}`);
           }
           break;
         case 'withdrawal':
           // SECURITY: Only count APPROVED/COMPLETED withdrawals
           if (transaction.status === 'completed' || transaction.status === 'approved') {
             balance -= amount; // Withdrawal amounts are stored as positive, but reduce balance
+            approvedWithdrawals += amount;
+            console.log(`[BALANCE_CALC] Subtracted approved withdrawal: ${amount}`);
           }
           break;
         case 'bet':
           // SECURITY: Only count bets if user had approved deposits to fund them
           balance -= Math.abs(amount); // Bet amounts should be negative in DB, but ensure they reduce balance
+          totalBets += Math.abs(amount);
+          console.log(`[BALANCE_CALC] Subtracted bet: ${Math.abs(amount)}`);
           break;
         case 'win':
           // SECURITY: Only count wins from valid bets (this will be corrected separately)
           balance += amount;
+          totalWins += amount;
+          console.log(`[BALANCE_CALC] Added win: ${amount}`);
           break;
       }
     }
+    
+    console.log(`[BALANCE_CALC] Final calculation for user ${userId}:`);
+    console.log(`  - Approved deposits: ${approvedDeposits}`);
+    console.log(`  - Approved withdrawals: ${approvedWithdrawals}`);
+    console.log(`  - Total bets: ${totalBets}`);
+    console.log(`  - Total wins: ${totalWins}`);
+    console.log(`  - Final balance: ${balance.toFixed(2)}`);
     
     return balance.toFixed(2);
   }
@@ -157,6 +195,8 @@ export class DatabaseStorage implements IStorage {
     calculatedBalance: string, 
     wasFixed: boolean 
   }> {
+    console.log(`[BALANCE_VERIFY] Starting balance verification for user ${userId}`);
+    
     const user = await this.getUser(userId);
     if (!user) {
       throw new Error('User not found');
@@ -167,7 +207,10 @@ export class DatabaseStorage implements IStorage {
     
     const wasFixed = previousBalance !== calculatedBalance;
     
+    console.log(`[BALANCE_VERIFY] User ${userId} - Current: ${previousBalance}, Calculated: ${calculatedBalance}, Needs fix: ${wasFixed}`);
+    
     if (wasFixed) {
+      console.log(`[BALANCE_VERIFY] CRITICAL: Fixing balance discrepancy for user ${userId} from ${previousBalance} to ${calculatedBalance}`);
       await this.updateUserBalance(userId, calculatedBalance);
     }
     
@@ -176,6 +219,34 @@ export class DatabaseStorage implements IStorage {
       calculatedBalance,
       wasFixed
     };
+  }
+
+  // NEW: Safe transaction approval with balance recalculation and logging
+  async safeApproveTransaction(transactionId: number, adminUserId: string): Promise<void> {
+    console.log(`[SAFE_APPROVAL] Admin ${adminUserId} approving transaction ${transactionId}`);
+    
+    // Get transaction details
+    const allTransactions = await this.getAllTransactions();
+    const transaction = allTransactions.find(t => t.id === transactionId);
+    
+    if (!transaction) {
+      throw new Error("Transaction not found");
+    }
+    
+    if (transaction.status !== 'pending') {
+      throw new Error("Transaction is not pending");
+    }
+    
+    console.log(`[SAFE_APPROVAL] Approving ${transaction.type} of ${transaction.amount} for user ${transaction.userId}`);
+    
+    // Update transaction status first
+    await this.updateTransactionStatus(transactionId, 'completed');
+    
+    // CRITICAL: Always recalculate balance from scratch - NEVER add/subtract to existing balance
+    const correctBalance = await this.calculateUserBalanceFromTransactions(transaction.userId);
+    await this.updateUserBalance(transaction.userId, correctBalance);
+    
+    console.log(`[SAFE_APPROVAL] SUCCESS: Transaction ${transactionId} approved, user ${transaction.userId} balance updated to ${correctBalance}`);
   }
 
   // Draw operations
