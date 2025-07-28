@@ -13,9 +13,11 @@ export default function Deposit() {
   const [amount, setAmount] = useState("");
   const [method, setMethod] = useState<string | null>(null);
 
-  // Get user transactions
-  const { data: transactions } = useQuery({
+  // Get user transactions - force refresh and include more data
+  const { data: transactions, refetch: refetchTransactions } = useQuery({
     queryKey: ['/api/transactions'],
+    staleTime: 0, // Always fetch fresh data
+    cacheTime: 0, // Don't cache
   });
 
   // Get payment methods
@@ -35,6 +37,9 @@ export default function Deposit() {
         duration: 5000,
       });
       setAmount("");
+      setMethod(null);
+      // Force refresh transaction data
+      refetchTransactions();
       queryClient.invalidateQueries({ queryKey: ['/api/transactions'] });
       queryClient.invalidateQueries({ queryKey: ['/api/auth/user'] });
     },
@@ -270,8 +275,8 @@ export default function Deposit() {
               </div>
               
               <div className="space-y-3">
-                {transactions.filter(t => t.type === 'deposit').slice(0, 5).map((transaction, index) => (
-                  <div key={index} className="bg-black/30 p-3 rounded-lg">
+                {transactions.filter(t => t.type === 'deposit').slice(0, 10).map((transaction, index) => (
+                  <div key={transaction.id || index} className="bg-black/30 p-3 rounded-lg">
                     <div className="flex justify-between items-center">
                       <div>
                         <div className="text-white font-semibold">₹{transaction.amount}</div>
@@ -293,6 +298,13 @@ export default function Deposit() {
                   </div>
                 ))}
               </div>
+              
+              {/* Show count information */}
+              {transactions && (
+                <div className="mt-3 text-center text-slate-500 text-xs">
+                  Showing {Math.min(transactions.filter(t => t.type === 'deposit').length, 10)} of {transactions.filter(t => t.type === 'deposit').length} deposits
+                </div>
+              )}
             </div>
           )}
 

@@ -241,6 +241,13 @@ Changelog:
   - **PROTECTED**: All admin approval routes now use consistent balance recalculation methodology
   - **MONITORED**: Console logging tracks every balance change with detailed transaction breakdowns
   - **PREVENTED**: Multiple layers of protection ensure balance calculation bugs cannot occur again
+- July 28, 2025. **PAYMENT METHOD UI IMPROVEMENT** - Enhanced deposit page user experience
+  - **REMOVED**: Pre-selected UPI option - no payment method selected by default
+  - **REPLACED**: Popup modals with inline expanding sections for payment details
+  - **IMPROVED**: Users can see QR codes and bank details expand below payment buttons
+  - **ENHANCED**: Button shows "Select Payment Method" until a method is chosen
+  - **OPTIMIZED**: Cleaner, more intuitive interface without hidden modal dialogs
+  - **FIXED**: Transaction display issues by increasing limits and adding cache refresh options
 ```
 
 ## User Preferences
