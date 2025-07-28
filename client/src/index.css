@@ -302,4 +302,28 @@
 
 .scrollbar-thin::-webkit-scrollbar-thumb:hover {
   background: rgba(251, 191, 36, 0.8);
+}/* Registration form styles */
+.luckylottery-input {
+  background: rgba(15, 15, 15, 0.8);
+  border: 1px solid rgba(251, 191, 36, 0.2);
+  color: white;
+}
+
+.luckylottery-input:focus {
+  border-color: rgba(251, 191, 36, 0.6);
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.2);
+}
+
+.luckylottery-button-primary {
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+  color: white;
+  border: none;
+  transition: all 0.3s ease;
+}
+
+.luckylottery-button-primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, #d97706, #b45309);
+  transform: translateY(-1px);
+  box-shadow: 0 8px 25px rgba(245, 158, 11, 0.4);
 }

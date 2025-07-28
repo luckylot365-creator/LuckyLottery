@@ -35,6 +35,15 @@ export const users = pgTable("users", {
   profileImageUrl: varchar("profile_image_url"),
   balance: decimal("balance", { precision: 10, scale: 2 }).default("0.00"),
   isAdmin: boolean("is_admin").default(false),
+  // Additional registration fields
+  fullName: varchar("full_name"),
+  dateOfBirth: varchar("date_of_birth"), // stored as YYYY-MM-DD string
+  mobileNumber: varchar("mobile_number"),
+  address: varchar("address"),
+  city: varchar("city"),
+  state: varchar("state"),
+  pincode: varchar("pincode"),
+  isProfileComplete: boolean("is_profile_complete").default(false),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });

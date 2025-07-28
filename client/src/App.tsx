@@ -11,10 +11,11 @@ import Profile from "@/pages/profile";
 import Deposit from "@/pages/deposit";
 import Withdraw from "@/pages/withdraw";
 import Settings from "@/pages/settings";
+import UserRegistration from "@/pages/user-registration";
 import NotFound from "@/pages/not-found";
 
 function Router() {
-  const { isAuthenticated, isLoading } = useAuth();
+  const { user, isAuthenticated, isLoading } = useAuth();
 
   return (
     <Switch>
@@ -23,14 +24,22 @@ function Router() {
           <Route path="/" component={ModernLanding} />
         ) : (
           <>
-            <Route path="/" component={NewHome} />
-            <Route path="/profile" component={Profile} />
-            <Route path="/deposit" component={Deposit} />
-            <Route path="/withdraw" component={Withdraw} />
-            <Route path="/settings" component={Settings} />
+            {/* Check if user needs to complete registration */}
+            {user && !user.isProfileComplete ? (
+              <Route path="/" component={UserRegistration} />
+            ) : (
+              <>
+                <Route path="/" component={NewHome} />
+                <Route path="/profile" component={Profile} />
+                <Route path="/deposit" component={Deposit} />
+                <Route path="/withdraw" component={Withdraw} />
+                <Route path="/settings" component={Settings} />
+              </>
+            )}
           </>
         )}
         <Route path="/admin" component={Admin} />
+        <Route path="/complete-registration" component={UserRegistration} />
       </>
       <Route component={NotFound} />
     </Switch>

@@ -20,6 +20,61 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Complete user registration
+  app.post('/api/auth/complete-registration', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const {
+        fullName,
+        dateOfBirth,
+        mobileNumber,
+        address,
+        city,
+        state,
+        pincode
+      } = req.body;
+
+      // Validate required fields
+      if (!fullName || !dateOfBirth || !mobileNumber || !address || !city || !state || !pincode) {
+        return res.status(400).json({ message: "All fields are required" });
+      }
+
+      // Validate age (18+)
+      const birthDate = new Date(dateOfBirth);
+      const today = new Date();
+      const age = today.getFullYear() - birthDate.getFullYear();
+      if (age < 18) {
+        return res.status(400).json({ message: "You must be at least 18 years old" });
+      }
+
+      // Validate mobile number
+      if (!/^[6-9]\d{9}$/.test(mobileNumber)) {
+        return res.status(400).json({ message: "Invalid mobile number format" });
+      }
+
+      // Validate pincode
+      if (!/^\d{6}$/.test(pincode)) {
+        return res.status(400).json({ message: "Invalid pincode format" });
+      }
+
+      const updatedUser = await storage.completeUserRegistration(userId, {
+        fullName,
+        dateOfBirth,
+        mobileNumber,
+        address,
+        city,
+        state,
+        pincode,
+        isProfileComplete: true
+      });
+
+      res.json(updatedUser);
+    } catch (error) {
+      console.error("Error completing registration:", error);
+      res.status(500).json({ message: "Failed to complete registration" });
+    }
+  });
+
   // Get current draw
   app.get('/api/draws/current', isAuthenticated, async (req, res) => {
     try {

@@ -25,6 +25,7 @@ export interface IStorage {
   // User operations (mandatory for Replit Auth)
   getUser(id: string): Promise<User | undefined>;
   upsertUser(user: UpsertUser): Promise<User>;
+  completeUserRegistration(id: string, data: Partial<User>): Promise<User>;
   updateUserBalance(userId: string, amount: string): Promise<void>;
   calculateUserBalanceFromTransactions(userId: string): Promise<string>;
   verifyAndFixUserBalance(userId: string): Promise<{ previousBalance: string, calculatedBalance: string, wasFixed: boolean }>;
@@ -101,6 +102,18 @@ export class DatabaseStorage implements IStorage {
           updatedAt: new Date(),
         },
       })
+      .returning();
+    return user;
+  }
+
+  async completeUserRegistration(id: string, data: Partial<User>): Promise<User> {
+    const [user] = await db
+      .update(users)
+      .set({
+        ...data,
+        updatedAt: new Date(),
+      })
+      .where(eq(users.id, id))
       .returning();
     return user;
   }
