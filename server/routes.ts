@@ -650,14 +650,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Update transaction status
       await storage.updateTransactionStatus(transactionId, status);
 
-      // If approving a deposit, add balance to user
-      if (status === 'completed' && type === 'deposit' && targetUserId && amount) {
-        await storage.updateUserBalance(targetUserId, amount);
+      // If approving a deposit, recalculate balance from transactions instead of adding
+      if (status === 'completed' && type === 'deposit' && targetUserId) {
+        const correctBalance = await storage.calculateUserBalanceFromTransactions(targetUserId);
+        await storage.updateUserBalance(targetUserId, correctBalance);
       }
       
-      // If rejecting a withdrawal, refund the balance
-      if (status === 'rejected' && type === 'withdrawal' && targetUserId && amount) {
-        await storage.updateUserBalance(targetUserId, amount);
+      // If rejecting a withdrawal, recalculate balance from transactions instead of adding
+      if (status === 'rejected' && type === 'withdrawal' && targetUserId) {
+        const correctBalance = await storage.calculateUserBalanceFromTransactions(targetUserId);
+        await storage.updateUserBalance(targetUserId, correctBalance);
       }
 
       res.json({ message: "Transaction status updated successfully" });
@@ -696,19 +698,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Transaction is not pending" });
       }
 
-      // Handle different transaction types
-      if (status === 'completed') {
-        if (transaction.type === 'deposit') {
-          // Add money to user balance for approved deposits
-          await storage.updateUserBalance(transaction.userId, transaction.amount);
-        }
-        // For withdrawals, money was already deducted when request was made
-      } else if (status === 'rejected') {
-        if (transaction.type === 'withdrawal') {
-          // Return money to user balance for rejected withdrawals
-          await storage.updateUserBalance(transaction.userId, transaction.amount);
-        }
-        // For deposits, no money to return since it wasn't added yet
+      // Handle different transaction types - recalculate balance from transactions
+      if (status === 'completed' || status === 'rejected') {
+        // Always recalculate balance from all transactions instead of adding/subtracting
+        const correctBalance = await storage.calculateUserBalanceFromTransactions(transaction.userId);
+        await storage.updateUserBalance(transaction.userId, correctBalance);
       }
 
       await storage.updateTransactionStatus(parseInt(transactionId), status);

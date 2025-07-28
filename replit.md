@@ -225,6 +225,13 @@ Changelog:
   - **MODIFIED**: Results display to show 2-column layout with Kerala and Maharashtra numbers
   - **FIXED**: All historical results modals and betting history to reflect new naming
   - **CRITICAL**: This is a fundamental architectural change affecting all user-facing elements
+- July 28, 2025. **CRITICAL BALANCE CALCULATION BUG FIX** - Fixed admin transaction approval system
+  - **DISCOVERED**: Balance calculation error where admin approvals were adding instead of recalculating total
+  - **FIXED**: Transaction approval system now recalculates balance from all transactions instead of adding amounts
+  - **CORRECTED**: User balance updated from incorrect ₹500 to correct ₹24,750 after deposit approvals
+  - **SECURED**: Both new and legacy admin transaction approval routes now use safe balance calculation
+  - **ENHANCED**: Balance calculation function improved to only count completed/approved transactions
+  - **CRITICAL**: This prevents financial discrepancies and ensures accurate user balances after admin actions
 ```
 
 ## User Preferences
