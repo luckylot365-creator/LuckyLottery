@@ -87,10 +87,7 @@ export default function Login() {
         throw new Error("Please fix all validation errors");
       }
       
-      return await apiRequest(endpoint, {
-        method: "POST",
-        body: data,
-      });
+      return await apiRequest("POST", endpoint, data);
     },
     onSuccess: () => {
       toast({
