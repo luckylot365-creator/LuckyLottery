@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Transaction } from "@shared/schema";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -14,14 +15,18 @@ export default function Deposit() {
   const [method, setMethod] = useState<string | null>(null);
 
   // Get user deposits specifically - force refresh and include more data
-  const { data: deposits, refetch: refetchDeposits } = useQuery({
+  const { data: deposits, refetch: refetchDeposits, error: depositsError } = useQuery<Transaction[]>({
     queryKey: ['/api/deposits'],
     staleTime: 0, // Always fetch fresh data
-    cacheTime: 0, // Don't cache
+    gcTime: 0, // Don't cache (replaces cacheTime)
+    retry: false, // Don't retry on auth errors
   });
 
   // Get payment methods
-  const { data: paymentMethods } = useQuery({
+  const { data: paymentMethods } = useQuery<{ 
+    upiQrCode: string; 
+    bankAccounts: Array<{ name: string; number: string; ifsc: string; }> 
+  }>({
     queryKey: ['/api/payment-methods'],
   });
 
@@ -93,7 +98,7 @@ export default function Deposit() {
             <div className="text-center">
               <p className="text-slate-400 mb-2">Current Balance</p>
               <div className="gold-text text-3xl font-bold">
-                ₹{user?.balance ? parseFloat(user.balance).toLocaleString() : "0"}
+                ₹{(user as any)?.balance ? parseFloat((user as any).balance).toLocaleString() : "0"}
               </div>
             </div>
           </div>
@@ -266,7 +271,19 @@ export default function Deposit() {
           </button>
 
           {/* Recent Deposits */}
-          {deposits && deposits.length > 0 && (
+          {depositsError ? (
+            <div className="metawin-card p-4">
+              <div className="text-center text-slate-400">
+                <p>Unable to load recent deposits</p>
+                <button 
+                  onClick={() => refetchDeposits()}
+                  className="metawin-button-secondary px-4 py-2 rounded-lg mt-2 text-sm"
+                >
+                  Try Again
+                </button>
+              </div>
+            </div>
+          ) : deposits && deposits.length > 0 ? (
             <div className="metawin-card p-4">
               <div className="flex items-center gap-2 mb-4">
                 <svg className="w-6 h-6 text-blue-400" fill="currentColor" viewBox="0 0 20 20">
@@ -306,6 +323,12 @@ export default function Deposit() {
                   Showing {Math.min(deposits.length, 10)} of {deposits.length} deposits
                 </div>
               )}
+            </div>
+          ) : (
+            <div className="metawin-card p-4">
+              <div className="text-center text-slate-400">
+                <p>No recent deposits found</p>
+              </div>
             </div>
           )}
 
