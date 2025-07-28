@@ -13,9 +13,9 @@ export default function Deposit() {
   const [amount, setAmount] = useState("");
   const [method, setMethod] = useState<string | null>(null);
 
-  // Get user transactions - force refresh and include more data
-  const { data: transactions, refetch: refetchTransactions } = useQuery({
-    queryKey: ['/api/transactions'],
+  // Get user deposits specifically - force refresh and include more data
+  const { data: deposits, refetch: refetchDeposits } = useQuery({
+    queryKey: ['/api/deposits'],
     staleTime: 0, // Always fetch fresh data
     cacheTime: 0, // Don't cache
   });
@@ -38,8 +38,9 @@ export default function Deposit() {
       });
       setAmount("");
       setMethod(null);
-      // Force refresh transaction data
-      refetchTransactions();
+      // Force refresh deposit data
+      refetchDeposits();
+      queryClient.invalidateQueries({ queryKey: ['/api/deposits'] });
       queryClient.invalidateQueries({ queryKey: ['/api/transactions'] });
       queryClient.invalidateQueries({ queryKey: ['/api/auth/user'] });
     },
@@ -265,7 +266,7 @@ export default function Deposit() {
           </button>
 
           {/* Recent Deposits */}
-          {transactions && transactions.length > 0 && (
+          {deposits && deposits.length > 0 && (
             <div className="metawin-card p-4">
               <div className="flex items-center gap-2 mb-4">
                 <svg className="w-6 h-6 text-blue-400" fill="currentColor" viewBox="0 0 20 20">
@@ -275,23 +276,23 @@ export default function Deposit() {
               </div>
               
               <div className="space-y-3">
-                {transactions.filter(t => t.type === 'deposit').slice(0, 10).map((transaction, index) => (
-                  <div key={transaction.id || index} className="bg-black/30 p-3 rounded-lg">
+                {deposits.slice(0, 10).map((deposit, index) => (
+                  <div key={deposit.id || index} className="bg-black/30 p-3 rounded-lg">
                     <div className="flex justify-between items-center">
                       <div>
-                        <div className="text-white font-semibold">₹{transaction.amount}</div>
-                        <div className="text-slate-400 text-sm">{transaction.method || 'Deposit'}</div>
+                        <div className="text-white font-semibold">₹{deposit.amount}</div>
+                        <div className="text-slate-400 text-sm">{deposit.method || 'Deposit'}</div>
                       </div>
                       <div className="text-right">
                         <div className={`text-sm font-medium ${
-                          transaction.status === 'completed' ? 'text-green-400' :
-                          transaction.status === 'pending' ? 'text-yellow-400' :
+                          deposit.status === 'completed' ? 'text-green-400' :
+                          deposit.status === 'pending' ? 'text-yellow-400' :
                           'text-red-400'
                         }`}>
-                          {transaction.status ? transaction.status.charAt(0).toUpperCase() + transaction.status.slice(1) : 'Unknown'}
+                          {deposit.status ? deposit.status.charAt(0).toUpperCase() + deposit.status.slice(1) : 'Unknown'}
                         </div>
                         <div className="text-slate-400 text-xs">
-                          {transaction.createdAt ? new Date(transaction.createdAt).toLocaleDateString() : 'Unknown date'}
+                          {deposit.createdAt ? new Date(deposit.createdAt).toLocaleDateString() : 'Unknown date'}
                         </div>
                       </div>
                     </div>
@@ -300,9 +301,9 @@ export default function Deposit() {
               </div>
               
               {/* Show count information */}
-              {transactions && (
+              {deposits && (
                 <div className="mt-3 text-center text-slate-500 text-xs">
-                  Showing {Math.min(transactions.filter(t => t.type === 'deposit').length, 10)} of {transactions.filter(t => t.type === 'deposit').length} deposits
+                  Showing {Math.min(deposits.length, 10)} of {deposits.length} deposits
                 </div>
               )}
             </div>

@@ -48,6 +48,7 @@ export interface IStorage {
   // Transaction operations
   createTransaction(userId: string, transaction: InsertTransaction): Promise<Transaction>;
   getUserTransactions(userId: string, limit?: number): Promise<Transaction[]>;
+  getUserDeposits(userId: string, limit?: number): Promise<Transaction[]>;
   
   // Stats operations
   getUserStats(userId: string): Promise<{
@@ -491,6 +492,18 @@ export class DatabaseStorage implements IStorage {
       .select()
       .from(transactions)
       .where(eq(transactions.userId, userId))
+      .orderBy(desc(transactions.createdAt))
+      .limit(limit);
+  }
+
+  async getUserDeposits(userId: string, limit = 15): Promise<Transaction[]> {
+    return await db
+      .select()
+      .from(transactions)
+      .where(and(
+        eq(transactions.userId, userId),
+        eq(transactions.type, 'deposit')
+      ))
       .orderBy(desc(transactions.createdAt))
       .limit(limit);
   }
