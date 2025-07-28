@@ -22,13 +22,14 @@ import { db } from "./db";
 import { eq, desc, and, or, sql, isNotNull, ne } from "drizzle-orm";
 
 export interface IStorage {
-  // User operations (mandatory for Replit Auth)
-  getUser(id: string): Promise<User | undefined>;
-  upsertUser(user: UpsertUser): Promise<User>;
-  completeUserRegistration(id: string, data: Partial<User>): Promise<User>;
-  updateUserBalance(userId: string, amount: string): Promise<void>;
-  calculateUserBalanceFromTransactions(userId: string): Promise<string>;
-  verifyAndFixUserBalance(userId: string): Promise<{ previousBalance: string, calculatedBalance: string, wasFixed: boolean }>;
+  // User operations
+  getUser(id: number): Promise<User | undefined>;
+  getUserByUsername(username: string): Promise<User | undefined>;
+  getUserByEmail(email: string): Promise<User | undefined>;
+  createUser(user: UpsertUser): Promise<User>;
+  updateUserBalance(userId: number, amount: string): Promise<void>;
+  calculateUserBalanceFromTransactions(userId: number): Promise<string>;
+  verifyAndFixUserBalance(userId: number): Promise<{ previousBalance: string, calculatedBalance: string, wasFixed: boolean }>;
   
   // Draw operations
   getCurrentDraw(): Promise<Draw | undefined>;
@@ -86,39 +87,30 @@ export interface IStorage {
 
 export class DatabaseStorage implements IStorage {
   // User operations
-  async getUser(id: string): Promise<User | undefined> {
+  async getUser(id: number): Promise<User | undefined> {
     const [user] = await db.select().from(users).where(eq(users.id, id));
     return user;
   }
 
-  async upsertUser(userData: UpsertUser): Promise<User> {
+  async getUserByUsername(username: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.username, username));
+    return user;
+  }
+
+  async getUserByEmail(email: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.email, email));
+    return user;
+  }
+
+  async createUser(userData: UpsertUser): Promise<User> {
     const [user] = await db
       .insert(users)
       .values(userData)
-      .onConflictDoUpdate({
-        target: users.id,
-        set: {
-          ...userData,
-          updatedAt: new Date(),
-        },
-      })
       .returning();
     return user;
   }
 
-  async completeUserRegistration(id: string, data: Partial<User>): Promise<User> {
-    const [user] = await db
-      .update(users)
-      .set({
-        ...data,
-        updatedAt: new Date(),
-      })
-      .where(eq(users.id, id))
-      .returning();
-    return user;
-  }
-
-  async updateUserBalance(userId: string, newBalance: string): Promise<void> {
+  async updateUserBalance(userId: number, newBalance: string): Promise<void> {
     // SAFETY: Log all balance updates for audit trail
     console.log(`[BALANCE_UPDATE] User ${userId}: Setting balance to ${newBalance}`);
     
@@ -142,7 +134,7 @@ export class DatabaseStorage implements IStorage {
   }
 
   // NEW: Calculate user balance from all transactions (SAFE METHOD)
-  async calculateUserBalanceFromTransactions(userId: string): Promise<string> {
+  async calculateUserBalanceFromTransactions(userId: number): Promise<string> {
     console.log(`[BALANCE_CALC] Starting balance calculation for user ${userId}`);
     
     const userTransactions = await db
@@ -204,7 +196,7 @@ export class DatabaseStorage implements IStorage {
   }
 
   // NEW: Verify and fix user balance if needed
-  async verifyAndFixUserBalance(userId: string): Promise<{ 
+  async verifyAndFixUserBalance(userId: number): Promise<{ 
     previousBalance: string, 
     calculatedBalance: string, 
     wasFixed: boolean 

@@ -26,24 +26,21 @@ export const sessions = pgTable(
   (table) => [index("IDX_session_expire").on(table.expire)],
 );
 
-// User storage table (mandatory for Replit Auth)
+// User storage table
 export const users = pgTable("users", {
-  id: varchar("id").primaryKey().notNull(),
-  email: varchar("email").unique(),
-  firstName: varchar("first_name"),
-  lastName: varchar("last_name"),
-  profileImageUrl: varchar("profile_image_url"),
+  id: serial("id").primaryKey(),
+  username: varchar("username", { length: 50 }).notNull().unique(),
+  email: varchar("email").notNull().unique(),
+  password: varchar("password").notNull(), // hashed password
+  fullName: varchar("full_name").notNull(),
+  dateOfBirth: varchar("date_of_birth").notNull(), // stored as YYYY-MM-DD string
+  mobileNumber: varchar("mobile_number").notNull(),
+  address: varchar("address").notNull(),
+  city: varchar("city").notNull(),
+  state: varchar("state").notNull(),
+  pincode: varchar("pincode").notNull(),
   balance: decimal("balance", { precision: 10, scale: 2 }).default("0.00"),
   isAdmin: boolean("is_admin").default(false),
-  // Additional registration fields
-  fullName: varchar("full_name"),
-  dateOfBirth: varchar("date_of_birth"), // stored as YYYY-MM-DD string
-  mobileNumber: varchar("mobile_number"),
-  address: varchar("address"),
-  city: varchar("city"),
-  state: varchar("state"),
-  pincode: varchar("pincode"),
-  isProfileComplete: boolean("is_profile_complete").default(false),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -135,11 +132,25 @@ export const transactionsRelations = relations(transactions, ({ one }) => ({
 }));
 
 // Schemas
-export const insertUserSchema = createInsertSchema(users).pick({
-  email: true,
-  firstName: true,
-  lastName: true,
-  profileImageUrl: true,
+export const insertUserSchema = createInsertSchema(users).omit({
+  id: true,
+  balance: true,
+  isAdmin: true,
+  createdAt: true,
+  updatedAt: true,
+}).extend({
+  username: z.string().min(3, "Username must be at least 3 characters").max(50, "Username too long"),
+  email: z.string().email("Invalid email format"),
+  password: z.string().min(6, "Password must be at least 6 characters"),
+  fullName: z.string().min(2, "Full name is required"),
+  dateOfBirth: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Invalid date format"),
+  mobileNumber: z.string().regex(/^[6-9]\d{9}$/, "Invalid mobile number"),
+  pincode: z.string().regex(/^\d{6}$/, "Invalid pincode"),
+});
+
+export const loginSchema = z.object({
+  username: z.string().min(1, "Username is required"),
+  password: z.string().min(1, "Password is required"),
 });
 
 export const insertDrawSchema = createInsertSchema(draws).pick({

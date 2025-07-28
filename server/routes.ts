@@ -1,78 +1,128 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { setupAuth, isAuthenticated } from "./replitAuth";
+import { setupAuth, isAuthenticated, hashPassword, comparePassword } from "./auth";
+import { insertUserSchema, loginSchema, type User } from "@shared/schema";
+import { ZodError } from "zod";
 import { insertBetSchema, insertDrawSchema, insertSystemSettingsSchema } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Auth middleware
-  await setupAuth(app);
+  setupAuth(app);
 
-  // Auth routes
-  app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
+  // Register new user
+  app.post('/api/auth/register', async (req, res) => {
     try {
-      const userId = req.user.claims.sub;
-      const user = await storage.getUser(userId);
-      res.json(user);
-    } catch (error) {
-      console.error("Error fetching user:", error);
-      res.status(500).json({ message: "Failed to fetch user" });
-    }
-  });
-
-  // Complete user registration
-  app.post('/api/auth/complete-registration', isAuthenticated, async (req: any, res) => {
-    try {
-      const userId = req.user.claims.sub;
-      const {
-        fullName,
-        dateOfBirth,
-        mobileNumber,
-        address,
-        city,
-        state,
-        pincode
-      } = req.body;
-
-      // Validate required fields
-      if (!fullName || !dateOfBirth || !mobileNumber || !address || !city || !state || !pincode) {
-        return res.status(400).json({ message: "All fields are required" });
+      const userData = insertUserSchema.parse(req.body);
+      
+      // Check if username or email already exists
+      const existingUserByUsername = await storage.getUserByUsername(userData.username);
+      if (existingUserByUsername) {
+        return res.status(400).json({ message: "Username already exists" });
+      }
+      
+      const existingUserByEmail = await storage.getUserByEmail(userData.email);
+      if (existingUserByEmail) {
+        return res.status(400).json({ message: "Email already exists" });
       }
 
       // Validate age (18+)
-      const birthDate = new Date(dateOfBirth);
+      const birthDate = new Date(userData.dateOfBirth);
       const today = new Date();
       const age = today.getFullYear() - birthDate.getFullYear();
       if (age < 18) {
         return res.status(400).json({ message: "You must be at least 18 years old" });
       }
 
-      // Validate mobile number
-      if (!/^[6-9]\d{9}$/.test(mobileNumber)) {
-        return res.status(400).json({ message: "Invalid mobile number format" });
-      }
-
-      // Validate pincode
-      if (!/^\d{6}$/.test(pincode)) {
-        return res.status(400).json({ message: "Invalid pincode format" });
-      }
-
-      const updatedUser = await storage.completeUserRegistration(userId, {
-        fullName,
-        dateOfBirth,
-        mobileNumber,
-        address,
-        city,
-        state,
-        pincode,
-        isProfileComplete: true
+      // Hash password
+      const hashedPassword = await hashPassword(userData.password);
+      
+      // Create user
+      const newUser = await storage.createUser({
+        ...userData,
+        password: hashedPassword,
       });
 
-      res.json(updatedUser);
+      // Set session
+      (req.session as any).userId = newUser.id;
+      
+      // Return user without password
+      const { password, ...userWithoutPassword } = newUser;
+      res.status(201).json(userWithoutPassword);
     } catch (error) {
-      console.error("Error completing registration:", error);
-      res.status(500).json({ message: "Failed to complete registration" });
+      if (error instanceof ZodError) {
+        return res.status(400).json({ 
+          message: "Validation error", 
+          errors: error.errors 
+        });
+      }
+      console.error("Registration error:", error);
+      res.status(500).json({ message: "Registration failed" });
     }
+  });
+
+  // Login user
+  app.post('/api/auth/login', async (req, res) => {
+    try {
+      const { username, password } = loginSchema.parse(req.body);
+      
+      // Find user by username
+      const user = await storage.getUserByUsername(username);
+      if (!user) {
+        return res.status(401).json({ message: "Invalid username or password" });
+      }
+      
+      // Verify password
+      const isValidPassword = await comparePassword(password, user.password);
+      if (!isValidPassword) {
+        return res.status(401).json({ message: "Invalid username or password" });
+      }
+      
+      // Set session
+      (req.session as any).userId = user.id;
+      
+      // Return user without password
+      const { password: _, ...userWithoutPassword } = user;
+      res.json(userWithoutPassword);
+    } catch (error) {
+      if (error instanceof ZodError) {
+        return res.status(400).json({ 
+          message: "Validation error", 
+          errors: error.errors 
+        });
+      }
+      console.error("Login error:", error);
+      res.status(500).json({ message: "Login failed" });
+    }
+  });
+
+  // Get current user
+  app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = (req.session as any).userId;
+      const user = await storage.getUser(userId);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+      
+      // Return user without password
+      const { password, ...userWithoutPassword } = user;
+      res.json(userWithoutPassword);
+    } catch (error) {
+      console.error("Error fetching user:", error);
+      res.status(500).json({ message: "Failed to fetch user" });
+    }
+  });
+
+  // Logout user
+  app.post('/api/auth/logout', (req, res) => {
+    req.session.destroy((err) => {
+      if (err) {
+        return res.status(500).json({ message: "Logout failed" });
+      }
+      res.clearCookie('connect.sid');
+      res.json({ message: "Logged out successfully" });
+    });
   });
 
   // Get current draw
