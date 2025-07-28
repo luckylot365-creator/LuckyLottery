@@ -13,6 +13,8 @@ export default function Deposit() {
   const queryClient = useQueryClient();
   const [amount, setAmount] = useState("");
   const [method, setMethod] = useState<string | null>(null);
+  const [showAllDeposits, setShowAllDeposits] = useState(false);
+  const [showAllWithdrawals, setShowAllWithdrawals] = useState(false);
 
   // Get user deposits specifically
   const { data: deposits, refetch: refetchDeposits, error: depositsError } = useQuery<Transaction[]>({
@@ -304,7 +306,10 @@ export default function Deposit() {
                   <h3 className="text-white font-bold text-lg">Recent Deposits</h3>
                 </div>
                 {deposits && deposits.length > 5 && (
-                  <button className="text-blue-400 text-sm hover:text-blue-300">
+                  <button 
+                    onClick={() => setShowAllDeposits(true)}
+                    className="text-blue-400 text-sm hover:text-blue-300"
+                  >
                     View All ({deposits.length})
                   </button>
                 )}
@@ -353,7 +358,10 @@ export default function Deposit() {
                 <h3 className="text-white font-bold text-lg">Recent Withdrawals</h3>
               </div>
               {withdrawals.length > 5 && (
-                <button className="text-blue-400 text-sm hover:text-blue-300">
+                <button 
+                  onClick={() => setShowAllWithdrawals(true)}
+                  className="text-blue-400 text-sm hover:text-blue-300"
+                >
                   View All ({withdrawals.length})
                 </button>
               )}
@@ -401,6 +409,95 @@ export default function Deposit() {
         </div>
         </div>
 
+        {/* All Deposits Modal */}
+        {showAllDeposits && (
+          <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-[9999999]">
+            <div className="bg-gray-900 rounded-xl max-w-2xl w-full max-h-[80vh] overflow-hidden">
+              <div className="p-4 border-b border-gray-700 flex items-center justify-between">
+                <h2 className="text-white font-bold text-xl">All Deposits ({deposits?.length || 0})</h2>
+                <button 
+                  onClick={() => setShowAllDeposits(false)}
+                  className="text-gray-400 hover:text-white"
+                >
+                  <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
+                  </svg>
+                </button>
+              </div>
+              <div className="p-4 overflow-y-auto max-h-[60vh]">
+                <div className="space-y-3">
+                  {deposits?.map((deposit, index) => (
+                    <div key={deposit.id || index} className="bg-black/30 p-3 rounded-lg">
+                      <div className="flex justify-between items-center">
+                        <div>
+                          <div className="text-white font-semibold">₹{deposit.amount}</div>
+                          <div className="text-slate-400 text-sm">{deposit.method || 'Deposit'}</div>
+                        </div>
+                        <div className="text-right">
+                          <div className={`text-sm font-medium ${
+                            deposit.status === 'completed' ? 'text-green-400' :
+                            deposit.status === 'pending' ? 'text-yellow-400' :
+                            'text-red-400'
+                          }`}>
+                            {deposit.status ? deposit.status.charAt(0).toUpperCase() + deposit.status.slice(1) : 'Unknown'}
+                          </div>
+                          <div className="text-slate-400 text-xs">
+                            {deposit.createdAt ? new Date(deposit.createdAt).toLocaleDateString() : 'Unknown date'}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* All Withdrawals Modal */}
+        {showAllWithdrawals && (
+          <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-[9999999]">
+            <div className="bg-gray-900 rounded-xl max-w-2xl w-full max-h-[80vh] overflow-hidden">
+              <div className="p-4 border-b border-gray-700 flex items-center justify-between">
+                <h2 className="text-white font-bold text-xl">All Withdrawals ({withdrawals.length})</h2>
+                <button 
+                  onClick={() => setShowAllWithdrawals(false)}
+                  className="text-gray-400 hover:text-white"
+                >
+                  <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
+                  </svg>
+                </button>
+              </div>
+              <div className="p-4 overflow-y-auto max-h-[60vh]">
+                <div className="space-y-3">
+                  {withdrawals.map((withdrawal, index) => (
+                    <div key={withdrawal.id || index} className="bg-black/30 p-3 rounded-lg">
+                      <div className="flex justify-between items-center">
+                        <div>
+                          <div className="text-white font-semibold">₹{withdrawal.amount}</div>
+                          <div className="text-slate-400 text-sm">{withdrawal.method || 'Withdrawal'}</div>
+                        </div>
+                        <div className="text-right">
+                          <div className={`text-sm font-medium ${
+                            withdrawal.status === 'completed' ? 'text-green-400' :
+                            withdrawal.status === 'pending' ? 'text-yellow-400' :
+                            'text-red-400'
+                          }`}>
+                            {withdrawal.status ? withdrawal.status.charAt(0).toUpperCase() + withdrawal.status.slice(1) : 'Unknown'}
+                          </div>
+                          <div className="text-slate-400 text-xs">
+                            {withdrawal.createdAt ? new Date(withdrawal.createdAt).toLocaleDateString() : 'Unknown date'}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
 
       </div>
     </PageWrapper>
