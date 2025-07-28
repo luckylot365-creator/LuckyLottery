@@ -15,21 +15,10 @@ export default function PageWrapper({ children, requireAuth = true }: PageWrappe
 
   useEffect(() => {
     if (!isLoading) {
-      if (requireAuth && !isAuthenticated) {
-        toast({
-          title: "Unauthorized",
-          description: "You are logged out. Logging in again...",
-          variant: "destructive",
-        });
-        setTimeout(() => {
-          window.location.href = "/";
-        }, 500);
-        return;
-      }
       // Small delay to prevent flash of content
       setTimeout(() => setShowContent(true), 100);
     }
-  }, [isAuthenticated, isLoading, toast, requireAuth]);
+  }, [isLoading]);
 
   if (isLoading || (requireAuth && !isAuthenticated) || !showContent) {
     return <LoadingScreen />;

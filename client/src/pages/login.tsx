@@ -3,8 +3,6 @@ import { useLocation } from "wouter";
 import { useToast } from "@/hooks/use-toast";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
-import PageWrapper from "@/components/page-wrapper";
-
 export default function Login() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
@@ -89,8 +87,7 @@ export default function Login() {
         throw new Error("Please fix all validation errors");
       }
       
-      return await apiRequest({
-        url: endpoint,
+      return await apiRequest(endpoint, {
         method: "POST",
         body: data,
       });
@@ -134,9 +131,8 @@ export default function Login() {
   ];
 
   return (
-    <PageWrapper>
-      <div className="min-h-screen bg-gradient-to-br from-gray-900 via-black to-gray-900 p-4">
-        <div className="w-full max-w-2xl mx-auto">
+    <div className="min-h-screen bg-gradient-to-br from-gray-900 via-black to-gray-900 p-4">
+      <div className="w-full max-w-2xl mx-auto">
           {/* Header */}
           <div className="luckylottery-card p-6 mb-6 text-center">
             <div className="mb-4">
@@ -381,7 +377,6 @@ export default function Login() {
             </div>
           </form>
         </div>
-      </div>
-    </PageWrapper>
+    </div>
   );
 }

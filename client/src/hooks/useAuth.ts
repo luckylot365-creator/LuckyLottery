@@ -4,8 +4,8 @@ export function useAuth() {
   const { data: user, isLoading } = useQuery({
     queryKey: ["/api/auth/user"],
     retry: false,
-    refetchInterval: 30000, // Refetch every 30 seconds to keep balance updated
-    refetchIntervalInBackground: true,
+    refetchInterval: false, // Disable automatic refetch to prevent redirect loops
+    refetchIntervalInBackground: false,
   });
 
   return {
