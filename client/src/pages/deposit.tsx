@@ -14,13 +14,23 @@ export default function Deposit() {
   const [amount, setAmount] = useState("");
   const [method, setMethod] = useState<string | null>(null);
 
-  // Get user deposits specifically - force refresh and include more data
+  // Get user deposits specifically
   const { data: deposits, refetch: refetchDeposits, error: depositsError } = useQuery<Transaction[]>({
     queryKey: ['/api/deposits'],
-    staleTime: 0, // Always fetch fresh data
-    gcTime: 0, // Don't cache (replaces cacheTime)
-    retry: false, // Don't retry on auth errors
+    staleTime: 0,
+    gcTime: 0,
+    retry: false,
   });
+
+  // Get user transactions for withdrawals
+  const { data: allTransactions, refetch: refetchTransactions } = useQuery<Transaction[]>({
+    queryKey: ['/api/transactions'],
+    staleTime: 0,
+    gcTime: 0,
+  });
+
+  // Filter withdrawals from all transactions
+  const withdrawals = allTransactions?.filter(t => t.type === 'withdrawal') || [];
 
   // Get payment methods
   const { data: paymentMethods } = useQuery<{ 
@@ -43,8 +53,9 @@ export default function Deposit() {
       });
       setAmount("");
       setMethod(null);
-      // Force refresh deposit data
+      // Force refresh data
       refetchDeposits();
+      refetchTransactions();
       queryClient.invalidateQueries({ queryKey: ['/api/deposits'] });
       queryClient.invalidateQueries({ queryKey: ['/api/transactions'] });
       queryClient.invalidateQueries({ queryKey: ['/api/auth/user'] });
@@ -283,54 +294,102 @@ export default function Deposit() {
                 </button>
               </div>
             </div>
-          ) : deposits && deposits.length > 0 ? (
+          ) : (
             <div className="metawin-card p-4">
-              <div className="flex items-center gap-2 mb-4">
-                <svg className="w-6 h-6 text-blue-400" fill="currentColor" viewBox="0 0 20 20">
-                  <path fillRule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clipRule="evenodd" />
-                </svg>
-                <h3 className="text-white font-bold text-lg">Recent Deposits</h3>
+              <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center gap-2">
+                  <svg className="w-6 h-6 text-green-400" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-8.293l-3-3a1 1 0 00-1.414 0l-3 3a1 1 0 001.414 1.414L9 9.414V13a1 1 0 102 0V9.414l1.293 1.293a1 1 0 001.414-1.414z" clipRule="evenodd" />
+                  </svg>
+                  <h3 className="text-white font-bold text-lg">Recent Deposits</h3>
+                </div>
+                {deposits && deposits.length > 5 && (
+                  <button className="text-blue-400 text-sm hover:text-blue-300">
+                    View All ({deposits.length})
+                  </button>
+                )}
               </div>
               
+              {deposits && deposits.length > 0 ? (
+                <div className="space-y-3">
+                  {deposits.slice(0, 5).map((deposit, index) => (
+                    <div key={deposit.id || index} className="bg-black/30 p-3 rounded-lg">
+                      <div className="flex justify-between items-center">
+                        <div>
+                          <div className="text-white font-semibold">₹{deposit.amount}</div>
+                          <div className="text-slate-400 text-sm">{deposit.method || 'Deposit'}</div>
+                        </div>
+                        <div className="text-right">
+                          <div className={`text-sm font-medium ${
+                            deposit.status === 'completed' ? 'text-green-400' :
+                            deposit.status === 'pending' ? 'text-yellow-400' :
+                            'text-red-400'
+                          }`}>
+                            {deposit.status ? deposit.status.charAt(0).toUpperCase() + deposit.status.slice(1) : 'Unknown'}
+                          </div>
+                          <div className="text-slate-400 text-xs">
+                            {deposit.createdAt ? new Date(deposit.createdAt).toLocaleDateString() : 'Unknown date'}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="text-center text-slate-400 py-4">
+                  <p>No deposits found</p>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Recent Withdrawals */}
+          <div className="metawin-card p-4">
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center gap-2">
+                <svg className="w-6 h-6 text-red-400" fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-11a1 1 0 10-2 0v3.586L7.707 9.293a1 1 0 00-1.414 1.414l3 3a1 1 0 001.414 0l3-3a1 1 0 00-1.414-1.414L11 10.586V7z" clipRule="evenodd" />
+                </svg>
+                <h3 className="text-white font-bold text-lg">Recent Withdrawals</h3>
+              </div>
+              {withdrawals.length > 5 && (
+                <button className="text-blue-400 text-sm hover:text-blue-300">
+                  View All ({withdrawals.length})
+                </button>
+              )}
+            </div>
+            
+            {withdrawals.length > 0 ? (
               <div className="space-y-3">
-                {deposits.slice(0, 10).map((deposit, index) => (
-                  <div key={deposit.id || index} className="bg-black/30 p-3 rounded-lg">
+                {withdrawals.slice(0, 5).map((withdrawal, index) => (
+                  <div key={withdrawal.id || index} className="bg-black/30 p-3 rounded-lg">
                     <div className="flex justify-between items-center">
                       <div>
-                        <div className="text-white font-semibold">₹{deposit.amount}</div>
-                        <div className="text-slate-400 text-sm">{deposit.method || 'Deposit'}</div>
+                        <div className="text-white font-semibold">₹{withdrawal.amount}</div>
+                        <div className="text-slate-400 text-sm">{withdrawal.method || 'Withdrawal'}</div>
                       </div>
                       <div className="text-right">
                         <div className={`text-sm font-medium ${
-                          deposit.status === 'completed' ? 'text-green-400' :
-                          deposit.status === 'pending' ? 'text-yellow-400' :
+                          withdrawal.status === 'completed' ? 'text-green-400' :
+                          withdrawal.status === 'pending' ? 'text-yellow-400' :
                           'text-red-400'
                         }`}>
-                          {deposit.status ? deposit.status.charAt(0).toUpperCase() + deposit.status.slice(1) : 'Unknown'}
+                          {withdrawal.status ? withdrawal.status.charAt(0).toUpperCase() + withdrawal.status.slice(1) : 'Unknown'}
                         </div>
                         <div className="text-slate-400 text-xs">
-                          {deposit.createdAt ? new Date(deposit.createdAt).toLocaleDateString() : 'Unknown date'}
+                          {withdrawal.createdAt ? new Date(withdrawal.createdAt).toLocaleDateString() : 'Unknown date'}
                         </div>
                       </div>
                     </div>
                   </div>
                 ))}
               </div>
-              
-              {/* Show count information */}
-              {deposits && (
-                <div className="mt-3 text-center text-slate-500 text-xs">
-                  Showing {Math.min(deposits.length, 10)} of {deposits.length} deposits
-                </div>
-              )}
-            </div>
-          ) : (
-            <div className="metawin-card p-4">
-              <div className="text-center text-slate-400">
-                <p>No recent deposits found</p>
+            ) : (
+              <div className="text-center text-slate-400 py-4">
+                <p>No withdrawals found</p>
               </div>
-            </div>
-          )}
+            )}
+          </div>
 
           {/* Info */}
           <div className="metawin-card p-4">
