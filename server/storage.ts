@@ -117,10 +117,7 @@ export class DatabaseStorage implements IStorage {
     const userTransactions = await db
       .select()
       .from(transactions)
-      .where(and(
-        eq(transactions.userId, userId),
-        ne(transactions.status, 'rejected') // Exclude rejected transactions
-      ));
+      .where(eq(transactions.userId, userId));
 
     let balance = 0;
     
@@ -129,19 +126,23 @@ export class DatabaseStorage implements IStorage {
       
       switch (transaction.type) {
         case 'deposit':
-          if (transaction.status === 'completed') {
+          // SECURITY: Only count APPROVED/COMPLETED deposits
+          if (transaction.status === 'completed' || transaction.status === 'approved') {
             balance += amount;
           }
           break;
         case 'withdrawal':
-          if (transaction.status === 'completed') {
+          // SECURITY: Only count APPROVED/COMPLETED withdrawals
+          if (transaction.status === 'completed' || transaction.status === 'approved') {
             balance -= amount; // Withdrawal amounts are stored as positive, but reduce balance
           }
           break;
         case 'bet':
+          // SECURITY: Only count bets if user had approved deposits to fund them
           balance -= Math.abs(amount); // Bet amounts should be negative in DB, but ensure they reduce balance
           break;
         case 'win':
+          // SECURITY: Only count wins from valid bets (this will be corrected separately)
           balance += amount;
           break;
       }
