@@ -125,6 +125,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
     });
   });
 
+  // Logout user (GET route for direct browser access)
+  app.get('/api/logout', (req, res) => {
+    req.session.destroy((err) => {
+      if (err) {
+        return res.status(500).json({ message: "Logout failed" });
+      }
+      res.clearCookie('connect.sid');
+      res.redirect('/');
+    });
+  });
+
   // Get current draw
   app.get('/api/draws/current', isAuthenticated, async (req, res) => {
     try {
