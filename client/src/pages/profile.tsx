@@ -40,7 +40,8 @@ export default function Profile() {
               <h2 className="text-white text-xl font-bold">
                 {user?.fullName || 'User'}
               </h2>
-              <p className="text-slate-400">{user?.email || 'No email'}</p>
+              <p className="text-slate-400">@{user?.username}</p>
+              <p className="text-slate-400 text-sm">📱 {user?.mobileNumber}</p>
             </div>
 
             <div className="space-y-4">
