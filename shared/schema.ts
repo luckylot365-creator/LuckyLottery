@@ -30,15 +30,11 @@ export const sessions = pgTable(
 export const users = pgTable("users", {
   id: serial("id").primaryKey(),
   username: varchar("username", { length: 50 }).notNull().unique(),
-  email: varchar("email").notNull().unique(),
+  email: varchar("email"), // optional
   password: varchar("password").notNull(), // hashed password
   fullName: varchar("full_name").notNull(),
   dateOfBirth: varchar("date_of_birth").notNull(), // stored as YYYY-MM-DD string
   mobileNumber: varchar("mobile_number").notNull(),
-  address: varchar("address").notNull(),
-  city: varchar("city").notNull(),
-  state: varchar("state").notNull(),
-  pincode: varchar("pincode").notNull(),
   balance: decimal("balance", { precision: 10, scale: 2 }).default("0.00"),
   isAdmin: boolean("is_admin").default(false),
   resetToken: varchar("reset_token"),
@@ -138,22 +134,17 @@ export const insertUserSchema = createInsertSchema(users).omit({
   id: true,
   balance: true,
   isAdmin: true,
+  resetToken: true,
+  resetTokenExpiry: true,
   createdAt: true,
   updatedAt: true,
 }).extend({
   username: z.string().min(3, "Username must be at least 3 characters").max(50, "Username too long"),
-  email: z.string().email("Invalid email format"),
+  email: z.string().email("Invalid email format").optional(),
   password: z.string().min(6, "Password must be at least 6 characters"),
   fullName: z.string().min(2, "Full name is required"),
   dateOfBirth: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Invalid date format"),
   mobileNumber: z.string().regex(/^[6-9]\d{9}$/, "Invalid mobile number"),
-}).pick({
-  username: true,
-  email: true,
-  password: true,
-  fullName: true,
-  dateOfBirth: true,
-  mobileNumber: true,
 });
 
 export const loginSchema = z.object({

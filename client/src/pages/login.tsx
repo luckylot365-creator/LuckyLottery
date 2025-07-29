@@ -180,91 +180,81 @@ export default function Login() {
 
             {/* Registration Form */}
             {isRegister && (
-              <>
-                <div className="luckylottery-card p-6">
-                  <h2 className="text-xl font-bold text-white mb-4">Account Details</h2>
-                  <div className="space-y-4">
-                    <div>
-                      <label className="block text-white font-medium mb-2">Username *</label>
-                      <input
-                        type="text"
-                        value={formData.username}
-                        onChange={(e) => handleInputChange("username", e.target.value)}
-                        placeholder="Choose a username"
-                        className={`luckylottery-input w-full h-12 px-4 text-white placeholder-slate-400 rounded-lg ${errors.username ? 'border-red-500' : ''}`}
-                      />
-                      {errors.username && <p className="text-red-400 text-sm mt-1">{errors.username}</p>}
-                    </div>
+              <div className="luckylottery-card p-6">
+                <h2 className="text-xl font-bold text-white mb-4">Create Account</h2>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="md:col-span-2">
+                    <label className="block text-white font-medium mb-2">Full Name *</label>
+                    <input
+                      type="text"
+                      value={formData.fullName}
+                      onChange={(e) => handleInputChange("fullName", e.target.value)}
+                      placeholder="Enter your full name"
+                      className={`luckylottery-input w-full h-12 px-4 text-white placeholder-slate-400 rounded-lg ${errors.fullName ? 'border-red-500' : ''}`}
+                    />
+                    {errors.fullName && <p className="text-red-400 text-sm mt-1">{errors.fullName}</p>}
+                  </div>
 
-                    <div>
-                      <label className="block text-white font-medium mb-2">Email *</label>
-                      <input
-                        type="email"
-                        value={formData.email}
-                        onChange={(e) => handleInputChange("email", e.target.value)}
-                        placeholder="Enter your email"
-                        className={`luckylottery-input w-full h-12 px-4 text-white placeholder-slate-400 rounded-lg ${errors.email ? 'border-red-500' : ''}`}
-                      />
-                      {errors.email && <p className="text-red-400 text-sm mt-1">{errors.email}</p>}
-                    </div>
+                  <div>
+                    <label className="block text-white font-medium mb-2">Username *</label>
+                    <input
+                      type="text"
+                      value={formData.username}
+                      onChange={(e) => handleInputChange("username", e.target.value)}
+                      placeholder="Choose a username"
+                      className={`luckylottery-input w-full h-12 px-4 text-white placeholder-slate-400 rounded-lg ${errors.username ? 'border-red-500' : ''}`}
+                    />
+                    {errors.username && <p className="text-red-400 text-sm mt-1">{errors.username}</p>}
+                  </div>
 
-                    <div>
-                      <label className="block text-white font-medium mb-2">Password *</label>
-                      <input
-                        type="password"
-                        value={formData.password}
-                        onChange={(e) => handleInputChange("password", e.target.value)}
-                        placeholder="Create a password"
-                        className={`luckylottery-input w-full h-12 px-4 text-white placeholder-slate-400 rounded-lg ${errors.password ? 'border-red-500' : ''}`}
-                      />
-                      {errors.password && <p className="text-red-400 text-sm mt-1">{errors.password}</p>}
-                    </div>
+                  <div>
+                    <label className="block text-white font-medium mb-2">Password *</label>
+                    <input
+                      type="password"
+                      value={formData.password}
+                      onChange={(e) => handleInputChange("password", e.target.value)}
+                      placeholder="Min 6 characters"
+                      className={`luckylottery-input w-full h-12 px-4 text-white placeholder-slate-400 rounded-lg ${errors.password ? 'border-red-500' : ''}`}
+                    />
+                    {errors.password && <p className="text-red-400 text-sm mt-1">{errors.password}</p>}
+                  </div>
+
+                  <div>
+                    <label className="block text-white font-medium mb-2">Mobile Number *</label>
+                    <input
+                      type="tel"
+                      value={formData.mobileNumber}
+                      onChange={(e) => handleInputChange("mobileNumber", e.target.value)}
+                      placeholder="10-digit mobile number"
+                      className={`luckylottery-input w-full h-12 px-4 text-white placeholder-slate-400 rounded-lg ${errors.mobileNumber ? 'border-red-500' : ''}`}
+                    />
+                    {errors.mobileNumber && <p className="text-red-400 text-sm mt-1">{errors.mobileNumber}</p>}
+                  </div>
+
+                  <div>
+                    <label className="block text-white font-medium mb-2">Date of Birth *</label>
+                    <input
+                      type="date"
+                      value={formData.dateOfBirth}
+                      onChange={(e) => handleInputChange("dateOfBirth", e.target.value)}
+                      className={`luckylottery-input w-full h-12 px-4 text-white rounded-lg ${errors.dateOfBirth ? 'border-red-500' : ''}`}
+                    />
+                    {errors.dateOfBirth && <p className="text-red-400 text-sm mt-1">{errors.dateOfBirth}</p>}
+                  </div>
+
+                  <div>
+                    <label className="block text-white font-medium mb-2">Email (Optional)</label>
+                    <input
+                      type="email"
+                      value={formData.email}
+                      onChange={(e) => handleInputChange("email", e.target.value)}
+                      placeholder="Enter your email"
+                      className={`luckylottery-input w-full h-12 px-4 text-white placeholder-slate-400 rounded-lg ${errors.email ? 'border-red-500' : ''}`}
+                    />
+                    {errors.email && <p className="text-red-400 text-sm mt-1">{errors.email}</p>}
                   </div>
                 </div>
-
-                <div className="luckylottery-card p-6">
-                  <h2 className="text-xl font-bold text-white mb-4">Personal Information</h2>
-                  <div className="space-y-4">
-                    <div>
-                      <label className="block text-white font-medium mb-2">Full Name *</label>
-                      <input
-                        type="text"
-                        value={formData.fullName}
-                        onChange={(e) => handleInputChange("fullName", e.target.value)}
-                        placeholder="Enter your full name"
-                        className={`luckylottery-input w-full h-12 px-4 text-white placeholder-slate-400 rounded-lg ${errors.fullName ? 'border-red-500' : ''}`}
-                      />
-                      {errors.fullName && <p className="text-red-400 text-sm mt-1">{errors.fullName}</p>}
-                    </div>
-
-                    <div>
-                      <label className="block text-white font-medium mb-2">Date of Birth *</label>
-                      <input
-                        type="date"
-                        value={formData.dateOfBirth}
-                        onChange={(e) => handleInputChange("dateOfBirth", e.target.value)}
-                        max={new Date(Date.now() - 18 * 365 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]}
-                        className={`luckylottery-input w-full h-12 px-4 text-white rounded-lg ${errors.dateOfBirth ? 'border-red-500' : ''}`}
-                      />
-                      {errors.dateOfBirth && <p className="text-red-400 text-sm mt-1">{errors.dateOfBirth}</p>}
-                    </div>
-
-                    <div>
-                      <label className="block text-white font-medium mb-2">Mobile Number *</label>
-                      <input
-                        type="tel"
-                        value={formData.mobileNumber}
-                        onChange={(e) => handleInputChange("mobileNumber", e.target.value.replace(/\D/g, '').slice(0, 10))}
-                        placeholder="Enter 10-digit mobile number"
-                        className={`luckylottery-input w-full h-12 px-4 text-white placeholder-slate-400 rounded-lg ${errors.mobileNumber ? 'border-red-500' : ''}`}
-                      />
-                      {errors.mobileNumber && <p className="text-red-400 text-sm mt-1">{errors.mobileNumber}</p>}
-                    </div>
-                  </div>
-                </div>
-
-
-              </>
+              </div>
             )}
 
             {/* Submit Button */}
