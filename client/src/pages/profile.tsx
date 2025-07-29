@@ -1,6 +1,7 @@
 import { useAuth } from "@/hooks/useAuth";
 import PageWrapper from "@/components/page-wrapper";
 import { useLocation } from "wouter";
+import type { User } from "@shared/schema";
 
 export default function Profile() {
   const { user } = useAuth();
@@ -37,10 +38,7 @@ export default function Profile() {
                 </svg>
               </div>
               <h2 className="text-white text-xl font-bold">
-                {user?.firstName || user?.lastName ? 
-                  `${user.firstName || ''} ${user.lastName || ''}`.trim() : 
-                  'User'
-                }
+                {user?.fullName || 'User'}
               </h2>
               <p className="text-slate-400">{user?.email || 'No email'}</p>
             </div>

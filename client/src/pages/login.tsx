@@ -27,8 +27,8 @@ export default function Login() {
       newErrors.username = "Username must be at least 3 characters";
     }
 
-    if (!formData.email.trim() || !/\S+@\S+\.\S+/.test(formData.email)) {
-      newErrors.email = "Valid email is required";
+    if (formData.email.trim() && !/\S+@\S+\.\S+/.test(formData.email)) {
+      newErrors.email = "Please enter a valid email format";
     }
 
     if (!formData.password.trim() || formData.password.length < 6) {
