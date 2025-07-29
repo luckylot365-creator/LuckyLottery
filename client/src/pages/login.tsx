@@ -81,7 +81,7 @@ export default function Login() {
     onError: (error: Error) => {
       toast({
         title: isRegister ? "Registration Failed" : "Login Failed",
-        description: error.message,
+        description: error.message || "Please check your credentials and try again",
         variant: "destructive",
       });
     },

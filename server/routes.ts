@@ -57,12 +57,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       if (error instanceof ZodError) {
         return res.status(400).json({ 
-          message: "Validation error", 
-          errors: error.errors 
+          message: error.errors[0]?.message || "Please check your input"
         });
       }
       console.error("Registration error:", error);
-      res.status(500).json({ message: "Registration failed" });
+      res.status(500).json({ message: "Registration failed. Please try again." });
     }
   });
 
@@ -74,13 +73,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Find user by username
       const user = await storage.getUserByUsername(username);
       if (!user) {
-        return res.status(401).json({ message: "Invalid username or password" });
+        return res.status(400).json({ message: "Invalid username or password" });
       }
       
       // Verify password
       const isValidPassword = await comparePassword(password, user.password);
       if (!isValidPassword) {
-        return res.status(401).json({ message: "Invalid username or password" });
+        return res.status(400).json({ message: "Invalid username or password" });
       }
       
       // Set session
@@ -92,12 +91,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       if (error instanceof ZodError) {
         return res.status(400).json({ 
-          message: "Validation error", 
-          errors: error.errors 
+          message: error.errors[0]?.message || "Please check your input" 
         });
       }
       console.error("Login error:", error);
-      res.status(500).json({ message: "Login failed" });
+      res.status(500).json({ message: "Server error occurred. Please try again." });
     }
   });
 
