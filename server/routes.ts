@@ -41,6 +41,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const newUser = await storage.createUser({
         ...userData,
         password: hashedPassword,
+        address: "", // Default empty address
+        city: "",
+        state: "",
+        pincode: "",
       });
 
       // Set session

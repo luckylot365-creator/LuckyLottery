@@ -15,11 +15,7 @@ export default function Login() {
     email: "",
     fullName: "",
     dateOfBirth: "",
-    mobileNumber: "",
-    address: "",
-    city: "",
-    state: "",
-    pincode: ""
+    mobileNumber: ""
   });
 
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -56,22 +52,6 @@ export default function Login() {
 
     if (!formData.mobileNumber.trim() || !/^[6-9]\d{9}$/.test(formData.mobileNumber)) {
       newErrors.mobileNumber = "Enter valid 10-digit Indian mobile number";
-    }
-
-    if (!formData.address.trim()) {
-      newErrors.address = "Address is required";
-    }
-
-    if (!formData.city.trim()) {
-      newErrors.city = "City is required";
-    }
-
-    if (!formData.state.trim()) {
-      newErrors.state = "State is required";
-    }
-
-    if (!formData.pincode.trim() || !/^\d{6}$/.test(formData.pincode)) {
-      newErrors.pincode = "Enter valid 6-digit pincode";
     }
 
     setErrors(newErrors);
@@ -119,13 +99,7 @@ export default function Login() {
     loginMutation.mutate();
   };
 
-  const indianStates = [
-    "Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar", "Chhattisgarh",
-    "Goa", "Gujarat", "Haryana", "Himachal Pradesh", "Jharkhand", "Karnataka",
-    "Kerala", "Madhya Pradesh", "Maharashtra", "Manipur", "Meghalaya", "Mizoram",
-    "Nagaland", "Odisha", "Punjab", "Rajasthan", "Sikkim", "Tamil Nadu",
-    "Telangana", "Tripura", "Uttar Pradesh", "Uttarakhand", "West Bengal"
-  ];
+
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-900 via-black to-gray-900 p-4">
@@ -289,63 +263,7 @@ export default function Login() {
                   </div>
                 </div>
 
-                <div className="luckylottery-card p-6">
-                  <h2 className="text-xl font-bold text-white mb-4">Address Information</h2>
-                  <div className="space-y-4">
-                    <div>
-                      <label className="block text-white font-medium mb-2">Address *</label>
-                      <textarea
-                        value={formData.address}
-                        onChange={(e) => handleInputChange("address", e.target.value)}
-                        placeholder="Enter your complete address"
-                        rows={3}
-                        className={`luckylottery-input w-full px-4 py-3 text-white placeholder-slate-400 rounded-lg resize-none ${errors.address ? 'border-red-500' : ''}`}
-                      />
-                      {errors.address && <p className="text-red-400 text-sm mt-1">{errors.address}</p>}
-                    </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <div>
-                        <label className="block text-white font-medium mb-2">City *</label>
-                        <input
-                          type="text"
-                          value={formData.city}
-                          onChange={(e) => handleInputChange("city", e.target.value)}
-                          placeholder="Enter your city"
-                          className={`luckylottery-input w-full h-12 px-4 text-white placeholder-slate-400 rounded-lg ${errors.city ? 'border-red-500' : ''}`}
-                        />
-                        {errors.city && <p className="text-red-400 text-sm mt-1">{errors.city}</p>}
-                      </div>
-
-                      <div>
-                        <label className="block text-white font-medium mb-2">State *</label>
-                        <select
-                          value={formData.state}
-                          onChange={(e) => handleInputChange("state", e.target.value)}
-                          className={`luckylottery-input w-full h-12 px-4 text-white rounded-lg ${errors.state ? 'border-red-500' : ''}`}
-                        >
-                          <option value="">Select State</option>
-                          {indianStates.map(state => (
-                            <option key={state} value={state} className="bg-gray-800">{state}</option>
-                          ))}
-                        </select>
-                        {errors.state && <p className="text-red-400 text-sm mt-1">{errors.state}</p>}
-                      </div>
-                    </div>
-
-                    <div className="md:w-1/2">
-                      <label className="block text-white font-medium mb-2">Pincode *</label>
-                      <input
-                        type="text"
-                        value={formData.pincode}
-                        onChange={(e) => handleInputChange("pincode", e.target.value.replace(/\D/g, '').slice(0, 6))}
-                        placeholder="Enter 6-digit pincode"
-                        className={`luckylottery-input w-full h-12 px-4 text-white placeholder-slate-400 rounded-lg ${errors.pincode ? 'border-red-500' : ''}`}
-                      />
-                      {errors.pincode && <p className="text-red-400 text-sm mt-1">{errors.pincode}</p>}
-                    </div>
-                  </div>
-                </div>
               </>
             )}
 

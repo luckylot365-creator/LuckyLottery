@@ -145,7 +145,13 @@ export const insertUserSchema = createInsertSchema(users).omit({
   fullName: z.string().min(2, "Full name is required"),
   dateOfBirth: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Invalid date format"),
   mobileNumber: z.string().regex(/^[6-9]\d{9}$/, "Invalid mobile number"),
-  pincode: z.string().regex(/^\d{6}$/, "Invalid pincode"),
+}).pick({
+  username: true,
+  email: true,
+  password: true,
+  fullName: true,
+  dateOfBirth: true,
+  mobileNumber: true,
 });
 
 export const loginSchema = z.object({
