@@ -289,6 +289,18 @@ export default function Login() {
                   By creating an account, you confirm that you are 18+ years old and agree to our terms of service.
                 </p>
               )}
+              
+              {!isRegister && (
+                <div className="text-center mt-4">
+                  <button
+                    type="button"
+                    onClick={() => setLocation("/forgot-password")}
+                    className="text-yellow-400 hover:text-yellow-300 text-sm font-medium"
+                  >
+                    Forgot Password?
+                  </button>
+                </div>
+              )}
             </div>
           </form>
         </div>

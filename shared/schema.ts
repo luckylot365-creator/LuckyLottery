@@ -41,6 +41,8 @@ export const users = pgTable("users", {
   pincode: varchar("pincode").notNull(),
   balance: decimal("balance", { precision: 10, scale: 2 }).default("0.00"),
   isAdmin: boolean("is_admin").default(false),
+  resetToken: varchar("reset_token"),
+  resetTokenExpiry: timestamp("reset_token_expiry"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -157,6 +159,15 @@ export const insertUserSchema = createInsertSchema(users).omit({
 export const loginSchema = z.object({
   username: z.string().min(1, "Username is required"),
   password: z.string().min(1, "Password is required"),
+});
+
+export const forgotPasswordSchema = z.object({
+  email: z.string().email("Valid email is required"),
+});
+
+export const resetPasswordSchema = z.object({
+  token: z.string().min(1, "Reset token is required"),
+  password: z.string().min(6, "Password must be at least 6 characters"),
 });
 
 export const insertDrawSchema = createInsertSchema(draws).pick({

@@ -2,7 +2,8 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated, hashPassword, comparePassword } from "./auth";
-import { insertUserSchema, loginSchema, type User } from "@shared/schema";
+import { insertUserSchema, loginSchema, type User, forgotPasswordSchema, resetPasswordSchema } from "@shared/schema";
+import crypto from "crypto";
 import { ZodError } from "zod";
 import { insertBetSchema, insertDrawSchema, insertSystemSettingsSchema } from "@shared/schema";
 
@@ -138,6 +139,71 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.clearCookie('connect.sid');
       res.redirect('/');
     });
+  });
+
+  // Forgot password - Generate reset token
+  app.post('/api/auth/forgot-password', async (req, res) => {
+    try {
+      const { email } = forgotPasswordSchema.parse(req.body);
+      
+      const user = await storage.getUserByEmail(email);
+      if (!user) {
+        // Don't reveal if email exists for security
+        return res.json({ message: "If the email exists, a reset link has been sent" });
+      }
+      
+      // Generate secure reset token
+      const resetToken = crypto.randomBytes(32).toString('hex');
+      const resetTokenExpiry = new Date(Date.now() + 15 * 60 * 1000); // 15 minutes
+      
+      await storage.updateUserResetToken(user.id, resetToken, resetTokenExpiry);
+      
+      // In production, send email here
+      console.log(`Password reset token for ${email}: ${resetToken}`);
+      console.log(`Reset link: ${req.protocol}://${req.get('host')}/reset-password?token=${resetToken}`);
+      
+      res.json({ 
+        message: "If the email exists, a reset link has been sent",
+        // For development only - remove in production
+        resetToken: resetToken,
+        resetLink: `${req.protocol}://${req.get('host')}/reset-password?token=${resetToken}`
+      });
+    } catch (error) {
+      if (error instanceof ZodError) {
+        return res.status(400).json({ message: error.errors[0].message });
+      }
+      console.error("Forgot password error:", error);
+      res.status(500).json({ message: "Request failed" });
+    }
+  });
+
+  // Reset password with token
+  app.post('/api/auth/reset-password', async (req, res) => {
+    try {
+      const { token, password } = resetPasswordSchema.parse(req.body);
+      
+      const user = await storage.getUserByResetToken(token);
+      if (!user || !user.resetTokenExpiry) {
+        return res.status(400).json({ message: "Invalid or expired reset token" });
+      }
+      
+      // Check if token has expired
+      if (new Date() > user.resetTokenExpiry) {
+        return res.status(400).json({ message: "Reset token has expired" });
+      }
+      
+      // Hash new password and update user
+      const hashedPassword = await hashPassword(password);
+      await storage.updateUserPassword(user.id, hashedPassword);
+      
+      res.json({ message: "Password reset successful" });
+    } catch (error) {
+      if (error instanceof ZodError) {
+        return res.status(400).json({ message: error.errors[0].message });
+      }
+      console.error("Reset password error:", error);
+      res.status(500).json({ message: "Password reset failed" });
+    }
   });
 
   // Get current draw

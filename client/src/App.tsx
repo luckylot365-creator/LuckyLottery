@@ -12,6 +12,8 @@ import Deposit from "@/pages/deposit";
 import Withdraw from "@/pages/withdraw";
 import Settings from "@/pages/settings";
 import NotFound from "@/pages/not-found";
+import ForgotPassword from "@/pages/forgot-password";
+import ResetPassword from "@/pages/reset-password";
 
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -20,7 +22,11 @@ function Router() {
     <Switch>
       <>
         {isLoading || !isAuthenticated ? (
-          <Route path="/" component={Login} />
+          <>
+            <Route path="/" component={Login} />
+            <Route path="/forgot-password" component={ForgotPassword} />
+            <Route path="/reset-password" component={ResetPassword} />
+          </>
         ) : (
           <>
             <Route path="/" component={NewHome} />
