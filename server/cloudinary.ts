@@ -16,7 +16,8 @@ cloudinary.config({
 const qrCodeStorage = new CloudinaryStorage({
   cloudinary: cloudinary,
   params: {
-    folder: 'luckylottery365/qr-codes'
+    folder: 'luckylottery365/qr-codes',
+    allowed_formats: ['jpg', 'png', 'jpeg', 'gif', 'webp']
   }
 });
 

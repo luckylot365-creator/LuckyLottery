@@ -515,15 +515,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
       let qrCodePublicId = null;
 
       if (req.file) {
-        // Temporary: Use base64 data URL as a workaround for Cloudinary signature issues
         try {
-          console.log("Processing file upload:", req.file.originalname, req.file.size, "bytes");
+          console.log("📤 Uploading to Cloudinary:", req.file.originalname, req.file.size, "bytes");
+          
+          // Upload directly to Cloudinary using the v2 API
+          const uploadResult = await cloudinary.uploader.upload(
+            `data:${req.file.mimetype};base64,${req.file.buffer.toString('base64')}`,
+            {
+              folder: 'luckylottery365/qr-codes',
+              resource_type: 'image'
+            }
+          );
+          
+          qrCodeUrl = uploadResult.secure_url;
+          qrCodePublicId = uploadResult.public_id;
+          console.log("✅ Cloudinary upload successful:", { url: qrCodeUrl, publicId: qrCodePublicId });
+          
+        } catch (cloudinaryError) {
+          console.error("❌ Cloudinary upload failed:", cloudinaryError);
+          // Fallback to base64 
           qrCodeUrl = `data:${req.file.mimetype};base64,${req.file.buffer.toString('base64')}`;
           qrCodePublicId = `local_${Date.now()}`;
-          console.log("File processed successfully as data URL");
-        } catch (uploadError) {
-          console.error("File processing error:", uploadError);
-          return res.status(400).json({ message: "Failed to process uploaded file" });
+          console.log("⚠️ Using base64 fallback due to Cloudinary error");
         }
       } else if (upiQrCode) {
         // URL case
