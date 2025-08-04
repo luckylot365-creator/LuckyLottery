@@ -1340,6 +1340,68 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // System settings routes
+  app.get('/api/admin/settings', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = (req.session as any).userId;
+      const user = await storage.getUser(userId);
+      
+      if (!user?.isAdmin) {
+        return res.status(403).json({ message: "Admin access required" });
+      }
+
+      const showBankTransfer = await storage.getSystemSetting('show_bank_transfer') || 'true';
+      res.json({ showBankTransfer: showBankTransfer === 'true' });
+    } catch (error) {
+      console.error("Error fetching settings:", error);
+      res.status(500).json({ message: "Failed to fetch settings" });
+    }
+  });
+
+  app.post('/api/admin/settings', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = (req.session as any).userId;
+      const user = await storage.getUser(userId);
+      
+      if (!user?.isAdmin) {
+        return res.status(403).json({ message: "Admin access required" });
+      }
+
+      const { showBankTransfer } = req.body;
+      await storage.setSystemSetting('show_bank_transfer', showBankTransfer.toString(), 'Show/hide bank transfer option for users');
+      
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error updating settings:", error);
+      res.status(500).json({ message: "Failed to update settings" });
+    }
+  });
+
+  // Wallet management routes
+  app.post('/api/admin/wallet/update', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = (req.session as any).userId;
+      const user = await storage.getUser(userId);
+      
+      if (!user?.isAdmin) {
+        return res.status(403).json({ message: "Admin access required" });
+      }
+
+      const { userId: targetUserId, amount, type, description } = req.body;
+      
+      if (!targetUserId || !amount || !type) {
+        return res.status(400).json({ message: "User ID, amount, and type are required" });
+      }
+
+      await storage.updateUserBalanceAdmin(targetUserId, amount, type, description || `Admin ${type}: ₹${amount}`);
+      
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error updating wallet:", error);
+      res.status(500).json({ message: error.message || "Failed to update wallet" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

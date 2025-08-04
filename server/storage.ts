@@ -862,9 +862,60 @@ export class DatabaseStorage implements IStorage {
       );
   }
 
-  // Get all payment methods (for admin)
-  async getAllPaymentMethods(): Promise<PaymentMethod[]> {
-    return await db.select().from(paymentMethods).orderBy(paymentMethods.type, paymentMethods.createdAt);
+  // System Settings operations
+  async getSystemSetting(key: string): Promise<string | null> {
+    const [setting] = await db
+      .select()
+      .from(systemSettings)
+      .where(eq(systemSettings.key, key));
+    return setting?.value || null;
+  }
+
+  async setSystemSetting(key: string, value: string, description?: string): Promise<void> {
+    await db
+      .insert(systemSettings)
+      .values({ key, value, description })
+      .onConflictDoUpdate({
+        target: systemSettings.key,
+        set: { value, description, updatedAt: new Date() }
+      });
+  }
+
+  // Admin wallet management with proper string user ID
+  async updateUserBalanceAdmin(userId: string, amount: string, type: 'add' | 'subtract', description: string): Promise<void> {
+    await db.transaction(async (tx) => {
+      // Get current balance
+      const [user] = await tx.select().from(users).where(eq(users.id, userId));
+      if (!user) {
+        throw new Error('User not found');
+      }
+
+      const currentBalance = parseFloat(user.balance || '0');
+      const changeAmount = parseFloat(amount);
+      const newBalance = type === 'add' ? 
+        currentBalance + changeAmount : 
+        currentBalance - changeAmount;
+
+      if (newBalance < 0) {
+        throw new Error('Insufficient balance for subtraction');
+      }
+
+      // Update user balance
+      await tx
+        .update(users)
+        .set({ balance: newBalance.toFixed(2), updatedAt: new Date() })
+        .where(eq(users.id, userId));
+
+      // Create transaction record
+      await tx.insert(transactions).values({
+        userId,
+        type: type === 'add' ? 'admin_credit' : 'admin_debit',
+        amount: changeAmount.toFixed(2),
+        status: 'completed',
+        description: description || `Admin ${type === 'add' ? 'credit' : 'debit'}: ₹${amount}`,
+        method: 'admin_adjustment'
+      });
+    });
   }
 }
 

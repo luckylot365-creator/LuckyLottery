@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
+import { Switch } from "@/components/ui/switch";
 import { ImageUpload } from "@/components/ImageUpload";
 import { 
   Users, 
@@ -20,7 +21,8 @@ import {
   CreditCard,
   ArrowUpDown,
   Search,
-  X
+  X,
+  Settings
 } from "lucide-react";
 import { isUnauthorizedError } from "@/lib/authUtils";
 import PageWrapper from "@/components/page-wrapper";
@@ -132,7 +134,11 @@ export default function Admin() {
   const [selectedUserId, setSelectedUserId] = useState("");
   const [balanceAmount, setBalanceAmount] = useState("");
   const [balanceType, setBalanceType] = useState("add");
+  const [walletDescription, setWalletDescription] = useState("");
   const [selectedUserForHistory, setSelectedUserForHistory] = useState<string | null>(null);
+  
+  // System settings states
+  const [showBankTransfer, setShowBankTransfer] = useState(true);
 
   // Fetch current draw
   const { data: currentDraw, isLoading: drawLoading } = useQuery({
@@ -162,6 +168,15 @@ export default function Admin() {
   const { data: paymentMethods } = useQuery({
     queryKey: ["/api/payment-methods"],
     enabled: !!user?.isAdmin,
+  });
+
+  // Fetch system settings
+  const { data: systemSettings } = useQuery({
+    queryKey: ["/api/admin/settings"],
+    enabled: !!user?.isAdmin,
+    onSuccess: (data) => {
+      setShowBankTransfer(data?.showBankTransfer ?? true);
+    }
   });
 
   // Set Kerala and Maharashtra numbers mutation
@@ -414,7 +429,55 @@ export default function Admin() {
     },
   });
 
-  // Duplicate removed - this mutation is already defined above
+  // System settings mutation
+  const updateSettingsMutation = useMutation({
+    mutationFn: async (settings: { showBankTransfer: boolean }) => {
+      await apiRequest("POST", "/api/admin/settings", settings);
+    },
+    onSuccess: () => {
+      toast({
+        title: "Success",
+        description: "Settings updated successfully!",
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/settings"] });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Wallet management mutation
+  const walletUpdateMutation = useMutation({
+    mutationFn: async ({ userId, amount, type, description }: { 
+      userId: string; 
+      amount: string; 
+      type: 'add' | 'subtract'; 
+      description: string; 
+    }) => {
+      await apiRequest("POST", "/api/admin/wallet/update", { userId, amount, type, description });
+    },
+    onSuccess: () => {
+      toast({
+        title: "Success",
+        description: "Wallet updated successfully!",
+      });
+      setSelectedUserId("");
+      setBalanceAmount("");
+      setWalletDescription("");
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/users"] });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
 
 function HistoryComponent() {
   const { data: historicalDraws } = useQuery({
@@ -521,7 +584,7 @@ function HistoryComponent() {
           </div>
 
           <Tabs defaultValue="draws" className="w-full">
-            <TabsList className="grid w-full grid-cols-6 bg-black/40 rounded-xl p-1 mb-8">
+            <TabsList className="grid w-full grid-cols-8 bg-black/40 rounded-xl p-1 mb-8">
               <TabsTrigger value="draws" className="text-white data-[state=active]:bg-yellow-500 data-[state=active]:text-black font-medium">
                 Results
               </TabsTrigger>
@@ -531,6 +594,9 @@ function HistoryComponent() {
               <TabsTrigger value="members" className="text-white data-[state=active]:bg-yellow-500 data-[state=active]:text-black font-medium">
                 Members
               </TabsTrigger>
+              <TabsTrigger value="wallet" className="text-white data-[state=active]:bg-yellow-500 data-[state=active]:text-black font-medium">
+                Wallet
+              </TabsTrigger>
               <TabsTrigger value="payments" className="text-white data-[state=active]:bg-yellow-500 data-[state=active]:text-black font-medium">
                 Payments
               </TabsTrigger>
@@ -539,6 +605,9 @@ function HistoryComponent() {
               </TabsTrigger>
               <TabsTrigger value="withdrawals" className="text-white data-[state=active]:bg-yellow-500 data-[state=active]:text-black font-medium">
                 Withdrawals
+              </TabsTrigger>
+              <TabsTrigger value="settings" className="text-white data-[state=active]:bg-yellow-500 data-[state=active]:text-black font-medium">
+                Settings
               </TabsTrigger>
             </TabsList>
 
@@ -840,7 +909,7 @@ function HistoryComponent() {
                         <option value="">Select user...</option>
                         {allUsers?.map(user => (
                           <option key={user.id} value={user.id}>
-                            {user.email} - ₹{user.balance || '0.00'}
+                            {user.fullName || user.username || 'No name'} - ₹{user.balance || '0.00'}
                           </option>
                         ))}
                       </select>
@@ -898,10 +967,7 @@ function HistoryComponent() {
                         <tr key={user.id} className="border-b border-gray-700/50">
                           <td className="py-3 px-4 text-slate-300 font-mono text-sm">#{user.id.slice(-6)}</td>
                           <td className="py-3 px-4 text-white">
-                            {user.firstName || user.lastName ? 
-                              `${user.firstName || ''} ${user.lastName || ''}`.trim() : 
-                              'No Name'
-                            }
+                            {user.fullName || user.username || 'No Name'}
                           </td>
                           <td className="py-3 px-4 text-slate-300">{user.email}</td>
                           <td className="py-3 px-4 text-green-400 font-semibold">₹{user.balance || '0.00'}</td>
@@ -939,7 +1005,7 @@ function HistoryComponent() {
                     <div className="luckylottery-card p-6 max-w-4xl w-full max-h-[80vh] overflow-y-auto">
                       <div className="flex justify-between items-center mb-6">
                         <h3 className="text-white text-xl font-bold">
-                          User History - {allUsers?.find(u => u.id === selectedUserForHistory)?.email}
+                          User History - {allUsers?.find(u => u.id === selectedUserForHistory)?.fullName || allUsers?.find(u => u.id === selectedUserForHistory)?.username}
                         </h3>
                         <Button
                           variant="ghost"
@@ -978,6 +1044,104 @@ function HistoryComponent() {
                     </div>
                   </div>
                 )}
+              </div>
+            </TabsContent>
+
+            <TabsContent value="wallet">
+              <div className="luckylottery-card p-6">
+                <div className="mb-6">
+                  <h2 className="text-white text-2xl font-bold flex items-center">
+                    <div className="w-8 h-8 casino-chip rounded-lg flex items-center justify-center mr-3">
+                      <DollarSign className="w-4 h-4 text-white" />
+                    </div>
+                    Wallet Management
+                  </h2>
+                  <p className="text-slate-400 text-sm mt-2">Add or subtract funds from member wallets</p>
+                </div>
+                
+                <div className="bg-black/30 rounded-xl p-6">
+                  <h3 className="text-white font-semibold mb-4">Update Member Wallet</h3>
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+                    <div>
+                      <Label className="text-white text-sm">Select Member</Label>
+                      <select 
+                        value={selectedUserId} 
+                        onChange={(e) => setSelectedUserId(e.target.value)}
+                        className="w-full p-2 rounded-lg bg-black/40 text-white border border-gray-600"
+                      >
+                        <option value="">Select member...</option>
+                        {allUsers?.map(user => (
+                          <option key={user.id} value={user.id}>
+                            {user.fullName || user.username || 'No name'} - ₹{user.balance || '0.00'}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <Label className="text-white text-sm">Operation</Label>
+                      <select 
+                        value={balanceType} 
+                        onChange={(e) => setBalanceType(e.target.value)}
+                        className="w-full p-2 rounded-lg bg-black/40 text-white border border-gray-600"
+                      >
+                        <option value="add">Add Funds</option>
+                        <option value="subtract">Subtract Funds</option>
+                      </select>
+                    </div>
+                    <div>
+                      <Label className="text-white text-sm">Amount (₹)</Label>
+                      <Input
+                        type="number"
+                        value={balanceAmount}
+                        onChange={(e) => setBalanceAmount(e.target.value)}
+                        placeholder="Enter amount"
+                        className="bg-black/40 text-white border-gray-600"
+                        min="0"
+                        step="0.01"
+                      />
+                    </div>
+                    <div>
+                      <Label className="text-white text-sm">Description</Label>
+                      <Input
+                        value={walletDescription}
+                        onChange={(e) => setWalletDescription(e.target.value)}
+                        placeholder="Reason for adjustment"
+                        className="bg-black/40 text-white border-gray-600"
+                      />
+                    </div>
+                    <div>
+                      <Label className="text-white text-sm">&nbsp;</Label>
+                      <Button
+                        onClick={() => walletUpdateMutation.mutate({
+                          userId: selectedUserId,
+                          amount: balanceAmount,
+                          type: balanceType as 'add' | 'subtract',
+                          description: walletDescription
+                        })}
+                        disabled={!selectedUserId || !balanceAmount || walletUpdateMutation.isPending}
+                        className="w-full luckylottery-button-primary"
+                      >
+                        {walletUpdateMutation.isPending ? "Processing..." : `${balanceType === 'add' ? 'Add' : 'Subtract'} Funds`}
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Quick Actions */}
+                <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div className="bg-green-500/10 border border-green-500/20 rounded-xl p-4">
+                    <h4 className="text-green-400 font-semibold mb-2">Add Funds</h4>
+                    <p className="text-slate-400 text-sm">Credit money to member accounts for promotions, bonuses, or corrections</p>
+                  </div>
+                  <div className="bg-red-500/10 border border-red-500/20 rounded-xl p-4">
+                    <h4 className="text-red-400 font-semibold mb-2">Subtract Funds</h4>
+                    <p className="text-slate-400 text-sm">Debit money for penalties, corrections, or other adjustments</p>
+                  </div>
+                  <div className="bg-blue-500/10 border border-blue-500/20 rounded-xl p-4">
+                    <h4 className="text-blue-400 font-semibold mb-2">Transaction Record</h4>
+                    <p className="text-slate-400 text-sm">All wallet changes are automatically logged in transaction history</p>
+                  </div>
+                </div>
               </div>
             </TabsContent>
 
@@ -1598,6 +1762,99 @@ function HistoryComponent() {
                       ))}
                     </tbody>
                   </table>
+                </div>
+              </div>
+            </TabsContent>
+
+            <TabsContent value="settings">
+              <div className="luckylottery-card p-6">
+                <div className="mb-6">
+                  <h2 className="text-white text-2xl font-bold flex items-center">
+                    <div className="w-8 h-8 casino-chip rounded-lg flex items-center justify-center mr-3">
+                      <Settings className="w-4 h-4 text-white" />
+                    </div>
+                    System Settings
+                  </h2>
+                  <p className="text-slate-400 text-sm mt-2">Configure system-wide options and preferences</p>
+                </div>
+                
+                <div className="space-y-6">
+                  {/* Payment Options */}
+                  <div className="bg-black/30 rounded-xl p-6">
+                    <h3 className="text-white font-semibold mb-4">Payment Options</h3>
+                    <div className="space-y-4">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <Label className="text-white font-medium">Bank Transfer Option</Label>
+                          <p className="text-slate-400 text-sm">Enable or disable bank transfer payment method for users</p>
+                        </div>
+                        <div className="flex items-center space-x-2">
+                          <Switch
+                            checked={showBankTransfer}
+                            onCheckedChange={(checked) => {
+                              setShowBankTransfer(checked);
+                              updateSettingsMutation.mutate({ showBankTransfer: checked });
+                            }}
+                            disabled={updateSettingsMutation.isPending}
+                          />
+                          <span className="text-sm text-white">
+                            {showBankTransfer ? 'Enabled' : 'Disabled'}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* System Information */}
+                  <div className="bg-black/30 rounded-xl p-6">
+                    <h3 className="text-white font-semibold mb-4">System Information</h3>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div className="bg-gray-800/60 border border-gray-600 p-4 rounded-xl">
+                        <div className="text-slate-400 text-sm">Platform</div>
+                        <div className="text-white font-semibold">LuckyLottery365</div>
+                      </div>
+                      <div className="bg-gray-800/60 border border-gray-600 p-4 rounded-xl">
+                        <div className="text-slate-400 text-sm">Version</div>
+                        <div className="text-white font-semibold">1.0.0</div>
+                      </div>
+                      <div className="bg-gray-800/60 border border-gray-600 p-4 rounded-xl">
+                        <div className="text-slate-400 text-sm">Database</div>
+                        <div className="text-white font-semibold">PostgreSQL</div>
+                      </div>
+                      <div className="bg-gray-800/60 border border-gray-600 p-4 rounded-xl">
+                        <div className="text-slate-400 text-sm">Server Status</div>
+                        <div className="text-green-400 font-semibold">✓ Online</div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Management Actions */}
+                  <div className="bg-black/30 rounded-xl p-6">
+                    <h3 className="text-white font-semibold mb-4">Management Actions</h3>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                      <div className="bg-blue-500/10 border border-blue-500/20 rounded-xl p-4">
+                        <h4 className="text-blue-400 font-semibold mb-2">User Management</h4>
+                        <p className="text-slate-400 text-sm mb-3">View and manage user accounts, balances, and activities</p>
+                        <Button size="sm" className="luckylottery-button-secondary w-full">
+                          Go to Members
+                        </Button>
+                      </div>
+                      <div className="bg-green-500/10 border border-green-500/20 rounded-xl p-4">
+                        <h4 className="text-green-400 font-semibold mb-2">Payment Methods</h4>
+                        <p className="text-slate-400 text-sm mb-3">Configure UPI and bank transfer options</p>
+                        <Button size="sm" className="luckylottery-button-secondary w-full">
+                          Go to Payments
+                        </Button>
+                      </div>
+                      <div className="bg-yellow-500/10 border border-yellow-500/20 rounded-xl p-4">
+                        <h4 className="text-yellow-400 font-semibold mb-2">Draw Results</h4>
+                        <p className="text-slate-400 text-sm mb-3">Set daily winning numbers for Kerala and Maharashtra</p>
+                        <Button size="sm" className="luckylottery-button-secondary w-full">
+                          Go to Results
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
             </TabsContent>
