@@ -4,6 +4,10 @@ import multer from 'multer';
 import { CloudinaryStorage } from 'multer-storage-cloudinary';
 
 // Configure Cloudinary
+if (!process.env.CLOUDINARY_URL) {
+  throw new Error('CLOUDINARY_URL environment variable is not set');
+}
+
 cloudinary.config({
   cloudinary_url: process.env.CLOUDINARY_URL
 });
@@ -11,21 +15,23 @@ cloudinary.config({
 // Create storage configuration for QR codes
 const qrCodeStorage = new CloudinaryStorage({
   cloudinary: cloudinary,
-  params: {
+  params: (req: Request, file: Express.Multer.File) => ({
     folder: 'luckylottery365/qr-codes',
     allowed_formats: ['jpg', 'jpeg', 'png', 'webp'],
-    transformation: [{ width: 500, height: 500, crop: 'limit', quality: 'auto' }],
-  } as any,
+    transformation: [{ width: 500, height: 500, crop: 'limit' }],
+    public_id: `qr_${Date.now()}`
+  }),
 });
 
 // Create storage configuration for payment screenshots
 const paymentScreenshotStorage = new CloudinaryStorage({
   cloudinary: cloudinary,
-  params: {
+  params: (req: Request, file: Express.Multer.File) => ({
     folder: 'luckylottery365/payment-screenshots',
     allowed_formats: ['jpg', 'jpeg', 'png', 'webp'],
-    transformation: [{ width: 800, height: 1200, crop: 'limit', quality: 'auto' }],
-  } as any,
+    transformation: [{ width: 800, height: 1200, crop: 'limit' }],
+    public_id: `payment_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`
+  }),
 });
 
 // Multer configurations
