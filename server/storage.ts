@@ -72,6 +72,12 @@ export interface IStorage {
   setSystemSetting(key: string, value: string, description?: string): Promise<void>;
   getPreviousDraws(limit?: number): Promise<Draw[]>;
   
+  // Payment methods operations
+  getActivePaymentMethods(): Promise<PaymentMethod[]>;
+  createPaymentMethod(paymentMethod: InsertPaymentMethod): Promise<PaymentMethod>;
+  updatePaymentMethod(id: number, paymentMethod: Partial<InsertPaymentMethod>): Promise<PaymentMethod>;
+  deletePaymentMethod(id: number): Promise<void>;
+  
   // Admin operations
   getAllUsers(): Promise<User[]>;
   getAllTransactions(): Promise<Transaction[]>;
@@ -636,6 +642,43 @@ export class DatabaseStorage implements IStorage {
       .orderBy(desc(users.createdAt));
     
     return allUsers;
+  }
+
+  // Payment methods operations
+  async getActivePaymentMethods(): Promise<PaymentMethod[]> {
+    const activePaymentMethods = await db
+      .select()
+      .from(paymentMethods)
+      .where(eq(paymentMethods.isActive, true))
+      .orderBy(paymentMethods.type, paymentMethods.name);
+    
+    return activePaymentMethods;
+  }
+
+  async createPaymentMethod(paymentMethod: InsertPaymentMethod): Promise<PaymentMethod> {
+    const [newPaymentMethod] = await db
+      .insert(paymentMethods)
+      .values(paymentMethod)
+      .returning();
+    
+    return newPaymentMethod;
+  }
+
+  async updatePaymentMethod(id: number, paymentMethod: Partial<InsertPaymentMethod>): Promise<PaymentMethod> {
+    const [updatedPaymentMethod] = await db
+      .update(paymentMethods)
+      .set({ ...paymentMethod, updatedAt: new Date() })
+      .where(eq(paymentMethods.id, id))
+      .returning();
+    
+    return updatedPaymentMethod;
+  }
+
+  async deletePaymentMethod(id: number): Promise<void> {
+    await db
+      .update(paymentMethods)
+      .set({ isActive: false, updatedAt: new Date() })
+      .where(eq(paymentMethods.id, id));
   }
 
   async getAllTransactions(): Promise<Transaction[]> {

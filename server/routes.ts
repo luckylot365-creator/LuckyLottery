@@ -6,6 +6,7 @@ import { insertUserSchema, loginSchema, type User, forgotPasswordSchema, resetPa
 import crypto from "crypto";
 import { ZodError } from "zod";
 import { insertBetSchema, insertDrawSchema, insertSystemSettingsSchema } from "@shared/schema";
+import { uploadPaymentScreenshot, uploadQRCode } from './cloudinary';
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Auth middleware
@@ -383,8 +384,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // User deposit request
-  app.post('/api/deposit', isAuthenticated, async (req: any, res) => {
+  // User deposit request with payment screenshot
+  app.post('/api/deposit', isAuthenticated, uploadPaymentScreenshot.single('paymentScreenshot'), async (req: any, res) => {
     try {
       const userId = (req.session as any).userId;
       const { amount, method } = req.body;
@@ -397,13 +398,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Amount must be greater than 0" });
       }
 
-      // Create pending deposit transaction
+      if (!req.file) {
+        return res.status(400).json({ message: "Payment screenshot is required" });
+      }
+
+      // Create pending deposit transaction with payment screenshot
       await storage.createTransaction(userId, {
         type: "deposit",
         amount: amount,
         status: "pending",
         description: `Deposit request via ${method}`,
-        method: method
+        method: method,
+        paymentScreenshot: req.file.path, // Cloudinary URL
+        paymentScreenshotPublicId: req.file.filename // Cloudinary public ID
       });
 
       res.json({ message: "Deposit request submitted successfully. Please wait for admin approval." });
@@ -473,6 +480,60 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching deposits:", error);
       res.status(500).json({ message: "Failed to fetch deposits" });
+    }
+  });
+
+  // Get payment methods for users
+  app.get('/api/payment-methods', isAuthenticated, async (req, res) => {
+    try {
+      const paymentMethods = await storage.getActivePaymentMethods();
+      res.json(paymentMethods);
+    } catch (error) {
+      console.error("Error fetching payment methods:", error);
+      res.status(500).json({ message: "Failed to fetch payment methods" });
+    }
+  });
+
+  // Admin: Create/Update payment method with QR code upload
+  app.post('/api/admin/payment-methods', isAuthenticated, uploadQRCode.single('qrCode'), async (req: any, res) => {
+    try {
+      const userId = (req.session as any).userId;
+      const user = await storage.getUser(userId);
+      
+      if (!user?.isAdmin) {
+        return res.status(403).json({ message: "Admin access required" });
+      }
+
+      const { type, name, bankName, accountName, accountNumber, ifscCode } = req.body;
+      
+      if (!type || !name) {
+        return res.status(400).json({ message: "Type and name are required" });
+      }
+
+      let qrCodeUrl = null;
+      let qrCodePublicId = null;
+
+      if (req.file) {
+        qrCodeUrl = req.file.path;
+        qrCodePublicId = req.file.filename;
+      }
+
+      const paymentMethod = await storage.createPaymentMethod({
+        type,
+        name,
+        upiQrCode: qrCodeUrl,
+        qrCodePublicId,
+        bankName,
+        accountName,
+        accountNumber,
+        ifscCode,
+        isActive: true
+      });
+
+      res.json(paymentMethod);
+    } catch (error) {
+      console.error("Error creating payment method:", error);
+      res.status(500).json({ message: "Failed to create payment method" });
     }
   });
 

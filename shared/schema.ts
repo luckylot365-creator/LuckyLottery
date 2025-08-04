@@ -1,21 +1,22 @@
+import { sql } from 'drizzle-orm';
 import {
-  pgTable,
-  text,
-  varchar,
-  timestamp,
-  jsonb,
   index,
+  jsonb,
+  pgTable,
+  timestamp,
+  varchar,
   serial,
-  integer,
+  text,
   decimal,
   boolean,
   date,
+  integer,
 } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 import { relations } from "drizzle-orm";
 
-// Session storage table (mandatory for Replit Auth)
+// Session storage table
 export const sessions = pgTable(
   "sessions",
   {
@@ -26,19 +27,44 @@ export const sessions = pgTable(
   (table) => [index("IDX_session_expire").on(table.expire)],
 );
 
-// User storage table
+// Users table with proper VARCHAR ID
 export const users = pgTable("users", {
-  id: serial("id").primaryKey(),
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   username: varchar("username", { length: 50 }).notNull().unique(),
-  email: varchar("email"), // optional
-  password: varchar("password").notNull(), // hashed password
+  email: varchar("email"),
+  password: varchar("password").notNull(),
   fullName: varchar("full_name").notNull(),
-  dateOfBirth: varchar("date_of_birth").notNull(), // stored as YYYY-MM-DD string
-  mobileNumber: varchar("mobile_number").notNull(),
+  dateOfBirth: date("date_of_birth").notNull(),
+  mobileNumber: varchar("mobile_number", { length: 10 }).notNull(),
   balance: decimal("balance", { precision: 10, scale: 2 }).default("0.00"),
   isAdmin: boolean("is_admin").default(false),
   resetToken: varchar("reset_token"),
   resetTokenExpiry: timestamp("reset_token_expiry"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// System settings table
+export const systemSettings = pgTable("system_settings", {
+  id: serial("id").primaryKey(),
+  key: varchar("key", { length: 100 }).notNull().unique(),
+  value: text("value").notNull(),
+  description: text("description"),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Payment methods table
+export const paymentMethods = pgTable("payment_methods", {
+  id: serial("id").primaryKey(),
+  type: varchar("type", { length: 20 }).notNull(),
+  name: varchar("name", { length: 100 }).notNull(),
+  upiQrCode: text("upi_qr_code"),
+  qrCodePublicId: varchar("qr_code_public_id"),
+  bankName: varchar("bank_name", { length: 100 }),
+  accountName: varchar("account_name", { length: 100 }),
+  accountNumber: varchar("account_number", { length: 50 }),
+  ifscCode: varchar("ifsc_code", { length: 20 }),
+  isActive: boolean("is_active").default(true),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -58,38 +84,14 @@ export const draws = pgTable("draws", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
-// System settings table for admin configuration
-export const systemSettings = pgTable("system_settings", {
-  id: serial("id").primaryKey(),
-  key: varchar("key", { length: 100 }).notNull().unique(),
-  value: text("value").notNull(),
-  description: text("description"),
-  updatedAt: timestamp("updated_at").defaultNow(),
-});
-
-// Payment methods table for admin configuration
-export const paymentMethods = pgTable("payment_methods", {
-  id: serial("id").primaryKey(),
-  type: varchar("type", { length: 20 }).notNull(), // 'upi' or 'bank'
-  name: varchar("name", { length: 100 }).notNull(),
-  upiQrCode: text("upi_qr_code"), // URL or base64 for UPI QR code
-  bankName: varchar("bank_name", { length: 100 }),
-  accountName: varchar("account_name", { length: 100 }),
-  accountNumber: varchar("account_number", { length: 50 }),
-  ifscCode: varchar("ifsc_code", { length: 20 }),
-  isActive: boolean("is_active").default(true),
-  createdAt: timestamp("created_at").defaultNow(),
-  updatedAt: timestamp("updated_at").defaultNow(),
-});
-
 // Bets table
 export const bets = pgTable("bets", {
   id: serial("id").primaryKey(),
   userId: varchar("user_id").notNull().references(() => users.id),
   drawId: integer("draw_id").notNull().references(() => draws.id),
   betNumber: varchar("bet_number", { length: 3 }).notNull(),
-  betType: varchar("bet_type").notNull(), // 'exact', 'box', 'lastDigit'
-  betRegion: varchar("bet_region", { length: 12 }), // 'K', 'L', 'M', 'Kerala', 'Maharashtra'
+  betType: varchar("bet_type").notNull(),
+  betRegion: varchar("bet_region", { length: 12 }),
   amount: decimal("amount", { precision: 10, scale: 2 }).notNull(),
   potentialWin: decimal("potential_win", { precision: 10, scale: 2 }).notNull(),
   isWinner: boolean("is_winner"),
@@ -97,15 +99,18 @@ export const bets = pgTable("bets", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
-// Transactions table for balance management
+// Transactions table
 export const transactions = pgTable("transactions", {
   id: serial("id").primaryKey(),
   userId: varchar("user_id").notNull().references(() => users.id),
-  type: varchar("type").notNull(), // 'bet', 'win', 'deposit', 'withdrawal'
+  type: varchar("type").notNull(),
   amount: decimal("amount", { precision: 10, scale: 2 }).notNull(),
-  status: varchar("status").default("pending"), // 'pending', 'completed', 'rejected'
+  status: varchar("status").default("pending"),
   description: text("description"),
-  method: varchar("method"), // payment/withdrawal method
+  method: varchar("method"),
+  paymentScreenshot: text("payment_screenshot"),
+  paymentScreenshotPublicId: varchar("payment_screenshot_public_id"),
+  adminNotes: text("admin_notes"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -164,7 +169,6 @@ export const resetPasswordSchema = z.object({
 export const insertDrawSchema = createInsertSchema(draws).pick({
   drawDate: true,
   drawTime: true,
-  winningNumber: true,
 });
 
 export const insertSystemSettingsSchema = createInsertSchema(systemSettings).pick({

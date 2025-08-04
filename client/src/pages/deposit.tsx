@@ -5,6 +5,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import PageWrapper from "@/components/page-wrapper";
+import { ImageUpload } from "@/components/ImageUpload";
 
 
 export default function Deposit() {
@@ -15,6 +16,8 @@ export default function Deposit() {
   const [method, setMethod] = useState<string | null>(null);
   const [showAllDeposits, setShowAllDeposits] = useState(false);
   const [showAllWithdrawals, setShowAllWithdrawals] = useState(false);
+  const [paymentScreenshot, setPaymentScreenshot] = useState<File | null>(null);
+  const [screenshotPreview, setScreenshotPreview] = useState<string | null>(null);
 
   // Get user deposits specifically
   const { data: deposits, refetch: refetchDeposits, error: depositsError } = useQuery<Transaction[]>({
@@ -45,7 +48,26 @@ export default function Deposit() {
   // Deposit mutation
   const depositMutation = useMutation({
     mutationFn: async () => {
-      await apiRequest('POST', '/api/deposit', { amount, method });
+      if (!paymentScreenshot) {
+        throw new Error("Payment screenshot is required");
+      }
+      
+      const formData = new FormData();
+      formData.append('amount', amount);
+      formData.append('method', method || '');
+      formData.append('paymentScreenshot', paymentScreenshot);
+      
+      const response = await fetch('/api/deposit', {
+        method: 'POST',
+        body: formData,
+      });
+      
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.message || 'Deposit failed');
+      }
+      
+      return response.json();
     },
     onSuccess: () => {
       toast({
@@ -55,6 +77,8 @@ export default function Deposit() {
       });
       setAmount("");
       setMethod(null);
+      setPaymentScreenshot(null);
+      setScreenshotPreview(null);
       // Force refresh data
       refetchDeposits();
       refetchTransactions();
@@ -71,11 +95,43 @@ export default function Deposit() {
     },
   });
 
+  const handleImageSelect = (file: File) => {
+    setPaymentScreenshot(file);
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      setScreenshotPreview(e.target?.result as string);
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleImageRemove = () => {
+    setPaymentScreenshot(null);
+    setScreenshotPreview(null);
+  };
+
   const handleDeposit = () => {
     if (!amount || parseFloat(amount) <= 0) {
       toast({
         title: "Invalid Amount",
         description: "Please enter a valid deposit amount",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (!method) {
+      toast({
+        title: "Payment Method Required",
+        description: "Please select a payment method",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (!paymentScreenshot) {
+      toast({
+        title: "Payment Screenshot Required",
+        description: "Please upload your payment screenshot to proceed",
         variant: "destructive",
       });
       return;
@@ -267,10 +323,31 @@ export default function Deposit() {
             </div>
           </div>
 
+          {/* Payment Screenshot Upload */}
+          {method && (
+            <div className="luckylottery-card p-4">
+              <ImageUpload
+                label="Upload Payment Screenshot"
+                onImageSelect={handleImageSelect}
+                onImageRemove={handleImageRemove}
+                selectedImage={paymentScreenshot}
+                imagePreview={screenshotPreview}
+                required={true}
+                maxSize={10}
+                className="mb-4"
+              />
+              <div className="bg-yellow-500/10 border border-yellow-500/30 rounded-lg p-3 mt-4">
+                <p className="text-yellow-400 text-sm">
+                  📸 Please upload a clear screenshot of your payment confirmation. This helps us process your deposit quickly.
+                </p>
+              </div>
+            </div>
+          )}
+
           {/* Deposit Button */}
           <button
             onClick={handleDeposit}
-            disabled={!amount || parseFloat(amount) <= 0 || !method || depositMutation.isPending}
+            disabled={!amount || parseFloat(amount) <= 0 || !method || !paymentScreenshot || depositMutation.isPending}
             className="w-full luckylottery-button-primary h-16 rounded-xl font-bold text-lg disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 hover:scale-[1.02]"
           >
             <div className="flex items-center justify-center gap-2">
@@ -279,6 +356,7 @@ export default function Deposit() {
               </svg>
               {depositMutation.isPending ? "Processing..." : 
                !method ? "Select Payment Method" : 
+               !paymentScreenshot ? "Upload Payment Screenshot" :
                `Deposit ₹${amount || "0"}`}
             </div>
           </button>
