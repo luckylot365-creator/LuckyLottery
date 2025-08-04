@@ -495,7 +495,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Admin: Create/Update payment method with QR code upload
-  app.post('/api/admin/payment-methods', isAuthenticated, uploadQRCode.single('qrCode'), async (req: any, res) => {
+  app.post('/api/admin/payment-methods', isAuthenticated, (req: any, res, next) => {
+    // Handle multer upload with error handling
+    uploadQRCode.single('qrCode')(req, res, (err) => {
+      if (err) {
+        console.error("Multer upload error:", err);
+        return res.status(400).json({ message: err.message || "File upload failed" });
+      }
+      next();
+    });
+  }, async (req: any, res) => {
     try {
       const userId = (req.session as any).userId;
       const user = await storage.getUser(userId);
@@ -517,9 +526,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // File upload case
         qrCodeUrl = req.file.path;
         qrCodePublicId = req.file.filename;
+        console.log("File uploaded successfully:", { path: qrCodeUrl, filename: qrCodePublicId });
       } else if (upiQrCode) {
         // URL case
         qrCodeUrl = upiQrCode;
+        console.log("Using URL:", qrCodeUrl);
       }
 
       const paymentMethod = await storage.createPaymentMethod({
@@ -534,6 +545,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         isActive: true
       });
 
+      console.log("Payment method created:", paymentMethod);
       res.json(paymentMethod);
     } catch (error) {
       console.error("Error creating payment method:", error);
