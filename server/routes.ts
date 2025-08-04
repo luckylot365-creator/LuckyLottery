@@ -537,6 +537,99 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Admin - Get draws history for admin panel
+  app.get('/api/admin/draws/history', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = (req.session as any).userId;
+      const user = await storage.getUser(userId);
+      
+      if (!user?.isAdmin) {
+        return res.status(403).json({ message: "Admin access required" });
+      }
+
+      const historicalDraws = await storage.getHistoricalDraws();
+      res.json(historicalDraws);
+    } catch (error) {
+      console.error("Error fetching historical draws:", error);
+      res.status(500).json({ message: "Failed to fetch historical draws" });
+    }
+  });
+
+  // Admin - Get stats
+  app.get('/api/admin/stats', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = (req.session as any).userId;
+      const user = await storage.getUser(userId);
+      
+      if (!user?.isAdmin) {
+        return res.status(403).json({ message: "Admin access required" });
+      }
+
+      const stats = await storage.getAdminStats();
+      res.json(stats);
+    } catch (error) {
+      console.error("Error fetching admin stats:", error);
+      res.status(500).json({ message: "Failed to fetch admin stats" });
+    }
+  });
+
+  // Admin - Update user balance
+  app.post('/api/admin/update-balance', isAuthenticated, async (req: any, res) => {
+    try {
+      const adminUserId = (req.session as any).userId;
+      const adminUser = await storage.getUser(adminUserId);
+      
+      if (!adminUser?.isAdmin) {
+        return res.status(403).json({ message: "Admin access required" });
+      }
+
+      const { userId, amount } = req.body;
+      
+      if (!userId || !amount) {
+        return res.status(400).json({ message: "User ID and amount are required" });
+      }
+
+      await storage.updateUserBalance(userId, amount);
+      
+      res.json({ message: "Balance updated successfully" });
+    } catch (error) {
+      console.error("Error updating balance:", error);
+      res.status(500).json({ message: "Failed to update balance" });
+    }
+  });
+
+  // Admin - Update transaction status
+  app.post('/api/admin/transactions/status', isAuthenticated, async (req: any, res) => {
+    try {
+      const adminUserId = (req.session as any).userId;
+      const adminUser = await storage.getUser(adminUserId);
+      
+      if (!adminUser?.isAdmin) {
+        return res.status(403).json({ message: "Admin access required" });
+      }
+
+      const { transactionId, status, userId, amount, type } = req.body;
+      
+      if (!transactionId || !status) {
+        return res.status(400).json({ message: "Transaction ID and status are required" });
+      }
+
+      // Update transaction status
+      await storage.updateTransactionStatus(transactionId, status);
+      
+      // If transaction is approved (completed), update user balance
+      if (status === 'completed' && userId && amount && type) {
+        const balanceChange = type === 'deposit' ? amount : `-${amount}`;
+        await storage.updateUserBalance(userId, balanceChange);
+      }
+      
+      res.json({ message: "Transaction status updated successfully" });
+    } catch (error) {
+      console.error("Error updating transaction status:", error);
+      res.status(500).json({ message: "Failed to update transaction status" });
+    }
+  });
+
   // Admin routes
   app.get('/api/admin/draws/history', isAuthenticated, async (req: any, res) => {
     try {

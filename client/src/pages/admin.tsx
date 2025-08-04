@@ -302,7 +302,7 @@ export default function Admin() {
         throw new Error("UPI QR Code URL is required");
       }
       
-      await apiRequest("POST", "/api/payment-methods", {
+      await apiRequest("POST", "/api/admin/payment-methods", {
         type: "upi",
         name: "Main UPI",
         upiQrCode: upiQrCode,
@@ -333,7 +333,7 @@ export default function Admin() {
         throw new Error("All bank details are required");
       }
       
-      await apiRequest("POST", "/api/payment-methods", {
+      await apiRequest("POST", "/api/admin/payment-methods", {
         type: "bank",
         name: bankName,
         bankName: bankName,

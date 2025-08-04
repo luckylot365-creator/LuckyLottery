@@ -78,17 +78,11 @@ export interface IStorage {
   updatePaymentMethod(id: number, paymentMethod: Partial<InsertPaymentMethod>): Promise<PaymentMethod>;
   deletePaymentMethod(id: number): Promise<void>;
   
-  // Admin operations
   getAllUsers(): Promise<User[]>;
   getAllTransactions(): Promise<Transaction[]>;
   updateTransactionStatus(transactionId: number, status: string): Promise<void>;
   getHistoricalDraws(): Promise<any[]>;
-  
-  // Payment Methods operations
-  getPaymentMethods(): Promise<{ upiQrCode?: string; bankAccounts: PaymentMethod[] }>;
-  createPaymentMethod(paymentMethod: InsertPaymentMethod): Promise<PaymentMethod>;
-  updatePaymentMethod(id: number, paymentMethod: Partial<InsertPaymentMethod>): Promise<void>;
-  deletePaymentMethod(id: number): Promise<void>;
+  getDrawByDateString(dateString: string): Promise<Draw | undefined>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -642,6 +636,15 @@ export class DatabaseStorage implements IStorage {
       .orderBy(desc(users.createdAt));
     
     return allUsers;
+  }
+
+  async getDrawByDateString(dateString: string): Promise<Draw | undefined> {
+    const targetDate = new Date(dateString);
+    const [draw] = await db
+      .select()
+      .from(draws)
+      .where(eq(draws.drawDate, targetDate));
+    return draw;
   }
 
   // Payment methods operations
