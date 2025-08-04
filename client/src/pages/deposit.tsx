@@ -38,12 +38,30 @@ export default function Deposit() {
   const withdrawals = allTransactions?.filter(t => t.type === 'withdrawal') || [];
 
   // Get payment methods
-  const { data: paymentMethods } = useQuery<{ 
-    upiQrCode: string; 
-    bankAccounts: Array<{ name: string; number: string; ifsc: string; }> 
-  }>({
+  const { data: paymentMethodsArray } = useQuery<Array<{
+    id: number;
+    type: string;
+    name: string;
+    upiQrCode?: string;
+    bankName?: string;
+    accountName?: string;
+    accountNumber?: string;
+    ifscCode?: string;
+    isActive: boolean;
+  }>>({
     queryKey: ['/api/payment-methods'],
   });
+
+  // Process payment methods
+  const paymentMethods = paymentMethodsArray ? {
+    upiQrCode: paymentMethodsArray.find(pm => pm.type === 'upi' && pm.upiQrCode)?.upiQrCode || null,
+    bankAccounts: paymentMethodsArray.filter(pm => pm.type === 'bank' && pm.isActive).map(pm => ({
+      name: pm.bankName || pm.name || 'Bank Account',
+      number: pm.accountNumber || '',
+      ifsc: pm.ifscCode || '',
+      accountName: pm.accountName || ''
+    }))
+  } : null;
 
   // Deposit mutation
   const depositMutation = useMutation({

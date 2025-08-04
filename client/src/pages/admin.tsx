@@ -971,23 +971,34 @@ function HistoryComponent() {
 
                   <div className="bg-black/30 rounded-xl p-4 mb-4">
                     <h3 className="text-white font-semibold mb-3">Current UPI QR Code</h3>
-                    {paymentMethods?.find((method: any) => method.type === 'upi')?.upiQrCode ? (
-                      <div className="flex items-center gap-4">
-                        <div className="bg-white p-2 rounded-lg">
-                          <img 
-                            src={paymentMethods.find((method: any) => method.type === 'upi').upiQrCode} 
-                            alt="Current UPI QR Code" 
-                            className="w-24 h-24 object-cover"
-                          />
+                    {(() => {
+                      const upiMethod = paymentMethods?.find((method: any) => method.type === 'upi' && method.upiQrCode);
+                      return upiMethod?.upiQrCode ? (
+                        <div className="flex items-center gap-4">
+                          <div className="bg-white p-2 rounded-lg">
+                            <img 
+                              src={upiMethod.upiQrCode} 
+                              alt="Current UPI QR Code" 
+                              className="w-24 h-24 object-cover"
+                              onError={(e) => {
+                                console.error("QR Code image failed to load:", upiMethod.upiQrCode);
+                                e.currentTarget.style.display = 'none';
+                              }}
+                              onLoad={() => {
+                                console.log("QR Code image loaded successfully");
+                              }}
+                            />
+                          </div>
+                          <div>
+                            <div className="text-green-400 font-semibold">✓ UPI QR Code Active</div>
+                            <div className="text-slate-400 text-sm">Users can scan this code for payments</div>
+                            <div className="text-slate-500 text-xs mt-1">Method ID: {upiMethod.id}</div>
+                          </div>
                         </div>
-                        <div>
-                          <div className="text-green-400 font-semibold">✓ UPI QR Code Active</div>
-                          <div className="text-slate-400 text-sm">Users can scan this code for payments</div>
-                        </div>
-                      </div>
-                    ) : (
-                      <div className="text-red-400">No UPI QR Code configured</div>
-                    )}
+                      ) : (
+                        <div className="text-red-400">No UPI QR Code configured</div>
+                      );
+                    })()}
                   </div>
 
                   <div className="space-y-6">
