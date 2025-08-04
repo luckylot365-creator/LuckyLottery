@@ -518,12 +518,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         try {
           console.log("📤 Uploading to Cloudinary:", req.file.originalname, req.file.size, "bytes");
           
-          // Upload directly to Cloudinary using the v2 API
+          // Upload directly to Cloudinary using the v2 API with minimal params
           const uploadResult = await cloudinary.uploader.upload(
             `data:${req.file.mimetype};base64,${req.file.buffer.toString('base64')}`,
             {
-              folder: 'luckylottery365/qr-codes',
-              resource_type: 'image'
+              folder: 'luckylottery365/qr-codes'
             }
           );
           

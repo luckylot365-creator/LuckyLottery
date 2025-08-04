@@ -9,7 +9,10 @@ if (!process.env.CLOUDINARY_URL) {
 }
 
 cloudinary.config({
-  cloudinary_url: process.env.CLOUDINARY_URL
+  cloud_name: 'dd7vuxnyw',
+  api_key: '367582597661473',
+  api_secret: 'EHLjzJfFV5fvUkGrMDNIGNUg9QI',
+  secure: true
 });
 
 // Create storage configuration for QR codes with minimal params
