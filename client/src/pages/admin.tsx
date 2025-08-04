@@ -972,7 +972,11 @@ function HistoryComponent() {
                   <div className="bg-black/30 rounded-xl p-4 mb-4">
                     <h3 className="text-white font-semibold mb-3">Current UPI QR Code</h3>
                     {(() => {
-                      const upiMethod = paymentMethods?.find((method: any) => method.type === 'upi' && method.upiQrCode);
+                      const upiMethod = paymentMethods?.filter((method: any) => 
+                        method.type === 'upi' && 
+                        method.upiQrCode && 
+                        method.upiQrCode !== 'https://via.placeholder.com/300x300/000000/FFFFFF?text=UPI+QR+CODE'
+                      ).sort((a: any, b: any) => b.id - a.id)[0];
                       return upiMethod?.upiQrCode ? (
                         <div className="flex items-center gap-4">
                           <div className="bg-white p-2 rounded-lg">

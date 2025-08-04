@@ -52,9 +52,11 @@ export default function Deposit() {
     queryKey: ['/api/payment-methods'],
   });
 
-  // Process payment methods
+  // Process payment methods - prioritize the newest UPI QR code (highest ID)
   const paymentMethods = paymentMethodsArray ? {
-    upiQrCode: paymentMethodsArray.find(pm => pm.type === 'upi' && pm.upiQrCode)?.upiQrCode || null,
+    upiQrCode: paymentMethodsArray
+      .filter(pm => pm.type === 'upi' && pm.upiQrCode && pm.upiQrCode !== 'https://via.placeholder.com/300x300/000000/FFFFFF?text=UPI+QR+CODE')
+      .sort((a, b) => b.id - a.id)[0]?.upiQrCode || null,
     bankAccounts: paymentMethodsArray.filter(pm => pm.type === 'bank' && pm.isActive).map(pm => ({
       name: pm.bankName || pm.name || 'Bank Account',
       number: pm.accountNumber || '',
@@ -267,6 +269,13 @@ export default function Deposit() {
                                   src={paymentMethods.upiQrCode} 
                                   alt="UPI QR Code" 
                                   className="w-full h-auto"
+                                  onError={(e) => {
+                                    console.error("QR Code failed to load in deposit page");
+                                    e.currentTarget.style.display = 'none';
+                                  }}
+                                  onLoad={() => {
+                                    console.log("QR Code loaded successfully in deposit page");
+                                  }}
                                 />
                               </div>
                               <div className="text-slate-300 text-center">
