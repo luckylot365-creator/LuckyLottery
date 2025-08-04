@@ -12,26 +12,20 @@ cloudinary.config({
   cloudinary_url: process.env.CLOUDINARY_URL
 });
 
-// Create storage configuration for QR codes
+// Create storage configuration for QR codes with minimal params
 const qrCodeStorage = new CloudinaryStorage({
   cloudinary: cloudinary,
-  params: (req: Request, file: Express.Multer.File) => ({
-    folder: 'luckylottery365/qr-codes',
-    allowed_formats: ['jpg', 'jpeg', 'png', 'webp'],
-    transformation: [{ width: 500, height: 500, crop: 'limit' }],
-    public_id: `qr_${Date.now()}`
-  }),
+  params: {
+    folder: 'luckylottery365/qr-codes'
+  }
 });
 
-// Create storage configuration for payment screenshots
+// Create storage configuration for payment screenshots with minimal params
 const paymentScreenshotStorage = new CloudinaryStorage({
   cloudinary: cloudinary,
-  params: (req: Request, file: Express.Multer.File) => ({
-    folder: 'luckylottery365/payment-screenshots',
-    allowed_formats: ['jpg', 'jpeg', 'png', 'webp'],
-    transformation: [{ width: 800, height: 1200, crop: 'limit' }],
-    public_id: `payment_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`
-  }),
+  params: {
+    folder: 'luckylottery365/payment-screenshots'
+  }
 });
 
 // Multer configurations

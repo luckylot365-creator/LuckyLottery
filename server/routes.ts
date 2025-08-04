@@ -6,7 +6,8 @@ import { insertUserSchema, loginSchema, type User, forgotPasswordSchema, resetPa
 import crypto from "crypto";
 import { ZodError } from "zod";
 import { insertBetSchema, insertDrawSchema, insertSystemSettingsSchema } from "@shared/schema";
-import { uploadPaymentScreenshot, uploadQRCode } from './cloudinary';
+import { uploadPaymentScreenshot, cloudinary } from './cloudinary';
+import multer from 'multer';
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Auth middleware
@@ -494,17 +495,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Admin: Create/Update payment method with QR code upload
-  app.post('/api/admin/payment-methods', isAuthenticated, (req: any, res, next) => {
-    // Handle multer upload with error handling
-    uploadQRCode.single('qrCode')(req, res, (err) => {
-      if (err) {
-        console.error("Multer upload error:", err);
-        return res.status(400).json({ message: err.message || "File upload failed" });
-      }
-      next();
-    });
-  }, async (req: any, res) => {
+  // Admin: Create/Update payment method with QR code upload  
+  app.post('/api/admin/payment-methods', isAuthenticated, multer({ storage: multer.memoryStorage() }).single('qrCode'), async (req: any, res) => {
     try {
       const userId = (req.session as any).userId;
       const user = await storage.getUser(userId);
@@ -523,10 +515,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
       let qrCodePublicId = null;
 
       if (req.file) {
-        // File upload case
-        qrCodeUrl = req.file.path;
-        qrCodePublicId = req.file.filename;
-        console.log("File uploaded successfully:", { path: qrCodeUrl, filename: qrCodePublicId });
+        // Direct Cloudinary upload
+        try {
+          const result = await cloudinary.uploader.upload(
+            `data:${req.file.mimetype};base64,${req.file.buffer.toString('base64')}`,
+            {
+              folder: 'luckylottery365/qr-codes',
+              resource_type: 'image'
+            }
+          );
+          qrCodeUrl = result.secure_url;
+          qrCodePublicId = result.public_id;
+          console.log("File uploaded successfully:", { url: qrCodeUrl, publicId: qrCodePublicId });
+        } catch (uploadError) {
+          console.error("Cloudinary upload error:", uploadError);
+          return res.status(400).json({ message: "Failed to upload image to cloud storage" });
+        }
       } else if (upiQrCode) {
         // URL case
         qrCodeUrl = upiQrCode;
