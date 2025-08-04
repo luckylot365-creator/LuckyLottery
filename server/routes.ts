@@ -504,7 +504,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(403).json({ message: "Admin access required" });
       }
 
-      const { type, name, bankName, accountName, accountNumber, ifscCode } = req.body;
+      const { type, name, bankName, accountName, accountNumber, ifscCode, upiQrCode } = req.body;
       
       if (!type || !name) {
         return res.status(400).json({ message: "Type and name are required" });
@@ -514,8 +514,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       let qrCodePublicId = null;
 
       if (req.file) {
+        // File upload case
         qrCodeUrl = req.file.path;
         qrCodePublicId = req.file.filename;
+      } else if (upiQrCode) {
+        // URL case
+        qrCodeUrl = upiQrCode;
       }
 
       const paymentMethod = await storage.createPaymentMethod({

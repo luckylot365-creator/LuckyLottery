@@ -305,29 +305,43 @@ export default function Admin() {
         throw new Error("Please select a QR code image file or provide a URL");
       }
       
-      const formData = new FormData();
-      formData.append("type", "upi");
-      formData.append("name", "Main UPI");
-      formData.append("isActive", "true");
-      
-      if (qrCodeFile) {
-        formData.append("qrCode", qrCodeFile);
-      } else if (upiQrCode) {
-        formData.append("upiQrCode", upiQrCode);
+      try {
+        const formData = new FormData();
+        formData.append("type", "upi");
+        formData.append("name", "Main UPI");
+        formData.append("isActive", "true");
+        
+        if (qrCodeFile) {
+          formData.append("qrCode", qrCodeFile);
+        } else if (upiQrCode) {
+          formData.append("upiQrCode", upiQrCode);
+        }
+        
+        const response = await fetch("/api/admin/payment-methods", {
+          method: "POST",
+          body: formData,
+          credentials: "include"
+        });
+        
+        if (!response.ok) {
+          const errorText = await response.text();
+          console.error("Upload error response:", errorText);
+          
+          try {
+            const errorJson = JSON.parse(errorText);
+            throw new Error(errorJson.message || "Failed to upload QR code");
+          } catch {
+            throw new Error(`Upload failed: ${response.status} ${response.statusText}`);
+          }
+        }
+        
+        const result = await response.json();
+        console.log("Upload success:", result);
+        return result;
+      } catch (error) {
+        console.error("Upload error:", error);
+        throw error;
       }
-      
-      const response = await fetch("/api/admin/payment-methods", {
-        method: "POST",
-        body: formData,
-        credentials: "include"
-      });
-      
-      if (!response.ok) {
-        const error = await response.json();
-        throw new Error(error.message || "Failed to upload QR code");
-      }
-      
-      return response.json();
     },
     onSuccess: () => {
       toast({
