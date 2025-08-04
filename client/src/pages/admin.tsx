@@ -298,18 +298,23 @@ export default function Admin() {
     },
   });
 
-  // UPI QR Code mutation
+  // UPI QR Code mutation with file upload
   const updateUpiMutation = useMutation({
     mutationFn: async () => {
-      if (!upiQrCode) {
-        throw new Error("Please provide a QR code image URL");
+      if (!qrCodeFile && !upiQrCode) {
+        throw new Error("Please select a QR code image file or provide a URL");
       }
       
       const formData = new FormData();
       formData.append("type", "upi");
       formData.append("name", "Main UPI");
       formData.append("isActive", "true");
-      formData.append("upiQrCode", upiQrCode);
+      
+      if (qrCodeFile) {
+        formData.append("qrCode", qrCodeFile);
+      } else if (upiQrCode) {
+        formData.append("upiQrCode", upiQrCode);
+      }
       
       const response = await fetch("/api/admin/payment-methods", {
         method: "POST",
@@ -321,9 +326,9 @@ export default function Admin() {
         const errorText = await response.text();
         try {
           const errorJson = JSON.parse(errorText);
-          throw new Error(errorJson.message || "Failed to update QR code");
+          throw new Error(errorJson.message || "Failed to upload QR code");
         } catch {
-          throw new Error(`Update failed: ${response.status} ${response.statusText}`);
+          throw new Error(`Upload failed: ${response.status} ${response.statusText}`);
         }
       }
       
@@ -987,29 +992,60 @@ function HistoryComponent() {
 
                   <div className="space-y-6">
                     <div>
-                      <Label className="text-white text-sm">UPI QR Code Image URL</Label>
+                      <Label className="text-white text-sm mb-2 block">Upload QR Code from Your PC</Label>
+                      <ImageUpload
+                        label="QR Code Image"
+                        onImageSelect={(file) => {
+                          setQrCodeFile(file);
+                          setQrCodePreview(URL.createObjectURL(file));
+                          setUpiQrCode(""); // Clear URL when file is selected
+                        }}
+                        onImageRemove={() => {
+                          setQrCodeFile(null);
+                          setQrCodePreview(null);
+                        }}
+                        selectedImage={qrCodeFile}
+                        imagePreview={qrCodePreview}
+                        accept="image/*"
+                        maxSize={5}
+                        className="w-full"
+                      />
+                      <p className="text-slate-400 text-xs mt-1">Drag and drop or click to select QR code image (max 5MB)</p>
+                    </div>
+
+                    <div className="relative">
+                      <div className="flex items-center">
+                        <div className="flex-1 border-t border-gray-600"></div>
+                        <span className="px-3 text-slate-400 text-sm">OR</span>
+                        <div className="flex-1 border-t border-gray-600"></div>
+                      </div>
+                    </div>
+
+                    <div>
+                      <Label className="text-white text-sm">QR Code Image URL</Label>
                       <Input
                         type="url"
-                        placeholder="https://i.imgur.com/your-qr-code.png"
+                        placeholder="https://example.com/qr-code.png"
                         value={upiQrCode}
-                        onChange={(e) => setUpiQrCode(e.target.value)}
+                        onChange={(e) => {
+                          setUpiQrCode(e.target.value);
+                          if (e.target.value) {
+                            setQrCodeFile(null); // Clear file when URL is entered
+                            setQrCodePreview(null);
+                          }
+                        }}
                         className="bg-gray-800/80 border-gray-600 text-white"
+                        disabled={!!qrCodeFile}
                       />
-                      <div className="text-slate-400 text-xs mt-1 space-y-1">
-                        <p>1. Upload your QR code to any free image hosting service:</p>
-                        <p className="ml-4">• <a href="https://imgur.com/upload" target="_blank" className="text-blue-400 hover:underline">Imgur.com</a> (recommended)</p>
-                        <p className="ml-4">• <a href="https://postimages.org/" target="_blank" className="text-blue-400 hover:underline">PostImages.org</a></p>
-                        <p className="ml-4">• <a href="https://imgbb.com/" target="_blank" className="text-blue-400 hover:underline">ImgBB.com</a></p>
-                        <p>2. Copy the direct image URL and paste it above</p>
-                      </div>
+                      <p className="text-slate-400 text-xs mt-1">Or paste a QR code image URL</p>
                     </div>
                     
                     <Button
                       onClick={() => updateUpiMutation.mutate()}
-                      disabled={!upiQrCode || updateUpiMutation.isPending}
+                      disabled={(!qrCodeFile && !upiQrCode) || updateUpiMutation.isPending}
                       className="luckylottery-button-primary"
                     >
-                      {updateUpiMutation.isPending ? "Updating..." : "Update UPI QR Code"}
+                      {updateUpiMutation.isPending ? "Uploading..." : "Update UPI QR Code"}
                     </Button>
                   </div>
                 </div>

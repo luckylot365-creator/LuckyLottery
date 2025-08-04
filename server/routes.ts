@@ -515,21 +515,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
       let qrCodePublicId = null;
 
       if (req.file) {
-        // Direct Cloudinary upload
+        // Temporary: Use base64 data URL as a workaround for Cloudinary signature issues
         try {
-          const result = await cloudinary.uploader.upload(
-            `data:${req.file.mimetype};base64,${req.file.buffer.toString('base64')}`,
-            {
-              folder: 'luckylottery365/qr-codes',
-              resource_type: 'image'
-            }
-          );
-          qrCodeUrl = result.secure_url;
-          qrCodePublicId = result.public_id;
-          console.log("File uploaded successfully:", { url: qrCodeUrl, publicId: qrCodePublicId });
+          console.log("Processing file upload:", req.file.originalname, req.file.size, "bytes");
+          qrCodeUrl = `data:${req.file.mimetype};base64,${req.file.buffer.toString('base64')}`;
+          qrCodePublicId = `local_${Date.now()}`;
+          console.log("File processed successfully as data URL");
         } catch (uploadError) {
-          console.error("Cloudinary upload error:", uploadError);
-          return res.status(400).json({ message: "Failed to upload image to cloud storage" });
+          console.error("File processing error:", uploadError);
+          return res.status(400).json({ message: "Failed to process uploaded file" });
         }
       } else if (upiQrCode) {
         // URL case
