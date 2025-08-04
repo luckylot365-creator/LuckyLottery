@@ -130,10 +130,10 @@ export default function Deposit() {
   };
 
   const handleDeposit = () => {
-    if (!amount || parseFloat(amount) <= 0) {
+    if (!amount || parseFloat(amount) < 100) {
       toast({
         title: "Invalid Amount",
-        description: "Please enter a valid deposit amount",
+        description: "Minimum deposit amount is ₹100",
         variant: "destructive",
       });
       return;
@@ -204,11 +204,11 @@ export default function Deposit() {
 
             <input
               type="number"
-              placeholder="Enter deposit amount"
+              placeholder="Enter deposit amount (Min: ₹100)"
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
               className="luckylottery-input w-full h-14 text-center text-white placeholder-slate-400 rounded-xl text-xl mb-4"
-              min="1"
+              min="100"
             />
 
             <div className="grid grid-cols-4 gap-2">

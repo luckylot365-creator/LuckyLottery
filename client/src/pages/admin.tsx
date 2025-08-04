@@ -1182,6 +1182,7 @@ function HistoryComponent() {
                         <th className="text-left py-3 px-4">User</th>
                         <th className="text-left py-3 px-4">Amount</th>
                         <th className="text-left py-3 px-4">Method</th>
+                        <th className="text-left py-3 px-4">Screenshot</th>
                         <th className="text-left py-3 px-4">Status</th>
                         <th className="text-left py-3 px-4">Date</th>
                         <th className="text-left py-3 px-4">Actions</th>
@@ -1193,6 +1194,21 @@ function HistoryComponent() {
                           <td className="py-3 px-4">{transaction.userEmail}</td>
                           <td className="py-3 px-4 text-green-400">₹{transaction.amount}</td>
                           <td className="py-3 px-4">{transaction.method}</td>
+                          <td className="py-3 px-4">
+                            {transaction.paymentScreenshot ? (
+                              <div className="flex items-center gap-2">
+                                <img 
+                                  src={transaction.paymentScreenshot} 
+                                  alt="Payment Screenshot" 
+                                  className="w-12 h-12 object-cover rounded border cursor-pointer hover:scale-110 transition-transform"
+                                  onClick={() => window.open(transaction.paymentScreenshot, '_blank')}
+                                />
+                                <span className="text-green-400 text-xs">✓</span>
+                              </div>
+                            ) : (
+                              <span className="text-gray-500 text-xs">No screenshot</span>
+                            )}
+                          </td>
                           <td className="py-3 px-4">
                             <Badge className={
                               transaction.status === 'completed' ? 'bg-green-500' :

@@ -395,8 +395,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Amount and method are required" });
       }
 
-      if (parseFloat(amount) <= 0) {
-        return res.status(400).json({ message: "Amount must be greater than 0" });
+      if (parseFloat(amount) < 100) {
+        return res.status(400).json({ message: "Minimum deposit amount is ₹100" });
       }
 
       if (!req.file) {
