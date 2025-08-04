@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
+import { ImageUpload } from "@/components/ImageUpload";
 import { 
   Users, 
   DollarSign, 
@@ -119,6 +120,8 @@ export default function Admin() {
   
   // Payment methods states
   const [upiQrCode, setUpiQrCode] = useState("");
+  const [qrCodeFile, setQrCodeFile] = useState<File | null>(null);
+  const [qrCodePreview, setQrCodePreview] = useState<string | null>(null);
   const [bankName, setBankName] = useState("");
   const [accountName, setAccountName] = useState("");
   const [accountNumber, setAccountNumber] = useState("");
@@ -295,19 +298,36 @@ export default function Admin() {
     },
   });
 
-  // UPI QR Code mutation
+  // UPI QR Code mutation with file upload
   const updateUpiMutation = useMutation({
     mutationFn: async () => {
-      if (!upiQrCode) {
-        throw new Error("UPI QR Code URL is required");
+      if (!qrCodeFile && !upiQrCode) {
+        throw new Error("Please select a QR code image file or provide a URL");
       }
       
-      await apiRequest("POST", "/api/admin/payment-methods", {
-        type: "upi",
-        name: "Main UPI",
-        upiQrCode: upiQrCode,
-        isActive: true
+      const formData = new FormData();
+      formData.append("type", "upi");
+      formData.append("name", "Main UPI");
+      formData.append("isActive", "true");
+      
+      if (qrCodeFile) {
+        formData.append("qrCode", qrCodeFile);
+      } else if (upiQrCode) {
+        formData.append("upiQrCode", upiQrCode);
+      }
+      
+      const response = await fetch("/api/admin/payment-methods", {
+        method: "POST",
+        body: formData,
+        credentials: "include"
       });
+      
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.message || "Failed to upload QR code");
+      }
+      
+      return response.json();
     },
     onSuccess: () => {
       toast({
@@ -315,6 +335,8 @@ export default function Admin() {
         description: "UPI QR Code updated successfully!",
       });
       setUpiQrCode("");
+      setQrCodeFile(null);
+      setQrCodePreview(null);
       queryClient.invalidateQueries({ queryKey: ["/api/payment-methods"] });
     },
     onError: (error: Error) => {
@@ -944,11 +966,11 @@ function HistoryComponent() {
 
                   <div className="bg-black/30 rounded-xl p-4 mb-4">
                     <h3 className="text-white font-semibold mb-3">Current UPI QR Code</h3>
-                    {paymentMethods?.upiQrCode ? (
+                    {paymentMethods?.find((method: any) => method.type === 'upi')?.upiQrCode ? (
                       <div className="flex items-center gap-4">
                         <div className="bg-white p-2 rounded-lg">
                           <img 
-                            src={paymentMethods.upiQrCode} 
+                            src={paymentMethods.find((method: any) => method.type === 'upi').upiQrCode} 
                             alt="Current UPI QR Code" 
                             className="w-24 h-24 object-cover"
                           />
@@ -963,25 +985,62 @@ function HistoryComponent() {
                     )}
                   </div>
 
-                  <div className="space-y-4">
+                  <div className="space-y-6">
+                    <div>
+                      <Label className="text-white text-sm mb-2 block">Upload QR Code Image from PC</Label>
+                      <ImageUpload
+                        label="QR Code Image"
+                        onImageSelect={(file) => {
+                          setQrCodeFile(file);
+                          setQrCodePreview(URL.createObjectURL(file));
+                          setUpiQrCode(""); // Clear URL when file is selected
+                        }}
+                        onImageRemove={() => {
+                          setQrCodeFile(null);
+                          setQrCodePreview(null);
+                        }}
+                        selectedImage={qrCodeFile}
+                        imagePreview={qrCodePreview}
+                        accept="image/*"
+                        maxSize={5}
+                        className="w-full"
+                      />
+                      <p className="text-slate-400 text-xs mt-1">Drag and drop or click to select QR code image (max 5MB)</p>
+                    </div>
+
+                    <div className="relative">
+                      <div className="flex items-center">
+                        <div className="flex-1 border-t border-gray-600"></div>
+                        <span className="px-3 text-slate-400 text-sm">OR</span>
+                        <div className="flex-1 border-t border-gray-600"></div>
+                      </div>
+                    </div>
+
                     <div>
                       <Label className="text-white text-sm">UPI QR Code Image URL</Label>
                       <Input
                         type="url"
                         placeholder="https://example.com/qr-code.png"
                         value={upiQrCode}
-                        onChange={(e) => setUpiQrCode(e.target.value)}
+                        onChange={(e) => {
+                          setUpiQrCode(e.target.value);
+                          if (e.target.value) {
+                            setQrCodeFile(null); // Clear file when URL is entered
+                            setQrCodePreview(null);
+                          }
+                        }}
                         className="bg-gray-800/80 border-gray-600 text-white"
+                        disabled={!!qrCodeFile}
                       />
-                      <p className="text-slate-400 text-xs mt-1">Upload QR code image to a hosting service and paste the URL here</p>
+                      <p className="text-slate-400 text-xs mt-1">Or paste a QR code image URL from a hosting service</p>
                     </div>
                     
                     <Button
                       onClick={() => updateUpiMutation.mutate()}
-                      disabled={!upiQrCode || updateUpiMutation.isPending}
+                      disabled={(!qrCodeFile && !upiQrCode) || updateUpiMutation.isPending}
                       className="luckylottery-button-primary"
                     >
-                      {updateUpiMutation.isPending ? "Updating..." : "Update UPI QR Code"}
+                      {updateUpiMutation.isPending ? "Uploading..." : "Update UPI QR Code"}
                     </Button>
                   </div>
                 </div>
@@ -1001,9 +1060,9 @@ function HistoryComponent() {
                   {/* Current Bank Accounts */}
                   <div className="bg-black/30 rounded-xl p-4 mb-6">
                     <h3 className="text-white font-semibold mb-3">Current Bank Accounts</h3>
-                    {paymentMethods?.bankAccounts && paymentMethods.bankAccounts.length > 0 ? (
+                    {paymentMethods && paymentMethods.filter((method: any) => method.type === 'bank').length > 0 ? (
                       <div className="space-y-3">
-                        {paymentMethods.bankAccounts.map((bank: any, index: number) => (
+                        {paymentMethods.filter((method: any) => method.type === 'bank').map((bank: any, index: number) => (
                           <div key={index} className="bg-gray-800/50 border border-gray-600 rounded-lg p-4">
                             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                               <div>
