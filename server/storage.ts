@@ -141,7 +141,7 @@ export class DatabaseStorage implements IStorage {
     return user;
   }
 
-  async updateUserBalance(userId: number, newBalance: string): Promise<void> {
+  async updateUserBalance(userId: string, newBalance: string): Promise<void> {
     // SAFETY: Log all balance updates for audit trail
     console.log(`[BALANCE_UPDATE] User ${userId}: Setting balance to ${newBalance}`);
     
@@ -165,7 +165,7 @@ export class DatabaseStorage implements IStorage {
   }
 
   // NEW: Calculate user balance from all transactions (SAFE METHOD)
-  async calculateUserBalanceFromTransactions(userId: number): Promise<string> {
+  async calculateUserBalanceFromTransactions(userId: string): Promise<string> {
     console.log(`[BALANCE_CALC] Starting balance calculation for user ${userId}`);
     
     const userTransactions = await db
@@ -227,7 +227,7 @@ export class DatabaseStorage implements IStorage {
   }
 
   // NEW: Verify and fix user balance if needed
-  async verifyAndFixUserBalance(userId: number): Promise<{ 
+  async verifyAndFixUserBalance(userId: string): Promise<{ 
     previousBalance: string, 
     calculatedBalance: string, 
     wasFixed: boolean 

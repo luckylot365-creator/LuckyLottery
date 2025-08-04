@@ -1030,11 +1030,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if ((status === 'completed' || status === 'rejected') && targetUserId) {
         console.log(`[ADMIN_APPROVAL] Admin ${userId} ${status} transaction ${transactionId} for user ${targetUserId}`);
         
-        // Always recalculate balance from transactions - NEVER add/subtract amounts
+        // PRODUCTION SAFETY: Always recalculate balance from transactions - NEVER add/subtract amounts
         const correctBalance = await storage.calculateUserBalanceFromTransactions(targetUserId);
         await storage.updateUserBalance(targetUserId, correctBalance);
         
-        console.log(`[ADMIN_APPROVAL] Balance recalculated for user ${targetUserId}: ${correctBalance}`);
+        // AUDIT LOG: Critical transaction approval for production monitoring
+        console.log(`[AUDIT] Admin ${userId} approved transaction ${transactionId} - User ${targetUserId} balance: ${correctBalance}`);
       }
 
       res.json({ message: "Transaction status updated successfully" });
@@ -1151,6 +1152,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // SAFETY: Balance audit endpoints to prevent future balance calculation bugs
+  // PRODUCTION: Balance monitoring system for hundreds of users (admin only)
   app.get('/api/admin/balance-audit', isAuthenticated, async (req: any, res) => {
     try {
       const userId = (req.session as any).userId;
@@ -1160,36 +1162,60 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(403).json({ message: "Admin access required" });
       }
 
-      console.log('[BALANCE_AUDIT] Starting system-wide balance audit');
+      console.log('[PRODUCTION_AUDIT] Starting comprehensive balance audit for all users');
       const allUsers = await storage.getAllUsers();
       const auditResults = [];
+      let criticalErrors = 0;
+      let autoFixedCount = 0;
 
       for (const userToCheck of allUsers) {
-        const calculatedBalance = await storage.calculateUserBalanceFromTransactions(userToCheck.id);
-        const discrepancy = userToCheck.balance !== calculatedBalance;
-        
-        auditResults.push({
-          userId: userToCheck.id,
-          email: userToCheck.email,
-          currentBalance: userToCheck.balance,
-          calculatedBalance,
-          discrepancy,
-          difference: discrepancy ? (parseFloat(userToCheck.balance) - parseFloat(calculatedBalance)).toFixed(2) : '0.00'
-        });
-
-        if (discrepancy) {
-          console.log(`[BALANCE_AUDIT] DISCREPANCY: User ${userToCheck.id} has balance ${userToCheck.balance} but should be ${calculatedBalance}`);
+        try {
+          const calculatedBalance = await storage.calculateUserBalanceFromTransactions(userToCheck.id);
+          const discrepancy = userToCheck.balance !== calculatedBalance;
+          
+          if (discrepancy) {
+            criticalErrors++;
+            const difference = (parseFloat(userToCheck.balance) - parseFloat(calculatedBalance)).toFixed(2);
+            
+            // CRITICAL: Auto-fix balance discrepancies for production stability
+            console.log(`[CRITICAL] User ${userToCheck.id} balance ERROR: ${userToCheck.balance} -> ${calculatedBalance} (diff: ${difference})`);
+            await storage.updateUserBalance(userToCheck.id, calculatedBalance);
+            autoFixedCount++;
+            console.log(`[AUTO_FIX] User ${userToCheck.id} balance corrected automatically`);
+          }
+          
+          auditResults.push({
+            userId: userToCheck.id,
+            username: userToCheck.username,
+            email: userToCheck.email,
+            previousBalance: userToCheck.balance,
+            calculatedBalance,
+            discrepancy,
+            autoFixed: discrepancy,
+            difference: discrepancy ? (parseFloat(userToCheck.balance) - parseFloat(calculatedBalance)).toFixed(2) : '0.00'
+          });
+        } catch (error) {
+          console.error(`[AUDIT_ERROR] Failed to process user ${userToCheck.id}:`, error);
+          auditResults.push({
+            userId: userToCheck.id,
+            username: userToCheck.username,
+            email: userToCheck.email,
+            error: error instanceof Error ? error.message : 'Processing failed',
+            discrepancy: true,
+            autoFixed: false
+          });
         }
       }
 
-      const discrepancies = auditResults.filter(r => r.discrepancy);
-      console.log(`[BALANCE_AUDIT] Completed. Found ${discrepancies.length} discrepancies out of ${allUsers.length} users`);
+      console.log(`[PRODUCTION_AUDIT] COMPLETE: ${autoFixedCount}/${allUsers.length} users auto-corrected, ${criticalErrors} critical errors found`);
 
       res.json({
         totalUsers: allUsers.length,
-        discrepancies: discrepancies.length,
+        criticalErrors,
+        autoFixedUsers: autoFixedCount,
         auditResults,
-        timestamp: new Date().toISOString()
+        timestamp: new Date().toISOString(),
+        status: criticalErrors > 0 ? 'ERRORS_FOUND_AND_FIXED' : 'ALL_BALANCES_CORRECT'
       });
     } catch (error) {
       console.error("Error performing balance audit:", error);
