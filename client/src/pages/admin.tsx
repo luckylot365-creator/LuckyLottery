@@ -126,6 +126,7 @@ export default function Admin() {
   const [accountName, setAccountName] = useState("");
   const [accountNumber, setAccountNumber] = useState("");
   const [ifscCode, setIfscCode] = useState("");
+  const [editingPaymentMethod, setEditingPaymentMethod] = useState<any>(null);
 
   // User management states
   const [selectedUserId, setSelectedUserId] = useState("");
@@ -389,6 +390,31 @@ export default function Admin() {
       });
     },
   });
+
+  // Toggle freeze mutation
+  const toggleFreezeMutation = useMutation({
+    mutationFn: async ({ id, isFrozen }: { id: number; isFrozen: boolean }) => {
+      await apiRequest("PUT", `/api/payment-methods/${id}`, {
+        isFrozen: isFrozen
+      });
+    },
+    onSuccess: () => {
+      toast({
+        title: "Success",
+        description: "Payment method status updated successfully!",
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/payment-methods"] });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Duplicate removed - this mutation is already defined above
 
 function HistoryComponent() {
   const { data: historicalDraws } = useQuery({
@@ -1079,35 +1105,146 @@ function HistoryComponent() {
 
                   {/* Current Bank Accounts */}
                   <div className="bg-black/30 rounded-xl p-4 mb-6">
-                    <h3 className="text-white font-semibold mb-3">Current Bank Accounts</h3>
+                    <h3 className="text-white font-semibold mb-3">Active Bank Account (₹10,000 daily limit)</h3>
                     {paymentMethods && paymentMethods.filter((method: any) => method.type === 'bank').length > 0 ? (
                       <div className="space-y-3">
-                        {paymentMethods.filter((method: any) => method.type === 'bank').map((bank: any, index: number) => (
-                          <div key={index} className="bg-gray-800/50 border border-gray-600 rounded-lg p-4">
-                            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                              <div>
-                                <div className="text-slate-400 text-sm">Bank Name</div>
-                                <div className="text-white font-semibold">{bank.bankName}</div>
+                        {paymentMethods
+                          .filter((method: any) => method.type === 'bank')
+                          .sort((a: any, b: any) => {
+                            // Sort by active status first, then by daily deposit amount
+                            if (a.isActive !== b.isActive) return b.isActive - a.isActive;
+                            return parseFloat(a.dailyDepositAmount || '0') - parseFloat(b.dailyDepositAmount || '0');
+                          })
+                          .slice(0, 1) // Show only 1 bank at a time
+                          .map((bank: any, index: number) => {
+                            const todayDeposits = parseFloat(bank.dailyDepositAmount || '0');
+                            const limit = parseFloat(bank.dailyLimit || '10000');
+                            const isNearLimit = todayDeposits >= limit * 0.8;
+                            const isAtLimit = todayDeposits >= limit;
+                            
+                            return (
+                              <div key={index} className={`border rounded-lg p-4 ${
+                                bank.isFrozen ? 'bg-red-900/20 border-red-500' :
+                                isAtLimit ? 'bg-orange-900/20 border-orange-500' :
+                                isNearLimit ? 'bg-yellow-900/20 border-yellow-500' :
+                                'bg-gray-800/50 border-gray-600'
+                              }`}>
+                                <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+                                  <div>
+                                    <div className="text-slate-400 text-sm">Bank Name</div>
+                                    <div className="text-white font-semibold">{bank.bankName}</div>
+                                  </div>
+                                  <div>
+                                    <div className="text-slate-400 text-sm">Account Name</div>
+                                    <div className="text-white font-semibold">{bank.accountName}</div>
+                                  </div>
+                                  <div>
+                                    <div className="text-slate-400 text-sm">Account Number</div>
+                                    <div className="text-white font-mono">{bank.accountNumber}</div>
+                                  </div>
+                                  <div>
+                                    <div className="text-slate-400 text-sm">Today's Deposits</div>
+                                    <div className={`font-semibold ${
+                                      isAtLimit ? 'text-red-400' : 
+                                      isNearLimit ? 'text-yellow-400' : 
+                                      'text-green-400'
+                                    }`}>
+                                      ₹{todayDeposits.toFixed(2)} / ₹{limit.toFixed(2)}
+                                    </div>
+                                    <div className="w-full bg-gray-700 rounded-full h-2 mt-1">
+                                      <div 
+                                        className={`h-2 rounded-full transition-all ${
+                                          isAtLimit ? 'bg-red-500' :
+                                          isNearLimit ? 'bg-yellow-500' :
+                                          'bg-green-500'
+                                        }`}
+                                        style={{ width: `${Math.min((todayDeposits / limit) * 100, 100)}%` }}
+                                      ></div>
+                                    </div>
+                                  </div>
+                                  <div className="flex flex-col gap-2">
+                                    <div className="text-slate-400 text-sm">Status</div>
+                                    <div className="flex flex-col gap-1">
+                                      <Badge className={
+                                        bank.isFrozen ? 'bg-red-500' :
+                                        isAtLimit ? 'bg-orange-500' :
+                                        bank.isActive ? 'bg-green-500' : 'bg-gray-500'
+                                      }>
+                                        {bank.isFrozen ? 'Frozen' :
+                                         isAtLimit ? 'Limit Reached' :
+                                         bank.isActive ? 'Active' : 'Inactive'}
+                                      </Badge>
+                                      <div className="flex gap-1">
+                                        <Button
+                                          size="sm"
+                                          variant="outline"
+                                          onClick={() => setEditingPaymentMethod(bank)}
+                                          className="bg-blue-600 hover:bg-blue-700 text-white px-2 py-1 text-xs"
+                                        >
+                                          Edit
+                                        </Button>
+                                        <Button
+                                          size="sm"
+                                          variant="outline"
+                                          onClick={() => toggleFreezeMutation.mutate({ id: bank.id, isFrozen: !bank.isFrozen })}
+                                          className={`px-2 py-1 text-xs ${
+                                            bank.isFrozen 
+                                              ? 'bg-green-600 hover:bg-green-700 text-white' 
+                                              : 'bg-orange-600 hover:bg-orange-700 text-white'
+                                          }`}
+                                          disabled={toggleFreezeMutation.isPending}
+                                        >
+                                          {bank.isFrozen ? 'Unfreeze' : 'Freeze'}
+                                        </Button>
+                                      </div>
+                                    </div>
+                                  </div>
+                                </div>
                               </div>
-                              <div>
-                                <div className="text-slate-400 text-sm">Account Name</div>
-                                <div className="text-white font-semibold">{bank.accountName}</div>
-                              </div>
-                              <div>
-                                <div className="text-slate-400 text-sm">Account Number</div>
-                                <div className="text-white font-mono">{bank.accountNumber}</div>
-                              </div>
-                              <div>
-                                <div className="text-slate-400 text-sm">IFSC Code</div>
-                                <div className="text-white font-mono">{bank.ifscCode}</div>
-                              </div>
-                            </div>
-                          </div>
-                        ))}
+                            );
+                          })}
                       </div>
                     ) : (
                       <div className="text-red-400">No bank accounts configured</div>
                     )}
+                    
+                    {/* All Bank Accounts List */}
+                    <div className="mt-4">
+                      <h4 className="text-white font-medium mb-2">All Bank Accounts</h4>
+                      <div className="space-y-2">
+                        {paymentMethods
+                          ?.filter((method: any) => method.type === 'bank')
+                          .map((bank: any, index: number) => {
+                            const todayDeposits = parseFloat(bank.dailyDepositAmount || '0');
+                            const limit = parseFloat(bank.dailyLimit || '10000');
+                            const isAtLimit = todayDeposits >= limit;
+                            
+                            return (
+                              <div key={index} className="bg-gray-900/50 border border-gray-700 rounded p-3 flex justify-between items-center">
+                                <div className="flex items-center gap-4">
+                                  <div>
+                                    <div className="text-white font-medium">{bank.bankName}</div>
+                                    <div className="text-slate-400 text-sm">{bank.accountNumber}</div>
+                                  </div>
+                                  <Badge className={
+                                    bank.isFrozen ? 'bg-red-500' :
+                                    isAtLimit ? 'bg-orange-500' :
+                                    bank.isActive ? 'bg-green-500' : 'bg-gray-500'
+                                  }>
+                                    {bank.isFrozen ? 'Frozen' :
+                                     isAtLimit ? 'Limit Reached' :
+                                     bank.isActive ? 'Active' : 'Inactive'}
+                                  </Badge>
+                                </div>
+                                <div className="text-right">
+                                  <div className="text-white text-sm">₹{todayDeposits.toFixed(2)} / ₹{limit.toFixed(2)}</div>
+                                  <div className="text-slate-400 text-xs">Today's deposits</div>
+                                </div>
+                              </div>
+                            );
+                          })}
+                      </div>
+                    </div>
                   </div>
 
                   {/* Add New Bank Account */}
@@ -1162,6 +1299,113 @@ function HistoryComponent() {
                   </div>
                 </div>
               </div>
+
+              {/* Edit Payment Method Dialog */}
+              {editingPaymentMethod && (
+                <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+                  <div className="bg-gray-800 rounded-lg p-6 w-full max-w-md mx-4">
+                    <div className="flex justify-between items-center mb-4">
+                      <h3 className="text-white text-lg font-semibold">Edit Payment Method</h3>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => setEditingPaymentMethod(null)}
+                        className="text-gray-400 hover:text-white"
+                      >
+                        <X className="w-4 h-4" />
+                      </Button>
+                    </div>
+                    
+                    <div className="space-y-4">
+                      {editingPaymentMethod.type === 'bank' && (
+                        <>
+                          <div>
+                            <Label className="text-white text-sm">Bank Name</Label>
+                            <Input
+                              value={editingPaymentMethod.bankName || ''}
+                              onChange={(e) => setEditingPaymentMethod({
+                                ...editingPaymentMethod,
+                                bankName: e.target.value
+                              })}
+                              className="bg-gray-700 border-gray-600 text-white"
+                            />
+                          </div>
+                          <div>
+                            <Label className="text-white text-sm">Account Name</Label>
+                            <Input
+                              value={editingPaymentMethod.accountName || ''}
+                              onChange={(e) => setEditingPaymentMethod({
+                                ...editingPaymentMethod,
+                                accountName: e.target.value
+                              })}
+                              className="bg-gray-700 border-gray-600 text-white"
+                            />
+                          </div>
+                          <div>
+                            <Label className="text-white text-sm">Account Number</Label>
+                            <Input
+                              value={editingPaymentMethod.accountNumber || ''}
+                              onChange={(e) => setEditingPaymentMethod({
+                                ...editingPaymentMethod,
+                                accountNumber: e.target.value
+                              })}
+                              className="bg-gray-700 border-gray-600 text-white"
+                            />
+                          </div>
+                          <div>
+                            <Label className="text-white text-sm">IFSC Code</Label>
+                            <Input
+                              value={editingPaymentMethod.ifscCode || ''}
+                              onChange={(e) => setEditingPaymentMethod({
+                                ...editingPaymentMethod,
+                                ifscCode: e.target.value
+                              })}
+                              className="bg-gray-700 border-gray-600 text-white"
+                            />
+                          </div>
+                        </>
+                      )}
+                      
+                      <div>
+                        <Label className="text-white text-sm">Daily Limit (₹)</Label>
+                        <Input
+                          type="number"
+                          value={parseFloat(editingPaymentMethod.dailyLimit || '10000')}
+                          onChange={(e) => setEditingPaymentMethod({
+                            ...editingPaymentMethod,
+                            dailyLimit: e.target.value
+                          })}
+                          className="bg-gray-700 border-gray-600 text-white"
+                        />
+                      </div>
+                      
+                      <div className="flex gap-2">
+                        <Button
+                          onClick={() => {
+                            toggleFreezeMutation.mutate({
+                              id: editingPaymentMethod.id,
+                              isFrozen: false,
+                              ...editingPaymentMethod
+                            });
+                            setEditingPaymentMethod(null);
+                          }}
+                          disabled={toggleFreezeMutation.isPending}
+                          className="luckylottery-button-primary flex-1"
+                        >
+                          Save Changes
+                        </Button>
+                        <Button
+                          onClick={() => setEditingPaymentMethod(null)}
+                          variant="outline"
+                          className="flex-1"
+                        >
+                          Cancel
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
             </TabsContent>
 
             <TabsContent value="deposits">

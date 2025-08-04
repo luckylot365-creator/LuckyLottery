@@ -751,16 +751,12 @@ export class DatabaseStorage implements IStorage {
   }
 
   // Payment Methods operations
-  async getPaymentMethods(): Promise<{ upiQrCode?: string; bankAccounts: PaymentMethod[] }> {
-    const methods = await db.select().from(paymentMethods).where(eq(paymentMethods.isActive, true));
+  async getPaymentMethods(): Promise<PaymentMethod[]> {
+    // First reset daily deposits if new day
+    await this.resetDailyDepositsIfNewDay();
     
-    const upiMethod = methods.find(m => m.type === 'upi');
-    const bankMethods = methods.filter(m => m.type === 'bank');
-
-    return {
-      upiQrCode: upiMethod?.upiQrCode || undefined,
-      bankAccounts: bankMethods
-    };
+    const methods = await db.select().from(paymentMethods).where(eq(paymentMethods.isActive, true));
+    return methods;
   }
 
   async createPaymentMethod(paymentMethodData: InsertPaymentMethod): Promise<PaymentMethod> {
@@ -771,11 +767,13 @@ export class DatabaseStorage implements IStorage {
     return paymentMethod;
   }
 
-  async updatePaymentMethod(id: number, paymentMethodData: Partial<InsertPaymentMethod>): Promise<void> {
-    await db
+  async updatePaymentMethod(id: number, paymentMethodData: Partial<InsertPaymentMethod>): Promise<PaymentMethod> {
+    const [updatedMethod] = await db
       .update(paymentMethods)
       .set({ ...paymentMethodData, updatedAt: new Date() })
-      .where(eq(paymentMethods.id, id));
+      .where(eq(paymentMethods.id, id))
+      .returning();
+    return updatedMethod;
   }
 
   async deletePaymentMethod(id: number): Promise<void> {
@@ -783,6 +781,90 @@ export class DatabaseStorage implements IStorage {
       .update(paymentMethods)
       .set({ isActive: false, updatedAt: new Date() })
       .where(eq(paymentMethods.id, id));
+  }
+
+  // Update daily deposit amount for payment methods
+  async updatePaymentMethodDailyDeposit(id: number, amount: string): Promise<void> {
+    const today = new Date().toISOString().split('T')[0];
+    
+    // Get current payment method
+    const [currentMethod] = await db
+      .select()
+      .from(paymentMethods)
+      .where(eq(paymentMethods.id, id));
+    
+    if (!currentMethod) {
+      throw new Error('Payment method not found');
+    }
+    
+    // Check if it's a new day - reset if needed
+    const isNewDay = currentMethod.dailyDepositDate !== today;
+    const newDailyAmount = isNewDay ? 
+      parseFloat(amount) : 
+      parseFloat(currentMethod.dailyDepositAmount || '0') + parseFloat(amount);
+    
+    await db
+      .update(paymentMethods)
+      .set({
+        dailyDepositAmount: newDailyAmount.toFixed(2),
+        dailyDepositDate: today,
+        updatedAt: new Date()
+      })
+      .where(eq(paymentMethods.id, id));
+  }
+
+  // Get active payment method (for rotation logic)
+  async getActivePaymentMethod(type: 'bank' | 'upi'): Promise<PaymentMethod | null> {
+    // First, reset daily amounts for new day
+    await this.resetDailyDepositsIfNewDay();
+    
+    // Get all active methods of this type, sorted by daily deposit amount
+    const methods = await db
+      .select()
+      .from(paymentMethods)
+      .where(
+        and(
+          eq(paymentMethods.type, type),
+          eq(paymentMethods.isActive, true),
+          or(eq(paymentMethods.isFrozen, false), eq(paymentMethods.isFrozen, sql`NULL`))
+        )
+      )
+      .orderBy(paymentMethods.dailyDepositAmount);
+    
+    // Find first method under daily limit
+    const dailyLimit = 10000;
+    for (const method of methods) {
+      const todayDeposits = parseFloat(method.dailyDepositAmount || '0');
+      if (todayDeposits < dailyLimit) {
+        return method;
+      }
+    }
+    
+    return null; // All methods at limit
+  }
+
+  // Reset daily deposits if new day
+  private async resetDailyDepositsIfNewDay(): Promise<void> {
+    const today = new Date().toISOString().split('T')[0];
+    
+    await db
+      .update(paymentMethods)
+      .set({
+        dailyDepositAmount: '0.00',
+        dailyDepositDate: today,
+        updatedAt: new Date()
+      })
+      .where(
+        or(
+          eq(paymentMethods.dailyDepositDate, sql`NULL`),
+          ne(paymentMethods.dailyDepositDate, today)
+        )
+      );
+  }
+
+  // Get all payment methods (for admin)
+  async getAllPaymentMethods(): Promise<PaymentMethod[]> {
+    return await db.select().from(paymentMethods).orderBy(paymentMethods.type, paymentMethods.createdAt);
   }
 }
 

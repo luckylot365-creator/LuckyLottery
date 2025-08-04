@@ -65,6 +65,10 @@ export const paymentMethods = pgTable("payment_methods", {
   accountNumber: varchar("account_number", { length: 50 }),
   ifscCode: varchar("ifsc_code", { length: 20 }),
   isActive: boolean("is_active").default(true),
+  isFrozen: boolean("is_frozen").default(false),
+  dailyDepositAmount: decimal("daily_deposit_amount", { precision: 10, scale: 2 }).default("0.00"),
+  dailyDepositDate: date("daily_deposit_date"),
+  dailyLimit: decimal("daily_limit", { precision: 10, scale: 2 }).default("10000.00"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });

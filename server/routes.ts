@@ -1262,6 +1262,84 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Update payment method (freeze/unfreeze)
+  app.put('/api/payment-methods/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = (req.session as any).userId;
+      const user = await storage.getUser(userId);
+      
+      if (!user?.isAdmin) {
+        return res.status(403).json({ message: "Admin access required" });
+      }
+
+      const { id } = req.params;
+      const { isFrozen, ...otherUpdates } = req.body;
+
+      const updatedPaymentMethod = await storage.updatePaymentMethod(parseInt(id), {
+        isFrozen: isFrozen !== undefined ? isFrozen : undefined,
+        ...otherUpdates
+      });
+
+      res.json({
+        message: "Payment method updated successfully",
+        paymentMethod: updatedPaymentMethod
+      });
+    } catch (error) {
+      console.error("Error updating payment method:", error);
+      res.status(500).json({ message: "Failed to update payment method" });
+    }
+  });
+
+  // Track deposit amount on payment method
+  app.post('/api/payment-methods/:id/deposit', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = (req.session as any).userId;
+      const user = await storage.getUser(userId);
+      
+      if (!user?.isAdmin) {
+        return res.status(403).json({ message: "Admin access required" });
+      }
+
+      const { id } = req.params;
+      const { amount } = req.body;
+
+      if (!amount || parseFloat(amount) <= 0) {
+        return res.status(400).json({ message: "Valid amount is required" });
+      }
+
+      await storage.updatePaymentMethodDailyDeposit(parseInt(id), amount);
+
+      res.json({
+        message: "Payment method deposit updated successfully"
+      });
+    } catch (error) {
+      console.error("Error updating payment method deposit:", error);
+      res.status(500).json({ message: "Failed to update payment method deposit" });
+    }
+  });
+
+  // Get active payment method for deposits
+  app.get('/api/payment-methods/active/:type', async (req: any, res) => {
+    try {
+      const { type } = req.params;
+      
+      if (type !== 'bank' && type !== 'upi') {
+        return res.status(400).json({ message: "Invalid payment method type" });
+      }
+
+      const activeMethod = await storage.getActivePaymentMethod(type);
+      
+      if (!activeMethod) {
+        return res.status(404).json({ message: "No active payment method available" });
+      }
+
+      res.json(activeMethod);
+    } catch (error) {
+      console.error("Error getting active payment method:", error);
+      res.status(500).json({ message: "Failed to get active payment method" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
