@@ -609,15 +609,56 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(403).json({ message: "Admin access required" });
       }
 
-      const { userId, amount } = req.body;
+      const { userId, amount, operation, description } = req.body;
       
-      if (!userId || !amount) {
-        return res.status(400).json({ message: "User ID and amount are required" });
+      if (!userId || !amount || !operation) {
+        return res.status(400).json({ message: "User ID, amount, and operation are required" });
       }
 
-      await storage.updateUserBalance(userId, amount);
+      // Get current user balance
+      const user = await storage.getUser(userId);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      const currentBalance = parseFloat(user.balance);
+      const changeAmount = parseFloat(amount);
+      let newBalance;
+
+      if (operation === 'add') {
+        newBalance = currentBalance + changeAmount;
+      } else if (operation === 'subtract') {
+        newBalance = currentBalance - changeAmount;
+        if (newBalance < 0) {
+          return res.status(400).json({ message: "Insufficient balance for this operation" });
+        }
+      } else {
+        return res.status(400).json({ message: "Invalid operation. Use 'add' or 'subtract'" });
+      }
+
+      console.log(`[BALANCE_UPDATE] User ${userId}: ${operation === 'add' ? 'Adding' : 'Subtracting'} ${changeAmount}`);
+      console.log(`[BALANCE_UPDATE] User ${userId}: Previous balance ${currentBalance} -> New balance ${newBalance}`);
+
+      // Update user balance
+      await storage.updateUserBalance(userId, newBalance.toString());
+
+      // Create transaction record for audit trail
+      await storage.createTransaction({
+        userId: userId,
+        type: operation === 'add' ? 'admin_credit' : 'admin_debit',
+        amount: changeAmount.toString(),
+        status: 'completed',
+        description: description || `Admin ${operation === 'add' ? 'credit' : 'debit'}: ₹${changeAmount}`,
+        method: 'admin'
+      });
       
-      res.json({ message: "Balance updated successfully" });
+      res.json({ 
+        message: "Balance updated successfully",
+        previousBalance: currentBalance,
+        newBalance: newBalance,
+        operation: operation,
+        amount: changeAmount
+      });
     } catch (error) {
       console.error("Error updating balance:", error);
       res.status(500).json({ message: "Failed to update balance" });

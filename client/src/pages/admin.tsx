@@ -452,13 +452,13 @@ export default function Admin() {
 
   // Wallet management mutation
   const walletUpdateMutation = useMutation({
-    mutationFn: async ({ userId, amount, type, description }: { 
+    mutationFn: async ({ userId, amount, operation, description }: { 
       userId: string; 
       amount: string; 
-      type: 'add' | 'subtract'; 
+      operation: 'add' | 'subtract'; 
       description: string; 
     }) => {
-      await apiRequest("POST", "/api/admin/wallet/update", { userId, amount, type, description });
+      await apiRequest("POST", "/api/admin/update-balance", { userId, amount, operation, description });
     },
     onSuccess: () => {
       toast({
@@ -936,13 +936,28 @@ function HistoryComponent() {
                       />
                     </div>
                     <div>
+                      <Label className="text-white text-sm">Description</Label>
+                      <Input
+                        value={walletDescription}
+                        onChange={(e) => setWalletDescription(e.target.value)}
+                        placeholder="Optional description"
+                        className="bg-black/40 text-white border-gray-600"
+                      />
+                    </div>
+                    <div>
                       <Label className="text-white text-sm">&nbsp;</Label>
                       <Button
-                        onClick={() => updateBalanceMutation.mutate()}
-                        disabled={!selectedUserId || !balanceAmount || updateBalanceMutation.isPending}
+                        onClick={() => walletUpdateMutation.mutate({
+                          userId: selectedUserId,
+                          amount: balanceAmount,
+                          operation: balanceType as 'add' | 'subtract',
+                          description: walletDescription
+                        })}
+                        disabled={!selectedUserId || !balanceAmount || walletUpdateMutation.isPending}
                         className="w-full luckylottery-button-primary"
                       >
-                        {updateBalanceMutation.isPending ? "Updating..." : "Update Balance"}
+                        {walletUpdateMutation.isPending ? "Updating..." : 
+                         balanceType === 'add' ? "Add Funds" : "Subtract Funds"}
                       </Button>
                     </div>
                   </div>
@@ -1115,7 +1130,7 @@ function HistoryComponent() {
                         onClick={() => walletUpdateMutation.mutate({
                           userId: selectedUserId,
                           amount: balanceAmount,
-                          type: balanceType as 'add' | 'subtract',
+                          operation: balanceType as 'add' | 'subtract',
                           description: walletDescription
                         })}
                         disabled={!selectedUserId || !balanceAmount || walletUpdateMutation.isPending}
