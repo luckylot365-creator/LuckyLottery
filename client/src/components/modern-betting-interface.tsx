@@ -341,17 +341,21 @@ export default function ModernBettingInterface() {
     }
   };
 
-  // Helper functions for Kerala timer (daily draw at midnight)
+  // Helper functions for Kerala timer (daily draw at midnight) - using same logic as Nagaland
   const getKeralaTimeLeft = () => {
     try {
       const now = new Date();
       const utcTime = now.getTime() + (now.getTimezoneOffset() * 60000);
       const indiaTime = new Date(utcTime + (5.5 * 60 * 60 * 1000));
       
-      // Kerala draw happens at midnight (00:00) every day
+      // Kerala draw happens at midnight (00:00) every day - treat like Nagaland draw at 00:00
       const targetTime = new Date(indiaTime);
-      targetTime.setDate(targetTime.getDate() + 1); // Next day
-      targetTime.setHours(0, 0, 0, 0); // Midnight
+      targetTime.setHours(0, 0, 0, 0); // Set to midnight of current day
+      
+      // If midnight has passed today, show next day's midnight
+      if (targetTime.getTime() <= indiaTime.getTime()) {
+        targetTime.setDate(targetTime.getDate() + 1);
+      }
       
       const timeDiff = targetTime.getTime() - indiaTime.getTime();
       
@@ -364,6 +368,7 @@ export default function ModernBettingInterface() {
       
       return "00:00:00";
     } catch (error) {
+      console.error('Kerala timer error:', error);
       return "00:00:00";
     }
   };
