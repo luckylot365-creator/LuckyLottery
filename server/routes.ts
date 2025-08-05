@@ -18,15 +18,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const userData = insertUserSchema.parse(req.body);
       
-      // Check if username or email already exists
+      // Check if username already exists
       const existingUserByUsername = await storage.getUserByUsername(userData.username);
       if (existingUserByUsername) {
         return res.status(400).json({ message: "Username already exists" });
-      }
-      
-      const existingUserByEmail = await storage.getUserByEmail(userData.email);
-      if (existingUserByEmail) {
-        return res.status(400).json({ message: "Email already exists" });
       }
 
       // Validate age (18+)
@@ -44,10 +39,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const newUser = await storage.createUser({
         ...userData,
         password: hashedPassword,
-        address: "", // Default empty address
-        city: "",
-        state: "",
-        pincode: "",
       });
 
       // Set session
@@ -141,40 +132,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     });
   });
 
-  // Forgot password - Generate reset token
+  // Forgot password - Generate reset token (disabled - no email system)
   app.post('/api/auth/forgot-password', async (req, res) => {
-    try {
-      const { email } = forgotPasswordSchema.parse(req.body);
-      
-      const user = await storage.getUserByEmail(email);
-      if (!user) {
-        // Don't reveal if email exists for security
-        return res.json({ message: "If the email exists, a reset link has been sent" });
-      }
-      
-      // Generate secure reset token
-      const resetToken = crypto.randomBytes(32).toString('hex');
-      const resetTokenExpiry = new Date(Date.now() + 15 * 60 * 1000); // 15 minutes
-      
-      await storage.updateUserResetToken(user.id, resetToken, resetTokenExpiry);
-      
-      // In production, send email here
-      console.log(`Password reset token for ${email}: ${resetToken}`);
-      console.log(`Reset link: ${req.protocol}://${req.get('host')}/reset-password?token=${resetToken}`);
-      
-      res.json({ 
-        message: "If the email exists, a reset link has been sent",
-        // For development only - remove in production
-        resetToken: resetToken,
-        resetLink: `${req.protocol}://${req.get('host')}/reset-password?token=${resetToken}`
-      });
-    } catch (error) {
-      if (error instanceof ZodError) {
-        return res.status(400).json({ message: error.errors[0].message });
-      }
-      console.error("Forgot password error:", error);
-      res.status(500).json({ message: "Request failed" });
-    }
+    res.status(400).json({ message: "Password reset is not available. Please contact support." });
   });
 
   // Reset password with token

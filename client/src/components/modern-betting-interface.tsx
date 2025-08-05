@@ -869,14 +869,14 @@ export default function ModernBettingInterface() {
                     <div>
                       <div className="text-white font-bold">#{slip.number}</div>
                       <div className="text-slate-400 text-sm">
-                        {slip.betType === "exact" ? "Exact" : slip.betType === "box" ? "Box" : "Last Digit"} • 
+                        {slip.betType === "exact" ? "Exact" : slip.betType === "box" ? "Box" : slip.betType === "sequence" ? "Sequence" : "Last Digit"} • 
                         {slip.region} • ₹{slip.amount}
                       </div>
                     </div>
                     <div className="flex items-center gap-2">
                       <div className="text-right">
                         <div className="gold-text font-bold">
-                          ₹{(parseFloat(slip.amount) * (slip.betType === "exact" ? 500 : slip.betType === "box" ? 80 : 8)).toLocaleString()}
+                          ₹{(parseFloat(slip.amount) * (slip.betType === "exact" ? 500 : slip.betType === "box" ? 80 : slip.betType === "sequence" ? 80 : 8)).toLocaleString()}
                         </div>
                         <div className="text-slate-400 text-sm">Potential</div>
                       </div>

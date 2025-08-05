@@ -95,6 +95,7 @@
 .luckylottery-button-primary {
   background: linear-gradient(135deg, #f59e0b 0%, #d97706 50%, #b45309 100%);
   border: 1px solid rgba(251, 191, 36, 0.6);
+  color: white !important;
   box-shadow: 
     0 2px 8px 0 rgba(251, 191, 36, 0.4),
     0 0 0 1px rgba(255, 255, 255, 0.1) inset;
@@ -111,6 +112,7 @@
 .luckylottery-button-secondary {
   background: linear-gradient(135deg, rgba(0, 0, 0, 0.8), rgba(26, 26, 26, 0.6));
   border: 1px solid rgba(251, 191, 36, 0.4);
+  color: white !important;
   backdrop-filter: blur(12px);
   transition: all 0.2s ease;
 }

@@ -12,7 +12,6 @@ export default function Login() {
   const [formData, setFormData] = useState({
     username: "",
     password: "",
-    email: "",
     fullName: "",
     dateOfBirth: "",
     mobileNumber: ""
@@ -27,9 +26,7 @@ export default function Login() {
       newErrors.username = "Username must be at least 3 characters";
     }
 
-    if (formData.email.trim() && !/\S+@\S+\.\S+/.test(formData.email)) {
-      newErrors.email = "Please enter a valid email format";
-    }
+
 
     if (!formData.password.trim() || formData.password.length < 6) {
       newErrors.password = "Password must be at least 6 characters";
@@ -242,17 +239,7 @@ export default function Login() {
                     {errors.dateOfBirth && <p className="text-red-400 text-sm mt-1">{errors.dateOfBirth}</p>}
                   </div>
 
-                  <div>
-                    <label className="block text-white font-medium mb-2">Email (Optional)</label>
-                    <input
-                      type="email"
-                      value={formData.email}
-                      onChange={(e) => handleInputChange("email", e.target.value)}
-                      placeholder="Enter your email"
-                      className={`luckylottery-input w-full h-12 px-4 text-white placeholder-slate-400 rounded-lg ${errors.email ? 'border-red-500' : ''}`}
-                    />
-                    {errors.email && <p className="text-red-400 text-sm mt-1">{errors.email}</p>}
-                  </div>
+
                 </div>
               </div>
             )}

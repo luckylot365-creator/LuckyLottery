@@ -23,13 +23,12 @@ import { eq, desc, and, or, sql, isNotNull, ne } from "drizzle-orm";
 
 export interface IStorage {
   // User operations
-  getUser(id: number): Promise<User | undefined>;
+  getUser(id: string): Promise<User | undefined>;
   getUserByUsername(username: string): Promise<User | undefined>;
-  getUserByEmail(email: string): Promise<User | undefined>;
   createUser(user: UpsertUser): Promise<User>;
-  updateUserBalance(userId: number, amount: string): Promise<void>;
-  calculateUserBalanceFromTransactions(userId: number): Promise<string>;
-  verifyAndFixUserBalance(userId: number): Promise<{ previousBalance: string, calculatedBalance: string, wasFixed: boolean }>;
+  updateUserBalance(userId: string, amount: string): Promise<void>;
+  calculateUserBalanceFromTransactions(userId: string): Promise<string>;
+  verifyAndFixUserBalance(userId: string): Promise<{ previousBalance: string, calculatedBalance: string, wasFixed: boolean }>;
   
   // Draw operations
   getCurrentDraw(): Promise<Draw | undefined>;
@@ -87,7 +86,7 @@ export interface IStorage {
 
 export class DatabaseStorage implements IStorage {
   // User operations
-  async getUser(id: number): Promise<User | undefined> {
+  async getUser(id: string): Promise<User | undefined> {
     const [user] = await db.select().from(users).where(eq(users.id, id));
     return user;
   }
@@ -97,17 +96,12 @@ export class DatabaseStorage implements IStorage {
     return user;
   }
 
-  async getUserByEmail(email: string): Promise<User | undefined> {
-    const [user] = await db.select().from(users).where(eq(users.email, email));
-    return user;
-  }
-
   async getUserByResetToken(token: string): Promise<User | undefined> {
     const [user] = await db.select().from(users).where(eq(users.resetToken, token));
     return user;
   }
 
-  async updateUserResetToken(userId: number, token: string | null, expiry: Date | null): Promise<void> {
+  async updateUserResetToken(userId: string, token: string | null, expiry: Date | null): Promise<void> {
     await db.update(users)
       .set({ 
         resetToken: token, 
@@ -117,7 +111,7 @@ export class DatabaseStorage implements IStorage {
       .where(eq(users.id, userId));
   }
 
-  async updateUserPassword(userId: number, hashedPassword: string): Promise<void> {
+  async updateUserPassword(userId: string, hashedPassword: string): Promise<void> {
     await db.update(users)
       .set({ 
         password: hashedPassword,
@@ -126,11 +120,6 @@ export class DatabaseStorage implements IStorage {
         updatedAt: new Date()
       })
       .where(eq(users.id, userId));
-  }
-
-  async getUserByEmail(email: string): Promise<User | undefined> {
-    const [user] = await db.select().from(users).where(eq(users.email, email));
-    return user;
   }
 
   async createUser(userData: UpsertUser): Promise<User> {

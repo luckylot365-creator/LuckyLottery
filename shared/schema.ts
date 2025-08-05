@@ -31,7 +31,6 @@ export const sessions = pgTable(
 export const users = pgTable("users", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   username: varchar("username", { length: 50 }).notNull().unique(),
-  email: varchar("email"),
   password: varchar("password").notNull(),
   fullName: varchar("full_name").notNull(),
   dateOfBirth: date("date_of_birth").notNull(),
