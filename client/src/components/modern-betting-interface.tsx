@@ -341,11 +341,7 @@ export default function ModernBettingInterface() {
     }
   };
 
-  // Helper functions for Kerala timer (daily draw at midnight) - EXACT COPY of Nagaland logic
-  const getKeralaTimeLeft = () => {
-    // Use the exact same function as getNagalandTimeLeft but with "00:00" as the draw time
-    return getNagalandTimeLeft("00:00");
-  };
+  // Kerala timer now uses getNagalandTimeLeft("00:00") directly for real-time updates
 
   const getKeralaStatus = () => {
     try {
@@ -741,7 +737,7 @@ export default function ModernBettingInterface() {
                 </div>
                 <div className="countdown-display bg-black/30 p-1 rounded text-xs">
                   <div className="neon-glow font-bold">
-                    {getKeralaTimeLeft()} {/* Updates with refreshTimers state */}
+                    {getNagalandTimeLeft("00:00")} {/* Force real-time updates like Nagaland */}
                   </div>
                   <div className="text-yellow-400 text-xs mt-1">
                     {getKeralaStatus()}
