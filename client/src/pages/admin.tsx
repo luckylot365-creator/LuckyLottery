@@ -1811,10 +1811,24 @@ function HistoryComponent() {
                               updateSettingsMutation.mutate({ showBankTransfer: checked });
                             }}
                             disabled={updateSettingsMutation.isPending}
+                            className="data-[state=checked]:bg-green-500 data-[state=unchecked]:bg-gray-500"
                           />
                           <span className="text-sm text-white">
                             {showBankTransfer ? 'Enabled' : 'Disabled'}
                           </span>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => {
+                              const newValue = !showBankTransfer;
+                              setShowBankTransfer(newValue);
+                              updateSettingsMutation.mutate({ showBankTransfer: newValue });
+                            }}
+                            disabled={updateSettingsMutation.isPending}
+                            className="ml-2 text-xs"
+                          >
+                            {showBankTransfer ? 'Disable' : 'Enable'}
+                          </Button>
                         </div>
                       </div>
                     </div>
