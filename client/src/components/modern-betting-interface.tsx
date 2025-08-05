@@ -648,7 +648,7 @@ export default function ModernBettingInterface() {
               <div className="grid grid-cols-2 gap-4 mb-3">
                 {[
                   { region: "Kerala", number: (currentDraw as any).lastResults.keralaNumber },
-                  { region: "Maharashtra", number: (currentDraw as any).lastResults.maharashtraNumber }
+                  { region: "Nagaland", number: (currentDraw as any).lastResults.nagalandNumber }
                 ].map((item) => (
                   <div key={item.region} className="stats-card p-4 rounded-xl text-center">
                     <div className="text-slate-400 text-sm mb-1">{item.region}</div>
@@ -1145,9 +1145,9 @@ function PreviousResultsModal() {
                         </div>
                       </div>
                       <div className="bg-gradient-to-r from-green-500 to-teal-500 p-4 rounded-lg text-center">
-                        <div className="text-black text-sm font-medium mb-1">Maharashtra</div>
+                        <div className="text-black text-sm font-medium mb-1">Nagaland</div>
                         <div className="text-black text-2xl font-bold">
-                          {draw.maharashtraNumber || "---"}
+                          {draw.nagalandNumber || "---"}
                         </div>
                       </div>
                     </div>
