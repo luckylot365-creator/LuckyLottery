@@ -21,7 +21,7 @@ The frontend is built with React 18 and TypeScript, using Vite for fast developm
 - **Financial System**: Robust deposit and withdrawal system with admin approval workflows. A comprehensive balance safety system ensures accurate user balances through transaction-based recalculations, detailed logging, and audit endpoints. Transactions are split into separate Recent Deposits and Recent Withdrawals sections. **QR code upload system** allows admins to upload UPI QR codes via PC file upload, stored on Cloudinary with automatic display of newest QR codes prioritizing actual uploads over placeholders.
 - **Draw Management**: Supports two regions: "Kerala" and "Maharashtra," with separate number tracking and results announcement.
 - **Historical Data**: Features a "Previous Winners" section allowing users to view all historical draw results.
-- **Smart Countdown Timer**: Dynamically displays relevant information about the next draw based on its status. Kerala timer counts down to midnight (24-hour cycle), Nagaland timers count down to their respective draw times (1 PM, 4 PM, 8 PM).
+- **Smart Countdown Timer**: Dynamically displays relevant information about the next draw based on its status. Kerala timer counts down to 1 PM (same as Nagaland 1PM), Nagaland timers count down to their respective draw times (1 PM, 4 PM, 8 PM).
 
 ### System Design Choices
 - **Database Schema**: Includes tables for Users, Draws, Bets, Transactions, and Sessions, designed for a clear separation of concerns.

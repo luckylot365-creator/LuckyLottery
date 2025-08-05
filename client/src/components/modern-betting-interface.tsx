@@ -737,12 +737,7 @@ export default function ModernBettingInterface() {
                 </div>
                 <div className="countdown-display bg-black/30 p-1 rounded text-xs">
                   <div className="neon-glow font-bold">
-                    {(() => {
-                      const keralaTime = getNagalandTimeLeft("00:00");
-                      const nagalandTime = getNagalandTimeLeft("13:00");
-                      console.log(`KERALA DEBUG: Kerala=${keralaTime}, Nagaland=${nagalandTime}, RefreshState=${refreshTimers}`);
-                      return keralaTime;
-                    })()}
+                    {getNagalandTimeLeft("13:00")} {/* Kerala also draws at 1 PM like Nagaland */}
                   </div>
                   <div className="text-yellow-400 text-xs mt-1">
                     {getKeralaStatus()}
