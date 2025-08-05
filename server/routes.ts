@@ -505,7 +505,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(403).json({ message: "Admin access required" });
       }
 
-      const { type, name, bankName, accountName, accountNumber, ifscCode, upiQrCode } = req.body;
+      const { type, name, bankName, accountName, accountNumber, ifscCode, upiQrCode, upiLink } = req.body;
       
       if (!type || !name) {
         return res.status(400).json({ message: "Type and name are required" });
@@ -547,6 +547,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         type,
         name,
         upiQrCode: qrCodeUrl,
+        upiLink,
         qrCodePublicId,
         bankName,
         accountName,

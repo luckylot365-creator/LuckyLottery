@@ -59,6 +59,7 @@ export const paymentMethods = pgTable("payment_methods", {
   type: varchar("type", { length: 20 }).notNull(),
   name: varchar("name", { length: 100 }).notNull(),
   upiQrCode: text("upi_qr_code"),
+  upiLink: text("upi_link"),
   qrCodePublicId: varchar("qr_code_public_id"),
   bankName: varchar("bank_name", { length: 100 }),
   accountName: varchar("account_name", { length: 100 }),

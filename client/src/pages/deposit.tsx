@@ -43,6 +43,7 @@ export default function Deposit() {
     type: string;
     name: string;
     upiQrCode?: string;
+    upiLink?: string;
     bankName?: string;
     accountName?: string;
     accountNumber?: string;
@@ -63,6 +64,9 @@ export default function Deposit() {
     upiQrCode: paymentMethodsArray
       .filter(pm => pm.type === 'upi' && pm.upiQrCode && pm.upiQrCode !== 'https://via.placeholder.com/300x300/000000/FFFFFF?text=UPI+QR+CODE')
       .sort((a, b) => b.id - a.id)[0]?.upiQrCode || null,
+    upiLink: paymentMethodsArray
+      .filter(pm => pm.type === 'upi' && pm.upiLink)
+      .sort((a, b) => b.id - a.id)[0]?.upiLink || null,
     bankAccounts: paymentMethodsArray.filter(pm => pm.type === 'bank' && pm.isActive).map(pm => ({
       name: pm.bankName || pm.name || 'Bank Account',
       number: pm.accountNumber || '',
@@ -288,6 +292,45 @@ export default function Deposit() {
                                 <p className="mb-2">Scan the QR code with any UPI app:</p>
                                 <p className="text-sm text-slate-400">PhonePe • Google Pay • Paytm • BHIM</p>
                               </div>
+
+                              {/* UPI Link with Copy Functionality */}
+                              {paymentMethods?.upiLink && (
+                                <div className="bg-gray-800/50 border border-gray-600 rounded-lg p-4">
+                                  <div className="text-slate-300 text-sm mb-2">Or click to pay directly:</div>
+                                  <div className="flex items-center gap-2">
+                                    <div className="flex-1 bg-black/30 border border-gray-600 rounded-lg p-3">
+                                      <div className="text-white text-sm font-mono break-all">
+                                        {paymentMethods.upiLink}
+                                      </div>
+                                    </div>
+                                    <button
+                                      onClick={() => {
+                                        navigator.clipboard.writeText(paymentMethods.upiLink || '');
+                                        toast({
+                                          title: "Copied!",
+                                          description: "UPI payment link copied to clipboard",
+                                        });
+                                      }}
+                                      className="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg text-sm transition-colors duration-200 flex items-center gap-2"
+                                    >
+                                      <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                        <path d="M8 3a1 1 0 011-1h2a1 1 0 110 2H9a1 1 0 01-1-1z"/>
+                                        <path d="M6 3a2 2 0 00-2 2v11a2 2 0 002 2h8a2 2 0 002-2V5a2 2 0 00-2-2 3 3 0 01-3 3H9a3 3 0 01-3-3z"/>
+                                      </svg>
+                                      Copy
+                                    </button>
+                                  </div>
+                                  <button
+                                    onClick={() => {
+                                      window.open(paymentMethods.upiLink || '', '_blank');
+                                    }}
+                                    className="w-full mt-3 bg-green-500 hover:bg-green-600 text-white py-2 px-4 rounded-lg text-sm font-medium transition-colors duration-200"
+                                  >
+                                    Pay with UPI App
+                                  </button>
+                                </div>
+                              )}
+
                               <div className="bg-yellow-500/10 border border-yellow-500/30 rounded-lg p-3">
                                 <p className="text-yellow-400 text-sm">
                                   💡 After payment, submit your deposit request with the amount

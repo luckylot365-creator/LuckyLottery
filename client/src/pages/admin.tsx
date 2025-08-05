@@ -122,6 +122,7 @@ export default function Admin() {
   
   // Payment methods states
   const [upiQrCode, setUpiQrCode] = useState("");
+  const [upiLink, setUpiLink] = useState("");
   const [qrCodeFile, setQrCodeFile] = useState<File | null>(null);
   const [qrCodePreview, setQrCodePreview] = useState<string | null>(null);
   const [bankName, setBankName] = useState("");
@@ -336,6 +337,10 @@ export default function Admin() {
         formData.append("upiQrCode", upiQrCode);
       }
       
+      if (upiLink) {
+        formData.append("upiLink", upiLink);
+      }
+      
       const response = await fetch("/api/admin/payment-methods", {
         method: "POST",
         body: formData,
@@ -360,6 +365,7 @@ export default function Admin() {
         description: "UPI QR Code updated successfully!",
       });
       setUpiQrCode("");
+      setUpiLink("");
       setQrCodeFile(null);
       setQrCodePreview(null);
       queryClient.invalidateQueries({ queryKey: ["/api/payment-methods"] });
@@ -1263,13 +1269,25 @@ function HistoryComponent() {
                       />
                       <p className="text-slate-400 text-xs mt-1">Or paste a QR code image URL</p>
                     </div>
+
+                    <div>
+                      <Label className="text-white text-sm">UPI Payment Link</Label>
+                      <Input
+                        type="text"
+                        placeholder="upi://pay?pa=username@paytm&pn=YourName&am=0&cu=INR"
+                        value={upiLink}
+                        onChange={(e) => setUpiLink(e.target.value)}
+                        className="bg-gray-800/80 border-gray-600 text-white"
+                      />
+                      <p className="text-slate-400 text-xs mt-1">Enter UPI payment link (users can copy this link for direct payment)</p>
+                    </div>
                     
                     <Button
                       onClick={() => updateUpiMutation.mutate()}
-                      disabled={(!qrCodeFile && !upiQrCode) || updateUpiMutation.isPending}
+                      disabled={(!qrCodeFile && !upiQrCode && !upiLink) || updateUpiMutation.isPending}
                       className="luckylottery-button-primary"
                     >
-                      {updateUpiMutation.isPending ? "Uploading..." : "Update UPI QR Code"}
+                      {updateUpiMutation.isPending ? "Updating..." : "Update UPI Payment Method"}
                     </Button>
                   </div>
                 </div>
