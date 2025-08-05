@@ -341,7 +341,7 @@ export default function ModernBettingInterface() {
     }
   };
 
-  // Kerala timer now uses getNagalandTimeLeft("00:00") directly for real-time updates
+  // Kerala timer uses the same 1 PM countdown as Nagaland 1PM
 
   const getKeralaStatus = () => {
     try {
