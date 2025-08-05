@@ -847,8 +847,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Set system settings (admin only)
-  app.post('/api/admin/settings', isAuthenticated, async (req: any, res) => {
+  // Set system settings (admin only) - Individual setting by key
+  app.post('/api/admin/settings/:key', isAuthenticated, async (req: any, res) => {
     try {
       const userId = (req.session as any).userId;
       const user = await storage.getUser(userId);
@@ -857,8 +857,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(403).json({ message: "Admin access required" });
       }
 
-      const settingData = insertSystemSettingsSchema.parse(req.body);
-      await storage.setSystemSetting(settingData.key, settingData.value, settingData.description);
+      const { key } = req.params;
+      const { value, description } = req.body;
+      await storage.setSystemSetting(key, value, description || `System setting: ${key}`);
       
       res.json({ message: "Setting updated successfully" });
     } catch (error) {
