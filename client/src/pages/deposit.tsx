@@ -52,6 +52,12 @@ export default function Deposit() {
     queryKey: ['/api/payment-methods'],
   });
 
+  // Get system settings
+  const { data: systemSettings } = useQuery<{ showBankTransfer: boolean }>({
+    queryKey: ['/api/admin/settings'],
+    retry: false,
+  });
+
   // Process payment methods - prioritize the newest UPI QR code (highest ID)
   const paymentMethods = paymentMethodsArray ? {
     upiQrCode: paymentMethodsArray
@@ -236,7 +242,7 @@ export default function Deposit() {
             <div className="space-y-3">
               {[
                 { id: "upi", name: "UPI Payment", desc: "PhonePe, Google Pay, Paytm" },
-                { id: "banktransfer", name: "Bank Transfer", desc: "All major banks supported" }
+                ...(systemSettings?.showBankTransfer !== false ? [{ id: "banktransfer", name: "Bank Transfer", desc: "All major banks supported" }] : [])
               ].map((paymentMethod) => (
                 <div key={paymentMethod.id}>
                   <button
