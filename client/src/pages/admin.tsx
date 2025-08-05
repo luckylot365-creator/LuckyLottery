@@ -705,15 +705,27 @@ function HistoryComponent() {
             </div>
           </div>
 
-          {/* Winning Numbers */}
-          <div className="grid grid-cols-2 gap-4 mb-6">
+          {/* Winning Numbers - All 4 Draws */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
             <div className="bg-gradient-to-r from-yellow-500 to-orange-500 p-4 rounded-xl text-center">
-              <div className="text-black text-sm font-medium mb-1">Kerala Number</div>
-              <div className="text-black text-3xl font-bold">{draw.keralaNumber || "---"}</div>
+              <div className="text-black text-xs font-medium mb-1">Kerala</div>
+              <div className="text-black text-xs font-medium mb-1">1:00 PM</div>
+              <div className="text-black text-2xl font-bold">{draw.keralaNumber || "---"}</div>
             </div>
             <div className="bg-gradient-to-r from-green-500 to-teal-500 p-4 rounded-xl text-center">
-              <div className="text-black text-sm font-medium mb-1">Nagaland Number</div>
-              <div className="text-black text-3xl font-bold">{draw.nagalandNumber || "---"}</div>
+              <div className="text-black text-xs font-medium mb-1">Nagaland</div>
+              <div className="text-black text-xs font-medium mb-1">1:00 PM</div>
+              <div className="text-black text-2xl font-bold">{draw.nagalandNumber1pm || "---"}</div>
+            </div>
+            <div className="bg-gradient-to-r from-green-500 to-teal-500 p-4 rounded-xl text-center">
+              <div className="text-black text-xs font-medium mb-1">Nagaland</div>
+              <div className="text-black text-xs font-medium mb-1">4:00 PM</div>
+              <div className="text-black text-2xl font-bold">{draw.nagalandNumber4pm || "---"}</div>
+            </div>
+            <div className="bg-gradient-to-r from-green-500 to-teal-500 p-4 rounded-xl text-center">
+              <div className="text-black text-xs font-medium mb-1">Nagaland</div>
+              <div className="text-black text-xs font-medium mb-1">8:00 PM</div>
+              <div className="text-black text-2xl font-bold">{draw.nagalandNumber8pm || "---"}</div>
             </div>
           </div>
 
@@ -1114,28 +1126,7 @@ function HistoryComponent() {
                           </div>
                         </div>
 
-                        {/* Quick Set All Button */}
-                        <div className="bg-slate-800/30 rounded-xl p-6 border border-slate-600">
-                          <h3 className="text-white font-semibold mb-4 text-center">Quick Set All Results</h3>
-                          <div className="text-center mb-4">
-                            <div className="text-yellow-400 text-sm">
-                              Set all 4 numbers at once for: {selectedDate} IST
-                            </div>
-                          </div>
-                          <Button
-                            onClick={() => setAllNumbersMutation.mutate()}
-                            disabled={
-                              keralaNumber.length !== 3 || 
-                              nagaland1PM.length !== 3 || 
-                              nagaland4PM.length !== 3 || 
-                              nagaland8PM.length !== 3 || 
-                              setAllNumbersMutation.isPending
-                            }
-                            className="w-full luckylottery-button-primary h-14 text-lg font-bold"
-                          >
-                            {setAllNumbersMutation.isPending ? "Scheduling All Results..." : "🎯 Set All 4 Results"}
-                          </Button>
-                        </div>
+
 
                         {/* Draw History Below */}
                         <div className="space-y-4">
