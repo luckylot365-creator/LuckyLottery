@@ -175,8 +175,9 @@ export default function Admin() {
   const [keralaNumber, setKeralaNumber] = useState("");
   const [nagalandNumber, setNagalandNumber] = useState("");
   
-  // Date selection for results
+  // Date and time selection for results
   const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0]);
+  const [selectedTime, setSelectedTime] = useState("14:00"); // Default 2:00 PM
   
   // Payment methods states
   const [upiQrCode, setUpiQrCode] = useState("");
@@ -245,12 +246,13 @@ export default function Admin() {
   // Set Kerala and Nagaland numbers mutation
   const setNumbersMutation = useMutation({
     mutationFn: async () => {
-      if (!selectedDate || !keralaNumber || !nagalandNumber) {
-        throw new Error("Date and both Kerala and Nagaland numbers are required");
+      if (!selectedDate || !selectedTime || !keralaNumber || !nagalandNumber) {
+        throw new Error("Date, time, and both Kerala and Nagaland numbers are required");
       }
       
       await apiRequest("POST", "/api/admin/draw/result", {
         drawDate: selectedDate,
+        drawTime: selectedTime,
         keralaNumber,
         nagalandNumber,
       });
@@ -268,6 +270,7 @@ export default function Admin() {
       setTimeout(() => {
         setKeralaNumber("");
         setNagalandNumber("");
+        setSelectedTime("14:00"); // Reset to default
       }, 2000);
     },
     onError: (error: Error) => {
@@ -766,34 +769,65 @@ function HistoryComponent() {
                             Set Today's Winning Numbers
                           </h3>
                           
-                          <div className="grid grid-cols-2 gap-6 mb-6">
-                            <div className="text-center">
-                              <Input
-                                type="text"
-                                value={keralaNumber}
-                                onChange={(e) => {
-                                  const value = e.target.value.replace(/\D/g, '').slice(0, 3);
-                                  setKeralaNumber(value);
-                                }}
-                                className="bg-gradient-to-r from-yellow-500 to-orange-500 border-0 text-black text-center text-2xl font-bold h-16 rounded-xl"
-                                placeholder="000"
-                                maxLength={3}
-                              />
-                              <div className="text-white text-sm font-medium mt-2">Kerala Number</div>
+                          <div className="space-y-6 mb-6">
+                            {/* Date and Time Selection */}
+                            <div className="grid grid-cols-2 gap-6">
+                              <div className="text-center">
+                                <Input
+                                  type="date"
+                                  value={selectedDate}
+                                  onChange={(e) => setSelectedDate(e.target.value)}
+                                  className="bg-slate-800 border-slate-600 text-white text-center h-12 rounded-xl"
+                                />
+                                <div className="text-white text-sm font-medium mt-2">Result Date</div>
+                              </div>
+                              <div className="text-center">
+                                <Input
+                                  type="time"
+                                  value={selectedTime}
+                                  onChange={(e) => setSelectedTime(e.target.value)}
+                                  className="bg-slate-800 border-slate-600 text-white text-center h-12 rounded-xl"
+                                />
+                                <div className="text-white text-sm font-medium mt-2">Announcement Time</div>
+                              </div>
                             </div>
-                            <div className="text-center">
-                              <Input
-                                type="text"
-                                value={nagalandNumber}
-                                onChange={(e) => {
-                                  const value = e.target.value.replace(/\D/g, '').slice(0, 3);
-                                  setNagalandNumber(value);
-                                }}
-                                className="bg-gradient-to-r from-green-500 to-teal-500 border-0 text-black text-center text-2xl font-bold h-16 rounded-xl"
-                                placeholder="000"
-                                maxLength={3}
-                              />
-                              <div className="text-white text-sm font-medium mt-2">Nagaland Number</div>
+                            
+                            {/* Number Inputs */}
+                            <div className="grid grid-cols-2 gap-6">
+                              <div className="text-center">
+                                <Input
+                                  type="text"
+                                  value={keralaNumber}
+                                  onChange={(e) => {
+                                    const value = e.target.value.replace(/\D/g, '').slice(0, 3);
+                                    setKeralaNumber(value);
+                                  }}
+                                  className="bg-gradient-to-r from-yellow-500 to-orange-500 border-0 text-black text-center text-2xl font-bold h-16 rounded-xl"
+                                  placeholder="000"
+                                  maxLength={3}
+                                />
+                                <div className="text-white text-sm font-medium mt-2">Kerala Number</div>
+                              </div>
+                              <div className="text-center">
+                                <Input
+                                  type="text"
+                                  value={nagalandNumber}
+                                  onChange={(e) => {
+                                    const value = e.target.value.replace(/\D/g, '').slice(0, 3);
+                                    setNagalandNumber(value);
+                                  }}
+                                  className="bg-gradient-to-r from-green-500 to-teal-500 border-0 text-black text-center text-2xl font-bold h-16 rounded-xl"
+                                  placeholder="000"
+                                  maxLength={3}
+                                />
+                                <div className="text-white text-sm font-medium mt-2">Nagaland Number</div>
+                              </div>
+                            </div>
+                          </div>
+                          
+                          <div className="text-center mb-4">
+                            <div className="text-yellow-400 text-sm">
+                              Results will be live at: {selectedDate} {selectedTime} IST
                             </div>
                           </div>
                           
@@ -802,7 +836,7 @@ function HistoryComponent() {
                             disabled={keralaNumber.length !== 3 || nagalandNumber.length !== 3 || setNumbersMutation.isPending}
                             className="w-full luckylottery-button-primary h-14 text-lg font-bold"
                           >
-                            {setNumbersMutation.isPending ? "Announcing Results..." : "🎯 Announce Results"}
+                            {setNumbersMutation.isPending ? "Scheduling Results..." : "🎯 Schedule Results"}
                           </Button>
                         </div>
 

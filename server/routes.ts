@@ -705,10 +705,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(403).json({ message: "Admin access required" });
       }
 
-      const { drawDate, keralaNumber, nagalandNumber } = req.body;
+      const { drawDate, drawTime, keralaNumber, nagalandNumber } = req.body;
       
-      if (!drawDate || !keralaNumber || !nagalandNumber) {
-        return res.status(400).json({ message: "Draw date and both Kerala and Nagaland numbers are required" });
+      if (!drawDate || !drawTime || !keralaNumber || !nagalandNumber) {
+        return res.status(400).json({ message: "Draw date, time, and both Kerala and Nagaland numbers are required" });
       }
 
       if (!/^\d{3}$/.test(keralaNumber) || !/^\d{3}$/.test(nagalandNumber)) {
@@ -722,13 +722,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
       let draw = await storage.getDrawByDateString(drawDate);
       
       if (!draw) {
-        // Create draw for the specified date
+        // Create draw for the specified date and time
+        const combinedDateTime = new Date(`${drawDate}T${drawTime}:00.000Z`);
         draw = await storage.createDraw({
           drawDate: drawDate,
-          drawTime: new Date(drawDate + 'T12:30:00.000Z'),
+          drawTime: combinedDateTime,
           isActive: true,
           isCompleted: false
         });
+      } else {
+        // Update existing draw with new time
+        const combinedDateTime = new Date(`${drawDate}T${drawTime}:00.000Z`);
+        await storage.updateDrawTime(draw.id, combinedDateTime);
       }
       
       console.log(`Setting Kerala and Nagaland numbers for draw ${draw.id} (${drawDate}): Kerala=${keralaNum}, Nagaland=${nagalandNum}`);

@@ -209,7 +209,21 @@ export default function ModernBettingInterface() {
         let targetTime = new Date(indiaTime);
         
         // Check if current draw has results announced
-        const hasResultsForToday = currentDraw && (currentDraw as any).keralaNumber && (currentDraw as any).maharashtraNumber;
+        const hasResultsForToday = currentDraw && (currentDraw as any).keralaNumber && (currentDraw as any).nagalandNumber;
+        
+        // Get scheduled draw time from database (fallback to 2 PM if not set)
+        let scheduledDrawTime = new Date(indiaTime);
+        if (currentDraw && (currentDraw as any).drawTime) {
+          scheduledDrawTime = new Date((currentDraw as any).drawTime);
+          // Convert to India time
+          const utcScheduled = scheduledDrawTime.getTime() + (scheduledDrawTime.getTimezoneOffset() * 60000);
+          scheduledDrawTime = new Date(utcScheduled + (5.5 * 60 * 60 * 1000));
+        } else {
+          scheduledDrawTime.setHours(14, 0, 0, 0); // Default 2 PM
+        }
+        
+        const scheduledHour = scheduledDrawTime.getHours();
+        const scheduledMinute = scheduledDrawTime.getMinutes();
         
         if (hasResultsForToday) {
           // Results are already available - show countdown to next day
@@ -222,13 +236,13 @@ export default function ModernBettingInterface() {
           targetTime.setHours(12, 0, 0, 0);
           setBettingStatus("open");
           setTimerMessage("Betting closes in");
-        } else if (currentHour < 14) {
-          // 12:00 PM - 2:00 PM - count down to results (2:00 PM today)
-          targetTime.setHours(14, 0, 0, 0);
+        } else if (currentHour < scheduledHour || (currentHour === scheduledHour && currentMinute < scheduledMinute)) {
+          // Between 12 PM and scheduled time - count down to results
+          targetTime.setHours(scheduledHour, scheduledMinute, 0, 0);
           setBettingStatus("closed");
           setTimerMessage("Results announced in");
         } else {
-          // After 2:00 PM and no results yet - waiting for admin to announce
+          // After scheduled time and no results yet - waiting for admin to announce
           setBettingStatus("closed");
           setTimerMessage("Waiting for results announcement");
           setTimeLeft({ hours: 0, minutes: 0, seconds: 0 });

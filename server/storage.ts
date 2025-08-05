@@ -35,6 +35,7 @@ export interface IStorage {
   getDrawForNewBets(): Promise<Draw | undefined>;
   createDraw(draw: InsertDraw): Promise<Draw>;
   updateDrawNumbers(drawId: number, keralaNumber: string, nagalandNumber: string): Promise<void>;
+  updateDrawTime(drawId: number, drawTime: Date): Promise<void>;
   getDrawById(id: number): Promise<Draw | undefined>;
   getDrawByDate(date: Date): Promise<Draw | undefined>;
   getMostRecentDrawWithResults(): Promise<Draw | undefined>;
@@ -339,6 +340,13 @@ export class DatabaseStorage implements IStorage {
     await db
       .update(draws)
       .set({ keralaNumber, nagalandNumber, isCompleted: true })
+      .where(eq(draws.id, drawId));
+  }
+
+  async updateDrawTime(drawId: number, drawTime: Date): Promise<void> {
+    await db
+      .update(draws)
+      .set({ drawTime })
       .where(eq(draws.id, drawId));
   }
 
