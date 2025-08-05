@@ -245,6 +245,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const betData = insertBetSchema.parse(req.body);
       const betAmount = parseFloat(betData.amount);
       
+      // Validate Nagaland time slot requirement
+      if (betData.betRegion === "Nagaland" && !betData.betTimeSlot) {
+        return res.status(400).json({ message: "Time slot is required for Nagaland bets" });
+      }
+      
+      // Validate time slot format for Nagaland
+      if (betData.betRegion === "Nagaland" && betData.betTimeSlot && 
+          !["13:00", "16:00", "20:00"].includes(betData.betTimeSlot)) {
+        return res.status(400).json({ message: "Invalid time slot. Must be 13:00, 16:00, or 20:00" });
+      }
+      
       // Check max bet limit
       if (betAmount > 2000) {
         return res.status(400).json({ message: "Maximum bet amount is ₹2000" });
@@ -705,18 +716,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(403).json({ message: "Admin access required" });
       }
 
-      const { drawDate, drawTime, keralaNumber, nagalandNumber } = req.body;
+      const { drawDate, drawTime, keralaNumber, nagaland1PM, nagaland4PM, nagaland8PM } = req.body;
       
-      if (!drawDate || !drawTime || !keralaNumber || !nagalandNumber) {
-        return res.status(400).json({ message: "Draw date, time, and both Kerala and Nagaland numbers are required" });
+      if (!drawDate || !drawTime || !keralaNumber || !nagaland1PM || !nagaland4PM || !nagaland8PM) {
+        return res.status(400).json({ message: "Draw date, time, Kerala number, and all 3 Nagaland numbers are required" });
       }
 
-      if (!/^\d{3}$/.test(keralaNumber) || !/^\d{3}$/.test(nagalandNumber)) {
+      if (!/^\d{3}$/.test(keralaNumber) || !/^\d{3}$/.test(nagaland1PM) || !/^\d{3}$/.test(nagaland4PM) || !/^\d{3}$/.test(nagaland8PM)) {
         return res.status(400).json({ message: "All numbers must be 3 digits" });
       }
 
       const keralaNum = keralaNumber.toString().padStart(3, '0');
-      const nagalandNum = nagalandNumber.toString().padStart(3, '0');
+      const nagaland1PMNum = nagaland1PM.toString().padStart(3, '0');
+      const nagaland4PMNum = nagaland4PM.toString().padStart(3, '0');
+      const nagaland8PMNum = nagaland8PM.toString().padStart(3, '0');
 
       // Find or create draw for the specified date
       let draw = await storage.getDrawByDateString(drawDate);
@@ -736,17 +749,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
         await storage.updateDrawTime(draw.id, combinedDateTime);
       }
       
-      console.log(`Setting Kerala and Nagaland numbers for draw ${draw.id} (${drawDate}): Kerala=${keralaNum}, Nagaland=${nagalandNum}`);
+      console.log(`Setting Kerala and Nagaland numbers for draw ${draw.id} (${drawDate}): Kerala=${keralaNum}, Nagaland1PM=${nagaland1PMNum}, Nagaland4PM=${nagaland4PMNum}, Nagaland8PM=${nagaland8PMNum}`);
       
-      await storage.updateDrawNumbers(draw.id, keralaNum, nagalandNum);
+      await storage.updateDrawNumbersMulti(draw.id, keralaNum, nagaland1PMNum, nagaland4PMNum, nagaland8PMNum);
       
       // Process bet results after setting numbers
-      console.log(`Processing bet results for draw ${draw.id} with Kerala=${keralaNum}, Nagaland=${nagalandNum}`);
-      await storage.updateBetResults(draw.id, keralaNum, nagalandNum);
+      console.log(`Processing bet results for draw ${draw.id} with multi-draw Nagaland numbers`);
+      await storage.updateBetResultsMulti(draw.id, keralaNum, nagaland1PMNum, nagaland4PMNum, nagaland8PMNum);
       
       console.log(`Kerala and Nagaland numbers updated successfully and bet results processed for draw ${draw.id}`);
 
-      res.json({ message: "Kerala and Nagaland numbers updated successfully and results processed" });
+      res.json({ message: "Kerala and all Nagaland numbers updated successfully and results processed" });
     } catch (error) {
       console.error("Error setting Kerala and Maharashtra numbers:", error);
       res.status(500).json({ message: "Failed to set Kerala and Maharashtra numbers" });

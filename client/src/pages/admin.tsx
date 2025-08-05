@@ -173,7 +173,10 @@ export default function Admin() {
   
   // Kerala and Nagaland number states
   const [keralaNumber, setKeralaNumber] = useState("");
-  const [nagalandNumber, setNagalandNumber] = useState("");
+  const [nagalandNumber, setNagalandNumber] = useState(""); // Kept for backward compatibility
+  const [nagaland1PM, setNagaland1PM] = useState("");
+  const [nagaland4PM, setNagaland4PM] = useState("");
+  const [nagaland8PM, setNagaland8PM] = useState("");
   
   // Date and time selection for results
   const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0]);
@@ -246,21 +249,23 @@ export default function Admin() {
   // Set Kerala and Nagaland numbers mutation
   const setNumbersMutation = useMutation({
     mutationFn: async () => {
-      if (!selectedDate || !selectedTime || !keralaNumber || !nagalandNumber) {
-        throw new Error("Date, time, and both Kerala and Nagaland numbers are required");
+      if (!selectedDate || !selectedTime || !keralaNumber || !nagaland1PM || !nagaland4PM || !nagaland8PM) {
+        throw new Error("Date, time, Kerala number, and all 3 Nagaland numbers are required");
       }
       
       await apiRequest("POST", "/api/admin/draw/result", {
         drawDate: selectedDate,
         drawTime: selectedTime,
         keralaNumber,
-        nagalandNumber,
+        nagaland1PM,
+        nagaland4PM,
+        nagaland8PM,
       });
     },
     onSuccess: () => {
       toast({
         title: "Success",
-        description: "Kerala and Nagaland numbers updated successfully!",
+        description: "Kerala and all Nagaland numbers updated successfully!",
       });
       // Don't clear the form immediately, let user see what was set
       queryClient.invalidateQueries({ queryKey: ["/api/draws/current"] });
@@ -270,6 +275,9 @@ export default function Admin() {
       setTimeout(() => {
         setKeralaNumber("");
         setNagalandNumber("");
+        setNagaland1PM("");
+        setNagaland4PM("");
+        setNagaland8PM("");
         setSelectedTime("14:00"); // Reset to default
       }, 2000);
     },
@@ -793,7 +801,8 @@ function HistoryComponent() {
                             </div>
                             
                             {/* Number Inputs */}
-                            <div className="grid grid-cols-2 gap-6">
+                            <div className="space-y-6">
+                              {/* Kerala Number */}
                               <div className="text-center">
                                 <Input
                                   type="text"
@@ -806,21 +815,56 @@ function HistoryComponent() {
                                   placeholder="000"
                                   maxLength={3}
                                 />
-                                <div className="text-white text-sm font-medium mt-2">Kerala Number</div>
+                                <div className="text-white text-sm font-medium mt-2">Kerala Number (Single Draw)</div>
                               </div>
-                              <div className="text-center">
-                                <Input
-                                  type="text"
-                                  value={nagalandNumber}
-                                  onChange={(e) => {
-                                    const value = e.target.value.replace(/\D/g, '').slice(0, 3);
-                                    setNagalandNumber(value);
-                                  }}
-                                  className="bg-gradient-to-r from-green-500 to-teal-500 border-0 text-black text-center text-2xl font-bold h-16 rounded-xl"
-                                  placeholder="000"
-                                  maxLength={3}
-                                />
-                                <div className="text-white text-sm font-medium mt-2">Nagaland Number</div>
+                              
+                              {/* Nagaland Multi-Draw */}
+                              <div className="bg-slate-800/50 rounded-xl p-4">
+                                <h4 className="text-white font-semibold mb-4 text-center">Nagaland Numbers (3 Draws/Day)</h4>
+                                <div className="grid grid-cols-3 gap-4">
+                                  <div className="text-center">
+                                    <Input
+                                      type="text"
+                                      value={nagaland1PM}
+                                      onChange={(e) => {
+                                        const value = e.target.value.replace(/\D/g, '').slice(0, 3);
+                                        setNagaland1PM(value);
+                                      }}
+                                      className="bg-gradient-to-r from-green-500 to-teal-500 border-0 text-black text-center text-xl font-bold h-14 rounded-xl"
+                                      placeholder="000"
+                                      maxLength={3}
+                                    />
+                                    <div className="text-white text-xs font-medium mt-2">1:00 PM</div>
+                                  </div>
+                                  <div className="text-center">
+                                    <Input
+                                      type="text"
+                                      value={nagaland4PM}
+                                      onChange={(e) => {
+                                        const value = e.target.value.replace(/\D/g, '').slice(0, 3);
+                                        setNagaland4PM(value);
+                                      }}
+                                      className="bg-gradient-to-r from-green-500 to-teal-500 border-0 text-black text-center text-xl font-bold h-14 rounded-xl"
+                                      placeholder="000"
+                                      maxLength={3}
+                                    />
+                                    <div className="text-white text-xs font-medium mt-2">4:00 PM</div>
+                                  </div>
+                                  <div className="text-center">
+                                    <Input
+                                      type="text"
+                                      value={nagaland8PM}
+                                      onChange={(e) => {
+                                        const value = e.target.value.replace(/\D/g, '').slice(0, 3);
+                                        setNagaland8PM(value);
+                                      }}
+                                      className="bg-gradient-to-r from-green-500 to-teal-500 border-0 text-black text-center text-xl font-bold h-14 rounded-xl"
+                                      placeholder="000"
+                                      maxLength={3}
+                                    />
+                                    <div className="text-white text-xs font-medium mt-2">8:00 PM</div>
+                                  </div>
+                                </div>
                               </div>
                             </div>
                           </div>
@@ -833,10 +877,16 @@ function HistoryComponent() {
                           
                           <Button
                             onClick={() => setNumbersMutation.mutate()}
-                            disabled={keralaNumber.length !== 3 || nagalandNumber.length !== 3 || setNumbersMutation.isPending}
+                            disabled={
+                              keralaNumber.length !== 3 || 
+                              nagaland1PM.length !== 3 || 
+                              nagaland4PM.length !== 3 || 
+                              nagaland8PM.length !== 3 || 
+                              setNumbersMutation.isPending
+                            }
                             className="w-full luckylottery-button-primary h-14 text-lg font-bold"
                           >
-                            {setNumbersMutation.isPending ? "Scheduling Results..." : "🎯 Schedule Results"}
+                            {setNumbersMutation.isPending ? "Scheduling Results..." : "🎯 Schedule All Results"}
                           </Button>
                         </div>
 

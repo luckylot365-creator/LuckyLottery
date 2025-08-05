@@ -82,7 +82,11 @@ export const draws = pgTable("draws", {
   lNumber: varchar("l_number", { length: 3 }),
   mNumber: varchar("m_number", { length: 3 }),
   keralaNumber: varchar("kerala_number", { length: 3 }),
-  nagalandNumber: varchar("nagaland_number", { length: 3 }),
+  nagalandNumber: varchar("nagaland_number", { length: 3 }), // Kept for backward compatibility
+  // Nagaland multi-draw support (3 draws per day)
+  nagaland1PM: varchar("nagaland_1pm", { length: 3 }), // 13:00
+  nagaland4PM: varchar("nagaland_4pm", { length: 3 }), // 16:00
+  nagaland8PM: varchar("nagaland_8pm", { length: 3 }), // 20:00
   isActive: boolean("is_active").default(true),
   isCompleted: boolean("is_completed").default(false),
   createdAt: timestamp("created_at").defaultNow(),
@@ -96,6 +100,7 @@ export const bets = pgTable("bets", {
   betNumber: varchar("bet_number", { length: 3 }).notNull(),
   betType: varchar("bet_type").notNull(),
   betRegion: varchar("bet_region", { length: 12 }),
+  betTimeSlot: varchar("bet_time_slot", { length: 10 }), // For Nagaland time slots (13:00, 16:00, 20:00)
   amount: decimal("amount", { precision: 10, scale: 2 }).notNull(),
   potentialWin: decimal("potential_win", { precision: 10, scale: 2 }).notNull(),
   isWinner: boolean("is_winner"),
@@ -185,11 +190,13 @@ export const insertBetSchema = createInsertSchema(bets).pick({
   betNumber: true,
   betType: true,
   betRegion: true,
+  betTimeSlot: true,
   amount: true,
 }).extend({
   betNumber: z.string().regex(/^\d{3}$/, "Must be a 3-digit number"),
   betType: z.enum(["exact", "box", "lastDigit", "sequence"]),
   betRegion: z.enum(["Kerala", "Nagaland"]),
+  betTimeSlot: z.string().optional(), // Optional for Kerala, required for Nagaland (handled in validation)
   amount: z.string().refine((val) => {
     const num = parseFloat(val);
     return !isNaN(num) && num >= 10 && num <= 2000;

@@ -35,6 +35,7 @@ export interface IStorage {
   getDrawForNewBets(): Promise<Draw | undefined>;
   createDraw(draw: InsertDraw): Promise<Draw>;
   updateDrawNumbers(drawId: number, keralaNumber: string, nagalandNumber: string): Promise<void>;
+  updateDrawNumbersMulti(drawId: number, keralaNumber: string, nagaland1PM: string, nagaland4PM: string, nagaland8PM: string): Promise<void>;
   updateDrawTime(drawId: number, drawTime: Date): Promise<void>;
   getDrawById(id: number): Promise<Draw | undefined>;
   getDrawByDate(date: Date): Promise<Draw | undefined>;
@@ -45,6 +46,7 @@ export interface IStorage {
   getUserBets(userId: string, limit?: number): Promise<Bet[]>;
   getActiveBets(userId: string): Promise<Bet[]>;
   updateBetResults(drawId: number, keralaNumber?: string, nagalandNumber?: string): Promise<void>;
+  updateBetResultsMulti(drawId: number, keralaNumber?: string, nagaland1PM?: string, nagaland4PM?: string, nagaland8PM?: string): Promise<void>;
   getBetsByDraw(drawId: number): Promise<Bet[]>;
   
   // Transaction operations
@@ -343,6 +345,19 @@ export class DatabaseStorage implements IStorage {
       .where(eq(draws.id, drawId));
   }
 
+  async updateDrawNumbersMulti(drawId: number, keralaNumber: string, nagaland1PM: string, nagaland4PM: string, nagaland8PM: string): Promise<void> {
+    await db
+      .update(draws)
+      .set({ 
+        keralaNumber, 
+        nagaland1PM, 
+        nagaland4PM, 
+        nagaland8PM,
+        isCompleted: true 
+      })
+      .where(eq(draws.id, drawId));
+  }
+
   async updateDrawTime(drawId: number, drawTime: Date): Promise<void> {
     await db
       .update(draws)
@@ -468,7 +483,7 @@ export class DatabaseStorage implements IStorage {
     return false;
   }
 
-  async updateBetResults(drawId: number, keralaNumber?: string, maharashtraNumber?: string): Promise<void> {
+  async updateBetResults(drawId: number, keralaNumber?: string, nagalandNumber?: string): Promise<void> {
     // Get all bets for this draw
     const drawBets = await db.select().from(bets).where(eq(bets.drawId, drawId));
     
@@ -527,6 +542,81 @@ export class DatabaseStorage implements IStorage {
             type: "win",
             amount: actualWin,
             description: `Win from bet #${bet.id} - ${bet.betType} ${bet.betNumber}`,
+          });
+        }
+      }
+    }
+  }
+
+  async updateBetResultsMulti(drawId: number, keralaNumber?: string, nagaland1PM?: string, nagaland4PM?: string, nagaland8PM?: string): Promise<void> {
+    // Get all bets for this draw
+    const drawBets = await db.select().from(bets).where(eq(bets.drawId, drawId));
+    
+    for (const bet of drawBets) {
+      let isWinner = false;
+      let actualWin = "0.00";
+      
+      // Determine which winning number to compare against based on bet region and time slot
+      let winningNumber = "";
+      if (bet.betRegion === "Kerala") {
+        winningNumber = keralaNumber || "";
+      } else if (bet.betRegion === "Nagaland") {
+        // For Nagaland, check the time slot
+        if (bet.betTimeSlot === "13:00") {
+          winningNumber = nagaland1PM || "";
+        } else if (bet.betTimeSlot === "16:00") {
+          winningNumber = nagaland4PM || "";
+        } else if (bet.betTimeSlot === "20:00") {
+          winningNumber = nagaland8PM || "";
+        } else {
+          // For legacy bets without time slots, use 1PM draw by default
+          winningNumber = nagaland1PM || "";
+        }
+      } else {
+        // For legacy bets without region, default to Kerala
+        winningNumber = keralaNumber || "";
+      }
+      
+      if (bet.betType === "exact" && bet.betNumber === winningNumber) {
+        isWinner = true;
+        actualWin = bet.potentialWin;
+      } else if (bet.betType === "box") {
+        const betDigits = bet.betNumber.split("").sort().join("");
+        const winDigits = winningNumber.split("").sort().join("");
+        if (betDigits === winDigits) {
+          isWinner = true;
+          actualWin = bet.potentialWin;
+        }
+      } else if (bet.betType === "lastDigit") {
+        if (bet.betNumber.slice(-1) === winningNumber.slice(-1)) {
+          isWinner = true;
+          actualWin = bet.potentialWin;
+        }
+      } else if (bet.betType === "sequence") {
+        // Check if at least 2 consecutive digits from bet match winning number in same order
+        if (this.isSequenceMatch(bet.betNumber, winningNumber)) {
+          isWinner = true;
+          actualWin = bet.potentialWin;
+        }
+      }
+      
+      // Update bet result
+      await db
+        .update(bets)
+        .set({ isWinner, actualWin })
+        .where(eq(bets.id, bet.id));
+      
+      // If winner, update user balance and create transaction
+      if (isWinner) {
+        const user = await this.getUser(bet.userId);
+        if (user) {
+          const newBalance = (parseFloat(user.balance || "0") + parseFloat(actualWin)).toFixed(2);
+          await this.updateUserBalance(bet.userId, newBalance);
+          
+          await this.createTransaction(bet.userId, {
+            type: "win",
+            amount: actualWin,
+            description: `Win from bet #${bet.id} - ${bet.betType} ${bet.betNumber} (${bet.betRegion} ${bet.betTimeSlot || ''})`,
           });
         }
       }

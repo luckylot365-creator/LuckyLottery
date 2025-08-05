@@ -162,6 +162,7 @@ export default function ModernBettingInterface() {
   const [, setLocation] = useLocation();
   
   const [betRegion, setBetRegion] = useState("Kerala");
+  const [betTimeSlot, setBetTimeSlot] = useState(""); // For Nagaland time slots
   const [manualInput, setManualInput] = useState("");
   const [currentBetType, setCurrentBetType] = useState("exact");
   const [currentBetAmount, setCurrentBetAmount] = useState("");
@@ -177,6 +178,7 @@ export default function ModernBettingInterface() {
     amount: string;
     betType: string;
     region: string;
+    timeSlot?: string; // For Nagaland time slots
   }>>([]);
   const [timeLeft, setTimeLeft] = useState({ hours: 0, minutes: 0, seconds: 0 });
   const [bettingStatus, setBettingStatus] = useState<"open" | "closed" | "results">("open");
@@ -276,6 +278,16 @@ export default function ModernBettingInterface() {
 
   // Step-by-step workflow functions
   const selectNumber = (number: string) => {
+    // Check if Nagaland is selected but no time slot chosen
+    if (betRegion === "Nagaland" && !betTimeSlot) {
+      toast({
+        title: "Time Slot Required",
+        description: "Please select a draw time (1 PM, 4 PM, or 8 PM) for Nagaland bets",
+        variant: "destructive"
+      });
+      return;
+    }
+    
     setSelectedNumber(number.padStart(3, '0'));
     setCurrentStep("betType");
   };
@@ -287,6 +299,15 @@ export default function ModernBettingInterface() {
 
   const addNumberFromInput = () => {
     if (manualInput && parseInt(manualInput) >= 0 && parseInt(manualInput) <= 999) {
+      // Check if Nagaland is selected but no time slot chosen
+      if (betRegion === "Nagaland" && !betTimeSlot) {
+        toast({
+          title: "Time Slot Required",
+          description: "Please select a draw time (1 PM, 4 PM, or 8 PM) for Nagaland bets",
+          variant: "destructive"
+        });
+        return;
+      }
       selectNumber(manualInput);
       setManualInput("");
     } else {
@@ -322,7 +343,8 @@ export default function ModernBettingInterface() {
       number: selectedNumber,
       amount: selectedAmount,
       betType: selectedBetType,
-      region: betRegion
+      region: betRegion,
+      timeSlot: betRegion === "Nagaland" ? betTimeSlot : "" // Include time slot for Nagaland
     };
 
     setBetSlips([...betSlips, newBet]);
@@ -368,7 +390,8 @@ export default function ModernBettingInterface() {
         number: number.padStart(3, '0'),
         amount: currentBetAmount,
         betType: currentBetType,
-        region: betRegion
+        region: betRegion,
+        timeSlot: betRegion === "Nagaland" ? betTimeSlot : ""
       };
       setBetSlips(updatedSlips);
     } else {
@@ -377,7 +400,8 @@ export default function ModernBettingInterface() {
         number: number.padStart(3, '0'),
         amount: currentBetAmount,
         betType: currentBetType,
-        region: betRegion
+        region: betRegion,
+        timeSlot: betRegion === "Nagaland" ? betTimeSlot : ""
       }]);
     }
   };
@@ -399,6 +423,7 @@ export default function ModernBettingInterface() {
           betNumber: slip.number,
           betType: slip.betType,
           betRegion: slip.region,
+          betTimeSlot: slip.timeSlot || "", // Include time slot for Nagaland
           amount: slip.amount
         });
       }
@@ -448,6 +473,7 @@ export default function ModernBettingInterface() {
         betNumber: selectedNumber,
         betType: selectedBetType,
         betRegion: betRegion,
+        betTimeSlot: betRegion === "Nagaland" ? betTimeSlot : "", // Include time slot for Nagaland
         amount: selectedAmount
       });
     },
@@ -688,7 +714,14 @@ export default function ModernBettingInterface() {
             {["Kerala", "Nagaland"].map((region) => (
               <button
                 key={region}
-                onClick={() => setBetRegion(region)}
+                onClick={() => {
+                  setBetRegion(region);
+                  if (region === "Kerala") {
+                    setBetTimeSlot(""); // Kerala doesn't need time slots
+                  } else {
+                    setBetTimeSlot(""); // Reset Nagaland time slot selection
+                  }
+                }}
                 className={`p-4 rounded-xl font-bold text-lg transition-all duration-300 ${
                   betRegion === region
                     ? 'luckylottery-button-primary text-white'
@@ -700,6 +733,45 @@ export default function ModernBettingInterface() {
             ))}
           </div>
         </div>
+
+        {/* Nagaland Time Slot Selection */}
+        {betRegion === "Nagaland" && (
+          <div className="luckylottery-card p-4 animate-slide-up">
+            <div className="flex items-center justify-center gap-2 mb-3">
+              <svg className="w-6 h-6 text-green-400" fill="currentColor" viewBox="0 0 20 20">
+                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clipRule="evenodd" />
+              </svg>
+              <h3 className="text-white font-bold text-lg">Select Draw Time</h3>
+            </div>
+            <div className="grid grid-cols-3 gap-3">
+              {[
+                { slot: "13:00", label: "1:00 PM", desc: "Afternoon Draw" },
+                { slot: "16:00", label: "4:00 PM", desc: "Evening Draw" },
+                { slot: "20:00", label: "8:00 PM", desc: "Night Draw" }
+              ].map((timeSlot) => (
+                <button
+                  key={timeSlot.slot}
+                  onClick={() => setBetTimeSlot(timeSlot.slot)}
+                  className={`p-3 rounded-xl font-bold text-sm transition-all duration-300 ${
+                    betTimeSlot === timeSlot.slot
+                      ? 'bg-gradient-to-r from-green-500 to-teal-500 text-black'
+                      : 'luckylottery-button-secondary text-white hover:scale-105'
+                  }`}
+                >
+                  <div className="text-center">
+                    <div className="font-bold">{timeSlot.label}</div>
+                    <div className="text-xs opacity-80">{timeSlot.desc}</div>
+                  </div>
+                </button>
+              ))}
+            </div>
+            {!betTimeSlot && (
+              <div className="text-center text-yellow-400 text-sm mt-3">
+                ⚠️ Please select a draw time to continue
+              </div>
+            )}
+          </div>
+        )}
 
         {/* Lucky Number Selection */}
         <div className="luckylottery-card p-4 animate-slide-up">
@@ -874,7 +946,7 @@ export default function ModernBettingInterface() {
                       <div className="text-white font-bold">#{slip.number}</div>
                       <div className="text-slate-400 text-sm">
                         {slip.betType === "exact" ? "Exact" : slip.betType === "box" ? "Box" : slip.betType === "sequence" ? "Sequence" : "Last Digit"} • 
-                        {slip.region} • ₹{slip.amount}
+                        {slip.region}{slip.timeSlot ? ` (${slip.timeSlot === "13:00" ? "1 PM" : slip.timeSlot === "16:00" ? "4 PM" : "8 PM"})` : ""} • ₹{slip.amount}
                       </div>
                     </div>
                     <div className="flex items-center gap-2">
