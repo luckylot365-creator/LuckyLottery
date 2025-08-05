@@ -946,6 +946,58 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Admin - Get user bets (for user history modal)
+  app.get('/api/admin/user-bets', isAuthenticated, async (req: any, res) => {
+    try {
+      const adminUserId = (req.session as any).userId;
+      const adminUser = await storage.getUser(adminUserId);
+      
+      if (!adminUser?.isAdmin) {
+        return res.status(403).json({ message: "Admin access required" });
+      }
+
+      const userId = req.query.userId as string;
+      if (!userId) {
+        return res.status(400).json({ message: "User ID is required" });
+      }
+
+      const bets = await storage.getUserBets(userId, 50); // Get last 50 bets
+      res.json(bets);
+    } catch (error) {
+      console.error("Error fetching user bets:", error);
+      res.status(500).json({ message: "Failed to fetch user bets" });
+    }
+  });
+
+  // Admin - Get user transactions (for user history modal)
+  app.get('/api/admin/user-transactions', isAuthenticated, async (req: any, res) => {
+    try {
+      const adminUserId = (req.session as any).userId;
+      const adminUser = await storage.getUser(adminUserId);
+      
+      if (!adminUser?.isAdmin) {
+        return res.status(403).json({ message: "Admin access required" });
+      }
+
+      const userId = req.query.userId as string;
+      const type = req.query.type as string;
+      
+      if (!userId || !type) {
+        return res.status(400).json({ message: "User ID and type are required" });
+      }
+
+      const allTransactions = await storage.getAllTransactions();
+      const userTransactions = allTransactions
+        .filter(t => t.userId === userId && t.type === type)
+        .slice(0, 50); // Get last 50 transactions
+      
+      res.json(userTransactions);
+    } catch (error) {
+      console.error("Error fetching user transactions:", error);
+      res.status(500).json({ message: "Failed to fetch user transactions" });
+    }
+  });
+
   // Admin - Get all transactions (deposits and withdrawals)
   app.get('/api/admin/transactions', isAuthenticated, async (req: any, res) => {
     try {

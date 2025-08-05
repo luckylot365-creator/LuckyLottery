@@ -29,9 +29,38 @@ import PageWrapper from "@/components/page-wrapper";
 
 // User History Components
 function UserBetHistoryComponent({ userId }: { userId: string }) {
-  const { data: userBets } = useQuery({
+  const { data: userBets, isLoading, error } = useQuery({
     queryKey: ["/api/admin/user-bets", userId],
+    queryFn: async () => {
+      const response = await fetch(`/api/admin/user-bets?userId=${userId}`);
+      if (!response.ok) throw new Error('Failed to fetch user bets');
+      return response.json();
+    },
   });
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center py-8">
+        <div className="text-white">Loading bet history...</div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="flex items-center justify-center py-8">
+        <div className="text-red-400">Error loading bet history</div>
+      </div>
+    );
+  }
+
+  if (!userBets || userBets.length === 0) {
+    return (
+      <div className="flex items-center justify-center py-8">
+        <div className="text-gray-400">No betting history found</div>
+      </div>
+    );
+  }
 
   return (
     <div className="overflow-x-auto">
@@ -46,7 +75,7 @@ function UserBetHistoryComponent({ userId }: { userId: string }) {
           </tr>
         </thead>
         <tbody>
-          {userBets?.map((bet: any) => (
+          {userBets.map((bet: any) => (
             <tr key={bet.id} className="border-b border-gray-700/50">
               <td className="py-3 px-4 text-gray-400">
                 {new Date(bet.createdAt).toLocaleDateString()}
@@ -68,9 +97,38 @@ function UserBetHistoryComponent({ userId }: { userId: string }) {
 }
 
 function UserTransactionHistoryComponent({ userId, type }: { userId: string; type: string }) {
-  const { data: transactions } = useQuery({
+  const { data: transactions, isLoading, error } = useQuery({
     queryKey: ["/api/admin/user-transactions", userId, type],
+    queryFn: async () => {
+      const response = await fetch(`/api/admin/user-transactions?userId=${userId}&type=${type}`);
+      if (!response.ok) throw new Error('Failed to fetch user transactions');
+      return response.json();
+    },
   });
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center py-8">
+        <div className="text-white">Loading {type} history...</div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="flex items-center justify-center py-8">
+        <div className="text-red-400">Error loading {type} history</div>
+      </div>
+    );
+  }
+
+  if (!transactions || transactions.length === 0) {
+    return (
+      <div className="flex items-center justify-center py-8">
+        <div className="text-gray-400">No {type} history found</div>
+      </div>
+    );
+  }
 
   return (
     <div className="overflow-x-auto">
@@ -84,7 +142,7 @@ function UserTransactionHistoryComponent({ userId, type }: { userId: string; typ
           </tr>
         </thead>
         <tbody>
-          {transactions?.map((transaction: any) => (
+          {transactions.map((transaction: any) => (
             <tr key={transaction.id} className="border-b border-gray-700/50">
               <td className="py-3 px-4 text-gray-400">
                 {new Date(transaction.createdAt).toLocaleDateString()}
