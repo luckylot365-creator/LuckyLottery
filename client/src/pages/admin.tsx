@@ -246,16 +246,137 @@ export default function Admin() {
     }
   }, [systemSettings]);
 
-  // Set Kerala and Nagaland numbers mutation
-  const setNumbersMutation = useMutation({
+  // Individual draw result mutations
+  const setKeralaNumberMutation = useMutation({
     mutationFn: async () => {
-      if (!selectedDate || !selectedTime || !keralaNumber || !nagaland1PM || !nagaland4PM || !nagaland8PM) {
-        throw new Error("Date, time, Kerala number, and all 3 Nagaland numbers are required");
+      if (!selectedDate || !keralaNumber) {
+        throw new Error("Date and Kerala number are required");
       }
       
       await apiRequest("POST", "/api/admin/draw/result", {
         drawDate: selectedDate,
-        drawTime: selectedTime,
+        drawTime: "13:00", // Kerala draws at 1 PM
+        keralaNumber,
+        betTimeSlot: "kerala", // Specify which draw we're setting
+      });
+    },
+    onSuccess: () => {
+      toast({
+        title: "Success",
+        description: "Kerala 1:00 PM result set successfully!",
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/draws/current"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/stats"] });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  const setNagaland1PMMutation = useMutation({
+    mutationFn: async () => {
+      if (!selectedDate || !nagaland1PM) {
+        throw new Error("Date and Nagaland 1PM number are required");
+      }
+      
+      await apiRequest("POST", "/api/admin/draw/result", {
+        drawDate: selectedDate,
+        drawTime: "13:00", // Nagaland 1PM draws at 1 PM
+        nagaland1PM,
+        betTimeSlot: "nagaland1pm", // Specify which draw we're setting
+      });
+    },
+    onSuccess: () => {
+      toast({
+        title: "Success",
+        description: "Nagaland 1:00 PM result set successfully!",
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/draws/current"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/stats"] });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  const setNagaland4PMMutation = useMutation({
+    mutationFn: async () => {
+      if (!selectedDate || !nagaland4PM) {
+        throw new Error("Date and Nagaland 4PM number are required");
+      }
+      
+      await apiRequest("POST", "/api/admin/draw/result", {
+        drawDate: selectedDate,
+        drawTime: "16:00", // Nagaland 4PM draws at 4 PM
+        nagaland4PM,
+        betTimeSlot: "nagaland4pm", // Specify which draw we're setting
+      });
+    },
+    onSuccess: () => {
+      toast({
+        title: "Success",
+        description: "Nagaland 4:00 PM result set successfully!",
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/draws/current"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/stats"] });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  const setNagaland8PMMutation = useMutation({
+    mutationFn: async () => {
+      if (!selectedDate || !nagaland8PM) {
+        throw new Error("Date and Nagaland 8PM number are required");
+      }
+      
+      await apiRequest("POST", "/api/admin/draw/result", {
+        drawDate: selectedDate,
+        drawTime: "20:00", // Nagaland 8PM draws at 8 PM
+        nagaland8PM,
+        betTimeSlot: "nagaland8pm", // Specify which draw we're setting
+      });
+    },
+    onSuccess: () => {
+      toast({
+        title: "Success",
+        description: "Nagaland 8:00 PM result set successfully!",
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/draws/current"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/stats"] });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Set all numbers at once mutation (for convenience)
+  const setAllNumbersMutation = useMutation({
+    mutationFn: async () => {
+      if (!selectedDate || !keralaNumber || !nagaland1PM || !nagaland4PM || !nagaland8PM) {
+        throw new Error("Date and all 4 numbers are required");
+      }
+      
+      await apiRequest("POST", "/api/admin/draw/result", {
+        drawDate: selectedDate,
+        drawTime: "13:00", // Use 1 PM as default time for all results
         keralaNumber,
         nagaland1PM,
         nagaland4PM,
@@ -265,20 +386,17 @@ export default function Admin() {
     onSuccess: () => {
       toast({
         title: "Success",
-        description: "Kerala and all Nagaland numbers updated successfully!",
+        description: "All 4 draw results set successfully!",
       });
-      // Don't clear the form immediately, let user see what was set
       queryClient.invalidateQueries({ queryKey: ["/api/draws/current"] });
       queryClient.invalidateQueries({ queryKey: ["/api/admin/stats"] });
       
-      // Clear after a delay to show success
+      // Clear form after success
       setTimeout(() => {
         setKeralaNumber("");
-        setNagalandNumber("");
         setNagaland1PM("");
         setNagaland4PM("");
         setNagaland8PM("");
-        setSelectedTime("14:00"); // Reset to default
       }, 2000);
     },
     onError: (error: Error) => {
@@ -768,41 +886,40 @@ function HistoryComponent() {
                       </div>
 
                       <div className="space-y-6">
-                        {/* Single Number Input Interface */}
-                        <div className="bg-black/20 rounded-xl p-6 border border-gray-700">
-                          <h3 className="text-white font-semibold mb-4 flex items-center">
-                            <div className="w-6 h-6 casino-chip rounded-lg flex items-center justify-center mr-2">
-                              <span className="text-white text-xs font-bold">#</span>
-                            </div>
-                            Set Today's Winning Numbers
-                          </h3>
+                        {/* Individual Draw Result Settings */}
+                        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                           
-                          <div className="space-y-6 mb-6">
-                            {/* Date and Time Selection */}
-                            <div className="grid grid-cols-2 gap-6">
-                              <div className="text-center">
-                                <Input
-                                  type="date"
-                                  value={selectedDate}
-                                  onChange={(e) => setSelectedDate(e.target.value)}
-                                  className="bg-slate-800 border-slate-600 text-white text-center h-12 rounded-xl"
-                                />
-                                <div className="text-white text-sm font-medium mt-2">Result Date</div>
+                          {/* Kerala 1PM Draw */}
+                          <div className="bg-black/20 rounded-xl p-6 border border-yellow-500/30">
+                            <h3 className="text-white font-semibold mb-4 flex items-center">
+                              <div className="w-6 h-6 bg-gradient-to-r from-yellow-500 to-orange-500 rounded-lg flex items-center justify-center mr-2">
+                                <span className="text-black text-xs font-bold">K</span>
                               </div>
-                              <div className="text-center">
-                                <Input
-                                  type="time"
-                                  value={selectedTime}
-                                  onChange={(e) => setSelectedTime(e.target.value)}
-                                  className="bg-slate-800 border-slate-600 text-white text-center h-12 rounded-xl"
-                                />
-                                <div className="text-white text-sm font-medium mt-2">Announcement Time</div>
-                              </div>
-                            </div>
+                              Kerala 1:00 PM Draw
+                            </h3>
                             
-                            {/* Number Inputs */}
-                            <div className="space-y-6">
-                              {/* Kerala Number */}
+                            <div className="space-y-4">
+                              <div className="grid grid-cols-2 gap-4">
+                                <div className="text-center">
+                                  <Input
+                                    type="date"
+                                    value={selectedDate}
+                                    onChange={(e) => setSelectedDate(e.target.value)}
+                                    className="bg-slate-800 border-slate-600 text-white text-center h-10 rounded-lg text-sm"
+                                  />
+                                  <div className="text-white text-xs font-medium mt-1">Date</div>
+                                </div>
+                                <div className="text-center">
+                                  <Input
+                                    type="time"
+                                    value="13:00"
+                                    readOnly
+                                    className="bg-slate-700 border-slate-600 text-white text-center h-10 rounded-lg text-sm"
+                                  />
+                                  <div className="text-white text-xs font-medium mt-1">Time</div>
+                                </div>
+                              </div>
+                              
                               <div className="text-center">
                                 <Input
                                   type="text"
@@ -811,82 +928,212 @@ function HistoryComponent() {
                                     const value = e.target.value.replace(/\D/g, '').slice(0, 3);
                                     setKeralaNumber(value);
                                   }}
-                                  className="bg-gradient-to-r from-yellow-500 to-orange-500 border-0 text-black text-center text-2xl font-bold h-16 rounded-xl"
+                                  className="bg-gradient-to-r from-yellow-500 to-orange-500 border-0 text-black text-center text-xl font-bold h-14 rounded-xl"
                                   placeholder="000"
                                   maxLength={3}
                                 />
-                                <div className="text-white text-sm font-medium mt-2">Kerala Number (Single Draw)</div>
+                                <div className="text-yellow-400 text-sm font-medium mt-2">Winning Number</div>
                               </div>
                               
-                              {/* Nagaland Multi-Draw */}
-                              <div className="bg-slate-800/50 rounded-xl p-4">
-                                <h4 className="text-white font-semibold mb-4 text-center">Nagaland Numbers (3 Draws/Day)</h4>
-                                <div className="grid grid-cols-3 gap-4">
-                                  <div className="text-center">
-                                    <Input
-                                      type="text"
-                                      value={nagaland1PM}
-                                      onChange={(e) => {
-                                        const value = e.target.value.replace(/\D/g, '').slice(0, 3);
-                                        setNagaland1PM(value);
-                                      }}
-                                      className="bg-gradient-to-r from-green-500 to-teal-500 border-0 text-black text-center text-xl font-bold h-14 rounded-xl"
-                                      placeholder="000"
-                                      maxLength={3}
-                                    />
-                                    <div className="text-white text-xs font-medium mt-2">1:00 PM</div>
-                                  </div>
-                                  <div className="text-center">
-                                    <Input
-                                      type="text"
-                                      value={nagaland4PM}
-                                      onChange={(e) => {
-                                        const value = e.target.value.replace(/\D/g, '').slice(0, 3);
-                                        setNagaland4PM(value);
-                                      }}
-                                      className="bg-gradient-to-r from-green-500 to-teal-500 border-0 text-black text-center text-xl font-bold h-14 rounded-xl"
-                                      placeholder="000"
-                                      maxLength={3}
-                                    />
-                                    <div className="text-white text-xs font-medium mt-2">4:00 PM</div>
-                                  </div>
-                                  <div className="text-center">
-                                    <Input
-                                      type="text"
-                                      value={nagaland8PM}
-                                      onChange={(e) => {
-                                        const value = e.target.value.replace(/\D/g, '').slice(0, 3);
-                                        setNagaland8PM(value);
-                                      }}
-                                      className="bg-gradient-to-r from-green-500 to-teal-500 border-0 text-black text-center text-xl font-bold h-14 rounded-xl"
-                                      placeholder="000"
-                                      maxLength={3}
-                                    />
-                                    <div className="text-white text-xs font-medium mt-2">8:00 PM</div>
-                                  </div>
+                              <Button
+                                onClick={() => setKeralaNumberMutation.mutate()}
+                                disabled={keralaNumber.length !== 3 || setKeralaNumberMutation.isPending}
+                                className="w-full bg-gradient-to-r from-yellow-500 to-orange-500 hover:from-yellow-600 hover:to-orange-600 text-black h-12 text-sm font-bold"
+                              >
+                                {setKeralaNumberMutation.isPending ? "Setting..." : "Set Kerala Result"}
+                              </Button>
+                            </div>
+                          </div>
+
+                          {/* Nagaland 1PM Draw */}
+                          <div className="bg-black/20 rounded-xl p-6 border border-green-500/30">
+                            <h3 className="text-white font-semibold mb-4 flex items-center">
+                              <div className="w-6 h-6 bg-gradient-to-r from-green-500 to-teal-500 rounded-lg flex items-center justify-center mr-2">
+                                <span className="text-black text-xs font-bold">N1</span>
+                              </div>
+                              Nagaland 1:00 PM Draw
+                            </h3>
+                            
+                            <div className="space-y-4">
+                              <div className="grid grid-cols-2 gap-4">
+                                <div className="text-center">
+                                  <Input
+                                    type="date"
+                                    value={selectedDate}
+                                    onChange={(e) => setSelectedDate(e.target.value)}
+                                    className="bg-slate-800 border-slate-600 text-white text-center h-10 rounded-lg text-sm"
+                                  />
+                                  <div className="text-white text-xs font-medium mt-1">Date</div>
+                                </div>
+                                <div className="text-center">
+                                  <Input
+                                    type="time"
+                                    value="13:00"
+                                    readOnly
+                                    className="bg-slate-700 border-slate-600 text-white text-center h-10 rounded-lg text-sm"
+                                  />
+                                  <div className="text-white text-xs font-medium mt-1">Time</div>
                                 </div>
                               </div>
+                              
+                              <div className="text-center">
+                                <Input
+                                  type="text"
+                                  value={nagaland1PM}
+                                  onChange={(e) => {
+                                    const value = e.target.value.replace(/\D/g, '').slice(0, 3);
+                                    setNagaland1PM(value);
+                                  }}
+                                  className="bg-gradient-to-r from-green-500 to-teal-500 border-0 text-black text-center text-xl font-bold h-14 rounded-xl"
+                                  placeholder="000"
+                                  maxLength={3}
+                                />
+                                <div className="text-green-400 text-sm font-medium mt-2">Winning Number</div>
+                              </div>
+                              
+                              <Button
+                                onClick={() => setNagaland1PMMutation.mutate()}
+                                disabled={nagaland1PM.length !== 3 || setNagaland1PMMutation.isPending}
+                                className="w-full bg-gradient-to-r from-green-500 to-teal-500 hover:from-green-600 hover:to-teal-600 text-black h-12 text-sm font-bold"
+                              >
+                                {setNagaland1PMMutation.isPending ? "Setting..." : "Set Nagaland 1PM Result"}
+                              </Button>
                             </div>
                           </div>
-                          
+
+                          {/* Nagaland 4PM Draw */}
+                          <div className="bg-black/20 rounded-xl p-6 border border-green-500/30">
+                            <h3 className="text-white font-semibold mb-4 flex items-center">
+                              <div className="w-6 h-6 bg-gradient-to-r from-green-500 to-teal-500 rounded-lg flex items-center justify-center mr-2">
+                                <span className="text-black text-xs font-bold">N4</span>
+                              </div>
+                              Nagaland 4:00 PM Draw
+                            </h3>
+                            
+                            <div className="space-y-4">
+                              <div className="grid grid-cols-2 gap-4">
+                                <div className="text-center">
+                                  <Input
+                                    type="date"
+                                    value={selectedDate}
+                                    onChange={(e) => setSelectedDate(e.target.value)}
+                                    className="bg-slate-800 border-slate-600 text-white text-center h-10 rounded-lg text-sm"
+                                  />
+                                  <div className="text-white text-xs font-medium mt-1">Date</div>
+                                </div>
+                                <div className="text-center">
+                                  <Input
+                                    type="time"
+                                    value="16:00"
+                                    readOnly
+                                    className="bg-slate-700 border-slate-600 text-white text-center h-10 rounded-lg text-sm"
+                                  />
+                                  <div className="text-white text-xs font-medium mt-1">Time</div>
+                                </div>
+                              </div>
+                              
+                              <div className="text-center">
+                                <Input
+                                  type="text"
+                                  value={nagaland4PM}
+                                  onChange={(e) => {
+                                    const value = e.target.value.replace(/\D/g, '').slice(0, 3);
+                                    setNagaland4PM(value);
+                                  }}
+                                  className="bg-gradient-to-r from-green-500 to-teal-500 border-0 text-black text-center text-xl font-bold h-14 rounded-xl"
+                                  placeholder="000"
+                                  maxLength={3}
+                                />
+                                <div className="text-green-400 text-sm font-medium mt-2">Winning Number</div>
+                              </div>
+                              
+                              <Button
+                                onClick={() => setNagaland4PMMutation.mutate()}
+                                disabled={nagaland4PM.length !== 3 || setNagaland4PMMutation.isPending}
+                                className="w-full bg-gradient-to-r from-green-500 to-teal-500 hover:from-green-600 hover:to-teal-600 text-black h-12 text-sm font-bold"
+                              >
+                                {setNagaland4PMMutation.isPending ? "Setting..." : "Set Nagaland 4PM Result"}
+                              </Button>
+                            </div>
+                          </div>
+
+                          {/* Nagaland 8PM Draw */}
+                          <div className="bg-black/20 rounded-xl p-6 border border-green-500/30">
+                            <h3 className="text-white font-semibold mb-4 flex items-center">
+                              <div className="w-6 h-6 bg-gradient-to-r from-green-500 to-teal-500 rounded-lg flex items-center justify-center mr-2">
+                                <span className="text-black text-xs font-bold">N8</span>
+                              </div>
+                              Nagaland 8:00 PM Draw
+                            </h3>
+                            
+                            <div className="space-y-4">
+                              <div className="grid grid-cols-2 gap-4">
+                                <div className="text-center">
+                                  <Input
+                                    type="date"
+                                    value={selectedDate}
+                                    onChange={(e) => setSelectedDate(e.target.value)}
+                                    className="bg-slate-800 border-slate-600 text-white text-center h-10 rounded-lg text-sm"
+                                  />
+                                  <div className="text-white text-xs font-medium mt-1">Date</div>
+                                </div>
+                                <div className="text-center">
+                                  <Input
+                                    type="time"
+                                    value="20:00"
+                                    readOnly
+                                    className="bg-slate-700 border-slate-600 text-white text-center h-10 rounded-lg text-sm"
+                                  />
+                                  <div className="text-white text-xs font-medium mt-1">Time</div>
+                                </div>
+                              </div>
+                              
+                              <div className="text-center">
+                                <Input
+                                  type="text"
+                                  value={nagaland8PM}
+                                  onChange={(e) => {
+                                    const value = e.target.value.replace(/\D/g, '').slice(0, 3);
+                                    setNagaland8PM(value);
+                                  }}
+                                  className="bg-gradient-to-r from-green-500 to-teal-500 border-0 text-black text-center text-xl font-bold h-14 rounded-xl"
+                                  placeholder="000"
+                                  maxLength={3}
+                                />
+                                <div className="text-green-400 text-sm font-medium mt-2">Winning Number</div>
+                              </div>
+                              
+                              <Button
+                                onClick={() => setNagaland8PMMutation.mutate()}
+                                disabled={nagaland8PM.length !== 3 || setNagaland8PMMutation.isPending}
+                                className="w-full bg-gradient-to-r from-green-500 to-teal-500 hover:from-green-600 hover:to-teal-600 text-black h-12 text-sm font-bold"
+                              >
+                                {setNagaland8PMMutation.isPending ? "Setting..." : "Set Nagaland 8PM Result"}
+                              </Button>
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Quick Set All Button */}
+                        <div className="bg-slate-800/30 rounded-xl p-6 border border-slate-600">
+                          <h3 className="text-white font-semibold mb-4 text-center">Quick Set All Results</h3>
                           <div className="text-center mb-4">
                             <div className="text-yellow-400 text-sm">
-                              Results will be live at: {selectedDate} {selectedTime} IST
+                              Set all 4 numbers at once for: {selectedDate} IST
                             </div>
                           </div>
-                          
                           <Button
-                            onClick={() => setNumbersMutation.mutate()}
+                            onClick={() => setAllNumbersMutation.mutate()}
                             disabled={
                               keralaNumber.length !== 3 || 
                               nagaland1PM.length !== 3 || 
                               nagaland4PM.length !== 3 || 
                               nagaland8PM.length !== 3 || 
-                              setNumbersMutation.isPending
+                              setAllNumbersMutation.isPending
                             }
                             className="w-full luckylottery-button-primary h-14 text-lg font-bold"
                           >
-                            {setNumbersMutation.isPending ? "Scheduling Results..." : "🎯 Schedule All Results"}
+                            {setAllNumbersMutation.isPending ? "Scheduling All Results..." : "🎯 Set All 4 Results"}
                           </Button>
                         </div>
 
