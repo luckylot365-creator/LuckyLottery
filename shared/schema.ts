@@ -189,7 +189,7 @@ export const insertBetSchema = createInsertSchema(bets).pick({
   amount: true,
 }).extend({
   betNumber: z.string().regex(/^\d{3}$/, "Must be a 3-digit number"),
-  betType: z.enum(["exact", "box", "lastDigit"]),
+  betType: z.enum(["exact", "box", "lastDigit", "sequence"]),
   betRegion: z.enum(["Kerala", "Maharashtra"]),
   amount: z.string().refine((val) => {
     const num = parseFloat(val);

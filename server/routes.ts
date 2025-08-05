@@ -308,6 +308,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         case "lastDigit":
           multiplier = 8;
           break;
+        case "sequence":
+          multiplier = 80;
+          break;
       }
       
       const potentialWin = (betAmount * multiplier).toFixed(2);

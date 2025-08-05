@@ -438,6 +438,39 @@ export class DatabaseStorage implements IStorage {
       .orderBy(desc(bets.createdAt));
   }
 
+  // Helper function to check sequence match
+  private isSequenceMatch(betNumber: string, winningNumber: string): boolean {
+    // Check if at least 2 consecutive digits from bet match winning number in same order
+    // Examples: bet=153, winning=123 -> 1×3 match (positions 0,2 in winning) = true
+    //          bet=523, winning=123 -> ×23 match (positions 1,2 in winning) = true
+    //          bet=753, winning=123 -> ××3 match (only position 2) = false
+    //          bet=321, winning=123 -> no consecutive match = false
+    
+    if (!betNumber || !winningNumber || betNumber.length !== 3 || winningNumber.length !== 3) {
+      return false;
+    }
+    
+    // Check all possible 2-digit consecutive sequences from winning number
+    for (let i = 0; i < winningNumber.length - 1; i++) {
+      const winSequence = winningNumber.slice(i, i + 2);
+      
+      // Check if this sequence appears consecutively in bet number
+      for (let j = 0; j < betNumber.length - 1; j++) {
+        const betSequence = betNumber.slice(j, j + 2);
+        if (betSequence === winSequence) {
+          return true;
+        }
+      }
+    }
+    
+    // Also check 3-digit full match
+    if (betNumber === winningNumber) {
+      return true;
+    }
+    
+    return false;
+  }
+
   async updateBetResults(drawId: number, keralaNumber?: string, maharashtraNumber?: string): Promise<void> {
     // Get all bets for this draw
     const drawBets = await db.select().from(bets).where(eq(bets.drawId, drawId));
@@ -469,6 +502,12 @@ export class DatabaseStorage implements IStorage {
         }
       } else if (bet.betType === "lastDigit") {
         if (bet.betNumber.slice(-1) === winningNumber.slice(-1)) {
+          isWinner = true;
+          actualWin = bet.potentialWin;
+        }
+      } else if (bet.betType === "sequence") {
+        // Check if at least 2 consecutive digits from bet match winning number in same order
+        if (this.isSequenceMatch(bet.betNumber, winningNumber)) {
           isWinner = true;
           actualWin = bet.potentialWin;
         }
