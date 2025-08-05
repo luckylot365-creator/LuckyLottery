@@ -341,36 +341,10 @@ export default function ModernBettingInterface() {
     }
   };
 
-  // Helper functions for Kerala timer (daily draw at midnight) - using same logic as Nagaland
+  // Helper functions for Kerala timer (daily draw at midnight) - EXACT COPY of Nagaland logic
   const getKeralaTimeLeft = () => {
-    try {
-      const now = new Date();
-      const utcTime = now.getTime() + (now.getTimezoneOffset() * 60000);
-      const indiaTime = new Date(utcTime + (5.5 * 60 * 60 * 1000));
-      
-      // Kerala draw happens at midnight (00:00) the next day - always target tomorrow's midnight
-      const targetTime = new Date(indiaTime);
-      targetTime.setDate(targetTime.getDate() + 1); // Always next day
-      targetTime.setHours(0, 0, 0, 0); // Midnight of next day
-      
-      const timeDiff = targetTime.getTime() - indiaTime.getTime();
-      
-      if (timeDiff > 0) {
-        const hours = Math.floor(timeDiff / (1000 * 60 * 60));
-        const minutes = Math.floor((timeDiff % (1000 * 60 * 60)) / (1000 * 60));
-        const seconds = Math.floor((timeDiff % (1000 * 60)) / 1000);
-        
-        // Debug log - remove after testing
-        console.log(`Kerala Timer Debug: Current time: ${indiaTime.toLocaleString('en-IN')}, Target: ${targetTime.toLocaleString('en-IN')}, Diff: ${hours}:${minutes}:${seconds}`);
-        
-        return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
-      }
-      
-      return "00:00:00";
-    } catch (error) {
-      console.error('Kerala timer error:', error);
-      return "00:00:00";
-    }
+    // Use the exact same function as getNagalandTimeLeft but with "00:00" as the draw time
+    return getNagalandTimeLeft("00:00");
   };
 
   const getKeralaStatus = () => {
