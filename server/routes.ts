@@ -644,8 +644,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       await storage.updateUserBalance(userId, newBalance.toString());
 
       // Create transaction record for audit trail
-      await storage.createTransaction({
-        userId: userId,
+      await storage.createTransaction(userId, {
         type: operation === 'add' ? 'admin_credit' : 'admin_debit',
         amount: changeAmount.toString(),
         status: 'completed',
