@@ -348,14 +348,10 @@ export default function ModernBettingInterface() {
       const utcTime = now.getTime() + (now.getTimezoneOffset() * 60000);
       const indiaTime = new Date(utcTime + (5.5 * 60 * 60 * 1000));
       
-      // Kerala draw happens at midnight (00:00) every day - treat like Nagaland draw at 00:00
+      // Kerala draw happens at midnight (00:00) the next day - always target tomorrow's midnight
       const targetTime = new Date(indiaTime);
-      targetTime.setHours(0, 0, 0, 0); // Set to midnight of current day
-      
-      // If midnight has passed today, show next day's midnight
-      if (targetTime.getTime() <= indiaTime.getTime()) {
-        targetTime.setDate(targetTime.getDate() + 1);
-      }
+      targetTime.setDate(targetTime.getDate() + 1); // Always next day
+      targetTime.setHours(0, 0, 0, 0); // Midnight of next day
       
       const timeDiff = targetTime.getTime() - indiaTime.getTime();
       
@@ -363,6 +359,10 @@ export default function ModernBettingInterface() {
         const hours = Math.floor(timeDiff / (1000 * 60 * 60));
         const minutes = Math.floor((timeDiff % (1000 * 60 * 60)) / (1000 * 60));
         const seconds = Math.floor((timeDiff % (1000 * 60)) / 1000);
+        
+        // Debug log - remove after testing
+        console.log(`Kerala Timer Debug: Current time: ${indiaTime.toLocaleString('en-IN')}, Target: ${targetTime.toLocaleString('en-IN')}, Diff: ${hours}:${minutes}:${seconds}`);
+        
         return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
       }
       
