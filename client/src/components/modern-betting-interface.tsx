@@ -183,6 +183,7 @@ export default function ModernBettingInterface() {
   const [timeLeft, setTimeLeft] = useState({ hours: 0, minutes: 0, seconds: 0 });
   const [bettingStatus, setBettingStatus] = useState<"open" | "closed" | "results">("open");
   const [timerMessage, setTimerMessage] = useState("Loading...");
+  const [refreshTimers, setRefreshTimers] = useState(0); // Force re-render for all timers
 
   const betMultipliers = {
     exact: 500,
@@ -262,6 +263,9 @@ export default function ModernBettingInterface() {
         } else {
           setTimeLeft({ hours: 0, minutes: 0, seconds: 0 });
         }
+        
+        // Force refresh for all timer displays (Kerala + Nagaland)
+        setRefreshTimers(prev => prev + 1);
         
       } catch (error) {
         console.error('Timer calculation error:', error);
@@ -758,7 +762,7 @@ export default function ModernBettingInterface() {
                 </div>
                 <div className="countdown-display bg-black/30 p-1 rounded text-xs">
                   <div className="neon-glow font-bold">
-                    {getKeralaTimeLeft()}
+                    {getKeralaTimeLeft()} {/* Updates with refreshTimers state */}
                   </div>
                   <div className="text-yellow-400 text-xs mt-1">
                     {getKeralaStatus()}
