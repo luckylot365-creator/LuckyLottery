@@ -174,10 +174,14 @@ export default function Admin() {
   const { data: systemSettings } = useQuery({
     queryKey: ["/api/admin/settings"],
     enabled: !!user?.isAdmin,
-    onSuccess: (data) => {
-      setShowBankTransfer(data?.showBankTransfer ?? true);
-    }
   });
+
+  // Update local state when system settings are fetched
+  useEffect(() => {
+    if (systemSettings) {
+      setShowBankTransfer(systemSettings.showBankTransfer ?? true);
+    }
+  }, [systemSettings]);
 
   // Set Kerala and Maharashtra numbers mutation
   const setNumbersMutation = useMutation({
