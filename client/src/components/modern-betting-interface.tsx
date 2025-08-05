@@ -276,6 +276,67 @@ export default function ModernBettingInterface() {
     return () => clearInterval(interval);
   }, [currentDraw]);
 
+  // Helper functions for Nagaland multi-draw timers
+  const getNagalandTimeLeft = (drawTime: string) => {
+    try {
+      const now = new Date();
+      const utcTime = now.getTime() + (now.getTimezoneOffset() * 60000);
+      const indiaTime = new Date(utcTime + (5.5 * 60 * 60 * 1000));
+      
+      const [hour, minute] = drawTime.split(':').map(Number);
+      const targetTime = new Date(indiaTime);
+      targetTime.setHours(hour, minute, 0, 0);
+      
+      // If target time has passed today, show next day's time
+      if (targetTime.getTime() <= indiaTime.getTime()) {
+        targetTime.setDate(targetTime.getDate() + 1);
+      }
+      
+      const timeDiff = targetTime.getTime() - indiaTime.getTime();
+      
+      if (timeDiff > 0) {
+        const hours = Math.floor(timeDiff / (1000 * 60 * 60));
+        const minutes = Math.floor((timeDiff % (1000 * 60 * 60)) / (1000 * 60));
+        const seconds = Math.floor((timeDiff % (1000 * 60)) / 1000);
+        return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+      }
+      
+      return "00:00:00";
+    } catch (error) {
+      return "00:00:00";
+    }
+  };
+
+  const getNagalandStatus = (drawTime: string) => {
+    try {
+      const now = new Date();
+      const utcTime = now.getTime() + (now.getTimezoneOffset() * 60000);
+      const indiaTime = new Date(utcTime + (5.5 * 60 * 60 * 1000));
+      
+      const [hour, minute] = drawTime.split(':').map(Number);
+      const targetTime = new Date(indiaTime);
+      targetTime.setHours(hour, minute, 0, 0);
+      
+      // Check if we have results for this time slot
+      let hasResult = false;
+      if (drawTime === "13:00") hasResult = !!(currentDraw as any)?.nagaland1PM;
+      else if (drawTime === "16:00") hasResult = !!(currentDraw as any)?.nagaland4PM;
+      else if (drawTime === "20:00") hasResult = !!(currentDraw as any)?.nagaland8PM;
+      
+      if (hasResult) {
+        return "Results Available";
+      }
+      
+      if (targetTime.getTime() <= indiaTime.getTime()) {
+        return "Next draw";
+      }
+      
+      return "Until results";
+    } catch (error) {
+      return "Loading...";
+    }
+  };
+
   // Step-by-step workflow functions
   const selectNumber = (number: string) => {
     // Check if Nagaland is selected but no time slot chosen
@@ -292,7 +353,7 @@ export default function ModernBettingInterface() {
     setCurrentStep("betType");
   };
 
-  const selectBetType = (betType: "exact" | "box" | "lastDigit") => {
+  const selectBetType = (betType: "exact" | "box" | "sequence" | "lastDigit") => {
     setSelectedBetType(betType);
     setCurrentStep("amount");
   };
@@ -646,7 +707,7 @@ export default function ModernBettingInterface() {
             {/* Kerala */}
             <div className="bg-gradient-to-r from-yellow-500/20 to-orange-500/20 p-4 rounded-xl border border-yellow-500/30">
               <div className="text-center">
-                <div className="text-yellow-400 font-bold text-lg mb-2">Kerala</div>
+                <div className="text-yellow-400 font-bold text-lg mb-2">Kerala (Daily Draw)</div>
                 <div className="gold-text text-3xl font-black mb-3">
                   {currentDraw && (currentDraw as any).keralaNumber ? 
                     (currentDraw as any).keralaNumber : 
@@ -668,26 +729,70 @@ export default function ModernBettingInterface() {
               </div>
             </div>
 
-            {/* Nagaland */}
+            {/* Nagaland Multi-Draw Section */}
             <div className="bg-gradient-to-r from-green-500/20 to-teal-500/20 p-4 rounded-xl border border-green-500/30">
-              <div className="text-center">
-                <div className="text-green-400 font-bold text-lg mb-2">Nagaland</div>
-                <div className="gold-text text-3xl font-black mb-3">
-                  {currentDraw && (currentDraw as any).nagalandNumber ? 
-                    (currentDraw as any).nagalandNumber : 
-                    (currentDraw as any)?.lastResults?.nagalandNumber || "---"
-                  }
-                </div>
-                <div className="countdown-display bg-black/30 p-2 rounded-lg">
-                  <div className="neon-glow font-bold text-lg">
-                    {timeLeft.hours === 0 && timeLeft.minutes === 0 && timeLeft.seconds === 0 && bettingStatus === "results" ? (
-                      "Results Available"
-                    ) : (
-                      `${timeLeft.hours.toString().padStart(2, '0')}:${timeLeft.minutes.toString().padStart(2, '0')}:${timeLeft.seconds.toString().padStart(2, '0')}`
-                    )}
+              <div className="text-center mb-4">
+                <div className="text-green-400 font-bold text-lg">Nagaland (3 Draws Daily)</div>
+              </div>
+              
+              <div className="grid grid-cols-1 gap-3">
+                {/* 1:00 PM Draw */}
+                <div className="bg-black/20 p-3 rounded-lg">
+                  <div className="text-center">
+                    <div className="text-green-300 font-semibold text-sm mb-1">1:00 PM Draw</div>
+                    <div className="gold-text text-xl font-black mb-2">
+                      {currentDraw && (currentDraw as any).nagaland1PM ? 
+                        (currentDraw as any).nagaland1PM : "---"
+                      }
+                    </div>
+                    <div className="countdown-display bg-black/30 p-1 rounded text-xs">
+                      <div className="neon-glow font-bold">
+                        {getNagalandTimeLeft("13:00")}
+                      </div>
+                      <div className="text-green-300 text-xs mt-1">
+                        {getNagalandStatus("13:00")}
+                      </div>
+                    </div>
                   </div>
-                  <div className="text-green-400 text-xs mt-1">
-                    {bettingStatus === "results" ? "Next draw" : "Until results"}
+                </div>
+
+                {/* 4:00 PM Draw */}
+                <div className="bg-black/20 p-3 rounded-lg">
+                  <div className="text-center">
+                    <div className="text-green-300 font-semibold text-sm mb-1">4:00 PM Draw</div>
+                    <div className="gold-text text-xl font-black mb-2">
+                      {currentDraw && (currentDraw as any).nagaland4PM ? 
+                        (currentDraw as any).nagaland4PM : "---"
+                      }
+                    </div>
+                    <div className="countdown-display bg-black/30 p-1 rounded text-xs">
+                      <div className="neon-glow font-bold">
+                        {getNagalandTimeLeft("16:00")}
+                      </div>
+                      <div className="text-green-300 text-xs mt-1">
+                        {getNagalandStatus("16:00")}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* 8:00 PM Draw */}
+                <div className="bg-black/20 p-3 rounded-lg">
+                  <div className="text-center">
+                    <div className="text-green-300 font-semibold text-sm mb-1">8:00 PM Draw</div>
+                    <div className="gold-text text-xl font-black mb-2">
+                      {currentDraw && (currentDraw as any).nagaland8PM ? 
+                        (currentDraw as any).nagaland8PM : "---"
+                      }
+                    </div>
+                    <div className="countdown-display bg-black/30 p-1 rounded text-xs">
+                      <div className="neon-glow font-bold">
+                        {getNagalandTimeLeft("20:00")}
+                      </div>
+                      <div className="text-green-300 text-xs mt-1">
+                        {getNagalandStatus("20:00")}
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -695,7 +800,7 @@ export default function ModernBettingInterface() {
           </div>
 
           <div className="mt-4 text-slate-400 text-sm">
-            Daily lottery game • Results announced 2:00 PM IST
+            Kerala: 1 daily draw • Nagaland: 3 daily draws (1PM, 4PM, 8PM)
           </div>
           <div className="mt-2">
             <PreviousResultsModal />
