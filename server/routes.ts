@@ -979,6 +979,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Admin - Get user wallet adjustments (for user history modal)
+  app.get('/api/admin/user-wallet-adjustments', isAuthenticated, async (req: any, res) => {
+    try {
+      const adminUserId = (req.session as any).userId;
+      const adminUser = await storage.getUser(adminUserId);
+      
+      if (!adminUser?.isAdmin) {
+        return res.status(403).json({ message: "Admin access required" });
+      }
+
+      const userId = req.query.userId as string;
+      
+      if (!userId) {
+        return res.status(400).json({ message: "User ID is required" });
+      }
+
+      const allTransactions = await storage.getAllTransactions();
+      const walletAdjustments = allTransactions
+        .filter(t => t.userId === userId && (t.type === 'wallet_add' || t.type === 'wallet_subtract'))
+        .slice(0, 50) // Get last 50 adjustments
+        .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+      
+      res.json(walletAdjustments);
+    } catch (error) {
+      console.error("Error fetching wallet adjustments:", error);
+      res.status(500).json({ message: "Failed to fetch wallet adjustments" });
+    }
+  });
+
   // Admin - Get all transactions (deposits and withdrawals)
   app.get('/api/admin/transactions', isAuthenticated, async (req: any, res) => {
     try {

@@ -96,6 +96,82 @@ function UserBetHistoryComponent({ userId }: { userId: string }) {
   );
 }
 
+function UserWalletAdjustmentHistoryComponent({ userId }: { userId: string }) {
+  const { data: adjustments, isLoading, error } = useQuery({
+    queryKey: ["/api/admin/user-wallet-adjustments", userId],
+    queryFn: async () => {
+      const response = await fetch(`/api/admin/user-wallet-adjustments?userId=${userId}`);
+      if (!response.ok) throw new Error('Failed to fetch wallet adjustments');
+      return response.json();
+    },
+  });
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center py-8">
+        <div className="text-white">Loading wallet adjustments...</div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="flex items-center justify-center py-8">
+        <div className="text-red-400">Error loading wallet adjustments</div>
+      </div>
+    );
+  }
+
+  if (!adjustments || adjustments.length === 0) {
+    return (
+      <div className="flex items-center justify-center py-8">
+        <div className="text-gray-400">No wallet adjustments found</div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full text-white">
+        <thead>
+          <tr className="border-b border-gray-600">
+            <th className="text-left py-3 px-4">Date</th>
+            <th className="text-left py-3 px-4">Operation</th>
+            <th className="text-left py-3 px-4">Amount</th>
+            <th className="text-left py-3 px-4">Description</th>
+            <th className="text-left py-3 px-4">Balance After</th>
+          </tr>
+        </thead>
+        <tbody>
+          {adjustments.map((adjustment: any) => (
+            <tr key={adjustment.id} className="border-b border-gray-700/50">
+              <td className="py-3 px-4 text-gray-400">
+                {new Date(adjustment.createdAt).toLocaleDateString()} {new Date(adjustment.createdAt).toLocaleTimeString()}
+              </td>
+              <td className="py-3 px-4">
+                <Badge className={adjustment.type === 'wallet_add' ? 'bg-green-500' : 'bg-red-500'}>
+                  {adjustment.type === 'wallet_add' ? 'Added Funds' : 'Deducted Funds'}
+                </Badge>
+              </td>
+              <td className="py-3 px-4 font-mono">
+                <span className={adjustment.type === 'wallet_add' ? 'text-green-400' : 'text-red-400'}>
+                  {adjustment.type === 'wallet_add' ? '+' : '-'}₹{Math.abs(adjustment.amount)}
+                </span>
+              </td>
+              <td className="py-3 px-4 text-gray-300">
+                {adjustment.description || 'No description'}
+              </td>
+              <td className="py-3 px-4 text-blue-400 font-mono">
+                ₹{adjustment.balanceAfter || 'N/A'}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 function UserTransactionHistoryComponent({ userId, type }: { userId: string; type: string }) {
   const { data: transactions, isLoading, error } = useQuery({
     queryKey: ["/api/admin/user-transactions", userId, type],
@@ -1415,7 +1491,7 @@ function HistoryComponent() {
                       </div>
 
                       <Tabs defaultValue="bets" className="w-full">
-                        <TabsList className="grid w-full grid-cols-3 bg-black/40 rounded-xl p-1 mb-6">
+                        <TabsList className="grid w-full grid-cols-4 bg-black/40 rounded-xl p-1 mb-6">
                           <TabsTrigger value="bets" className="text-white data-[state=active]:bg-gold-500 data-[state=active]:text-black">
                             Bet History
                           </TabsTrigger>
@@ -1424,6 +1500,9 @@ function HistoryComponent() {
                           </TabsTrigger>
                           <TabsTrigger value="withdrawals" className="text-white data-[state=active]:bg-gold-500 data-[state=active]:text-black">
                             Withdrawals
+                          </TabsTrigger>
+                          <TabsTrigger value="adjustments" className="text-white data-[state=active]:bg-gold-500 data-[state=active]:text-black">
+                            Wallet Adjustments
                           </TabsTrigger>
                         </TabsList>
 
@@ -1437,6 +1516,10 @@ function HistoryComponent() {
 
                         <TabsContent value="withdrawals">
                           <UserTransactionHistoryComponent userId={selectedUserForHistory} type="withdrawal" />
+                        </TabsContent>
+
+                        <TabsContent value="adjustments">
+                          <UserWalletAdjustmentHistoryComponent userId={selectedUserForHistory} />
                         </TabsContent>
                       </Tabs>
                     </div>
