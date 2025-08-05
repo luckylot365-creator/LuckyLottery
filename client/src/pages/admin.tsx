@@ -911,13 +911,25 @@ function HistoryComponent() {
                             </h3>
                             
                             <div className="space-y-3">
-                              <div className="text-center">
-                                <Input
-                                  type="date"
-                                  value={selectedDate}
-                                  onChange={(e) => setSelectedDate(e.target.value)}
-                                  className="bg-slate-800 border-slate-600 text-white text-center h-8 rounded text-xs"
-                                />
+                              <div className="grid grid-cols-2 gap-2">
+                                <div className="text-center">
+                                  <Input
+                                    type="date"
+                                    value={selectedDate}
+                                    onChange={(e) => setSelectedDate(e.target.value)}
+                                    className="bg-slate-800 border-slate-600 text-white text-center h-8 rounded text-xs"
+                                  />
+                                  <div className="text-white text-xs mt-1">Date</div>
+                                </div>
+                                <div className="text-center">
+                                  <Input
+                                    type="time"
+                                    value="13:00"
+                                    readOnly
+                                    className="bg-slate-700 border-slate-600 text-white text-center h-8 rounded text-xs"
+                                  />
+                                  <div className="text-white text-xs mt-1">Time</div>
+                                </div>
                               </div>
                               
                               <div className="text-center">
@@ -954,13 +966,25 @@ function HistoryComponent() {
                             </h3>
                             
                             <div className="space-y-3">
-                              <div className="text-center">
-                                <Input
-                                  type="date"
-                                  value={selectedDate}
-                                  onChange={(e) => setSelectedDate(e.target.value)}
-                                  className="bg-slate-800 border-slate-600 text-white text-center h-8 rounded text-xs"
-                                />
+                              <div className="grid grid-cols-2 gap-2">
+                                <div className="text-center">
+                                  <Input
+                                    type="date"
+                                    value={selectedDate}
+                                    onChange={(e) => setSelectedDate(e.target.value)}
+                                    className="bg-slate-800 border-slate-600 text-white text-center h-8 rounded text-xs"
+                                  />
+                                  <div className="text-white text-xs mt-1">Date</div>
+                                </div>
+                                <div className="text-center">
+                                  <Input
+                                    type="time"
+                                    value="13:00"
+                                    readOnly
+                                    className="bg-slate-700 border-slate-600 text-white text-center h-8 rounded text-xs"
+                                  />
+                                  <div className="text-white text-xs mt-1">Time</div>
+                                </div>
                               </div>
                               
                               <div className="text-center">
@@ -997,13 +1021,25 @@ function HistoryComponent() {
                             </h3>
                             
                             <div className="space-y-3">
-                              <div className="text-center">
-                                <Input
-                                  type="date"
-                                  value={selectedDate}
-                                  onChange={(e) => setSelectedDate(e.target.value)}
-                                  className="bg-slate-800 border-slate-600 text-white text-center h-8 rounded text-xs"
-                                />
+                              <div className="grid grid-cols-2 gap-2">
+                                <div className="text-center">
+                                  <Input
+                                    type="date"
+                                    value={selectedDate}
+                                    onChange={(e) => setSelectedDate(e.target.value)}
+                                    className="bg-slate-800 border-slate-600 text-white text-center h-8 rounded text-xs"
+                                  />
+                                  <div className="text-white text-xs mt-1">Date</div>
+                                </div>
+                                <div className="text-center">
+                                  <Input
+                                    type="time"
+                                    value="16:00"
+                                    readOnly
+                                    className="bg-slate-700 border-slate-600 text-white text-center h-8 rounded text-xs"
+                                  />
+                                  <div className="text-white text-xs mt-1">Time</div>
+                                </div>
                               </div>
                               
                               <div className="text-center">
@@ -1040,13 +1076,25 @@ function HistoryComponent() {
                             </h3>
                             
                             <div className="space-y-3">
-                              <div className="text-center">
-                                <Input
-                                  type="date"
-                                  value={selectedDate}
-                                  onChange={(e) => setSelectedDate(e.target.value)}
-                                  className="bg-slate-800 border-slate-600 text-white text-center h-8 rounded text-xs"
-                                />
+                              <div className="grid grid-cols-2 gap-2">
+                                <div className="text-center">
+                                  <Input
+                                    type="date"
+                                    value={selectedDate}
+                                    onChange={(e) => setSelectedDate(e.target.value)}
+                                    className="bg-slate-800 border-slate-600 text-white text-center h-8 rounded text-xs"
+                                  />
+                                  <div className="text-white text-xs mt-1">Date</div>
+                                </div>
+                                <div className="text-center">
+                                  <Input
+                                    type="time"
+                                    value="20:00"
+                                    readOnly
+                                    className="bg-slate-700 border-slate-600 text-white text-center h-8 rounded text-xs"
+                                  />
+                                  <div className="text-white text-xs mt-1">Time</div>
+                                </div>
                               </div>
                               
                               <div className="text-center">
