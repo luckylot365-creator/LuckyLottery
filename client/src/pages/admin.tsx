@@ -171,9 +171,9 @@ export default function Admin() {
   const { user, isAuthenticated, isLoading } = useAuth();
   const queryClient = useQueryClient();
   
-  // Kerala and Maharashtra number states
+  // Kerala and Nagaland number states
   const [keralaNumber, setKeralaNumber] = useState("");
-  const [maharashtraNumber, setMaharashtraNumber] = useState("");
+  const [nagalandNumber, setNagalandNumber] = useState("");
   
   // Date selection for results
   const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0]);
@@ -242,23 +242,23 @@ export default function Admin() {
     }
   }, [systemSettings]);
 
-  // Set Kerala and Maharashtra numbers mutation
+  // Set Kerala and Nagaland numbers mutation
   const setNumbersMutation = useMutation({
     mutationFn: async () => {
-      if (!selectedDate || !keralaNumber || !maharashtraNumber) {
-        throw new Error("Date and both Kerala and Maharashtra numbers are required");
+      if (!selectedDate || !keralaNumber || !nagalandNumber) {
+        throw new Error("Date and both Kerala and Nagaland numbers are required");
       }
       
       await apiRequest("POST", "/api/admin/draw/result", {
         drawDate: selectedDate,
         keralaNumber,
-        maharashtraNumber,
+        nagalandNumber,
       });
     },
     onSuccess: () => {
       toast({
         title: "Success",
-        description: "Kerala and Maharashtra numbers updated successfully!",
+        description: "Kerala and Nagaland numbers updated successfully!",
       });
       // Don't clear the form immediately, let user see what was set
       queryClient.invalidateQueries({ queryKey: ["/api/draws/current"] });
@@ -267,7 +267,7 @@ export default function Admin() {
       // Clear after a delay to show success
       setTimeout(() => {
         setKeralaNumber("");
-        setMaharashtraNumber("");
+        setNagalandNumber("");
       }, 2000);
     },
     onError: (error: Error) => {
@@ -284,7 +284,7 @@ export default function Admin() {
       }
       toast({
         title: "Error",
-        description: error.message || "Failed to set Kerala and Maharashtra numbers",
+        description: error.message || "Failed to set Kerala and Nagaland numbers",
         variant: "destructive",
       });
     },
@@ -583,8 +583,8 @@ function HistoryComponent() {
               <div className="text-black text-3xl font-bold">{draw.keralaNumber || "---"}</div>
             </div>
             <div className="bg-gradient-to-r from-green-500 to-teal-500 p-4 rounded-xl text-center">
-              <div className="text-black text-sm font-medium mb-1">Maharashtra Number</div>
-              <div className="text-black text-3xl font-bold">{draw.maharashtraNumber || "---"}</div>
+              <div className="text-black text-sm font-medium mb-1">Nagaland Number</div>
+              <div className="text-black text-3xl font-bold">{draw.nagalandNumber || "---"}</div>
             </div>
           </div>
 
@@ -738,15 +738,15 @@ function HistoryComponent() {
                         <p className="text-slate-400 text-xs">
                           Status: {currentDraw.isCompleted ? 'Completed' : 'Active'} | Draw ID: {currentDraw.id}
                         </p>
-                        {(currentDraw.keralaNumber || currentDraw.maharashtraNumber) ? (
+                        {(currentDraw.keralaNumber || currentDraw.nagalandNumber) ? (
                           <div className="mt-3 grid grid-cols-2 gap-4">
                             <div className="text-center">
                               <div className="text-slate-400 text-sm">Kerala</div>
                               <div className="text-green-400 text-xl font-bold">{currentDraw.keralaNumber || "---"}</div>
                             </div>
                             <div className="text-center">
-                              <div className="text-slate-400 text-sm">Maharashtra</div>
-                              <div className="text-green-400 text-xl font-bold">{currentDraw.maharashtraNumber || "---"}</div>
+                              <div className="text-slate-400 text-sm">Nagaland</div>
+                              <div className="text-green-400 text-xl font-bold">{currentDraw.nagalandNumber || "---"}</div>
                             </div>
                           </div>
                         ) : (
@@ -784,22 +784,22 @@ function HistoryComponent() {
                             <div className="text-center">
                               <Input
                                 type="text"
-                                value={maharashtraNumber}
+                                value={nagalandNumber}
                                 onChange={(e) => {
                                   const value = e.target.value.replace(/\D/g, '').slice(0, 3);
-                                  setMaharashtraNumber(value);
+                                  setNagalandNumber(value);
                                 }}
                                 className="bg-gradient-to-r from-green-500 to-teal-500 border-0 text-black text-center text-2xl font-bold h-16 rounded-xl"
                                 placeholder="000"
                                 maxLength={3}
                               />
-                              <div className="text-white text-sm font-medium mt-2">Maharashtra Number</div>
+                              <div className="text-white text-sm font-medium mt-2">Nagaland Number</div>
                             </div>
                           </div>
                           
                           <Button
                             onClick={() => setNumbersMutation.mutate()}
-                            disabled={keralaNumber.length !== 3 || maharashtraNumber.length !== 3 || setNumbersMutation.isPending}
+                            disabled={keralaNumber.length !== 3 || nagalandNumber.length !== 3 || setNumbersMutation.isPending}
                             className="w-full luckylottery-button-primary h-14 text-lg font-bold"
                           >
                             {setNumbersMutation.isPending ? "Announcing Results..." : "🎯 Announce Results"}

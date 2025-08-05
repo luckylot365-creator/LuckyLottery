@@ -336,10 +336,10 @@ export default function ModernBettingInterface() {
 
   // Add bet slip
   const addBetSlip = (number: string) => {
-    if (!currentBetAmount || parseFloat(currentBetAmount) < 1) {
+    if (!currentBetAmount || parseFloat(currentBetAmount) < 10) {
       toast({
         title: "Invalid Amount",
-        description: "Please enter a valid bet amount (minimum ₹1)",
+        description: "Please enter a valid bet amount (minimum ₹10)",
         variant: "destructive",
       });
       return;
@@ -627,7 +627,7 @@ export default function ModernBettingInterface() {
               <div className="grid grid-cols-2 gap-4 mb-3">
                 {[
                   { region: "Kerala", number: (currentDraw as any).keralaNumber },
-                  { region: "Maharashtra", number: (currentDraw as any).maharashtraNumber }
+                  { region: "Nagaland", number: (currentDraw as any).nagalandNumber }
                 ].map((item) => (
                   <div key={item.region} className="stats-card p-4 rounded-xl text-center">
                     <div className="text-slate-400 text-sm mb-1">{item.region}</div>
@@ -681,7 +681,7 @@ export default function ModernBettingInterface() {
             <h3 className="text-white font-bold text-lg">Select Region</h3>
           </div>
           <div className="grid grid-cols-2 gap-3">
-            {["Kerala", "Maharashtra"].map((region) => (
+            {["Kerala", "Nagaland"].map((region) => (
               <button
                 key={region}
                 onClick={() => setBetRegion(region)}

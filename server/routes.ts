@@ -695,7 +695,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Set Kerala and Maharashtra numbers (admin only)
+  // Set Kerala and Nagaland numbers (admin only)
   app.post('/api/admin/draw/result', isAuthenticated, async (req: any, res) => {
     try {
       const userId = (req.session as any).userId;
@@ -705,18 +705,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(403).json({ message: "Admin access required" });
       }
 
-      const { drawDate, keralaNumber, maharashtraNumber } = req.body;
+      const { drawDate, keralaNumber, nagalandNumber } = req.body;
       
-      if (!drawDate || !keralaNumber || !maharashtraNumber) {
-        return res.status(400).json({ message: "Draw date and both Kerala and Maharashtra numbers are required" });
+      if (!drawDate || !keralaNumber || !nagalandNumber) {
+        return res.status(400).json({ message: "Draw date and both Kerala and Nagaland numbers are required" });
       }
 
-      if (!/^\d{3}$/.test(keralaNumber) || !/^\d{3}$/.test(maharashtraNumber)) {
+      if (!/^\d{3}$/.test(keralaNumber) || !/^\d{3}$/.test(nagalandNumber)) {
         return res.status(400).json({ message: "All numbers must be 3 digits" });
       }
 
       const keralaNum = keralaNumber.toString().padStart(3, '0');
-      const maharashtraNum = maharashtraNumber.toString().padStart(3, '0');
+      const nagalandNum = nagalandNumber.toString().padStart(3, '0');
 
       // Find or create draw for the specified date
       let draw = await storage.getDrawByDateString(drawDate);
@@ -731,17 +731,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
       
-      console.log(`Setting Kerala and Maharashtra numbers for draw ${draw.id} (${drawDate}): Kerala=${keralaNum}, Maharashtra=${maharashtraNum}`);
+      console.log(`Setting Kerala and Nagaland numbers for draw ${draw.id} (${drawDate}): Kerala=${keralaNum}, Nagaland=${nagalandNum}`);
       
-      await storage.updateDrawNumbers(draw.id, keralaNum, maharashtraNum);
+      await storage.updateDrawNumbers(draw.id, keralaNum, nagalandNum);
       
       // Process bet results after setting numbers
-      console.log(`Processing bet results for draw ${draw.id} with Kerala=${keralaNum}, Maharashtra=${maharashtraNum}`);
-      await storage.updateBetResults(draw.id, keralaNum, maharashtraNum);
+      console.log(`Processing bet results for draw ${draw.id} with Kerala=${keralaNum}, Nagaland=${nagalandNum}`);
+      await storage.updateBetResults(draw.id, keralaNum, nagalandNum);
       
-      console.log(`Kerala and Maharashtra numbers updated successfully and bet results processed for draw ${draw.id}`);
+      console.log(`Kerala and Nagaland numbers updated successfully and bet results processed for draw ${draw.id}`);
 
-      res.json({ message: "Kerala and Maharashtra numbers updated successfully and results processed" });
+      res.json({ message: "Kerala and Nagaland numbers updated successfully and results processed" });
     } catch (error) {
       console.error("Error setting Kerala and Maharashtra numbers:", error);
       res.status(500).json({ message: "Failed to set Kerala and Maharashtra numbers" });

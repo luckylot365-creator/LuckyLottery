@@ -34,7 +34,7 @@ export interface IStorage {
   getCurrentDraw(): Promise<Draw | undefined>;
   getDrawForNewBets(): Promise<Draw | undefined>;
   createDraw(draw: InsertDraw): Promise<Draw>;
-  updateDrawNumbers(drawId: number, keralaNumber: string, maharashtraNumber: string): Promise<void>;
+  updateDrawNumbers(drawId: number, keralaNumber: string, nagalandNumber: string): Promise<void>;
   getDrawById(id: number): Promise<Draw | undefined>;
   getDrawByDate(date: Date): Promise<Draw | undefined>;
   getMostRecentDrawWithResults(): Promise<Draw | undefined>;
@@ -43,7 +43,7 @@ export interface IStorage {
   createBet(userId: string, bet: InsertBet & { potentialWin: string }): Promise<Bet>;
   getUserBets(userId: string, limit?: number): Promise<Bet[]>;
   getActiveBets(userId: string): Promise<Bet[]>;
-  updateBetResults(drawId: number, keralaNumber?: string, maharashtraNumber?: string): Promise<void>;
+  updateBetResults(drawId: number, keralaNumber?: string, nagalandNumber?: string): Promise<void>;
   getBetsByDraw(drawId: number): Promise<Bet[]>;
   
   // Transaction operations
@@ -335,10 +335,10 @@ export class DatabaseStorage implements IStorage {
     return draw;
   }
 
-  async updateDrawNumbers(drawId: number, keralaNumber: string, maharashtraNumber: string): Promise<void> {
+  async updateDrawNumbers(drawId: number, keralaNumber: string, nagalandNumber: string): Promise<void> {
     await db
       .update(draws)
-      .set({ keralaNumber, maharashtraNumber, isCompleted: true })
+      .set({ keralaNumber, nagalandNumber, isCompleted: true })
       .where(eq(draws.id, drawId));
   }
 
@@ -472,8 +472,8 @@ export class DatabaseStorage implements IStorage {
       let winningNumber = "";
       if (bet.betRegion === "Kerala") {
         winningNumber = keralaNumber || "";
-      } else if (bet.betRegion === "Maharashtra") {
-        winningNumber = maharashtraNumber || "";
+      } else if (bet.betRegion === "Nagaland") {
+        winningNumber = nagalandNumber || "";
       } else {
         // For legacy bets without region, default to Kerala
         winningNumber = keralaNumber || "";
@@ -535,7 +535,7 @@ export class DatabaseStorage implements IStorage {
       .from(draws)
       .where(and(
         isNotNull(draws.keralaNumber),
-        isNotNull(draws.maharashtraNumber)
+        isNotNull(draws.nagalandNumber)
       ))
       .orderBy(desc(draws.drawDate))
       .limit(1);

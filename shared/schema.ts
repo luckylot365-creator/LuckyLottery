@@ -82,7 +82,7 @@ export const draws = pgTable("draws", {
   lNumber: varchar("l_number", { length: 3 }),
   mNumber: varchar("m_number", { length: 3 }),
   keralaNumber: varchar("kerala_number", { length: 3 }),
-  maharashtraNumber: varchar("maharashtra_number", { length: 3 }),
+  nagalandNumber: varchar("nagaland_number", { length: 3 }),
   isActive: boolean("is_active").default(true),
   isCompleted: boolean("is_completed").default(false),
   createdAt: timestamp("created_at").defaultNow(),
@@ -189,11 +189,11 @@ export const insertBetSchema = createInsertSchema(bets).pick({
 }).extend({
   betNumber: z.string().regex(/^\d{3}$/, "Must be a 3-digit number"),
   betType: z.enum(["exact", "box", "lastDigit", "sequence"]),
-  betRegion: z.enum(["Kerala", "Maharashtra"]),
+  betRegion: z.enum(["Kerala", "Nagaland"]),
   amount: z.string().refine((val) => {
     const num = parseFloat(val);
-    return !isNaN(num) && num >= 1 && num <= 2000;
-  }, "Amount must be between ₹1 and ₹2,000"),
+    return !isNaN(num) && num >= 10 && num <= 2000;
+  }, "Amount must be between ₹10 and ₹2,000"),
 });
 
 export const insertPaymentMethodSchema = createInsertSchema(paymentMethods).omit({
