@@ -337,6 +337,48 @@ export default function ModernBettingInterface() {
     }
   };
 
+  // Helper functions for Kerala timer (daily draw at midnight)
+  const getKeralaTimeLeft = () => {
+    try {
+      const now = new Date();
+      const utcTime = now.getTime() + (now.getTimezoneOffset() * 60000);
+      const indiaTime = new Date(utcTime + (5.5 * 60 * 60 * 1000));
+      
+      // Kerala draw happens at midnight (00:00) every day
+      const targetTime = new Date(indiaTime);
+      targetTime.setDate(targetTime.getDate() + 1); // Next day
+      targetTime.setHours(0, 0, 0, 0); // Midnight
+      
+      const timeDiff = targetTime.getTime() - indiaTime.getTime();
+      
+      if (timeDiff > 0) {
+        const hours = Math.floor(timeDiff / (1000 * 60 * 60));
+        const minutes = Math.floor((timeDiff % (1000 * 60 * 60)) / (1000 * 60));
+        const seconds = Math.floor((timeDiff % (1000 * 60)) / 1000);
+        return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+      }
+      
+      return "00:00:00";
+    } catch (error) {
+      return "00:00:00";
+    }
+  };
+
+  const getKeralaStatus = () => {
+    try {
+      // Check if we have results for Kerala
+      const hasResult = !!(currentDraw as any)?.keralaNumber;
+      
+      if (hasResult) {
+        return "Results Available";
+      }
+      
+      return "Until next draw";
+    } catch (error) {
+      return "Loading...";
+    }
+  };
+
   // Step-by-step workflow functions
   const selectNumber = (number: string) => {
     // Check if Nagaland is selected but no time slot chosen
@@ -716,14 +758,10 @@ export default function ModernBettingInterface() {
                 </div>
                 <div className="countdown-display bg-black/30 p-1 rounded text-xs">
                   <div className="neon-glow font-bold">
-                    {timeLeft.hours === 0 && timeLeft.minutes === 0 && timeLeft.seconds === 0 && bettingStatus === "results" ? (
-                      "Results Available"
-                    ) : (
-                      `${timeLeft.hours.toString().padStart(2, '0')}:${timeLeft.minutes.toString().padStart(2, '0')}:${timeLeft.seconds.toString().padStart(2, '0')}`
-                    )}
+                    {getKeralaTimeLeft()}
                   </div>
                   <div className="text-yellow-400 text-xs mt-1">
-                    {bettingStatus === "results" ? "Next draw" : "Daily Draw"}
+                    {getKeralaStatus()}
                   </div>
                 </div>
               </div>
