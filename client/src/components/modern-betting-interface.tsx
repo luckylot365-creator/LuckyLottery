@@ -702,20 +702,20 @@ export default function ModernBettingInterface() {
             </div>
           </div>
 
-          {/* Regional Numbers with Individual Timers */}
-          <div className="space-y-4">
+          {/* Compact Grid Layout for All 4 Draws */}
+          <div className="grid grid-cols-2 gap-3">
             {/* Kerala */}
-            <div className="bg-gradient-to-r from-yellow-500/20 to-orange-500/20 p-4 rounded-xl border border-yellow-500/30">
+            <div className="bg-gradient-to-r from-yellow-500/20 to-orange-500/20 p-3 rounded-xl border border-yellow-500/30">
               <div className="text-center">
-                <div className="text-yellow-400 font-bold text-lg mb-2">Kerala (Daily Draw)</div>
-                <div className="gold-text text-3xl font-black mb-3">
+                <div className="text-yellow-400 font-bold text-sm mb-1">Kerala</div>
+                <div className="gold-text text-2xl font-black mb-2">
                   {currentDraw && (currentDraw as any).keralaNumber ? 
                     (currentDraw as any).keralaNumber : 
                     (currentDraw as any)?.lastResults?.keralaNumber || "---"
                   }
                 </div>
-                <div className="countdown-display bg-black/30 p-2 rounded-lg">
-                  <div className="neon-glow font-bold text-lg">
+                <div className="countdown-display bg-black/30 p-1 rounded text-xs">
+                  <div className="neon-glow font-bold">
                     {timeLeft.hours === 0 && timeLeft.minutes === 0 && timeLeft.seconds === 0 && bettingStatus === "results" ? (
                       "Results Available"
                     ) : (
@@ -723,76 +723,67 @@ export default function ModernBettingInterface() {
                     )}
                   </div>
                   <div className="text-yellow-400 text-xs mt-1">
-                    {bettingStatus === "results" ? "Next draw" : "Until results"}
+                    {bettingStatus === "results" ? "Next draw" : "Daily Draw"}
                   </div>
                 </div>
               </div>
             </div>
 
-            {/* Nagaland Multi-Draw Section */}
-            <div className="bg-gradient-to-r from-green-500/20 to-teal-500/20 p-4 rounded-xl border border-green-500/30">
-              <div className="text-center mb-4">
-                <div className="text-green-400 font-bold text-lg">Nagaland (3 Draws Daily)</div>
+            {/* Nagaland 1PM */}
+            <div className="bg-gradient-to-r from-green-500/20 to-teal-500/20 p-3 rounded-xl border border-green-500/30">
+              <div className="text-center">
+                <div className="text-green-400 font-bold text-sm mb-1">Nagaland 1PM</div>
+                <div className="gold-text text-2xl font-black mb-2">
+                  {currentDraw && (currentDraw as any).nagaland1PM ? 
+                    (currentDraw as any).nagaland1PM : "---"
+                  }
+                </div>
+                <div className="countdown-display bg-black/30 p-1 rounded text-xs">
+                  <div className="neon-glow font-bold">
+                    {getNagalandTimeLeft("13:00")}
+                  </div>
+                  <div className="text-green-300 text-xs mt-1">
+                    {getNagalandStatus("13:00")}
+                  </div>
+                </div>
               </div>
-              
-              <div className="grid grid-cols-1 gap-3">
-                {/* 1:00 PM Draw */}
-                <div className="bg-black/20 p-3 rounded-lg">
-                  <div className="text-center">
-                    <div className="text-green-300 font-semibold text-sm mb-1">1:00 PM Draw</div>
-                    <div className="gold-text text-xl font-black mb-2">
-                      {currentDraw && (currentDraw as any).nagaland1PM ? 
-                        (currentDraw as any).nagaland1PM : "---"
-                      }
-                    </div>
-                    <div className="countdown-display bg-black/30 p-1 rounded text-xs">
-                      <div className="neon-glow font-bold">
-                        {getNagalandTimeLeft("13:00")}
-                      </div>
-                      <div className="text-green-300 text-xs mt-1">
-                        {getNagalandStatus("13:00")}
-                      </div>
-                    </div>
+            </div>
+
+            {/* Nagaland 4PM */}
+            <div className="bg-gradient-to-r from-green-500/20 to-teal-500/20 p-3 rounded-xl border border-green-500/30">
+              <div className="text-center">
+                <div className="text-green-400 font-bold text-sm mb-1">Nagaland 4PM</div>
+                <div className="gold-text text-2xl font-black mb-2">
+                  {currentDraw && (currentDraw as any).nagaland4PM ? 
+                    (currentDraw as any).nagaland4PM : "---"
+                  }
+                </div>
+                <div className="countdown-display bg-black/30 p-1 rounded text-xs">
+                  <div className="neon-glow font-bold">
+                    {getNagalandTimeLeft("16:00")}
+                  </div>
+                  <div className="text-green-300 text-xs mt-1">
+                    {getNagalandStatus("16:00")}
                   </div>
                 </div>
+              </div>
+            </div>
 
-                {/* 4:00 PM Draw */}
-                <div className="bg-black/20 p-3 rounded-lg">
-                  <div className="text-center">
-                    <div className="text-green-300 font-semibold text-sm mb-1">4:00 PM Draw</div>
-                    <div className="gold-text text-xl font-black mb-2">
-                      {currentDraw && (currentDraw as any).nagaland4PM ? 
-                        (currentDraw as any).nagaland4PM : "---"
-                      }
-                    </div>
-                    <div className="countdown-display bg-black/30 p-1 rounded text-xs">
-                      <div className="neon-glow font-bold">
-                        {getNagalandTimeLeft("16:00")}
-                      </div>
-                      <div className="text-green-300 text-xs mt-1">
-                        {getNagalandStatus("16:00")}
-                      </div>
-                    </div>
-                  </div>
+            {/* Nagaland 8PM */}
+            <div className="bg-gradient-to-r from-green-500/20 to-teal-500/20 p-3 rounded-xl border border-green-500/30">
+              <div className="text-center">
+                <div className="text-green-400 font-bold text-sm mb-1">Nagaland 8PM</div>
+                <div className="gold-text text-2xl font-black mb-2">
+                  {currentDraw && (currentDraw as any).nagaland8PM ? 
+                    (currentDraw as any).nagaland8PM : "---"
+                  }
                 </div>
-
-                {/* 8:00 PM Draw */}
-                <div className="bg-black/20 p-3 rounded-lg">
-                  <div className="text-center">
-                    <div className="text-green-300 font-semibold text-sm mb-1">8:00 PM Draw</div>
-                    <div className="gold-text text-xl font-black mb-2">
-                      {currentDraw && (currentDraw as any).nagaland8PM ? 
-                        (currentDraw as any).nagaland8PM : "---"
-                      }
-                    </div>
-                    <div className="countdown-display bg-black/30 p-1 rounded text-xs">
-                      <div className="neon-glow font-bold">
-                        {getNagalandTimeLeft("20:00")}
-                      </div>
-                      <div className="text-green-300 text-xs mt-1">
-                        {getNagalandStatus("20:00")}
-                      </div>
-                    </div>
+                <div className="countdown-display bg-black/30 p-1 rounded text-xs">
+                  <div className="neon-glow font-bold">
+                    {getNagalandTimeLeft("20:00")}
+                  </div>
+                  <div className="text-green-300 text-xs mt-1">
+                    {getNagalandStatus("20:00")}
                   </div>
                 </div>
               </div>
@@ -807,15 +798,17 @@ export default function ModernBettingInterface() {
           </div>
         </div>
 
-        {/* Bet Region */}
-        <div className="luckylottery-card p-4 animate-slide-up">
+        {/* Compact Betting Selection */}
+        <div className="luckylottery-card p-3 animate-slide-up">
           <div className="flex items-center justify-center gap-2 mb-3">
-            <svg className="w-6 h-6 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
+            <svg className="w-5 h-5 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
               <path fillRule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clipRule="evenodd" />
             </svg>
-            <h3 className="text-white font-bold text-lg">Select Region</h3>
+            <h3 className="text-white font-bold text-base">Select Region & Time</h3>
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          
+          {/* Region Selection */}
+          <div className="grid grid-cols-2 gap-2 mb-3">
             {["Kerala", "Nagaland"].map((region) => (
               <button
                 key={region}
@@ -827,7 +820,7 @@ export default function ModernBettingInterface() {
                     setBetTimeSlot(""); // Reset Nagaland time slot selection
                   }
                 }}
-                className={`p-4 rounded-xl font-bold text-lg transition-all duration-300 ${
+                className={`p-3 rounded-lg font-bold text-sm transition-all duration-300 ${
                   betRegion === region
                     ? 'luckylottery-button-primary text-white'
                     : 'luckylottery-button-secondary text-white hover:scale-105'
@@ -837,58 +830,48 @@ export default function ModernBettingInterface() {
               </button>
             ))}
           </div>
-        </div>
 
-        {/* Nagaland Time Slot Selection */}
-        {betRegion === "Nagaland" && (
-          <div className="luckylottery-card p-4 animate-slide-up">
-            <div className="flex items-center justify-center gap-2 mb-3">
-              <svg className="w-6 h-6 text-green-400" fill="currentColor" viewBox="0 0 20 20">
-                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clipRule="evenodd" />
-              </svg>
-              <h3 className="text-white font-bold text-lg">Select Draw Time</h3>
-            </div>
-            <div className="grid grid-cols-3 gap-3">
+          {/* Nagaland Time Slot Selection */}
+          {betRegion === "Nagaland" && (
+            <div className="grid grid-cols-3 gap-2">
               {[
-                { slot: "13:00", label: "1:00 PM", desc: "Afternoon Draw" },
-                { slot: "16:00", label: "4:00 PM", desc: "Evening Draw" },
-                { slot: "20:00", label: "8:00 PM", desc: "Night Draw" }
+                { slot: "13:00", label: "1PM" },
+                { slot: "16:00", label: "4PM" },
+                { slot: "20:00", label: "8PM" }
               ].map((timeSlot) => (
                 <button
                   key={timeSlot.slot}
                   onClick={() => setBetTimeSlot(timeSlot.slot)}
-                  className={`p-3 rounded-xl font-bold text-sm transition-all duration-300 ${
+                  className={`p-2 rounded-lg font-bold text-xs transition-all duration-300 ${
                     betTimeSlot === timeSlot.slot
                       ? 'bg-gradient-to-r from-green-500 to-teal-500 text-black'
                       : 'luckylottery-button-secondary text-white hover:scale-105'
                   }`}
                 >
-                  <div className="text-center">
-                    <div className="font-bold">{timeSlot.label}</div>
-                    <div className="text-xs opacity-80">{timeSlot.desc}</div>
-                  </div>
+                  {timeSlot.label}
                 </button>
               ))}
             </div>
-            {!betTimeSlot && (
-              <div className="text-center text-yellow-400 text-sm mt-3">
-                ⚠️ Please select a draw time to continue
-              </div>
-            )}
-          </div>
-        )}
+          )}
+          
+          {betRegion === "Nagaland" && !betTimeSlot && (
+            <div className="text-center text-yellow-400 text-xs mt-2">
+              ⚠️ Select a draw time to continue
+            </div>
+          )}
+        </div>
 
-        {/* Lucky Number Selection */}
-        <div className="luckylottery-card p-4 animate-slide-up">
+        {/* Compact Number Selection */}
+        <div className="luckylottery-card p-3 animate-slide-up">
           <div className="flex items-center justify-center gap-2 mb-3">
-            <svg className="w-6 h-6 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
+            <svg className="w-5 h-5 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
               <path fillRule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clipRule="evenodd" />
             </svg>
-            <h3 className="text-white font-bold text-lg">Step 1: Enter Lucky Number</h3>
+            <h3 className="text-white font-bold text-base">Enter Lucky Number</h3>
           </div>
           
           {/* Manual Input */}
-          <div className="flex gap-3 mb-4">
+          <div className="flex gap-2 mb-3">
             <input
               type="text"
               placeholder="000-999"
@@ -897,7 +880,7 @@ export default function ModernBettingInterface() {
                 const value = e.target.value.replace(/\D/g, '').slice(0, 3);
                 setManualInput(value);
               }}
-              className="luckylottery-input flex-1 h-14 text-center text-white placeholder-slate-400 rounded-xl text-xl font-mono"
+              className="luckylottery-input flex-1 h-12 text-center text-white placeholder-slate-400 rounded-lg text-lg font-mono"
               maxLength={3}
               onKeyPress={(e) => {
                 if (e.key === 'Enter' && manualInput) {
@@ -908,61 +891,54 @@ export default function ModernBettingInterface() {
             <button
               onClick={addNumberFromInput}
               disabled={!manualInput}
-              className="luckylottery-button-primary px-6 h-14 rounded-xl font-bold disabled:opacity-50 disabled:cursor-not-allowed"
+              className="luckylottery-button-primary px-4 h-12 rounded-lg font-bold text-sm disabled:opacity-50 disabled:cursor-not-allowed"
             >
               Select
             </button>
           </div>
 
-          {/* All Numbers 000-999 - Single Horizontal Scroll */}
-          <div className="mb-4">
-            <h4 className="text-slate-300 text-sm mb-2">Or scroll to pick any number (000-999):</h4>
-            <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-thin scrollbar-thumb-yellow-500 scrollbar-track-black/20">
+          {/* Compact Number Scroll */}
+          <div>
+            <h4 className="text-slate-300 text-xs mb-2">Or pick from 000-999:</h4>
+            <div className="flex gap-1 overflow-x-auto pb-2 scrollbar-thin scrollbar-thumb-yellow-500 scrollbar-track-black/20">
               {Array.from({length: 1000}, (_, i) => String(i).padStart(3, '0')).map((number) => (
                 <button
                   key={number}
                   onClick={() => selectNumber(number)}
-                  className="number-button min-w-[60px] h-12 rounded-xl font-bold text-sm flex-shrink-0"
+                  className="number-button min-w-[50px] h-10 rounded-lg font-bold text-xs flex-shrink-0"
                 >
                   {number}
                 </button>
               ))}
             </div>
           </div>
-
-
         </div>
 
-        {/* Step 2: Bet Type Selection - Only shows after number selected */}
+        {/* Compact Bet Type Selection */}
         {currentStep === "betType" && (
-          <div className="luckylottery-card p-4 animate-slide-up">
-            <div className="flex items-center justify-center gap-2 mb-4">
-              <svg className="w-6 h-6 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
+          <div className="luckylottery-card p-3 animate-slide-up">
+            <div className="flex items-center justify-center gap-2 mb-3">
+              <svg className="w-5 h-5 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
                 <path fillRule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
               </svg>
-              <h3 className="text-white font-bold text-lg">Step 2: Choose Bet Type for {selectedNumber}</h3>
+              <h3 className="text-white font-bold text-base">Choose Bet Type for {selectedNumber}</h3>
             </div>
-            <div className="space-y-3">
+            <div className="grid grid-cols-2 gap-2">
               {[
-                { id: "exact", name: "Exact Match", payout: "500x", desc: "Number must match exactly", icon: "🎯" },
-                { id: "box", name: "Box Match", payout: "80x", desc: "Digits in any order", icon: "📦" },
-                { id: "sequence", name: "Sequence Match", payout: "80x", desc: "2+ consecutive digits match", icon: "🔗" },
-                { id: "lastDigit", name: "Last Digit", payout: "8x", desc: "Last digit must match", icon: "🔢" }
+                { id: "exact", name: "Exact", payout: "500x", icon: "🎯" },
+                { id: "box", name: "Box", payout: "80x", icon: "📦" },
+                { id: "sequence", name: "Sequence", payout: "80x", icon: "🔗" },
+                { id: "lastDigit", name: "Last Digit", payout: "8x", icon: "🔢" }
               ].map((type) => (
                 <button
                   key={type.id}
                   onClick={() => selectBetType(type.id as "exact" | "box" | "sequence" | "lastDigit")}
-                  className="w-full p-4 rounded-xl text-left transition-all duration-300 luckylottery-button-secondary hover:scale-[1.02]"
+                  className="p-3 rounded-lg text-center transition-all duration-300 luckylottery-button-secondary hover:scale-[1.02]"
                 >
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <span className="text-2xl">{type.icon}</span>
-                      <div>
-                        <div className="font-semibold text-white">{type.name}</div>
-                        <div className="text-sm text-slate-400">{type.desc}</div>
-                      </div>
-                    </div>
-                    <div className="font-bold text-lg gold-text">{type.payout}</div>
+                  <div className="flex flex-col items-center gap-1">
+                    <span className="text-lg">{type.icon}</span>
+                    <div className="font-semibold text-white text-sm">{type.name}</div>
+                    <div className="font-bold text-xs gold-text">{type.payout}</div>
                   </div>
                 </button>
               ))}
@@ -970,18 +946,18 @@ export default function ModernBettingInterface() {
           </div>
         )}
 
-        {/* Step 3: Amount Selection - Only shows after bet type selected */}
+        {/* Compact Amount Selection */}
         {currentStep === "amount" && (
-          <div className="luckylottery-card p-4 animate-slide-up">
-            <div className="flex items-center justify-center gap-2 mb-4">
-              <svg className="w-6 h-6 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
+          <div className="luckylottery-card p-3 animate-slide-up">
+            <div className="flex items-center justify-center gap-2 mb-3">
+              <svg className="w-5 h-5 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
                 <path d="M8.433 7.418c.155-.103.346-.196.567-.267v1.698a2.305 2.305 0 01-.567-.267C8.07 8.34 8 8.114 8 8c0-.114.07-.34.433-.582zM11 12.849v-1.698c.22.071.412.164.567.267.364.243.433.468.433.582 0 .114-.07.34-.433.582a2.305 2.305 0 01-.567.267z" />
                 <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-13a1 1 0 10-2 0v.092a4.535 4.535 0 00-1.676.662C6.602 6.234 6 7.009 6 8c0 .99.602 1.765 1.324 2.246.48.32 1.054.545 1.676.662v1.941c-.391-.127-.68-.317-.843-.504a1 1 0 10-1.51 1.31c.562.649 1.413 1.076 2.353 1.253V15a1 1 0 102 0v-.092a4.535 4.535 0 001.676-.662C13.398 13.766 14 12.991 14 12c0-.99-.602-1.765-1.324-2.246A4.535 4.535 0 0011 9.092V7.151c.391.127.68.317.843.504a1 1 0 101.511-1.31c-.563-.649-1.413-1.076-2.354-1.253V5z" clipRule="evenodd" />
               </svg>
-              <h3 className="text-white font-bold text-lg">Step 3: Enter Amount for {selectedNumber} ({selectedBetType === "exact" ? "Exact" : selectedBetType === "box" ? "Box" : selectedBetType === "sequence" ? "Sequence" : "Last Digit"} Match)</h3>
+              <h3 className="text-white font-bold text-base">Enter Amount for {selectedNumber}</h3>
             </div>
             
-            <div className="space-y-4">
+            <div className="space-y-3">
               <input
                 type="number"
                 placeholder="Enter amount (Max: ₹2000)"
@@ -989,7 +965,7 @@ export default function ModernBettingInterface() {
                 onChange={(e) => setSelectedAmount(e.target.value)}
                 max="2000"
                 min="1"
-                className="luckylottery-input w-full h-14 text-center text-white placeholder-slate-400 rounded-xl text-xl"
+                className="luckylottery-input w-full h-12 text-center text-white placeholder-slate-400 rounded-lg text-lg"
               />
               
               {/* Quick amount buttons */}
@@ -998,34 +974,34 @@ export default function ModernBettingInterface() {
                   <button
                     key={amount}
                     onClick={() => setSelectedAmount(amount.toString())}
-                    className="luckylottery-button-secondary h-12 rounded-xl font-bold text-sm text-white"
+                    className="luckylottery-button-secondary h-10 rounded-lg font-bold text-xs text-white"
                   >
                     ₹{amount}
                   </button>
                 ))}
               </div>
 
-              {/* Potential win display */}
+              {/* Compact potential win display */}
               {selectedAmount && parseInt(selectedAmount) > 0 && (
-                <div className="bg-green-500/20 p-4 rounded-xl border border-green-500/50 text-center">
-                  <p className="text-green-400 font-semibold">Potential Win:</p>
-                  <p className="text-green-400 font-bold text-2xl">
+                <div className="bg-green-500/20 p-2 rounded-lg border border-green-500/50 text-center">
+                  <p className="text-green-400 font-semibold text-sm">Potential Win:</p>
+                  <p className="text-green-400 font-bold text-lg">
                     ₹{(parseInt(selectedAmount) * betMultipliers[selectedBetType]).toLocaleString()}
                   </p>
                 </div>
               )}
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 gap-2">
                 <button
                   onClick={addCompleteBet}
-                  className="luckylottery-button-secondary h-14 rounded-xl font-bold text-sm"
+                  className="luckylottery-button-secondary h-12 rounded-lg font-bold text-sm"
                 >
                   Add to Slip
                 </button>
                 <button
                   onClick={() => placeIndividualBetMutation.mutate()}
                   disabled={placeIndividualBetMutation.isPending || !selectedAmount || parseFloat(selectedAmount) < 1}
-                  className="luckylottery-button-primary h-14 rounded-xl font-bold text-sm"
+                  className="luckylottery-button-primary h-12 rounded-lg font-bold text-sm"
                 >
                   {placeIndividualBetMutation.isPending ? "Placing..." : "Place Now"}
                 </button>
