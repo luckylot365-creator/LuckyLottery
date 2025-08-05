@@ -793,7 +793,7 @@ function HistoryComponent() {
           </div>
 
           <Tabs defaultValue="draws" className="w-full">
-            <TabsList className="grid w-full grid-cols-8 bg-black/40 rounded-xl p-1 mb-8">
+            <TabsList className="grid w-full grid-cols-7 bg-black/40 rounded-xl p-1 mb-8">
               <TabsTrigger value="draws" className="text-white data-[state=active]:bg-yellow-500 data-[state=active]:text-black font-medium">
                 Results
               </TabsTrigger>
@@ -802,9 +802,6 @@ function HistoryComponent() {
               </TabsTrigger>
               <TabsTrigger value="members" className="text-white data-[state=active]:bg-yellow-500 data-[state=active]:text-black font-medium">
                 Members
-              </TabsTrigger>
-              <TabsTrigger value="wallet" className="text-white data-[state=active]:bg-yellow-500 data-[state=active]:text-black font-medium">
-                Wallet
               </TabsTrigger>
               <TabsTrigger value="payments" className="text-white data-[state=active]:bg-yellow-500 data-[state=active]:text-black font-medium">
                 Payments
@@ -1448,103 +1445,7 @@ function HistoryComponent() {
               </div>
             </TabsContent>
 
-            <TabsContent value="wallet">
-              <div className="luckylottery-card p-6">
-                <div className="mb-6">
-                  <h2 className="text-white text-2xl font-bold flex items-center">
-                    <div className="w-8 h-8 casino-chip rounded-lg flex items-center justify-center mr-3">
-                      <DollarSign className="w-4 h-4 text-white" />
-                    </div>
-                    Wallet Management
-                  </h2>
-                  <p className="text-slate-400 text-sm mt-2">Add or subtract funds from member wallets</p>
-                </div>
-                
-                <div className="bg-black/30 rounded-xl p-6">
-                  <h3 className="text-white font-semibold mb-4">Update Member Wallet</h3>
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
-                    <div>
-                      <Label className="text-white text-sm">Select Member</Label>
-                      <select 
-                        value={selectedUserId} 
-                        onChange={(e) => setSelectedUserId(e.target.value)}
-                        className="w-full p-2 rounded-lg bg-black/40 text-white border border-gray-600"
-                      >
-                        <option value="">Select member...</option>
-                        {allUsers?.map(user => (
-                          <option key={user.id} value={user.id}>
-                            {user.fullName || user.username || 'No name'} - ₹{user.balance || '0.00'}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                    <div>
-                      <Label className="text-white text-sm">Operation</Label>
-                      <select 
-                        value={balanceType} 
-                        onChange={(e) => setBalanceType(e.target.value)}
-                        className="w-full p-2 rounded-lg bg-black/40 text-white border border-gray-600"
-                      >
-                        <option value="add">Add Funds</option>
-                        <option value="subtract">Subtract Funds</option>
-                      </select>
-                    </div>
-                    <div>
-                      <Label className="text-white text-sm">Amount (₹)</Label>
-                      <Input
-                        type="number"
-                        value={balanceAmount}
-                        onChange={(e) => setBalanceAmount(e.target.value)}
-                        placeholder="Enter amount"
-                        className="bg-black/40 text-white border-gray-600"
-                        min="0"
-                        step="0.01"
-                      />
-                    </div>
-                    <div>
-                      <Label className="text-white text-sm">Description</Label>
-                      <Input
-                        value={walletDescription}
-                        onChange={(e) => setWalletDescription(e.target.value)}
-                        placeholder="Reason for adjustment"
-                        className="bg-black/40 text-white border-gray-600"
-                      />
-                    </div>
-                    <div>
-                      <Label className="text-white text-sm">&nbsp;</Label>
-                      <Button
-                        onClick={() => walletUpdateMutation.mutate({
-                          userId: selectedUserId,
-                          amount: balanceAmount,
-                          operation: balanceType as 'add' | 'subtract',
-                          description: walletDescription
-                        })}
-                        disabled={!selectedUserId || !balanceAmount || walletUpdateMutation.isPending}
-                        className="w-full luckylottery-button-primary"
-                      >
-                        {walletUpdateMutation.isPending ? "Processing..." : `${balanceType === 'add' ? 'Add' : 'Subtract'} Funds`}
-                      </Button>
-                    </div>
-                  </div>
-                </div>
 
-                {/* Quick Actions */}
-                <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4">
-                  <div className="bg-green-500/10 border border-green-500/20 rounded-xl p-4">
-                    <h4 className="text-green-400 font-semibold mb-2">Add Funds</h4>
-                    <p className="text-slate-400 text-sm">Credit money to member accounts for promotions, bonuses, or corrections</p>
-                  </div>
-                  <div className="bg-red-500/10 border border-red-500/20 rounded-xl p-4">
-                    <h4 className="text-red-400 font-semibold mb-2">Subtract Funds</h4>
-                    <p className="text-slate-400 text-sm">Debit money for penalties, corrections, or other adjustments</p>
-                  </div>
-                  <div className="bg-blue-500/10 border border-blue-500/20 rounded-xl p-4">
-                    <h4 className="text-blue-400 font-semibold mb-2">Transaction Record</h4>
-                    <p className="text-slate-400 text-sm">All wallet changes are automatically logged in transaction history</p>
-                  </div>
-                </div>
-              </div>
-            </TabsContent>
 
             <TabsContent value="payments">
               <div className="max-w-4xl mx-auto space-y-6">
