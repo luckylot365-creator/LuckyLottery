@@ -724,19 +724,25 @@ export default function ModernBettingInterface() {
           </div>
 
           {/* Two Main Regions: Kerala and Nagaland */}
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 gap-4">
             {/* Kerala */}
-            <div className="bg-gradient-to-r from-yellow-500/20 to-orange-500/20 p-3 rounded-xl border border-yellow-500/30">
+            <div className="bg-gradient-to-br from-yellow-600/30 via-yellow-500/20 to-orange-500/30 p-4 rounded-2xl border border-yellow-500/40 shadow-lg">
               <div className="text-center">
-                <div className="text-yellow-400 font-bold text-sm mb-1">Kerala</div>
-                <div className="gold-text text-2xl font-black mb-2">
-                  {currentDraw && (currentDraw as any).keralaNumber ? 
-                    (currentDraw as any).keralaNumber : 
-                    (currentDraw as any)?.lastResults?.keralaNumber || "---"
-                  }
+                <div className="flex items-center justify-center gap-2 mb-3">
+                  <div className="w-3 h-3 bg-yellow-400 rounded-full animate-pulse"></div>
+                  <div className="text-yellow-400 font-bold text-base">Kerala</div>
+                  <div className="w-3 h-3 bg-yellow-400 rounded-full animate-pulse"></div>
                 </div>
-                <div className="countdown-display bg-black/30 p-1 rounded text-xs">
-                  <div className="neon-glow font-bold">
+                <div className="bg-gradient-to-br from-yellow-500/20 to-orange-500/20 p-3 rounded-xl border border-yellow-400/30 mb-3">
+                  <div className="gold-text text-3xl font-black">
+                    {currentDraw && (currentDraw as any).keralaNumber ? 
+                      (currentDraw as any).keralaNumber : 
+                      (currentDraw as any)?.lastResults?.keralaNumber || "---"
+                    }
+                  </div>
+                </div>
+                <div className="countdown-display bg-black/40 p-2 rounded-lg">
+                  <div className="neon-glow font-bold text-sm">
                     {getNagalandTimeLeft("13:00")} {/* Kerala also draws at 1 PM like Nagaland */}
                   </div>
                   <div className="text-yellow-400 text-xs mt-1">
@@ -747,17 +753,21 @@ export default function ModernBettingInterface() {
             </div>
 
             {/* Nagaland - Contains 3 draws */}
-            <div className="bg-gradient-to-r from-green-500/20 to-teal-500/20 p-3 rounded-xl border border-green-500/30">
-              <div className="text-center mb-2">
-                <div className="text-green-400 font-bold text-sm">Nagaland</div>
+            <div className="bg-gradient-to-br from-green-600/30 via-green-500/20 to-teal-500/30 p-4 rounded-2xl border border-green-500/40 shadow-lg">
+              <div className="text-center mb-3">
+                <div className="flex items-center justify-center gap-2">
+                  <div className="w-3 h-3 bg-green-400 rounded-full animate-pulse"></div>
+                  <div className="text-green-400 font-bold text-base">Nagaland</div>
+                  <div className="w-3 h-3 bg-green-400 rounded-full animate-pulse"></div>
+                </div>
               </div>
               <div className="space-y-2">
                 {/* Nagaland 1PM */}
-                <div className="bg-black/20 p-2 rounded-lg">
+                <div className="bg-gradient-to-r from-green-500/20 to-teal-500/20 p-3 rounded-xl border border-green-400/30">
                   <div className="flex justify-between items-center">
                     <div className="text-left">
-                      <div className="text-green-300 font-semibold text-xs">1PM</div>
-                      <div className="gold-text text-lg font-black">
+                      <div className="text-green-300 font-bold text-sm mb-1">1:00 PM</div>
+                      <div className="gold-text text-xl font-black">
                         {currentDraw && (currentDraw as any).nagaland1PM ? 
                           (currentDraw as any).nagaland1PM : "---"
                         }
@@ -775,11 +785,11 @@ export default function ModernBettingInterface() {
                 </div>
 
                 {/* Nagaland 4PM */}
-                <div className="bg-black/20 p-2 rounded-lg">
+                <div className="bg-gradient-to-r from-green-500/20 to-teal-500/20 p-3 rounded-xl border border-green-400/30">
                   <div className="flex justify-between items-center">
                     <div className="text-left">
-                      <div className="text-green-300 font-semibold text-xs">4PM</div>
-                      <div className="gold-text text-lg font-black">
+                      <div className="text-green-300 font-bold text-sm mb-1">4:00 PM</div>
+                      <div className="gold-text text-xl font-black">
                         {currentDraw && (currentDraw as any).nagaland4PM ? 
                           (currentDraw as any).nagaland4PM : "---"
                         }
@@ -797,11 +807,11 @@ export default function ModernBettingInterface() {
                 </div>
 
                 {/* Nagaland 8PM */}
-                <div className="bg-black/20 p-2 rounded-lg">
+                <div className="bg-gradient-to-r from-green-500/20 to-teal-500/20 p-3 rounded-xl border border-green-400/30">
                   <div className="flex justify-between items-center">
                     <div className="text-left">
-                      <div className="text-green-300 font-semibold text-xs">8PM</div>
-                      <div className="gold-text text-lg font-black">
+                      <div className="text-green-300 font-bold text-sm mb-1">8:00 PM</div>
+                      <div className="gold-text text-xl font-black">
                         {currentDraw && (currentDraw as any).nagaland8PM ? 
                           (currentDraw as any).nagaland8PM : "---"
                         }
