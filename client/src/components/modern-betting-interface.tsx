@@ -723,29 +723,28 @@ export default function ModernBettingInterface() {
             </div>
           </div>
 
-          {/* Two Main Regions: Kerala and Nagaland */}
-          <div className="grid grid-cols-2 gap-4">
-            {/* Kerala */}
-            <div className="bg-gradient-to-br from-yellow-600/30 via-yellow-500/20 to-orange-500/30 p-4 rounded-2xl border border-yellow-500/40 shadow-lg">
-              <div className="text-center">
-                <div className="flex items-center justify-center gap-2 mb-3">
+          {/* Two Main Regions: Kerala (top) and Nagaland (bottom) */}
+          <div className="space-y-3">
+            {/* Kerala - Compact */}
+            <div className="bg-gradient-to-br from-yellow-600/30 via-yellow-500/20 to-orange-500/30 p-3 rounded-2xl border border-yellow-500/40 shadow-lg">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
                   <div className="w-3 h-3 bg-yellow-400 rounded-full animate-pulse"></div>
                   <div className="text-yellow-400 font-bold text-base">Kerala</div>
-                  <div className="w-3 h-3 bg-yellow-400 rounded-full animate-pulse"></div>
                 </div>
-                <div className="bg-gradient-to-br from-yellow-500/20 to-orange-500/20 p-3 rounded-xl border border-yellow-400/30 mb-3">
-                  <div className="gold-text text-3xl font-black">
+                <div className="bg-gradient-to-br from-yellow-500/20 to-orange-500/20 p-2 rounded-lg border border-yellow-400/30">
+                  <div className="gold-text text-2xl font-black">
                     {currentDraw && (currentDraw as any).keralaNumber ? 
                       (currentDraw as any).keralaNumber : 
                       (currentDraw as any)?.lastResults?.keralaNumber || "---"
                     }
                   </div>
                 </div>
-                <div className="countdown-display bg-black/40 p-2 rounded-lg">
-                  <div className="neon-glow font-bold text-sm">
-                    {getNagalandTimeLeft("13:00")} {/* Kerala also draws at 1 PM like Nagaland */}
+                <div className="text-right">
+                  <div className="neon-glow font-bold text-xs">
+                    {getNagalandTimeLeft("13:00")}
                   </div>
-                  <div className="text-yellow-400 text-xs mt-1">
+                  <div className="text-yellow-400 text-xs">
                     {getKeralaStatus()}
                   </div>
                 </div>
