@@ -723,7 +723,7 @@ export default function ModernBettingInterface() {
             </div>
           </div>
 
-          {/* Compact Grid Layout for All 4 Draws */}
+          {/* Two Main Regions: Kerala and Nagaland */}
           <div className="grid grid-cols-2 gap-3">
             {/* Kerala */}
             <div className="bg-gradient-to-r from-yellow-500/20 to-orange-500/20 p-3 rounded-xl border border-yellow-500/30">
@@ -746,61 +746,75 @@ export default function ModernBettingInterface() {
               </div>
             </div>
 
-            {/* Nagaland 1PM */}
+            {/* Nagaland - Contains 3 draws */}
             <div className="bg-gradient-to-r from-green-500/20 to-teal-500/20 p-3 rounded-xl border border-green-500/30">
-              <div className="text-center">
-                <div className="text-green-400 font-bold text-sm mb-1">Nagaland 1PM</div>
-                <div className="gold-text text-2xl font-black mb-2">
-                  {currentDraw && (currentDraw as any).nagaland1PM ? 
-                    (currentDraw as any).nagaland1PM : "---"
-                  }
-                </div>
-                <div className="countdown-display bg-black/30 p-1 rounded text-xs">
-                  <div className="neon-glow font-bold">
-                    {getNagalandTimeLeft("13:00")}
-                  </div>
-                  <div className="text-green-300 text-xs mt-1">
-                    {getNagalandStatus("13:00")}
-                  </div>
-                </div>
+              <div className="text-center mb-2">
+                <div className="text-green-400 font-bold text-sm">Nagaland</div>
               </div>
-            </div>
+              <div className="space-y-2">
+                {/* Nagaland 1PM */}
+                <div className="bg-black/20 p-2 rounded-lg">
+                  <div className="flex justify-between items-center">
+                    <div className="text-left">
+                      <div className="text-green-300 font-semibold text-xs">1PM</div>
+                      <div className="gold-text text-lg font-black">
+                        {currentDraw && (currentDraw as any).nagaland1PM ? 
+                          (currentDraw as any).nagaland1PM : "---"
+                        }
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <div className="text-green-200 text-xs font-bold">
+                        {getNagalandTimeLeft("13:00")}
+                      </div>
+                      <div className="text-green-300 text-xs">
+                        {getNagalandStatus("13:00")}
+                      </div>
+                    </div>
+                  </div>
+                </div>
 
-            {/* Nagaland 4PM */}
-            <div className="bg-gradient-to-r from-green-500/20 to-teal-500/20 p-3 rounded-xl border border-green-500/30">
-              <div className="text-center">
-                <div className="text-green-400 font-bold text-sm mb-1">Nagaland 4PM</div>
-                <div className="gold-text text-2xl font-black mb-2">
-                  {currentDraw && (currentDraw as any).nagaland4PM ? 
-                    (currentDraw as any).nagaland4PM : "---"
-                  }
-                </div>
-                <div className="countdown-display bg-black/30 p-1 rounded text-xs">
-                  <div className="neon-glow font-bold">
-                    {getNagalandTimeLeft("16:00")}
+                {/* Nagaland 4PM */}
+                <div className="bg-black/20 p-2 rounded-lg">
+                  <div className="flex justify-between items-center">
+                    <div className="text-left">
+                      <div className="text-green-300 font-semibold text-xs">4PM</div>
+                      <div className="gold-text text-lg font-black">
+                        {currentDraw && (currentDraw as any).nagaland4PM ? 
+                          (currentDraw as any).nagaland4PM : "---"
+                        }
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <div className="text-green-200 text-xs font-bold">
+                        {getNagalandTimeLeft("16:00")}
+                      </div>
+                      <div className="text-green-300 text-xs">
+                        {getNagalandStatus("16:00")}
+                      </div>
+                    </div>
                   </div>
-                  <div className="text-green-300 text-xs mt-1">
-                    {getNagalandStatus("16:00")}
-                  </div>
                 </div>
-              </div>
-            </div>
 
-            {/* Nagaland 8PM */}
-            <div className="bg-gradient-to-r from-green-500/20 to-teal-500/20 p-3 rounded-xl border border-green-500/30">
-              <div className="text-center">
-                <div className="text-green-400 font-bold text-sm mb-1">Nagaland 8PM</div>
-                <div className="gold-text text-2xl font-black mb-2">
-                  {currentDraw && (currentDraw as any).nagaland8PM ? 
-                    (currentDraw as any).nagaland8PM : "---"
-                  }
-                </div>
-                <div className="countdown-display bg-black/30 p-1 rounded text-xs">
-                  <div className="neon-glow font-bold">
-                    {getNagalandTimeLeft("20:00")}
-                  </div>
-                  <div className="text-green-300 text-xs mt-1">
-                    {getNagalandStatus("20:00")}
+                {/* Nagaland 8PM */}
+                <div className="bg-black/20 p-2 rounded-lg">
+                  <div className="flex justify-between items-center">
+                    <div className="text-left">
+                      <div className="text-green-300 font-semibold text-xs">8PM</div>
+                      <div className="gold-text text-lg font-black">
+                        {currentDraw && (currentDraw as any).nagaland8PM ? 
+                          (currentDraw as any).nagaland8PM : "---"
+                        }
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <div className="text-green-200 text-xs font-bold">
+                        {getNagalandTimeLeft("20:00")}
+                      </div>
+                      <div className="text-green-300 text-xs">
+                        {getNagalandStatus("20:00")}
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
