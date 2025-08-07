@@ -725,27 +725,33 @@ export default function ModernBettingInterface() {
 
           {/* Two Main Regions: Kerala (top) and Nagaland (bottom) */}
           <div className="space-y-3">
-            {/* Kerala - Compact */}
-            <div className="bg-gradient-to-br from-yellow-600/30 via-yellow-500/20 to-orange-500/30 p-3 rounded-2xl border border-yellow-500/40 shadow-lg">
+            {/* Kerala - Enhanced Compact */}
+            <div className="bg-gradient-to-r from-yellow-600/40 via-amber-500/30 to-orange-500/40 p-4 rounded-2xl border border-yellow-400/50 shadow-xl">
               <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <div className="w-3 h-3 bg-yellow-400 rounded-full animate-pulse"></div>
-                  <div className="text-yellow-400 font-bold text-base">Kerala</div>
-                </div>
-                <div className="bg-gradient-to-br from-yellow-500/20 to-orange-500/20 p-2 rounded-lg border border-yellow-400/30">
-                  <div className="gold-text text-2xl font-black">
-                    {currentDraw && (currentDraw as any).keralaNumber ? 
-                      (currentDraw as any).keralaNumber : 
-                      (currentDraw as any)?.lastResults?.keralaNumber || "---"
-                    }
+                <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-2">
+                    <div className="w-2 h-2 bg-yellow-400 rounded-full animate-pulse"></div>
+                    <div className="w-3 h-3 bg-yellow-300 rounded-full animate-pulse animation-delay-150"></div>
+                    <div className="w-2 h-2 bg-yellow-400 rounded-full animate-pulse animation-delay-300"></div>
                   </div>
+                  <div className="text-yellow-300 font-bold text-lg tracking-wide">KERALA</div>
                 </div>
-                <div className="text-right">
-                  <div className="neon-glow font-bold text-xs">
-                    {getNagalandTimeLeft("13:00")}
+                <div className="flex items-center gap-4">
+                  <div className="bg-gradient-to-br from-amber-400/30 to-yellow-500/30 p-3 rounded-xl border-2 border-yellow-400/40 shadow-lg">
+                    <div className="gold-text text-3xl font-black tracking-wider">
+                      {currentDraw && (currentDraw as any).keralaNumber ? 
+                        (currentDraw as any).keralaNumber : 
+                        (currentDraw as any)?.lastResults?.keralaNumber || "---"
+                      }
+                    </div>
                   </div>
-                  <div className="text-yellow-400 text-xs">
-                    {getKeralaStatus()}
+                  <div className="text-right bg-black/30 p-2 rounded-lg border border-yellow-400/20">
+                    <div className="neon-glow font-bold text-sm text-yellow-200">
+                      {getNagalandTimeLeft("13:00")}
+                    </div>
+                    <div className="text-yellow-400 text-xs font-semibold">
+                      {getKeralaStatus()}
+                    </div>
                   </div>
                 </div>
               </div>
