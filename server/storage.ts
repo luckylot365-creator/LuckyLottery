@@ -1001,6 +1001,14 @@ export class DatabaseStorage implements IStorage {
         const boxPayout = boxBets.filter(bet => bet.isWinner).reduce((sum, bet) => sum + parseFloat(bet.actualWin || "0"), 0);
         const digitPayout = digitBets.filter(bet => bet.isWinner).reduce((sum, bet) => sum + parseFloat(bet.actualWin || "0"), 0);
 
+        // Debug: Log the actual field names from database
+        console.log("Draw object keys:", Object.keys(draw));
+        console.log("Nagaland values:", {
+          nagaland1PM: draw.nagaland1PM,
+          nagaland4PM: draw.nagaland4PM, 
+          nagaland8PM: draw.nagaland8PM
+        });
+
         return {
           ...draw,
           totalBets,
