@@ -716,20 +716,66 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(403).json({ message: "Admin access required" });
       }
 
-      const { drawDate, drawTime, keralaNumber, nagaland1PM, nagaland4PM, nagaland8PM } = req.body;
+      const { drawDate, drawTime, keralaNumber, nagaland1PM, nagaland4PM, nagaland8PM, betTimeSlot } = req.body;
       
-      if (!drawDate || !drawTime || !keralaNumber || !nagaland1PM || !nagaland4PM || !nagaland8PM) {
-        return res.status(400).json({ message: "Draw date, time, Kerala number, and all 3 Nagaland numbers are required" });
+      if (!drawDate || !drawTime) {
+        return res.status(400).json({ message: "Draw date and time are required" });
       }
 
-      if (!/^\d{3}$/.test(keralaNumber) || !/^\d{3}$/.test(nagaland1PM) || !/^\d{3}$/.test(nagaland4PM) || !/^\d{3}$/.test(nagaland8PM)) {
-        return res.status(400).json({ message: "All numbers must be 3 digits" });
+      // Check if this is a partial update (single draw) or full update (all draws)
+      const isPartialUpdate = betTimeSlot && betTimeSlot !== 'all';
+      
+      if (isPartialUpdate) {
+        // For partial updates, validate only the specific number being set
+        let numberToValidate = '';
+        let numberName = '';
+        
+        switch (betTimeSlot) {
+          case 'kerala':
+            if (!keralaNumber) {
+              return res.status(400).json({ message: "Kerala number is required" });
+            }
+            numberToValidate = keralaNumber;
+            numberName = 'Kerala';
+            break;
+          case 'nagaland1pm':
+            if (!nagaland1PM) {
+              return res.status(400).json({ message: "Nagaland 1PM number is required" });
+            }
+            numberToValidate = nagaland1PM;
+            numberName = 'Nagaland 1PM';
+            break;
+          case 'nagaland4pm':
+            if (!nagaland4PM) {
+              return res.status(400).json({ message: "Nagaland 4PM number is required" });
+            }
+            numberToValidate = nagaland4PM;
+            numberName = 'Nagaland 4PM';
+            break;
+          case 'nagaland8pm':
+            if (!nagaland8PM) {
+              return res.status(400).json({ message: "Nagaland 8PM number is required" });
+            }
+            numberToValidate = nagaland8PM;
+            numberName = 'Nagaland 8PM';
+            break;
+          default:
+            return res.status(400).json({ message: "Invalid betTimeSlot specified" });
+        }
+        
+        if (!/^\d{3}$/.test(numberToValidate)) {
+          return res.status(400).json({ message: `${numberName} number must be 3 digits` });
+        }
+      } else {
+        // For full updates, require all numbers
+        if (!keralaNumber || !nagaland1PM || !nagaland4PM || !nagaland8PM) {
+          return res.status(400).json({ message: "Kerala number and all 3 Nagaland numbers are required for full update" });
+        }
+        
+        if (!/^\d{3}$/.test(keralaNumber) || !/^\d{3}$/.test(nagaland1PM) || !/^\d{3}$/.test(nagaland4PM) || !/^\d{3}$/.test(nagaland8PM)) {
+          return res.status(400).json({ message: "All numbers must be 3 digits" });
+        }
       }
-
-      const keralaNum = keralaNumber.toString().padStart(3, '0');
-      const nagaland1PMNum = nagaland1PM.toString().padStart(3, '0');
-      const nagaland4PMNum = nagaland4PM.toString().padStart(3, '0');
-      const nagaland8PMNum = nagaland8PM.toString().padStart(3, '0');
 
       // Find or create draw for the specified date
       let draw = await storage.getDrawByDateString(drawDate);
@@ -749,20 +795,51 @@ export async function registerRoutes(app: Express): Promise<Server> {
         await storage.updateDrawTime(draw.id, combinedDateTime);
       }
       
-      console.log(`Setting Kerala and Nagaland numbers for draw ${draw.id} (${drawDate}): Kerala=${keralaNum}, Nagaland1PM=${nagaland1PMNum}, Nagaland4PM=${nagaland4PMNum}, Nagaland8PM=${nagaland8PMNum}`);
-      
-      await storage.updateDrawNumbersMulti(draw.id, keralaNum, nagaland1PMNum, nagaland4PMNum, nagaland8PMNum);
-      
-      // Process bet results after setting numbers
-      console.log(`Processing bet results for draw ${draw.id} with multi-draw Nagaland numbers`);
-      await storage.updateBetResultsMulti(draw.id, keralaNum, nagaland1PMNum, nagaland4PMNum, nagaland8PMNum);
-      
-      console.log(`Kerala and Nagaland numbers updated successfully and bet results processed for draw ${draw.id}`);
-
-      res.json({ message: "Kerala and all Nagaland numbers updated successfully and results processed" });
+      if (isPartialUpdate) {
+        // Update only the specific number
+        console.log(`Setting ${betTimeSlot} number for draw ${draw.id} (${drawDate})`);
+        
+        switch (betTimeSlot) {
+          case 'kerala':
+            const keralaNum = keralaNumber.toString().padStart(3, '0');
+            await storage.updateDrawNumber(draw.id, 'kerala', keralaNum);
+            await storage.updateBetResultsSingle(draw.id, 'kerala', keralaNum);
+            break;
+          case 'nagaland1pm':
+            const nagaland1PMNum = nagaland1PM.toString().padStart(3, '0');
+            await storage.updateDrawNumber(draw.id, 'nagaland1pm', nagaland1PMNum);
+            await storage.updateBetResultsSingle(draw.id, 'nagaland1pm', nagaland1PMNum);
+            break;
+          case 'nagaland4pm':
+            const nagaland4PMNum = nagaland4PM.toString().padStart(3, '0');
+            await storage.updateDrawNumber(draw.id, 'nagaland4pm', nagaland4PMNum);
+            await storage.updateBetResultsSingle(draw.id, 'nagaland4pm', nagaland4PMNum);
+            break;
+          case 'nagaland8pm':
+            const nagaland8PMNum = nagaland8PM.toString().padStart(3, '0');
+            await storage.updateDrawNumber(draw.id, 'nagaland8pm', nagaland8PMNum);
+            await storage.updateBetResultsSingle(draw.id, 'nagaland8pm', nagaland8PMNum);
+            break;
+        }
+        
+        res.json({ message: `${betTimeSlot} number updated successfully and results processed` });
+      } else {
+        // Update all numbers at once
+        const keralaNum = keralaNumber.toString().padStart(3, '0');
+        const nagaland1PMNum = nagaland1PM.toString().padStart(3, '0');
+        const nagaland4PMNum = nagaland4PM.toString().padStart(3, '0');
+        const nagaland8PMNum = nagaland8PM.toString().padStart(3, '0');
+        
+        console.log(`Setting all numbers for draw ${draw.id} (${drawDate}): Kerala=${keralaNum}, Nagaland1PM=${nagaland1PMNum}, Nagaland4PM=${nagaland4PMNum}, Nagaland8PM=${nagaland8PMNum}`);
+        
+        await storage.updateDrawNumbersMulti(draw.id, keralaNum, nagaland1PMNum, nagaland4PMNum, nagaland8PMNum);
+        await storage.updateBetResultsMulti(draw.id, keralaNum, nagaland1PMNum, nagaland4PMNum, nagaland8PMNum);
+        
+        res.json({ message: "All numbers updated successfully and results processed" });
+      }
     } catch (error) {
-      console.error("Error setting Kerala and Maharashtra numbers:", error);
-      res.status(500).json({ message: "Failed to set Kerala and Maharashtra numbers" });
+      console.error("Error setting draw numbers:", error);
+      res.status(500).json({ message: "Failed to set draw numbers" });
     }
   });
 

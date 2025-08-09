@@ -36,6 +36,7 @@ export interface IStorage {
   createDraw(draw: InsertDraw): Promise<Draw>;
   updateDrawNumbers(drawId: number, keralaNumber: string, nagalandNumber: string): Promise<void>;
   updateDrawNumbersMulti(drawId: number, keralaNumber: string, nagaland1PM: string, nagaland4PM: string, nagaland8PM: string): Promise<void>;
+  updateDrawNumber(drawId: number, drawType: string, number: string): Promise<void>;
   updateDrawTime(drawId: number, drawTime: Date): Promise<void>;
   getDrawById(id: number): Promise<Draw | undefined>;
   getDrawByDate(date: Date): Promise<Draw | undefined>;
@@ -47,6 +48,7 @@ export interface IStorage {
   getActiveBets(userId: string): Promise<Bet[]>;
   updateBetResults(drawId: number, keralaNumber?: string, nagalandNumber?: string): Promise<void>;
   updateBetResultsMulti(drawId: number, keralaNumber?: string, nagaland1PM?: string, nagaland4PM?: string, nagaland8PM?: string): Promise<void>;
+  updateBetResultsSingle(drawId: number, drawType: string, number: string): Promise<void>;
   getBetsByDraw(drawId: number): Promise<Bet[]>;
   
   // Transaction operations
@@ -358,6 +360,32 @@ export class DatabaseStorage implements IStorage {
       .where(eq(draws.id, drawId));
   }
 
+  async updateDrawNumber(drawId: number, drawType: string, number: string): Promise<void> {
+    const updateData: any = {};
+    
+    switch (drawType) {
+      case 'kerala':
+        updateData.keralaNumber = number;
+        break;
+      case 'nagaland1pm':
+        updateData.nagaland1PM = number;
+        break;
+      case 'nagaland4pm':
+        updateData.nagaland4PM = number;
+        break;
+      case 'nagaland8pm':
+        updateData.nagaland8PM = number;
+        break;
+      default:
+        throw new Error(`Invalid draw type: ${drawType}`);
+    }
+    
+    await db
+      .update(draws)
+      .set(updateData)
+      .where(eq(draws.id, drawId));
+  }
+
   async updateDrawTime(drawId: number, drawTime: Date): Promise<void> {
     await db
       .update(draws)
@@ -617,6 +645,77 @@ export class DatabaseStorage implements IStorage {
             type: "win",
             amount: actualWin,
             description: `Win from bet #${bet.id} - ${bet.betType} ${bet.betNumber} (${bet.betRegion} ${bet.betTimeSlot || ''})`,
+          });
+        }
+      }
+    }
+  }
+
+  async updateBetResultsSingle(drawId: number, drawType: string, number: string): Promise<void> {
+    // Get all bets for this draw
+    const drawBets = await db.select().from(bets).where(eq(bets.drawId, drawId));
+    
+    for (const bet of drawBets) {
+      let isWinner = false;
+      let actualWin = "0.00";
+      
+      // Determine if this bet should be processed for this specific draw type
+      let shouldProcess = false;
+      
+      if (drawType === 'kerala' && bet.betRegion === "Kerala") {
+        shouldProcess = true;
+      } else if (drawType === 'nagaland1pm' && bet.betRegion === "Nagaland" && bet.betTimeSlot === "13:00") {
+        shouldProcess = true;
+      } else if (drawType === 'nagaland4pm' && bet.betRegion === "Nagaland" && bet.betTimeSlot === "16:00") {
+        shouldProcess = true;
+      } else if (drawType === 'nagaland8pm' && bet.betRegion === "Nagaland" && bet.betTimeSlot === "20:00") {
+        shouldProcess = true;
+      }
+      
+      if (!shouldProcess) {
+        continue; // Skip this bet as it's not for the current draw type
+      }
+      
+      if (bet.betType === "exact" && bet.betNumber === number) {
+        isWinner = true;
+        actualWin = bet.potentialWin;
+      } else if (bet.betType === "box") {
+        const betDigits = bet.betNumber.split("").sort().join("");
+        const winDigits = number.split("").sort().join("");
+        if (betDigits === winDigits) {
+          isWinner = true;
+          actualWin = bet.potentialWin;
+        }
+      } else if (bet.betType === "lastDigit") {
+        if (bet.betNumber.slice(-1) === number.slice(-1)) {
+          isWinner = true;
+          actualWin = bet.potentialWin;
+        }
+      } else if (bet.betType === "sequence") {
+        // Check if at least 2 consecutive digits from bet match winning number in same order
+        if (this.isSequenceMatch(bet.betNumber, number)) {
+          isWinner = true;
+          actualWin = bet.potentialWin;
+        }
+      }
+      
+      // Update bet result
+      await db
+        .update(bets)
+        .set({ isWinner, actualWin })
+        .where(eq(bets.id, bet.id));
+      
+      // If winner, update user balance and create transaction
+      if (isWinner) {
+        const user = await this.getUser(bet.userId);
+        if (user) {
+          const newBalance = (parseFloat(user.balance || "0") + parseFloat(actualWin)).toFixed(2);
+          await this.updateUserBalance(bet.userId, newBalance);
+          
+          await this.createTransaction(bet.userId, {
+            type: "win",
+            amount: actualWin,
+            description: `Win from bet #${bet.id} - ${bet.betType} ${bet.betNumber} (${drawType})`,
           });
         }
       }
