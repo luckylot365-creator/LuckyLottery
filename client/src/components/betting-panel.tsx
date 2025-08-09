@@ -104,7 +104,7 @@ export default function BettingPanel() {
 
   const getMultiplier = (type: string) => {
     switch (type) {
-      case "exact": return "50x";
+      case "exact": return "500x";
       case "box": return "80x";
       case "lastDigit": return "8x";
       default: return "1x";
@@ -114,7 +114,7 @@ export default function BettingPanel() {
   const calculatePotentialWin = () => {
     const amount = parseFloat(betAmount) || 0;
     switch (betType) {
-      case "exact": return amount * 50;
+      case "exact": return amount * 500;
       case "box": return amount * 80;
       case "lastDigit": return amount * 8;
       default: return 0;
