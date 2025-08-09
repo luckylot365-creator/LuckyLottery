@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { ImageUpload } from "@/components/ImageUpload";
 import { 
   Users, 
@@ -254,14 +255,7 @@ export default function Admin() {
   const [nagaland4PM, setNagaland4PM] = useState("");
   const [nagaland8PM, setNagaland8PM] = useState("");
   
-  // Edit results states
-  const [editingDrawId, setEditingDrawId] = useState<number | null>(null);
-  const [editNumbers, setEditNumbers] = useState({
-    kerala: "",
-    nagaland1pm: "",
-    nagaland4pm: "",
-    nagaland8pm: ""
-  });
+  // Edit results states - removed unused variables
 
 
   
@@ -819,6 +813,112 @@ export default function Admin() {
     },
   });
 
+// Modal component for editing results
+function EditModalContent({ draw, onEditResult }: { draw: any; onEditResult: (drawId: number, drawType: string, number: string) => void }) {
+  const [editNumbers, setEditNumbers] = useState({
+    kerala: draw.keralaNumber || '',
+    nagaland1pm: draw.nagaland1PM || '',
+    nagaland4pm: draw.nagaland4PM || '',
+    nagaland8pm: draw.nagaland8PM || ''
+  });
+
+  return (
+    <div className="grid grid-cols-2 gap-4">
+      {/* Kerala Edit */}
+      <div className="bg-black/30 rounded-lg p-4">
+        <h5 className="text-yellow-400 text-sm font-medium mb-2">Kerala 1PM</h5>
+        <input
+          type="text"
+          value={editNumbers.kerala}
+          onChange={(e) => {
+            const value = e.target.value.replace(/\D/g, '').slice(0, 3);
+            setEditNumbers(prev => ({ ...prev, kerala: value }));
+          }}
+          className="w-full bg-gradient-to-r from-yellow-500 to-orange-500 border-0 text-black text-center text-lg font-bold rounded-lg h-10 px-3 outline-none"
+          placeholder="000"
+          maxLength={3}
+        />
+        <Button
+          onClick={() => onEditResult(draw.id, 'kerala', editNumbers.kerala)}
+          disabled={editNumbers.kerala.length !== 3}
+          className="w-full mt-2 bg-yellow-600 hover:bg-yellow-700 text-white text-xs"
+        >
+          Set Kerala
+        </Button>
+      </div>
+
+      {/* Nagaland 1PM Edit */}
+      <div className="bg-black/30 rounded-lg p-4">
+        <h5 className="text-green-400 text-sm font-medium mb-2">Nagaland 1PM</h5>
+        <input
+          type="text"
+          value={editNumbers.nagaland1pm}
+          onChange={(e) => {
+            const value = e.target.value.replace(/\D/g, '').slice(0, 3);
+            setEditNumbers(prev => ({ ...prev, nagaland1pm: value }));
+          }}
+          className="w-full bg-gradient-to-r from-green-500 to-teal-500 border-0 text-black text-center text-lg font-bold rounded-lg h-10 px-3 outline-none"
+          placeholder="000"
+          maxLength={3}
+        />
+        <Button
+          onClick={() => onEditResult(draw.id, 'nagaland1pm', editNumbers.nagaland1pm)}
+          disabled={editNumbers.nagaland1pm.length !== 3}
+          className="w-full mt-2 bg-green-600 hover:bg-green-700 text-white text-xs"
+        >
+          Set N1PM
+        </Button>
+      </div>
+
+      {/* Nagaland 4PM Edit */}
+      <div className="bg-black/30 rounded-lg p-4">
+        <h5 className="text-green-400 text-sm font-medium mb-2">Nagaland 4PM</h5>
+        <input
+          type="text"
+          value={editNumbers.nagaland4pm}
+          onChange={(e) => {
+            const value = e.target.value.replace(/\D/g, '').slice(0, 3);
+            setEditNumbers(prev => ({ ...prev, nagaland4pm: value }));
+          }}
+          className="w-full bg-gradient-to-r from-green-500 to-teal-500 border-0 text-black text-center text-lg font-bold rounded-lg h-10 px-3 outline-none"
+          placeholder="000"
+          maxLength={3}
+        />
+        <Button
+          onClick={() => onEditResult(draw.id, 'nagaland4pm', editNumbers.nagaland4pm)}
+          disabled={editNumbers.nagaland4pm.length !== 3}
+          className="w-full mt-2 bg-green-600 hover:bg-green-700 text-white text-xs"
+        >
+          Set N4PM
+        </Button>
+      </div>
+
+      {/* Nagaland 8PM Edit */}
+      <div className="bg-black/30 rounded-lg p-4">
+        <h5 className="text-green-400 text-sm font-medium mb-2">Nagaland 8PM</h5>
+        <input
+          type="text"
+          value={editNumbers.nagaland8pm}
+          onChange={(e) => {
+            const value = e.target.value.replace(/\D/g, '').slice(0, 3);
+            setEditNumbers(prev => ({ ...prev, nagaland8pm: value }));
+          }}
+          className="w-full bg-gradient-to-r from-green-500 to-teal-500 border-0 text-black text-center text-lg font-bold rounded-lg h-10 px-3 outline-none"
+          placeholder="000"
+          maxLength={3}
+        />
+        <Button
+          onClick={() => onEditResult(draw.id, 'nagaland8pm', editNumbers.nagaland8pm)}
+          disabled={editNumbers.nagaland8pm.length !== 3}
+          className="w-full mt-2 bg-green-600 hover:bg-green-700 text-white text-xs"
+        >
+          Set N8PM
+        </Button>
+      </div>
+    </div>
+  );
+}
+
 function HistoryComponent({ onEditResult }: { onEditResult: (drawId: number, drawType: string, number: string) => void }) {
   const { data: historicalDraws } = useQuery({
     queryKey: ["/api/admin/draws/history"],
@@ -878,118 +978,26 @@ function HistoryComponent({ onEditResult }: { onEditResult: (drawId: number, dra
 
           {/* Edit Results Button */}
           <div className="text-center mb-4">
-            <Button
-              onClick={() => setEditingDrawId(editingDrawId === draw.id ? null : draw.id)}
-              className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 text-sm"
-            >
-              {editingDrawId === draw.id ? "Cancel Edit" : "Edit Results"}
-            </Button>
+            <Dialog>
+              <DialogTrigger asChild>
+                <Button className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 text-sm">
+                  Edit Results
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="bg-black border-gray-700 text-white max-w-2xl">
+                <DialogHeader>
+                  <DialogTitle className="text-white">Edit Results for {new Date(draw.drawDate).toLocaleDateString()}</DialogTitle>
+                  <DialogDescription className="text-slate-400">
+                    Update the winning numbers for this draw
+                  </DialogDescription>
+                </DialogHeader>
+                
+                <EditModalContent draw={draw} onEditResult={onEditResult} />
+              </DialogContent>
+            </Dialog>
           </div>
 
-          {/* Edit Results Interface */}
-          {editingDrawId === draw.id && (
-            <div className="bg-black/40 rounded-xl p-6 mb-6 border border-blue-500/30">
-              <h4 className="text-white font-semibold mb-4 text-center">Edit Results for {new Date(draw.drawDate).toLocaleDateString()}</h4>
-              
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                {/* Kerala Edit */}
-                <div className="bg-black/30 rounded-lg p-4">
-                  <h5 className="text-yellow-400 text-sm font-medium mb-2">Kerala 1PM</h5>
-                  <input
-                    type="text"
-                    value={editNumbers.kerala}
-                    onChange={(e) => {
-                      const value = e.target.value.replace(/\D/g, '').slice(0, 3);
-                      setEditNumbers(prev => ({ ...prev, kerala: value }));
-                    }}
-                    className="w-full bg-gradient-to-r from-yellow-500 to-orange-500 border-0 text-black text-center text-lg font-bold rounded-lg h-10 px-3 outline-none"
-                    placeholder="000"
-                    maxLength={3}
-                  />
-                  <Button
-                    onClick={() => onEditResult(draw.id, 'kerala', editNumbers.kerala)}
-                    disabled={editNumbers.kerala.length !== 3}
-                    className="w-full mt-2 bg-yellow-600 hover:bg-yellow-700 text-white text-xs"
-                  >
-                    Set Kerala
-                  </Button>
-                </div>
 
-                {/* Nagaland 1PM Edit */}
-                <div className="bg-black/30 rounded-lg p-4">
-                  <h5 className="text-green-400 text-sm font-medium mb-2">Nagaland 1PM</h5>
-                  <input
-                    type="text"
-                    value={editNumbers.nagaland1pm}
-                    onChange={(e) => {
-                      const value = e.target.value.replace(/\D/g, '').slice(0, 3);
-                      setEditNumbers(prev => ({ ...prev, nagaland1pm: value }));
-                    }}
-                    className="w-full bg-gradient-to-r from-green-500 to-teal-500 border-0 text-black text-center text-lg font-bold rounded-lg h-10 px-3 outline-none"
-                    placeholder="000"
-                    maxLength={3}
-                  />
-                  <Button
-                    onClick={() => onEditResult(draw.id, 'nagaland1pm', editNumbers.nagaland1pm)}
-                    disabled={editNumbers.nagaland1pm.length !== 3}
-                    className="w-full mt-2 bg-green-600 hover:bg-green-700 text-white text-xs"
-                  >
-                    Set N1PM
-                  </Button>
-                </div>
-
-                {/* Nagaland 4PM Edit */}
-                <div className="bg-black/30 rounded-lg p-4">
-                  <h5 className="text-green-400 text-sm font-medium mb-2">Nagaland 4PM</h5>
-                  <input
-                    type="text"
-                    value={editNumbers.nagaland4pm}
-                    onChange={(e) => {
-                      const value = e.target.value.replace(/\D/g, '').slice(0, 3);
-                      setEditNumbers(prev => ({ ...prev, nagaland4pm: value }));
-                    }}
-                    className="w-full bg-gradient-to-r from-green-500 to-teal-500 border-0 text-black text-center text-lg font-bold rounded-lg h-10 px-3 outline-none"
-                    placeholder="000"
-                    maxLength={3}
-                  />
-                  <Button
-                    onClick={() => onEditResult(draw.id, 'nagaland4pm', editNumbers.nagaland4pm)}
-                    disabled={editNumbers.nagaland4pm.length !== 3}
-                    className="w-full mt-2 bg-green-600 hover:bg-green-700 text-white text-xs"
-                  >
-                    Set N4PM
-                  </Button>
-                </div>
-
-                {/* Nagaland 8PM Edit */}
-                <div className="bg-black/30 rounded-lg p-4">
-                  <h5 className="text-green-400 text-sm font-medium mb-2">Nagaland 8PM</h5>
-                  <input
-                    type="text"
-                    value={editNumbers.nagaland8pm}
-                    onChange={(e) => {
-                      const value = e.target.value.replace(/\D/g, '').slice(0, 3);
-                      setEditNumbers(prev => ({ ...prev, nagaland8pm: value }));
-                    }}
-                    className="w-full bg-gradient-to-r from-green-500 to-teal-500 border-0 text-black text-center text-lg font-bold rounded-lg h-10 px-3 outline-none"
-                    placeholder="000"
-                    maxLength={3}
-                  />
-                  <Button
-                    onClick={() => onEditResult(draw.id, 'nagaland8pm', editNumbers.nagaland8pm)}
-                    disabled={editNumbers.nagaland8pm.length !== 3}
-                    className="w-full mt-2 bg-green-600 hover:bg-green-700 text-white text-xs"
-                  >
-                    Set N8PM
-                  </Button>
-                </div>
-              </div>
-              
-              <div className="text-center mt-4">
-                <p className="text-slate-400 text-sm">⚠️ Setting results will automatically process all related bets and update user balances</p>
-              </div>
-            </div>
-          )}
 
           {/* Statistics */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
