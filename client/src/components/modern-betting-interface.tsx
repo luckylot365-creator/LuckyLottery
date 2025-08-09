@@ -197,6 +197,46 @@ export default function ModernBettingInterface() {
     queryKey: ["/api/draws/current"],
   });
 
+  // Calculate the correct betting date based on region and time slot timing
+  const getBettingDate = () => {
+    const now = new Date();
+    const utcTime = now.getTime() + (now.getTimezoneOffset() * 60000);
+    const indiaTime = new Date(utcTime + (5.5 * 60 * 60 * 1000));
+    
+    const currentHour = indiaTime.getHours();
+    const currentMinute = indiaTime.getMinutes();
+    const currentTimeInMinutes = currentHour * 60 + currentMinute;
+    
+    let targetDate = new Date(indiaTime);
+    let cutoffPassed = false;
+    
+    if (betRegion === "Nagaland" && betTimeSlot) {
+      // Nagaland-specific cutoff times
+      switch (betTimeSlot) {
+        case "13:00": // 1 PM draw - betting closes at 12:30 PM
+          cutoffPassed = currentTimeInMinutes >= (12 * 60 + 30); // 12:30 PM
+          break;
+        case "18:00": // 6 PM draw - betting closes at 5:30 PM  
+          cutoffPassed = currentTimeInMinutes >= (17 * 60 + 30); // 5:30 PM
+          break;
+        case "20:00": // 8 PM draw - betting closes at 7:30 PM
+          cutoffPassed = currentTimeInMinutes >= (19 * 60 + 30); // 7:30 PM
+          break;
+        default:
+          cutoffPassed = currentTimeInMinutes >= (12 * 60 + 30); // Default to 12:30 PM
+      }
+    } else {
+      // Kerala: After 12:30 PM today = bets for tomorrow's draw
+      cutoffPassed = currentTimeInMinutes >= (12 * 60 + 30); // 12:30 PM
+    }
+    
+    if (cutoffPassed) {
+      targetDate.setDate(targetDate.getDate() + 1);
+    }
+    
+    return targetDate;
+  };
+
   // Smart countdown timer - shows time until next important event
   useEffect(() => {
     const updateTimer = () => {
@@ -849,23 +889,24 @@ export default function ModernBettingInterface() {
             <h3 className="text-white font-bold text-base">Select Region & Time</h3>
           </div>
 
-          {/* Draw Date Display */}
-          {currentDraw && (
-            <div className="bg-blue-500/20 border border-blue-500/50 rounded-lg p-2 mb-3 text-center">
-              <div className="text-blue-300 text-xs font-medium">BETTING FOR</div>
-              <div className="text-white font-bold text-sm">
-                {new Date(currentDraw.drawDate).toLocaleDateString('en-IN', {
-                  weekday: 'short',
-                  day: '2-digit',
-                  month: 'short',
-                  year: 'numeric'
-                })} Draw
-              </div>
-              <div className="text-blue-200 text-xs">
-                Draw #{currentDraw.id}
-              </div>
+          {/* Draw Date Display - Shows actual betting date based on timing */}
+          <div className="bg-blue-500/20 border border-blue-500/50 rounded-lg p-2 mb-3 text-center">
+            <div className="text-blue-300 text-xs font-medium">BETTING FOR</div>
+            <div className="text-white font-bold text-sm">
+              {getBettingDate().toLocaleDateString('en-IN', {
+                weekday: 'short',
+                day: '2-digit',
+                month: 'short',
+                year: 'numeric'
+              })} Draw
             </div>
-          )}
+            <div className="text-blue-200 text-xs">
+              {betRegion === "Nagaland" && betTimeSlot 
+                ? `${betRegion} ${betTimeSlot === "13:00" ? "1 PM" : betTimeSlot === "18:00" ? "6 PM" : "8 PM"}`
+                : betRegion || "Kerala"
+              }
+            </div>
+          </div>
           
           {/* Region Selection */}
           <div className="grid grid-cols-2 gap-2 mb-3">
