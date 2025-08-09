@@ -45,7 +45,7 @@ function AllBetsModal({ recentBets }: { recentBets: any[] }) {
         
         <div className="space-y-3 mt-4">
           {recentBets.map((bet: any, index: number) => {
-            const isCompleted = (currentDraw as any)?.id !== bet.drawId || (currentDraw as any)?.isCompleted;
+            const isCompleted = bet.drawCompleted === true;
             const hasResult = bet.isWinner !== null && isCompleted;
             const isWinner = bet.isWinner === true;
             const isLoser = bet.isWinner === false && isCompleted;
