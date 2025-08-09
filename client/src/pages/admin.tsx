@@ -285,6 +285,12 @@ export default function Admin() {
     enabled: !!user?.isAdmin,
   });
 
+  // Fetch draw for selected date
+  const { data: selectedDrawData } = useQuery({
+    queryKey: ["/api/draws/by-date", selectedDate],
+    enabled: !!user?.isAdmin && !!selectedDate,
+  });
+
   // Fetch admin stats
   const { data: adminStats } = useQuery({
     queryKey: ["/api/admin/stats"],
@@ -342,6 +348,7 @@ export default function Admin() {
         description: "Kerala 1:00 PM result set successfully!",
       });
       queryClient.invalidateQueries({ queryKey: ["/api/draws/current"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/draws/by-date", selectedDate] });
       queryClient.invalidateQueries({ queryKey: ["/api/admin/stats"] });
     },
     onError: (error: Error) => {
@@ -372,6 +379,7 @@ export default function Admin() {
         description: "Nagaland 1:00 PM result set successfully!",
       });
       queryClient.invalidateQueries({ queryKey: ["/api/draws/current"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/draws/by-date", selectedDate] });
       queryClient.invalidateQueries({ queryKey: ["/api/admin/stats"] });
     },
     onError: (error: Error) => {
@@ -402,6 +410,7 @@ export default function Admin() {
         description: "Nagaland 4:00 PM result set successfully!",
       });
       queryClient.invalidateQueries({ queryKey: ["/api/draws/current"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/draws/by-date", selectedDate] });
       queryClient.invalidateQueries({ queryKey: ["/api/admin/stats"] });
     },
     onError: (error: Error) => {
@@ -432,6 +441,7 @@ export default function Admin() {
         description: "Nagaland 8:00 PM result set successfully!",
       });
       queryClient.invalidateQueries({ queryKey: ["/api/draws/current"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/draws/by-date", selectedDate] });
       queryClient.invalidateQueries({ queryKey: ["/api/admin/stats"] });
     },
     onError: (error: Error) => {
@@ -465,6 +475,7 @@ export default function Admin() {
         description: "All 4 draw results set successfully!",
       });
       queryClient.invalidateQueries({ queryKey: ["/api/draws/current"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/draws/by-date", selectedDate] });
       queryClient.invalidateQueries({ queryKey: ["/api/admin/stats"] });
       
       // Clear form after success
@@ -945,27 +956,51 @@ function HistoryComponent() {
                   ) : currentDraw && currentDraw.id ? (
                     <div className="space-y-6">
                       <div className="bg-gray-800/60 border border-gray-600 p-4 rounded-xl">
-                        <h3 className="text-lg font-semibold text-white mb-2">Today's Draw #{currentDraw.id}</h3>
-                        <p className="text-slate-400 text-sm">
-                          Date: {new Date(currentDraw.drawDate).toLocaleDateString()}
-                        </p>
-                        <p className="text-slate-400 text-xs">
-                          Status: {currentDraw.isCompleted ? 'Completed' : 'Active'} | Draw ID: {currentDraw.id}
-                        </p>
-                        {(currentDraw.keralaNumber || currentDraw.nagalandNumber) ? (
-                          <div className="mt-3 grid grid-cols-2 gap-4">
-                            <div className="text-center">
-                              <div className="text-slate-400 text-sm">Kerala</div>
-                              <div className="text-green-400 text-xl font-bold">{currentDraw.keralaNumber || "---"}</div>
-                            </div>
-                            <div className="text-center">
-                              <div className="text-slate-400 text-sm">Nagaland</div>
-                              <div className="text-green-400 text-xl font-bold">{currentDraw.nagalandNumber || "---"}</div>
-                            </div>
-                          </div>
+                        <h3 className="text-lg font-semibold text-white mb-2">
+                          {selectedDrawData ? `Draw #${selectedDrawData.id}` : 'No Draw Found'} ({selectedDate})
+                        </h3>
+                        {selectedDrawData ? (
+                          <>
+                            <p className="text-slate-400 text-sm">
+                              Date: {new Date(selectedDrawData.drawDate).toLocaleDateString()}
+                            </p>
+                            <p className="text-slate-400 text-xs mb-3">
+                              Status: {selectedDrawData.isCompleted ? 'Completed' : 'Active'} | Draw ID: {selectedDrawData.id}
+                            </p>
+                            
+                            {/* Multi-slot display for new draws */}
+                            {(selectedDrawData.keralaNumber || selectedDrawData.nagaland1PM || selectedDrawData.nagaland4PM || selectedDrawData.nagaland8PM) ? (
+                              <div className="space-y-3">
+                                <div className="grid grid-cols-1 gap-2">
+                                  <div className="text-center bg-yellow-500/10 rounded p-2">
+                                    <div className="text-slate-400 text-sm">Kerala 1PM</div>
+                                    <div className="text-yellow-400 text-xl font-bold">{selectedDrawData.keralaNumber || "---"}</div>
+                                  </div>
+                                </div>
+                                <div className="grid grid-cols-3 gap-2">
+                                  <div className="text-center bg-green-500/10 rounded p-2">
+                                    <div className="text-slate-400 text-sm">Nagaland 1PM</div>
+                                    <div className="text-green-400 text-lg font-bold">{selectedDrawData.nagaland1PM || "---"}</div>
+                                  </div>
+                                  <div className="text-center bg-blue-500/10 rounded p-2">
+                                    <div className="text-slate-400 text-sm">Nagaland 4PM</div>
+                                    <div className="text-blue-400 text-lg font-bold">{selectedDrawData.nagaland4PM || "---"}</div>
+                                  </div>
+                                  <div className="text-center bg-purple-500/10 rounded p-2">
+                                    <div className="text-slate-400 text-sm">Nagaland 8PM</div>
+                                    <div className="text-purple-400 text-lg font-bold">{selectedDrawData.nagaland8PM || "---"}</div>
+                                  </div>
+                                </div>
+                              </div>
+                            ) : (
+                              <div className="mt-3 text-center text-yellow-400 text-sm">
+                                ⚠️ Numbers not set yet for {selectedDate}
+                              </div>
+                            )}
+                          </>
                         ) : (
-                          <div className="mt-3 text-center text-yellow-400 text-sm">
-                            ⚠️ Numbers not set yet
+                          <div className="mt-3 text-center text-slate-500 text-sm">
+                            No draw found for {selectedDate}
                           </div>
                         )}
                       </div>

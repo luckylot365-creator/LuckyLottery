@@ -203,6 +203,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get draw by date
+  app.get("/api/draws/by-date/:date", isAuthenticated, async (req, res) => {
+    try {
+      const { date } = req.params;
+      const draw = await storage.getDrawByDateString(date);
+      res.json(draw);
+    } catch (error) {
+      console.error("Error fetching draw by date:", error);
+      res.status(500).json({ message: "Failed to fetch draw by date" });
+    }
+  });
+
   // Place a bet
   app.post('/api/bets', isAuthenticated, async (req: any, res) => {
     try {
