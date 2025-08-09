@@ -962,17 +962,17 @@ function HistoryComponent({ onEditResult }: { onEditResult: (drawId: number, dra
             <div className="bg-gradient-to-r from-green-500 to-teal-500 p-4 rounded-xl text-center">
               <div className="text-black text-xs font-medium mb-1">Nagaland</div>
               <div className="text-black text-xs font-medium mb-1">1:00 PM</div>
-              <div className="text-black text-2xl font-bold">{draw.nagaland1pm || "---"}</div>
+              <div className="text-black text-2xl font-bold">{draw.nagaland1PM || "---"}</div>
             </div>
             <div className="bg-gradient-to-r from-green-500 to-teal-500 p-4 rounded-xl text-center">
               <div className="text-black text-xs font-medium mb-1">Nagaland</div>
               <div className="text-black text-xs font-medium mb-1">4:00 PM</div>
-              <div className="text-black text-2xl font-bold">{draw.nagaland4pm || "---"}</div>
+              <div className="text-black text-2xl font-bold">{draw.nagaland4PM || "---"}</div>
             </div>
             <div className="bg-gradient-to-r from-green-500 to-teal-500 p-4 rounded-xl text-center">
               <div className="text-black text-xs font-medium mb-1">Nagaland</div>
               <div className="text-black text-xs font-medium mb-1">8:00 PM</div>
-              <div className="text-black text-2xl font-bold">{draw.nagaland8pm || "---"}</div>
+              <div className="text-black text-2xl font-bold">{draw.nagaland8PM || "---"}</div>
             </div>
           </div>
 
