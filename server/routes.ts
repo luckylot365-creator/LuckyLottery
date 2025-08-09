@@ -273,9 +273,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Maximum bet amount is ₹2000" });
       }
       
-      // FIXED: Check user balance using accurate calculation from transactions
-      const currentBalance = await storage.calculateUserBalanceFromTransactions(userId);
-      if (parseFloat(currentBalance) < betAmount) {
+      // Check user balance from database
+      const currentBalance = parseFloat(user.balance || "0");
+      if (currentBalance < betAmount) {
         return res.status(400).json({ message: "Insufficient balance" });
       }
 
@@ -298,8 +298,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       const potentialWin = (betAmount * multiplier).toFixed(2);
 
-      // FIXED: Deduct bet amount from calculated balance
-      const newBalance = (parseFloat(currentBalance) - betAmount).toFixed(2);
+      // Deduct bet amount from current balance
+      const newBalance = (currentBalance - betAmount).toFixed(2);
       await storage.updateUserBalance(userId, newBalance);
 
       // Create bet with correct drawId based on betting cycle
