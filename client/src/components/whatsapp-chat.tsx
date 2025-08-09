@@ -1,15 +1,27 @@
 import { MessageCircle } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
 
 interface WhatsAppChatProps {
-  phoneNumber?: string;
   message?: string;
 }
 
 export function WhatsAppChat({ 
-  phoneNumber = "1234567890", 
   message = "Hello! I need help with LuckyLottery365" 
 }: WhatsAppChatProps) {
+  // Fetch WhatsApp number from admin settings
+  const { data: whatsappData } = useQuery({
+    queryKey: ["/api/admin/whatsapp"],
+    retry: false, // Don't retry if fails (not critical functionality)
+    refetchOnWindowFocus: false, // Don't refetch too often
+  });
+
+  const phoneNumber = whatsappData?.phoneNumber || "1234567890"; // Fallback to placeholder
   const whatsappUrl = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`;
+
+  // Don't show if no phone number is configured
+  if (!whatsappData?.phoneNumber) {
+    return null;
+  }
 
   return (
     <div className="fixed bottom-6 right-6 z-50">

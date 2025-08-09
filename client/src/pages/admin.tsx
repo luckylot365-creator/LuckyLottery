@@ -291,6 +291,7 @@ export default function Admin() {
   
   // System settings states
   const [showBankTransfer, setShowBankTransfer] = useState(true);
+  const [whatsappNumber, setWhatsappNumber] = useState('');
 
   // Focus preservation refs
   const keralaInputRef = useRef<HTMLInputElement>(null);
@@ -356,6 +357,17 @@ export default function Admin() {
       setShowBankTransfer(systemSettings.showBankTransfer ?? true);
     }
   }, [systemSettings]);
+
+  // Fetch WhatsApp number
+  const { data: whatsappData } = useQuery({
+    queryKey: ["/api/admin/whatsapp"],
+  });
+
+  useEffect(() => {
+    if (whatsappData) {
+      setWhatsappNumber(whatsappData.phoneNumber || '');
+    }
+  }, [whatsappData]);
 
   // Individual draw result mutations
   const setKeralaNumberMutation = useMutation({
@@ -784,6 +796,27 @@ export default function Admin() {
         description: "Settings updated successfully!",
       });
       queryClient.invalidateQueries({ queryKey: ["/api/admin/settings"] });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  // WhatsApp number mutation
+  const updateWhatsappMutation = useMutation({
+    mutationFn: async () => {
+      await apiRequest("POST", "/api/admin/whatsapp", { phoneNumber: whatsappNumber });
+    },
+    onSuccess: () => {
+      toast({
+        title: "Success",
+        description: "WhatsApp number updated successfully!",
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/whatsapp"] });
     },
     onError: (error: Error) => {
       toast({
@@ -2467,6 +2500,33 @@ function HistoryComponent({ onEditResult }: { onEditResult: (drawId: number, dra
                             {showBankTransfer ? 'Disable' : 'Enable'}
                           </Button>
                         </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* WhatsApp Settings */}
+                  <div className="bg-black/30 rounded-xl p-6">
+                    <h3 className="text-white font-semibold mb-4">WhatsApp Chat Support</h3>
+                    <div className="space-y-4">
+                      <div>
+                        <Label className="text-white font-medium">WhatsApp Number</Label>
+                        <p className="text-slate-400 text-sm mb-2">Phone number for WhatsApp chat support (without + or country code)</p>
+                        <div className="flex gap-2">
+                          <Input
+                            placeholder="e.g. 919876543210"
+                            value={whatsappNumber}
+                            onChange={(e) => setWhatsappNumber(e.target.value)}
+                            className="bg-gray-800/80 border-gray-600 text-white flex-1"
+                          />
+                          <Button
+                            onClick={() => updateWhatsappMutation.mutate()}
+                            disabled={updateWhatsappMutation.isPending}
+                            className="bg-green-600 hover:bg-green-700 text-white"
+                          >
+                            {updateWhatsappMutation.isPending ? 'Saving...' : 'Save'}
+                          </Button>
+                        </div>
+                        <p className="text-slate-400 text-xs mt-1">Enter the full number including country code (e.g. 919876543210 for Indian number)</p>
                       </div>
                     </div>
                   </div>

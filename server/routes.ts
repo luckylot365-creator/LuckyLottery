@@ -1677,6 +1677,47 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // WhatsApp settings routes
+  app.get('/api/admin/whatsapp', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = (req.session as any).userId;
+      const user = await storage.getUser(userId);
+      
+      if (!user?.isAdmin) {
+        return res.status(403).json({ message: "Admin access required" });
+      }
+
+      const setting = await storage.getSystemSetting('whatsapp_number');
+      res.json({ phoneNumber: setting?.value || '' });
+    } catch (error) {
+      console.error("Error fetching WhatsApp number:", error);
+      res.status(500).json({ message: "Failed to fetch WhatsApp number" });
+    }
+  });
+
+  app.post('/api/admin/whatsapp', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = (req.session as any).userId;
+      const user = await storage.getUser(userId);
+      
+      if (!user?.isAdmin) {
+        return res.status(403).json({ message: "Admin access required" });
+      }
+
+      const { phoneNumber } = req.body;
+      
+      if (!phoneNumber) {
+        return res.status(400).json({ message: "Phone number is required" });
+      }
+
+      await storage.setSystemSetting('whatsapp_number', phoneNumber, 'WhatsApp number for chat support');
+      res.json({ message: "WhatsApp number updated successfully" });
+    } catch (error) {
+      console.error("Error updating WhatsApp number:", error);
+      res.status(500).json({ message: "Failed to update WhatsApp number" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
