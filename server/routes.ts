@@ -1150,7 +1150,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       const transactions = await storage.getAllTransactions();
-      res.json(transactions);
+      
+      // Add user information to each transaction
+      const transactionsWithUsers = await Promise.all(
+        transactions.map(async (transaction) => {
+          const transactionUser = await storage.getUserById(transaction.userId);
+          return {
+            ...transaction,
+            userEmail: transactionUser?.email || 'Unknown',
+            username: transactionUser?.username || 'Unknown',
+            fullName: transactionUser?.fullName || 'Unknown'
+          };
+        })
+      );
+      
+      res.json(transactionsWithUsers);
     } catch (error) {
       console.error("Error fetching transactions:", error);
       res.status(500).json({ message: "Failed to fetch transactions" });
