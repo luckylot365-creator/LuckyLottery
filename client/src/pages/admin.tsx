@@ -1064,25 +1064,25 @@ function HistoryComponent({ onEditResult }: { onEditResult: (drawId: number, dra
 
           <Tabs defaultValue="draws" className="w-full">
             <TabsList className="grid w-full grid-cols-7 bg-black/40 rounded-xl p-1 mb-8">
-              <TabsTrigger value="draws" className="text-white data-[state=active]:bg-yellow-500 data-[state=active]:text-black font-medium">
+              <TabsTrigger value="draws" className="text-slate-300 data-[state=active]:bg-yellow-500 data-[state=active]:text-black data-[state=active]:font-semibold hover:text-white font-medium">
                 Results
               </TabsTrigger>
-              <TabsTrigger value="stats" className="text-white data-[state=active]:bg-yellow-500 data-[state=active]:text-black font-medium">
+              <TabsTrigger value="stats" className="text-slate-300 data-[state=active]:bg-yellow-500 data-[state=active]:text-black data-[state=active]:font-semibold hover:text-white font-medium">
                 Statistics
               </TabsTrigger>
-              <TabsTrigger value="members" className="text-white data-[state=active]:bg-yellow-500 data-[state=active]:text-black font-medium">
+              <TabsTrigger value="members" className="text-slate-300 data-[state=active]:bg-yellow-500 data-[state=active]:text-black data-[state=active]:font-semibold hover:text-white font-medium">
                 Members
               </TabsTrigger>
-              <TabsTrigger value="payments" className="text-white data-[state=active]:bg-yellow-500 data-[state=active]:text-black font-medium">
+              <TabsTrigger value="payments" className="text-slate-300 data-[state=active]:bg-yellow-500 data-[state=active]:text-black data-[state=active]:font-semibold hover:text-white font-medium">
                 Payments
               </TabsTrigger>
-              <TabsTrigger value="deposits" className="text-white data-[state=active]:bg-yellow-500 data-[state=active]:text-black font-medium">
+              <TabsTrigger value="deposits" className="text-slate-300 data-[state=active]:bg-yellow-500 data-[state=active]:text-black data-[state=active]:font-semibold hover:text-white font-medium">
                 Deposits
               </TabsTrigger>
-              <TabsTrigger value="withdrawals" className="text-white data-[state=active]:bg-yellow-500 data-[state=active]:text-black font-medium">
+              <TabsTrigger value="withdrawals" className="text-slate-300 data-[state=active]:bg-yellow-500 data-[state=active]:text-black data-[state=active]:font-semibold hover:text-white font-medium">
                 Withdrawals
               </TabsTrigger>
-              <TabsTrigger value="settings" className="text-white data-[state=active]:bg-yellow-500 data-[state=active]:text-black font-medium">
+              <TabsTrigger value="settings" className="text-slate-300 data-[state=active]:bg-yellow-500 data-[state=active]:text-black data-[state=active]:font-semibold hover:text-white font-medium">
                 Settings
               </TabsTrigger>
             </TabsList>
@@ -1648,16 +1648,16 @@ function HistoryComponent({ onEditResult }: { onEditResult: (drawId: number, dra
 
                       <Tabs defaultValue="bets" className="w-full">
                         <TabsList className="grid w-full grid-cols-4 bg-black/40 rounded-xl p-1 mb-6">
-                          <TabsTrigger value="bets" className="text-white data-[state=active]:bg-gold-500 data-[state=active]:text-black">
+                          <TabsTrigger value="bets" className="text-slate-300 data-[state=active]:bg-yellow-500 data-[state=active]:text-black data-[state=active]:font-semibold hover:text-white">
                             Bet History
                           </TabsTrigger>
-                          <TabsTrigger value="deposits" className="text-white data-[state=active]:bg-gold-500 data-[state=active]:text-black">
+                          <TabsTrigger value="deposits" className="text-slate-300 data-[state=active]:bg-yellow-500 data-[state=active]:text-black data-[state=active]:font-semibold hover:text-white">
                             Deposits
                           </TabsTrigger>
-                          <TabsTrigger value="withdrawals" className="text-white data-[state=active]:bg-gold-500 data-[state=active]:text-black">
+                          <TabsTrigger value="withdrawals" className="text-slate-300 data-[state=active]:bg-yellow-500 data-[state=active]:text-black data-[state=active]:font-semibold hover:text-white">
                             Withdrawals
                           </TabsTrigger>
-                          <TabsTrigger value="adjustments" className="text-white data-[state=active]:bg-gold-500 data-[state=active]:text-black">
+                          <TabsTrigger value="adjustments" className="text-slate-300 data-[state=active]:bg-yellow-500 data-[state=active]:text-black data-[state=active]:font-semibold hover:text-white">
                             Wallet Adjustments
                           </TabsTrigger>
                         </TabsList>
