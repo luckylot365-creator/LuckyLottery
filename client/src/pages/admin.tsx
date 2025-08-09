@@ -262,6 +262,29 @@ export default function Admin() {
     nagaland4pm: "",
     nagaland8pm: ""
   });
+
+  // Prevent any scrolling when typing in input fields
+  useEffect(() => {
+    // Disable scroll restoration
+    if ('scrollRestoration' in history) {
+      history.scrollRestoration = 'manual';
+    }
+    
+    // Prevent scrolling on input focus
+    const inputs = document.querySelectorAll('input[type="text"]');
+    inputs.forEach(input => {
+      input.addEventListener('focus', (e) => {
+        e.preventDefault();
+        window.scrollTo(0, 0);
+      });
+    });
+    
+    return () => {
+      if ('scrollRestoration' in history) {
+        history.scrollRestoration = 'auto';
+      }
+    };
+  }, []);
   
   // Date and time selection for results
   const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0]);
@@ -1256,16 +1279,23 @@ function HistoryComponent({ onEditResult }: { onEditResult: (drawId: number, dra
                                   onChange={(e) => {
                                     e.preventDefault();
                                     e.stopPropagation();
+                                    window.scrollTo(0, 0);
                                     const value = e.target.value.replace(/\D/g, '').slice(0, 3);
                                     setKeralaNumber(value);
                                   }}
                                   onFocus={(e) => {
                                     e.preventDefault();
                                     e.stopPropagation();
+                                    window.scrollTo(0, 0);
                                   }}
                                   onInput={(e) => {
                                     e.preventDefault();
                                     e.stopPropagation();
+                                    window.scrollTo(0, 0);
+                                  }}
+                                  onKeyDown={(e) => {
+                                    e.stopPropagation();
+                                    window.scrollTo(0, 0);
                                   }}
                                   className="w-full bg-gradient-to-r from-yellow-500 to-orange-500 border-0 text-black text-center text-lg font-bold h-10 rounded-lg px-3 outline-none"
                                   placeholder="000"
@@ -1306,16 +1336,23 @@ function HistoryComponent({ onEditResult }: { onEditResult: (drawId: number, dra
                                   onChange={(e) => {
                                     e.preventDefault();
                                     e.stopPropagation();
+                                    window.scrollTo(0, 0);
                                     const value = e.target.value.replace(/\D/g, '').slice(0, 3);
                                     setNagaland1PM(value);
                                   }}
                                   onFocus={(e) => {
                                     e.preventDefault();
                                     e.stopPropagation();
+                                    window.scrollTo(0, 0);
                                   }}
                                   onInput={(e) => {
                                     e.preventDefault();
                                     e.stopPropagation();
+                                    window.scrollTo(0, 0);
+                                  }}
+                                  onKeyDown={(e) => {
+                                    e.stopPropagation();
+                                    window.scrollTo(0, 0);
                                   }}
                                   className="w-full bg-gradient-to-r from-green-500 to-teal-500 border-0 text-black text-center text-lg font-bold h-10 rounded-lg px-3 outline-none"
                                   placeholder="000"
@@ -1356,16 +1393,23 @@ function HistoryComponent({ onEditResult }: { onEditResult: (drawId: number, dra
                                   onChange={(e) => {
                                     e.preventDefault();
                                     e.stopPropagation();
+                                    window.scrollTo(0, 0);
                                     const value = e.target.value.replace(/\D/g, '').slice(0, 3);
                                     setNagaland4PM(value);
                                   }}
                                   onFocus={(e) => {
                                     e.preventDefault();
                                     e.stopPropagation();
+                                    window.scrollTo(0, 0);
                                   }}
                                   onInput={(e) => {
                                     e.preventDefault();
                                     e.stopPropagation();
+                                    window.scrollTo(0, 0);
+                                  }}
+                                  onKeyDown={(e) => {
+                                    e.stopPropagation();
+                                    window.scrollTo(0, 0);
                                   }}
                                   className="w-full bg-gradient-to-r from-green-500 to-teal-500 border-0 text-black text-center text-lg font-bold h-10 rounded-lg px-3 outline-none"
                                   placeholder="000"
@@ -1406,16 +1450,23 @@ function HistoryComponent({ onEditResult }: { onEditResult: (drawId: number, dra
                                   onChange={(e) => {
                                     e.preventDefault();
                                     e.stopPropagation();
+                                    window.scrollTo(0, 0);
                                     const value = e.target.value.replace(/\D/g, '').slice(0, 3);
                                     setNagaland8PM(value);
                                   }}
                                   onFocus={(e) => {
                                     e.preventDefault();
                                     e.stopPropagation();
+                                    window.scrollTo(0, 0);
                                   }}
                                   onInput={(e) => {
                                     e.preventDefault();
                                     e.stopPropagation();
+                                    window.scrollTo(0, 0);
+                                  }}
+                                  onKeyDown={(e) => {
+                                    e.stopPropagation();
+                                    window.scrollTo(0, 0);
                                   }}
                                   className="w-full bg-gradient-to-r from-green-500 to-teal-500 border-0 text-black text-center text-lg font-bold h-10 rounded-lg px-3 outline-none"
                                   placeholder="000"
