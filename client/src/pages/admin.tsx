@@ -285,6 +285,10 @@ export default function Admin() {
   const [viewingDepositImage, setViewingDepositImage] = useState<any>(null);
   const [utrInput, setUtrInput] = useState<string>('');
   
+  // Real-time notification states
+  const [lastTransactionCount, setLastTransactionCount] = useState(0);
+  const [showNotification, setShowNotification] = useState(false);
+  
   // System settings states
   const [showBankTransfer, setShowBankTransfer] = useState(true);
 
@@ -326,10 +330,12 @@ export default function Admin() {
     enabled: !!user?.isAdmin,
   });
 
-  // Fetch all transactions
-  const { data: allTransactions } = useQuery({
+  // Fetch all transactions with refetch interval for real-time updates
+  const { data: allTransactions, refetch: refetchTransactions } = useQuery({
     queryKey: ["/api/admin/transactions"],
     enabled: !!user?.isAdmin,
+    refetchInterval: 5000, // Refetch every 5 seconds
+    refetchIntervalInBackground: true,
   });
 
   // Fetch payment methods
@@ -849,6 +855,47 @@ export default function Admin() {
       });
     },
   });
+
+  // Create notification sound function
+  const playNotificationSound = () => {
+    try {
+      // Create audio context for notification sound
+      const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
+      const oscillator = audioContext.createOscillator();
+      const gainNode = audioContext.createGain();
+      
+      oscillator.connect(gainNode);
+      gainNode.connect(audioContext.destination);
+      
+      oscillator.frequency.setValueAtTime(800, audioContext.currentTime);
+      oscillator.frequency.setValueAtTime(600, audioContext.currentTime + 0.1);
+      oscillator.frequency.setValueAtTime(800, audioContext.currentTime + 0.2);
+      
+      gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+      gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+      
+      oscillator.start(audioContext.currentTime);
+      oscillator.stop(audioContext.currentTime + 0.3);
+    } catch (error) {
+      console.log('Sound notification not available:', error);
+    }
+  };
+
+  // Detect new deposits and play notification sound
+  useEffect(() => {
+    if (allTransactions && allTransactions.length > 0) {
+      const currentCount = allTransactions.filter((t: any) => t.type === 'deposit').length;
+      
+      if (lastTransactionCount > 0 && currentCount > lastTransactionCount) {
+        // New deposit detected - play sound and show notification
+        playNotificationSound();
+        setShowNotification(true);
+        setTimeout(() => setShowNotification(false), 5000); // Hide notification after 5 seconds
+      }
+      
+      setLastTransactionCount(currentCount);
+    }
+  }, [allTransactions, lastTransactionCount]);
 
 // Modal component for editing results
 function EditModalContent({ draw, onEditResult }: { draw: any; onEditResult: (drawId: number, drawType: string, number: string) => void }) {
@@ -2578,6 +2625,14 @@ function HistoryComponent({ onEditResult }: { onEditResult: (drawId: number, dra
               </div>
             </div>
           </div>
+        </div>
+      )}
+
+      {/* New Deposit Notification */}
+      {showNotification && (
+        <div className="fixed top-4 right-4 bg-green-600 text-white px-6 py-3 rounded-lg shadow-lg z-50 flex items-center gap-2 animate-bounce">
+          <div className="w-3 h-3 bg-white rounded-full"></div>
+          <span className="font-medium">New Deposit Received!</span>
         </div>
       )}
     </PageWrapper>
