@@ -924,11 +924,21 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getHistoricalDraws(): Promise<any[]> {
-    // Get all completed draws with their statistics
+    // Get unique completed draws (latest draw per date) with their statistics
     const historicalDraws = await db
       .select()
       .from(draws)
-      .where(eq(draws.isCompleted, true))
+      .where(
+        and(
+          eq(draws.isCompleted, true),
+          sql`id IN (
+            SELECT MAX(id) 
+            FROM draws 
+            WHERE is_completed = true 
+            GROUP BY draw_date
+          )`
+        )
+      )
       .orderBy(desc(draws.drawDate));
 
     // For each draw, calculate statistics
