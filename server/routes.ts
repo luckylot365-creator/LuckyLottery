@@ -1154,7 +1154,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Add user information to each transaction
       const transactionsWithUsers = await Promise.all(
         transactions.map(async (transaction) => {
-          const transactionUser = await storage.getUserById(transaction.userId);
+          const transactionUser = await storage.getUser(transaction.userId);
           return {
             ...transaction,
             userEmail: transactionUser?.email || 'Unknown',
