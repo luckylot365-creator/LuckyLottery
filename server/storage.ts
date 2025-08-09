@@ -297,18 +297,40 @@ export class DatabaseStorage implements IStorage {
   }
 
   // Get the draw that new bets should be assigned to based on betting cycle
-  async getDrawForNewBets(): Promise<Draw | undefined> {
+  // Updated for Nagaland timing: 1PM (closes 12:30), 6PM (closes 5:30), 8PM (closes 7:30)
+  async getDrawForNewBets(betRegion?: string, betTimeSlot?: string): Promise<Draw | undefined> {
     const now = new Date();
     const utcTime = now.getTime() + (now.getTimezoneOffset() * 60000);
     const indiaTime = new Date(utcTime + (5.5 * 60 * 60 * 1000));
     
     const currentHour = indiaTime.getHours();
     const currentMinute = indiaTime.getMinutes();
+    const currentTimeInMinutes = currentHour * 60 + currentMinute;
     
-    // CRITICAL: After 12:00 PM today = bets for tomorrow's draw
-    // Before 12:00 PM today = bets for today's draw
     let targetDate = new Date(indiaTime);
-    if (currentHour >= 12) {
+    let cutoffPassed = false;
+    
+    if (betRegion === "Nagaland" && betTimeSlot) {
+      // Nagaland-specific cutoff times
+      switch (betTimeSlot) {
+        case "13:00": // 1 PM draw - betting closes at 12:30 PM
+          cutoffPassed = currentTimeInMinutes >= (12 * 60 + 30); // 12:30 PM
+          break;
+        case "18:00": // 6 PM draw - betting closes at 5:30 PM  
+          cutoffPassed = currentTimeInMinutes >= (17 * 60 + 30); // 5:30 PM
+          break;
+        case "20:00": // 8 PM draw - betting closes at 7:30 PM
+          cutoffPassed = currentTimeInMinutes >= (19 * 60 + 30); // 7:30 PM
+          break;
+        default:
+          cutoffPassed = currentTimeInMinutes >= (12 * 60 + 30); // Default to 12:30 PM
+      }
+    } else {
+      // Kerala: After 12:30 PM today = bets for tomorrow's draw
+      cutoffPassed = currentTimeInMinutes >= (12 * 60 + 30); // 12:30 PM
+    }
+    
+    if (cutoffPassed) {
       targetDate.setDate(targetDate.getDate() + 1);
     }
     
@@ -324,7 +346,7 @@ export class DatabaseStorage implements IStorage {
     if (!targetDraw) {
       targetDraw = await this.createDraw({
         drawDate: targetDateStr,
-        drawTime: new Date(targetDate.setHours(14, 0, 0, 0)), // Results at 2:00 PM
+        drawTime: new Date(targetDate.setHours(14, 0, 0, 0)), // Results at 2:00 PM (can be updated by admin)
         isActive: true,
         isCompleted: false
       });

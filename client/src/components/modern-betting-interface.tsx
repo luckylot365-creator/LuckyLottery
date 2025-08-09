@@ -895,9 +895,9 @@ export default function ModernBettingInterface() {
           {betRegion === "Nagaland" && (
             <div className="grid grid-cols-3 gap-2">
               {[
-                { slot: "13:00", label: "1PM" },
-                { slot: "16:00", label: "4PM" },
-                { slot: "20:00", label: "8PM" }
+                { slot: "13:00", label: "1PM", cutoff: "12:30" },
+                { slot: "18:00", label: "6PM", cutoff: "5:30" },
+                { slot: "20:00", label: "8PM", cutoff: "7:30" }
               ].map((timeSlot) => (
                 <button
                   key={timeSlot.slot}
@@ -908,7 +908,8 @@ export default function ModernBettingInterface() {
                       : 'luckylottery-button-secondary text-white hover:scale-105'
                   }`}
                 >
-                  {timeSlot.label}
+                  <div>{timeSlot.label}</div>
+                  <div className="text-xs opacity-80">Closes {timeSlot.cutoff}</div>
                 </button>
               ))}
             </div>

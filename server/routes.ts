@@ -225,8 +225,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "User not found" });
       }
 
-      // Get the correct draw for new bets based on betting cycle
-      const targetDraw = await storage.getDrawForNewBets();
+      const betData = insertBetSchema.parse(req.body);
+      
+      // Get the correct draw for new bets based on betting cycle and region-specific timing
+      const targetDraw = await storage.getDrawForNewBets(betData.betRegion, betData.betTimeSlot);
       if (!targetDraw) {
         return res.status(400).json({ 
           message: "No draw available for betting. Please contact admin." 
@@ -240,21 +242,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
       
-      // Check if betting is allowed based on time (closed 12:00 PM to 2:00 PM India Time)
-      const now = new Date();
-      // Convert to India time (UTC+5:30)
-      const indiaTime = new Date(now.getTime() + (5.5 * 60 * 60 * 1000));
-      const currentHour = indiaTime.getUTCHours();
-      
-      const isBettingClosedTime = (currentHour >= 12 && currentHour < 14);
-      
-      if (isBettingClosedTime) {
-        return res.status(400).json({ 
-          message: "Betting is closed for result processing (12:00 PM - 2:00 PM). Please try again after 2:00 PM." 
-        });
-      }
-
-      const betData = insertBetSchema.parse(req.body);
+      // Timing validation will be handled by getDrawForNewBets function
+      // which now considers region-specific cutoff times for Nagaland draws
       const betAmount = parseFloat(betData.amount);
       
       // Validate Nagaland time slot requirement

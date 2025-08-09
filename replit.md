@@ -19,9 +19,9 @@ The frontend is built with React 18 and TypeScript, using Vite for fast developm
 - **User Management**: Comprehensive user registration collecting full name, date of birth, mobile number, address, city, state, and pincode, with validation. User profiles track balance, and the system supports role-based access control for admin features.
 - **Admin Dashboard**: Enables management of daily draws, setting winning numbers for specific dates, user management, and system statistics monitoring.
 - **Financial System**: Robust deposit and withdrawal system with admin approval workflows. A comprehensive balance safety system ensures accurate user balances through transaction-based recalculations, detailed logging, and audit endpoints. Transactions are split into separate Recent Deposits and Recent Withdrawals sections. **QR code upload system** allows admins to upload UPI QR codes via PC file upload, stored on Cloudinary with automatic display of newest QR codes prioritizing actual uploads over placeholders.
-- **Draw Management**: Supports two regions: "Kerala" and "Maharashtra," with separate number tracking and results announcement.
+- **Draw Management**: Supports two regions: "Kerala" and "Nagaland," with separate number tracking and results announcement. Nagaland has three daily draws (1 PM, 6 PM, 8 PM) with specific betting cutoff times: 12:30 PM, 5:30 PM, and 7:30 PM respectively.
 - **Historical Data**: Features a "Previous Winners" section allowing users to view all historical draw results.
-- **Smart Countdown Timer**: Dynamically displays relevant information about the next draw based on its status. Kerala timer counts down to 1 PM (same as Nagaland 1PM), Nagaland timers count down to their respective draw times (1 PM, 4 PM, 8 PM).
+- **Smart Countdown Timer**: Dynamically displays relevant information about the next draw based on its status. Kerala timer counts down to 12:30 PM betting cutoff, Nagaland timers count down to their respective betting cutoff times (12:30 PM for 1 PM draw, 5:30 PM for 6 PM draw, 7:30 PM for 8 PM draw).
 
 ### System Design Choices
 - **Database Schema**: Includes tables for Users, Draws, Bets, Transactions, and Sessions, designed for a clear separation of concerns.
