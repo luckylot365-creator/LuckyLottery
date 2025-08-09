@@ -246,7 +246,7 @@ export default function Deposit() {
             <div className="space-y-3">
               {[
                 { id: "upi", name: "UPI Payment", desc: "PhonePe, Google Pay, Paytm" },
-                ...(systemSettings?.showBankTransfer !== false ? [{ id: "banktransfer", name: "Bank Transfer", desc: "All major banks supported" }] : [])
+                ...(systemSettings?.showBankTransfer === true ? [{ id: "banktransfer", name: "Bank Transfer", desc: "All major banks supported" }] : [])
               ].map((paymentMethod) => (
                 <div key={paymentMethod.id}>
                   <button
