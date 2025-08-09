@@ -1192,28 +1192,8 @@ function HistoryComponent({ onEditResult }: { onEditResult: (drawId: number, dra
                             </h3>
                             
                             <div className="space-y-3">
-                              <div className="grid grid-cols-2 gap-2">
-                                <div className="text-center">
-                                  <Input
-                                    type="date"
-                                    value={selectedDate}
-                                    onChange={(e) => setSelectedDate(e.target.value)}
-                                    className="bg-slate-800 border-slate-600 text-white text-center h-8 rounded text-xs"
-                                  />
-                                  <div className="text-white text-xs mt-1">Date</div>
-                                </div>
-                                <div className="text-center">
-                                  <Input
-                                    type="time"
-                                    value="13:00"
-                                    readOnly
-                                    className="bg-slate-700 border-slate-600 text-white text-center h-8 rounded text-xs"
-                                  />
-                                  <div className="text-white text-xs mt-1">Time</div>
-                                </div>
-                              </div>
-                              
                               <div className="text-center">
+                                <div className="text-slate-400 text-xs mb-2">{selectedDate} • 1:00 PM</div>
                                 <input
                                   type="text"
                                   value={keralaNumber}
@@ -1248,28 +1228,8 @@ function HistoryComponent({ onEditResult }: { onEditResult: (drawId: number, dra
                             </h3>
                             
                             <div className="space-y-3">
-                              <div className="grid grid-cols-2 gap-2">
-                                <div className="text-center">
-                                  <Input
-                                    type="date"
-                                    value={selectedDate}
-                                    onChange={(e) => setSelectedDate(e.target.value)}
-                                    className="bg-slate-800 border-slate-600 text-white text-center h-8 rounded text-xs"
-                                  />
-                                  <div className="text-white text-xs mt-1">Date</div>
-                                </div>
-                                <div className="text-center">
-                                  <Input
-                                    type="time"
-                                    value="13:00"
-                                    readOnly
-                                    className="bg-slate-700 border-slate-600 text-white text-center h-8 rounded text-xs"
-                                  />
-                                  <div className="text-white text-xs mt-1">Time</div>
-                                </div>
-                              </div>
-                              
                               <div className="text-center">
+                                <div className="text-slate-400 text-xs mb-2">{selectedDate} • 1:00 PM</div>
                                 <input
                                   type="text"
                                   value={nagaland1PM}
@@ -1304,28 +1264,8 @@ function HistoryComponent({ onEditResult }: { onEditResult: (drawId: number, dra
                             </h3>
                             
                             <div className="space-y-3">
-                              <div className="grid grid-cols-2 gap-2">
-                                <div className="text-center">
-                                  <Input
-                                    type="date"
-                                    value={selectedDate}
-                                    onChange={(e) => setSelectedDate(e.target.value)}
-                                    className="bg-slate-800 border-slate-600 text-white text-center h-8 rounded text-xs"
-                                  />
-                                  <div className="text-white text-xs mt-1">Date</div>
-                                </div>
-                                <div className="text-center">
-                                  <Input
-                                    type="time"
-                                    value="16:00"
-                                    readOnly
-                                    className="bg-slate-700 border-slate-600 text-white text-center h-8 rounded text-xs"
-                                  />
-                                  <div className="text-white text-xs mt-1">Time</div>
-                                </div>
-                              </div>
-                              
                               <div className="text-center">
+                                <div className="text-slate-400 text-xs mb-2">{selectedDate} • 4:00 PM</div>
                                 <input
                                   type="text"
                                   value={nagaland4PM}
@@ -1360,28 +1300,8 @@ function HistoryComponent({ onEditResult }: { onEditResult: (drawId: number, dra
                             </h3>
                             
                             <div className="space-y-3">
-                              <div className="grid grid-cols-2 gap-2">
-                                <div className="text-center">
-                                  <Input
-                                    type="date"
-                                    value={selectedDate}
-                                    onChange={(e) => setSelectedDate(e.target.value)}
-                                    className="bg-slate-800 border-slate-600 text-white text-center h-8 rounded text-xs"
-                                  />
-                                  <div className="text-white text-xs mt-1">Date</div>
-                                </div>
-                                <div className="text-center">
-                                  <Input
-                                    type="time"
-                                    value="20:00"
-                                    readOnly
-                                    className="bg-slate-700 border-slate-600 text-white text-center h-8 rounded text-xs"
-                                  />
-                                  <div className="text-white text-xs mt-1">Time</div>
-                                </div>
-                              </div>
-                              
                               <div className="text-center">
+                                <div className="text-slate-400 text-xs mb-2">{selectedDate} • 8:00 PM</div>
                                 <input
                                   type="text"
                                   value={nagaland8PM}
