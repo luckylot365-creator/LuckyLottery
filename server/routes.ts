@@ -1637,6 +1637,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Admin - Update UTR number for a transaction
+  app.put('/api/admin/transactions/:id/utr', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = (req.session as any).userId;
+      const user = await storage.getUser(userId);
+      
+      if (!user?.isAdmin) {
+        return res.status(403).json({ message: "Admin access required" });
+      }
+
+      const transactionId = parseInt(req.params.id);
+      const { utrNumber } = req.body;
+
+      if (!transactionId) {
+        return res.status(400).json({ error: 'Transaction ID is required' });
+      }
+
+      await storage.updateTransactionUtr(transactionId, utrNumber || '');
+      
+      res.json({ message: 'UTR number updated successfully' });
+    } catch (error) {
+      console.error('Error updating UTR number:', error);
+      res.status(500).json({ error: 'Failed to update UTR number' });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

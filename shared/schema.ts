@@ -120,6 +120,7 @@ export const transactions = pgTable("transactions", {
   paymentScreenshot: text("payment_screenshot"),
   paymentScreenshotPublicId: varchar("payment_screenshot_public_id"),
   adminNotes: text("admin_notes"),
+  utrNumber: varchar("utr_number", { length: 50 }), // UTR number for deposits
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });

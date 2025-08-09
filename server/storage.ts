@@ -85,6 +85,7 @@ export interface IStorage {
   getAllUsers(): Promise<User[]>;
   getAllTransactions(): Promise<Transaction[]>;
   updateTransactionStatus(transactionId: number, status: string): Promise<void>;
+  updateTransactionUtr(transactionId: number, utrNumber: string): Promise<void>;
   getHistoricalDraws(): Promise<any[]>;
   getDrawByDateString(dateString: string): Promise<Draw | undefined>;
 }
@@ -957,6 +958,16 @@ export class DatabaseStorage implements IStorage {
     await db
       .update(transactions)
       .set({ status })
+      .where(eq(transactions.id, transactionId));
+  }
+
+  async updateTransactionUtr(transactionId: number, utrNumber: string): Promise<void> {
+    await db
+      .update(transactions)
+      .set({ 
+        utrNumber: utrNumber,
+        updatedAt: new Date()
+      })
       .where(eq(transactions.id, transactionId));
   }
 

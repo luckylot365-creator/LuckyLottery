@@ -281,6 +281,10 @@ export default function Admin() {
   const [walletDescription, setWalletDescription] = useState("");
   const [selectedUserForHistory, setSelectedUserForHistory] = useState<string | null>(null);
   
+  // Image viewing and UTR states
+  const [viewingDepositImage, setViewingDepositImage] = useState<any>(null);
+  const [utrInput, setUtrInput] = useState<string>('');
+  
   // System settings states
   const [showBankTransfer, setShowBankTransfer] = useState(true);
 
@@ -808,6 +812,39 @@ export default function Admin() {
       toast({
         title: "Error",
         description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  // UTR update mutation
+  const updateUtrMutation = useMutation({
+    mutationFn: async ({ transactionId, utrNumber }: { transactionId: number; utrNumber: string }) => {
+      const response = await fetch(`/api/admin/transactions/${transactionId}/utr`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ utrNumber }),
+      });
+      if (!response.ok) {
+        throw new Error('Failed to update UTR number');
+      }
+      return response.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: "UTR Updated",
+        description: "UTR number updated successfully",
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/transactions"] });
+      setViewingDepositImage(null);
+      setUtrInput('');
+    },
+    onError: (error) => {
+      toast({
+        title: "Error",
+        description: error instanceof Error ? error.message : "Failed to update UTR",
         variant: "destructive",
       });
     },
@@ -2145,6 +2182,7 @@ function HistoryComponent({ onEditResult }: { onEditResult: (drawId: number, dra
                         <th className="text-left py-3 px-4">Method</th>
                         <th className="text-left py-3 px-4">Screenshot</th>
                         <th className="text-left py-3 px-4">Status</th>
+                        <th className="text-left py-3 px-4">UTR</th>
                         <th className="text-left py-3 px-4">Date</th>
                         <th className="text-left py-3 px-4">Actions</th>
                       </tr>
@@ -2162,7 +2200,10 @@ function HistoryComponent({ onEditResult }: { onEditResult: (drawId: number, dra
                                   src={transaction.paymentScreenshot} 
                                   alt="Payment Screenshot" 
                                   className="w-12 h-12 object-cover rounded border cursor-pointer hover:scale-110 transition-transform"
-                                  onClick={() => window.open(transaction.paymentScreenshot, '_blank')}
+                                  onClick={() => {
+                                    setViewingDepositImage(transaction);
+                                    setUtrInput(transaction.utrNumber || '');
+                                  }}
                                 />
                                 <span className="text-green-400 text-xs">✓</span>
                               </div>
@@ -2178,6 +2219,17 @@ function HistoryComponent({ onEditResult }: { onEditResult: (drawId: number, dra
                             }>
                               {transaction.status}
                             </Badge>
+                          </td>
+                          <td className="py-3 px-4 text-gray-400">
+                            {transaction.utrNumber && transaction.status === 'completed' ? (
+                              <span className="text-green-400 font-mono text-sm">
+                                {transaction.utrNumber}
+                              </span>
+                            ) : (
+                              <span className="text-gray-500 text-xs">
+                                {transaction.status === 'completed' ? 'No UTR' : '-'}
+                              </span>
+                            )}
                           </td>
                           <td className="py-3 px-4 text-gray-400">
                             {new Date(transaction.createdAt).toLocaleDateString()}
@@ -2429,6 +2481,105 @@ function HistoryComponent({ onEditResult }: { onEditResult: (drawId: number, dra
           </Tabs>
         </div>
       </div>
+
+      {/* UTR Modal for viewing deposit image and adding UTR number */}
+      {viewingDepositImage && (
+        <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50">
+          <div className="bg-gray-900 rounded-lg p-6 w-full max-w-2xl mx-4">
+            <div className="flex justify-between items-center mb-4">
+              <h3 className="text-white text-xl font-bold">Deposit Details</h3>
+              <Button
+                onClick={() => {
+                  setViewingDepositImage(null);
+                  setUtrInput('');
+                }}
+                variant="outline"
+                size="sm"
+                className="text-gray-400 hover:text-white"
+              >
+                ✕
+              </Button>
+            </div>
+            
+            <div className="space-y-4">
+              {/* Deposit Image */}
+              <div className="text-center">
+                <img 
+                  src={viewingDepositImage.paymentScreenshot} 
+                  alt="Payment Screenshot" 
+                  className="max-w-full max-h-96 mx-auto rounded-lg border border-gray-600"
+                />
+              </div>
+              
+              {/* Transaction Details */}
+              <div className="grid grid-cols-2 gap-4 text-sm">
+                <div>
+                  <span className="text-gray-400">User:</span>
+                  <span className="text-white ml-2">{viewingDepositImage.userEmail}</span>
+                </div>
+                <div>
+                  <span className="text-gray-400">Amount:</span>
+                  <span className="text-green-400 ml-2">₹{viewingDepositImage.amount}</span>
+                </div>
+                <div>
+                  <span className="text-gray-400">Status:</span>
+                  <span className={`ml-2 ${
+                    viewingDepositImage.status === 'completed' ? 'text-green-400' :
+                    viewingDepositImage.status === 'pending' ? 'text-yellow-400' :
+                    'text-red-400'
+                  }`}>
+                    {viewingDepositImage.status}
+                  </span>
+                </div>
+                <div>
+                  <span className="text-gray-400">Date:</span>
+                  <span className="text-white ml-2">
+                    {new Date(viewingDepositImage.createdAt).toLocaleDateString()}
+                  </span>
+                </div>
+              </div>
+              
+              {/* UTR Input */}
+              <div>
+                <label className="block text-white text-sm font-medium mb-2">
+                  UTR Number
+                </label>
+                <input
+                  type="text"
+                  value={utrInput}
+                  onChange={(e) => setUtrInput(e.target.value)}
+                  placeholder="Enter UTR number"
+                  className="w-full bg-gray-800 border border-gray-600 rounded-lg px-3 py-2 text-white placeholder-gray-400 focus:outline-none focus:border-yellow-500"
+                />
+              </div>
+              
+              {/* Action Buttons */}
+              <div className="flex gap-3">
+                <Button
+                  onClick={() => updateUtrMutation.mutate({
+                    transactionId: viewingDepositImage.id,
+                    utrNumber: utrInput
+                  })}
+                  disabled={updateUtrMutation.isPending}
+                  className="bg-yellow-600 hover:bg-yellow-700 text-white flex-1"
+                >
+                  {updateUtrMutation.isPending ? 'Updating...' : 'Update UTR'}
+                </Button>
+                <Button
+                  onClick={() => {
+                    setViewingDepositImage(null);
+                    setUtrInput('');
+                  }}
+                  variant="outline"
+                  className="flex-1"
+                >
+                  Cancel
+                </Button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </PageWrapper>
   );
 }
