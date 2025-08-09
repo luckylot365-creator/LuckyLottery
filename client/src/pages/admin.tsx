@@ -924,7 +924,7 @@ function HistoryComponent() {
                       <CalendarDays className="w-4 h-4 mr-2" />
                       Select Date for Results
                     </h3>
-                    <div className="grid grid-cols-2 gap-4">
+                    <div className="grid grid-cols-3 gap-3">
                       <div>
                         <Label className="text-white text-sm">Result Date</Label>
                         <Input
@@ -932,7 +932,6 @@ function HistoryComponent() {
                           value={selectedDate}
                           onChange={(e) => setSelectedDate(e.target.value)}
                           className="bg-gray-800/80 border-gray-600 text-white"
-                          max={new Date().toISOString().split('T')[0]}
                         />
                       </div>
                       <div className="flex items-end">
@@ -941,9 +940,21 @@ function HistoryComponent() {
                             const today = new Date().toISOString().split('T')[0];
                             setSelectedDate(today);
                           }}
-                          className="luckylottery-button-secondary w-full"
+                          className="luckylottery-button-secondary w-full text-xs"
                         >
-                          Today's Results
+                          Today
+                        </Button>
+                      </div>
+                      <div className="flex items-end">
+                        <Button
+                          onClick={() => {
+                            const tomorrow = new Date();
+                            tomorrow.setDate(tomorrow.getDate() + 1);
+                            setSelectedDate(tomorrow.toISOString().split('T')[0]);
+                          }}
+                          className="luckylottery-button-primary w-full text-xs"
+                        >
+                          Tomorrow
                         </Button>
                       </div>
                     </div>
@@ -959,6 +970,9 @@ function HistoryComponent() {
                         <h3 className="text-lg font-semibold text-white mb-2">
                           {selectedDrawData ? `Draw #${selectedDrawData.id}` : 'No Draw Found'} ({selectedDate})
                         </h3>
+                        <div className="text-xs text-slate-500 mb-2">
+                          API Query: /api/draws/by-date/{selectedDate} | Data: {selectedDrawData ? 'Found' : 'Not Found'}
+                        </div>
                         {selectedDrawData ? (
                           <>
                             <p className="text-slate-400 text-sm">
