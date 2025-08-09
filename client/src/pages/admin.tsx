@@ -875,16 +875,17 @@ function HistoryComponent({ onEditResult }: { onEditResult: (drawId: number, dra
                 {/* Kerala Edit */}
                 <div className="bg-black/30 rounded-lg p-4">
                   <h5 className="text-yellow-400 text-sm font-medium mb-2">Kerala 1PM</h5>
-                  <Input
+                  <input
                     type="text"
                     value={editNumbers.kerala}
                     onChange={(e) => {
                       const value = e.target.value.replace(/\D/g, '').slice(0, 3);
                       setEditNumbers(prev => ({ ...prev, kerala: value }));
                     }}
-                    className="bg-gradient-to-r from-yellow-500 to-orange-500 border-0 text-black text-center text-lg font-bold rounded-lg"
+                    className="w-full bg-gradient-to-r from-yellow-500 to-orange-500 border-0 text-black text-center text-lg font-bold rounded-lg h-10 px-3 outline-none"
                     placeholder="000"
                     maxLength={3}
+                    style={{ touchAction: 'manipulation' }}
                   />
                   <Button
                     onClick={() => onEditResult(draw.id, 'kerala', editNumbers.kerala)}
@@ -898,16 +899,17 @@ function HistoryComponent({ onEditResult }: { onEditResult: (drawId: number, dra
                 {/* Nagaland 1PM Edit */}
                 <div className="bg-black/30 rounded-lg p-4">
                   <h5 className="text-green-400 text-sm font-medium mb-2">Nagaland 1PM</h5>
-                  <Input
+                  <input
                     type="text"
                     value={editNumbers.nagaland1pm}
                     onChange={(e) => {
                       const value = e.target.value.replace(/\D/g, '').slice(0, 3);
                       setEditNumbers(prev => ({ ...prev, nagaland1pm: value }));
                     }}
-                    className="bg-gradient-to-r from-green-500 to-teal-500 border-0 text-black text-center text-lg font-bold rounded-lg"
+                    className="w-full bg-gradient-to-r from-green-500 to-teal-500 border-0 text-black text-center text-lg font-bold rounded-lg h-10 px-3 outline-none"
                     placeholder="000"
                     maxLength={3}
+                    style={{ touchAction: 'manipulation' }}
                   />
                   <Button
                     onClick={() => onEditResult(draw.id, 'nagaland1pm', editNumbers.nagaland1pm)}
@@ -921,16 +923,17 @@ function HistoryComponent({ onEditResult }: { onEditResult: (drawId: number, dra
                 {/* Nagaland 4PM Edit */}
                 <div className="bg-black/30 rounded-lg p-4">
                   <h5 className="text-green-400 text-sm font-medium mb-2">Nagaland 4PM</h5>
-                  <Input
+                  <input
                     type="text"
                     value={editNumbers.nagaland4pm}
                     onChange={(e) => {
                       const value = e.target.value.replace(/\D/g, '').slice(0, 3);
                       setEditNumbers(prev => ({ ...prev, nagaland4pm: value }));
                     }}
-                    className="bg-gradient-to-r from-green-500 to-teal-500 border-0 text-black text-center text-lg font-bold rounded-lg"
+                    className="w-full bg-gradient-to-r from-green-500 to-teal-500 border-0 text-black text-center text-lg font-bold rounded-lg h-10 px-3 outline-none"
                     placeholder="000"
                     maxLength={3}
+                    style={{ touchAction: 'manipulation' }}
                   />
                   <Button
                     onClick={() => onEditResult(draw.id, 'nagaland4pm', editNumbers.nagaland4pm)}
@@ -944,16 +947,17 @@ function HistoryComponent({ onEditResult }: { onEditResult: (drawId: number, dra
                 {/* Nagaland 8PM Edit */}
                 <div className="bg-black/30 rounded-lg p-4">
                   <h5 className="text-green-400 text-sm font-medium mb-2">Nagaland 8PM</h5>
-                  <Input
+                  <input
                     type="text"
                     value={editNumbers.nagaland8pm}
                     onChange={(e) => {
                       const value = e.target.value.replace(/\D/g, '').slice(0, 3);
                       setEditNumbers(prev => ({ ...prev, nagaland8pm: value }));
                     }}
-                    className="bg-gradient-to-r from-green-500 to-teal-500 border-0 text-black text-center text-lg font-bold rounded-lg"
+                    className="w-full bg-gradient-to-r from-green-500 to-teal-500 border-0 text-black text-center text-lg font-bold rounded-lg h-10 px-3 outline-none"
                     placeholder="000"
                     maxLength={3}
+                    style={{ touchAction: 'manipulation' }}
                   />
                   <Button
                     onClick={() => onEditResult(draw.id, 'nagaland8pm', editNumbers.nagaland8pm)}
@@ -1210,16 +1214,17 @@ function HistoryComponent({ onEditResult }: { onEditResult: (drawId: number, dra
                               </div>
                               
                               <div className="text-center">
-                                <Input
+                                <input
                                   type="text"
                                   value={keralaNumber}
                                   onChange={(e) => {
                                     const value = e.target.value.replace(/\D/g, '').slice(0, 3);
                                     setKeralaNumber(value);
                                   }}
-                                  className="bg-gradient-to-r from-yellow-500 to-orange-500 border-0 text-black text-center text-lg font-bold h-10 rounded-lg"
+                                  className="w-full bg-gradient-to-r from-yellow-500 to-orange-500 border-0 text-black text-center text-lg font-bold h-10 rounded-lg px-3 outline-none"
                                   placeholder="000"
                                   maxLength={3}
+                                  style={{ touchAction: 'manipulation' }}
                                 />
                               </div>
                               
@@ -1265,16 +1270,17 @@ function HistoryComponent({ onEditResult }: { onEditResult: (drawId: number, dra
                               </div>
                               
                               <div className="text-center">
-                                <Input
+                                <input
                                   type="text"
                                   value={nagaland1PM}
                                   onChange={(e) => {
                                     const value = e.target.value.replace(/\D/g, '').slice(0, 3);
                                     setNagaland1PM(value);
                                   }}
-                                  className="bg-gradient-to-r from-green-500 to-teal-500 border-0 text-black text-center text-lg font-bold h-10 rounded-lg"
+                                  className="w-full bg-gradient-to-r from-green-500 to-teal-500 border-0 text-black text-center text-lg font-bold h-10 rounded-lg px-3 outline-none"
                                   placeholder="000"
                                   maxLength={3}
+                                  style={{ touchAction: 'manipulation' }}
                                 />
                               </div>
                               
@@ -1320,16 +1326,17 @@ function HistoryComponent({ onEditResult }: { onEditResult: (drawId: number, dra
                               </div>
                               
                               <div className="text-center">
-                                <Input
+                                <input
                                   type="text"
                                   value={nagaland4PM}
                                   onChange={(e) => {
                                     const value = e.target.value.replace(/\D/g, '').slice(0, 3);
                                     setNagaland4PM(value);
                                   }}
-                                  className="bg-gradient-to-r from-green-500 to-teal-500 border-0 text-black text-center text-lg font-bold h-10 rounded-lg"
+                                  className="w-full bg-gradient-to-r from-green-500 to-teal-500 border-0 text-black text-center text-lg font-bold h-10 rounded-lg px-3 outline-none"
                                   placeholder="000"
                                   maxLength={3}
+                                  style={{ touchAction: 'manipulation' }}
                                 />
                               </div>
                               
@@ -1375,16 +1382,17 @@ function HistoryComponent({ onEditResult }: { onEditResult: (drawId: number, dra
                               </div>
                               
                               <div className="text-center">
-                                <Input
+                                <input
                                   type="text"
                                   value={nagaland8PM}
                                   onChange={(e) => {
                                     const value = e.target.value.replace(/\D/g, '').slice(0, 3);
                                     setNagaland8PM(value);
                                   }}
-                                  className="bg-gradient-to-r from-green-500 to-teal-500 border-0 text-black text-center text-lg font-bold h-10 rounded-lg"
+                                  className="w-full bg-gradient-to-r from-green-500 to-teal-500 border-0 text-black text-center text-lg font-bold h-10 rounded-lg px-3 outline-none"
                                   placeholder="000"
                                   maxLength={3}
+                                  style={{ touchAction: 'manipulation' }}
                                 />
                               </div>
                               
