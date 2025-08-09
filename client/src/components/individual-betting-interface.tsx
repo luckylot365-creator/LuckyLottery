@@ -27,7 +27,7 @@ export default function IndividualBettingInterface() {
   const { data: currentDraw } = useQuery({ queryKey: ["/api/current-draw"] });
 
   const betMultipliers = {
-    exact: 500,
+    exact: 50,
     box: 80, 
     digit: 8
   };

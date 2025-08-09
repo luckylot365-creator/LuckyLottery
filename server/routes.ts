@@ -283,7 +283,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       let multiplier = 1;
       switch (betData.betType) {
         case "exact":
-          multiplier = 500;
+          multiplier = 50;
           break;
         case "box":
           multiplier = 80;

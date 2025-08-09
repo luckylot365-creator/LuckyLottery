@@ -186,7 +186,7 @@ export default function ModernBettingInterface() {
   const [refreshTimers, setRefreshTimers] = useState(0); // Force re-render for all timers
 
   const betMultipliers = {
-    exact: 500,
+    exact: 50,
     box: 80,
     sequence: 80,
     lastDigit: 8
@@ -1075,7 +1075,7 @@ export default function ModernBettingInterface() {
                     <div className="flex items-center gap-2">
                       <div className="text-right">
                         <div className="gold-text font-bold">
-                          ₹{(parseFloat(slip.amount) * (slip.betType === "exact" ? 500 : slip.betType === "box" ? 80 : slip.betType === "sequence" ? 80 : 8)).toLocaleString()}
+                          ₹{(parseFloat(slip.amount) * (slip.betType === "exact" ? 50 : slip.betType === "box" ? 80 : slip.betType === "sequence" ? 80 : 8)).toLocaleString()}
                         </div>
                         <div className="text-slate-400 text-sm">Potential</div>
                       </div>

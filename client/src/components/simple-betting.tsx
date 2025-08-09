@@ -25,7 +25,7 @@ export default function SimpleBetting() {
   const queryClient = useQueryClient();
 
   const betMultipliers = {
-    exact: 500,
+    exact: 50,
     box: 80,
     digit: 8
   };
