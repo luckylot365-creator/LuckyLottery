@@ -2237,7 +2237,7 @@ function HistoryComponent({ onEditResult }: { onEditResult: (drawId: number, dra
                     <tbody>
                       {allTransactions?.filter(t => t.type === 'deposit').map(transaction => (
                         <tr key={transaction.id} className="border-b border-gray-700/50">
-                          <td className="py-3 px-4 text-white">{transaction.userEmail}</td>
+                          <td className="py-3 px-4 text-white">{transaction.username}</td>
                           <td className="py-3 px-4 text-green-400">₹{transaction.amount}</td>
                           <td className="py-3 px-4">{transaction.method}</td>
                           <td className="py-3 px-4">
@@ -2355,7 +2355,7 @@ function HistoryComponent({ onEditResult }: { onEditResult: (drawId: number, dra
                     <tbody>
                       {allTransactions?.filter(t => t.type === 'withdrawal').map(transaction => (
                         <tr key={transaction.id} className="border-b border-gray-700/50">
-                          <td className="py-3 px-4 text-white">{transaction.userEmail}</td>
+                          <td className="py-3 px-4 text-white">{transaction.username}</td>
                           <td className="py-3 px-4 text-red-400">₹{transaction.amount}</td>
                           <td className="py-3 px-4">{transaction.method}</td>
                           <td className="py-3 px-4">
@@ -2562,7 +2562,7 @@ function HistoryComponent({ onEditResult }: { onEditResult: (drawId: number, dra
               <div className="grid grid-cols-2 gap-4 text-sm">
                 <div>
                   <span className="text-gray-400">User:</span>
-                  <span className="text-white ml-2">{viewingDepositImage.userEmail}</span>
+                  <span className="text-white ml-2">{viewingDepositImage.username}</span>
                 </div>
                 <div>
                   <span className="text-gray-400">Amount:</span>
