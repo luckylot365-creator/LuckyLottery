@@ -879,13 +879,27 @@ function HistoryComponent({ onEditResult }: { onEditResult: (drawId: number, dra
                     type="text"
                     value={editNumbers.kerala}
                     onChange={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
                       const value = e.target.value.replace(/\D/g, '').slice(0, 3);
                       setEditNumbers(prev => ({ ...prev, kerala: value }));
+                    }}
+                    onFocus={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                    }}
+                    onInput={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
                     }}
                     className="w-full bg-gradient-to-r from-yellow-500 to-orange-500 border-0 text-black text-center text-lg font-bold rounded-lg h-10 px-3 outline-none"
                     placeholder="000"
                     maxLength={3}
-                    style={{ touchAction: 'manipulation' }}
+                    style={{ 
+                      touchAction: 'manipulation',
+                      position: 'relative',
+                      zIndex: 10
+                    }}
                   />
                   <Button
                     onClick={() => onEditResult(draw.id, 'kerala', editNumbers.kerala)}
@@ -903,13 +917,27 @@ function HistoryComponent({ onEditResult }: { onEditResult: (drawId: number, dra
                     type="text"
                     value={editNumbers.nagaland1pm}
                     onChange={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
                       const value = e.target.value.replace(/\D/g, '').slice(0, 3);
                       setEditNumbers(prev => ({ ...prev, nagaland1pm: value }));
+                    }}
+                    onFocus={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                    }}
+                    onInput={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
                     }}
                     className="w-full bg-gradient-to-r from-green-500 to-teal-500 border-0 text-black text-center text-lg font-bold rounded-lg h-10 px-3 outline-none"
                     placeholder="000"
                     maxLength={3}
-                    style={{ touchAction: 'manipulation' }}
+                    style={{ 
+                      touchAction: 'manipulation',
+                      position: 'relative',
+                      zIndex: 10
+                    }}
                   />
                   <Button
                     onClick={() => onEditResult(draw.id, 'nagaland1pm', editNumbers.nagaland1pm)}
@@ -927,13 +955,27 @@ function HistoryComponent({ onEditResult }: { onEditResult: (drawId: number, dra
                     type="text"
                     value={editNumbers.nagaland4pm}
                     onChange={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
                       const value = e.target.value.replace(/\D/g, '').slice(0, 3);
                       setEditNumbers(prev => ({ ...prev, nagaland4pm: value }));
+                    }}
+                    onFocus={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                    }}
+                    onInput={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
                     }}
                     className="w-full bg-gradient-to-r from-green-500 to-teal-500 border-0 text-black text-center text-lg font-bold rounded-lg h-10 px-3 outline-none"
                     placeholder="000"
                     maxLength={3}
-                    style={{ touchAction: 'manipulation' }}
+                    style={{ 
+                      touchAction: 'manipulation',
+                      position: 'relative',
+                      zIndex: 10
+                    }}
                   />
                   <Button
                     onClick={() => onEditResult(draw.id, 'nagaland4pm', editNumbers.nagaland4pm)}
@@ -951,13 +993,27 @@ function HistoryComponent({ onEditResult }: { onEditResult: (drawId: number, dra
                     type="text"
                     value={editNumbers.nagaland8pm}
                     onChange={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
                       const value = e.target.value.replace(/\D/g, '').slice(0, 3);
                       setEditNumbers(prev => ({ ...prev, nagaland8pm: value }));
+                    }}
+                    onFocus={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                    }}
+                    onInput={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
                     }}
                     className="w-full bg-gradient-to-r from-green-500 to-teal-500 border-0 text-black text-center text-lg font-bold rounded-lg h-10 px-3 outline-none"
                     placeholder="000"
                     maxLength={3}
-                    style={{ touchAction: 'manipulation' }}
+                    style={{ 
+                      touchAction: 'manipulation',
+                      position: 'relative',
+                      zIndex: 10
+                    }}
                   />
                   <Button
                     onClick={() => onEditResult(draw.id, 'nagaland8pm', editNumbers.nagaland8pm)}
@@ -1198,13 +1254,27 @@ function HistoryComponent({ onEditResult }: { onEditResult: (drawId: number, dra
                                   type="text"
                                   value={keralaNumber}
                                   onChange={(e) => {
+                                    e.preventDefault();
+                                    e.stopPropagation();
                                     const value = e.target.value.replace(/\D/g, '').slice(0, 3);
                                     setKeralaNumber(value);
+                                  }}
+                                  onFocus={(e) => {
+                                    e.preventDefault();
+                                    e.stopPropagation();
+                                  }}
+                                  onInput={(e) => {
+                                    e.preventDefault();
+                                    e.stopPropagation();
                                   }}
                                   className="w-full bg-gradient-to-r from-yellow-500 to-orange-500 border-0 text-black text-center text-lg font-bold h-10 rounded-lg px-3 outline-none"
                                   placeholder="000"
                                   maxLength={3}
-                                  style={{ touchAction: 'manipulation' }}
+                                  style={{ 
+                                    touchAction: 'manipulation',
+                                    position: 'relative',
+                                    zIndex: 10
+                                  }}
                                 />
                               </div>
                               
@@ -1234,13 +1304,27 @@ function HistoryComponent({ onEditResult }: { onEditResult: (drawId: number, dra
                                   type="text"
                                   value={nagaland1PM}
                                   onChange={(e) => {
+                                    e.preventDefault();
+                                    e.stopPropagation();
                                     const value = e.target.value.replace(/\D/g, '').slice(0, 3);
                                     setNagaland1PM(value);
+                                  }}
+                                  onFocus={(e) => {
+                                    e.preventDefault();
+                                    e.stopPropagation();
+                                  }}
+                                  onInput={(e) => {
+                                    e.preventDefault();
+                                    e.stopPropagation();
                                   }}
                                   className="w-full bg-gradient-to-r from-green-500 to-teal-500 border-0 text-black text-center text-lg font-bold h-10 rounded-lg px-3 outline-none"
                                   placeholder="000"
                                   maxLength={3}
-                                  style={{ touchAction: 'manipulation' }}
+                                  style={{ 
+                                    touchAction: 'manipulation',
+                                    position: 'relative',
+                                    zIndex: 10
+                                  }}
                                 />
                               </div>
                               
@@ -1270,13 +1354,27 @@ function HistoryComponent({ onEditResult }: { onEditResult: (drawId: number, dra
                                   type="text"
                                   value={nagaland4PM}
                                   onChange={(e) => {
+                                    e.preventDefault();
+                                    e.stopPropagation();
                                     const value = e.target.value.replace(/\D/g, '').slice(0, 3);
                                     setNagaland4PM(value);
+                                  }}
+                                  onFocus={(e) => {
+                                    e.preventDefault();
+                                    e.stopPropagation();
+                                  }}
+                                  onInput={(e) => {
+                                    e.preventDefault();
+                                    e.stopPropagation();
                                   }}
                                   className="w-full bg-gradient-to-r from-green-500 to-teal-500 border-0 text-black text-center text-lg font-bold h-10 rounded-lg px-3 outline-none"
                                   placeholder="000"
                                   maxLength={3}
-                                  style={{ touchAction: 'manipulation' }}
+                                  style={{ 
+                                    touchAction: 'manipulation',
+                                    position: 'relative',
+                                    zIndex: 10
+                                  }}
                                 />
                               </div>
                               
@@ -1306,13 +1404,27 @@ function HistoryComponent({ onEditResult }: { onEditResult: (drawId: number, dra
                                   type="text"
                                   value={nagaland8PM}
                                   onChange={(e) => {
+                                    e.preventDefault();
+                                    e.stopPropagation();
                                     const value = e.target.value.replace(/\D/g, '').slice(0, 3);
                                     setNagaland8PM(value);
+                                  }}
+                                  onFocus={(e) => {
+                                    e.preventDefault();
+                                    e.stopPropagation();
+                                  }}
+                                  onInput={(e) => {
+                                    e.preventDefault();
+                                    e.stopPropagation();
                                   }}
                                   className="w-full bg-gradient-to-r from-green-500 to-teal-500 border-0 text-black text-center text-lg font-bold h-10 rounded-lg px-3 outline-none"
                                   placeholder="000"
                                   maxLength={3}
-                                  style={{ touchAction: 'manipulation' }}
+                                  style={{ 
+                                    touchAction: 'manipulation',
+                                    position: 'relative',
+                                    zIndex: 10
+                                  }}
                                 />
                               </div>
                               
