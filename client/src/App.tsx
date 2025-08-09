@@ -4,6 +4,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { useAuth } from "@/hooks/useAuth";
+import { WhatsAppChat } from "@/components/whatsapp-chat";
 import Login from "@/pages/login";
 import NewHome from "@/pages/new-home";
 import Admin from "@/pages/admin";
@@ -49,6 +50,7 @@ function App() {
       <TooltipProvider>
         <Toaster />
         <Router />
+        <WhatsAppChat />
       </TooltipProvider>
     </QueryClientProvider>
   );
