@@ -2237,7 +2237,7 @@ function HistoryComponent({ onEditResult }: { onEditResult: (drawId: number, dra
                     <tbody>
                       {allTransactions?.filter(t => t.type === 'deposit').map(transaction => (
                         <tr key={transaction.id} className="border-b border-gray-700/50">
-                          <td className="py-3 px-4">{transaction.userEmail}</td>
+                          <td className="py-3 px-4 text-white">{transaction.userEmail}</td>
                           <td className="py-3 px-4 text-green-400">₹{transaction.amount}</td>
                           <td className="py-3 px-4">{transaction.method}</td>
                           <td className="py-3 px-4">
@@ -2268,13 +2268,13 @@ function HistoryComponent({ onEditResult }: { onEditResult: (drawId: number, dra
                             </Badge>
                           </td>
                           <td className="py-3 px-4 text-gray-400">
-                            {transaction.utrNumber && transaction.status === 'completed' ? (
+                            {transaction.utrNumber ? (
                               <span className="text-green-400 font-mono text-sm">
                                 {transaction.utrNumber}
                               </span>
                             ) : (
                               <span className="text-gray-500 text-xs">
-                                {transaction.status === 'completed' ? 'No UTR' : '-'}
+                                -
                               </span>
                             )}
                           </td>
@@ -2355,7 +2355,7 @@ function HistoryComponent({ onEditResult }: { onEditResult: (drawId: number, dra
                     <tbody>
                       {allTransactions?.filter(t => t.type === 'withdrawal').map(transaction => (
                         <tr key={transaction.id} className="border-b border-gray-700/50">
-                          <td className="py-3 px-4">{transaction.userEmail}</td>
+                          <td className="py-3 px-4 text-white">{transaction.userEmail}</td>
                           <td className="py-3 px-4 text-red-400">₹{transaction.amount}</td>
                           <td className="py-3 px-4">{transaction.method}</td>
                           <td className="py-3 px-4">
