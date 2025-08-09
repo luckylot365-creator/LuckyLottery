@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -290,6 +290,12 @@ export default function Admin() {
   // System settings states
   const [showBankTransfer, setShowBankTransfer] = useState(true);
 
+  // Focus preservation refs
+  const keralaInputRef = useRef<HTMLInputElement>(null);
+  const nagaland1PMInputRef = useRef<HTMLInputElement>(null);
+  const nagaland4PMInputRef = useRef<HTMLInputElement>(null);
+  const nagaland8PMInputRef = useRef<HTMLInputElement>(null);
+
   // Fetch current draw
   const { data: currentDraw, isLoading: drawLoading } = useQuery({
     queryKey: ["/api/draws/current"],
@@ -300,12 +306,20 @@ export default function Admin() {
   const { data: selectedDrawData } = useQuery({
     queryKey: ["/api/draws/by-date", selectedDate],
     enabled: !!user?.isAdmin && !!selectedDate,
+    refetchOnWindowFocus: false,
+    refetchOnMount: false,
+    refetchOnReconnect: false,
+    staleTime: 30000, // 30 seconds
   });
 
   // Fetch admin stats
   const { data: adminStats } = useQuery({
     queryKey: ["/api/admin/stats"],
     enabled: !!user?.isAdmin,
+    refetchOnWindowFocus: false,
+    refetchOnMount: false,
+    refetchOnReconnect: false,
+    staleTime: 30000, // 30 seconds
   });
 
   // Fetch all users
@@ -808,6 +822,10 @@ export default function Admin() {
 function HistoryComponent({ onEditResult }: { onEditResult: (drawId: number, drawType: string, number: string) => void }) {
   const { data: historicalDraws } = useQuery({
     queryKey: ["/api/admin/draws/history"],
+    refetchOnWindowFocus: false,
+    refetchOnMount: false,
+    refetchOnReconnect: false,
+    staleTime: 30000, // 30 seconds
   });
 
   return (
@@ -1205,6 +1223,7 @@ function HistoryComponent({ onEditResult }: { onEditResult: (drawId: number, dra
                               <div className="text-center">
                                 <div className="text-slate-400 text-xs mb-2">{selectedDate} • 1:00 PM</div>
                                 <input
+                                  ref={keralaInputRef}
                                   type="text"
                                   value={keralaNumber}
                                   onChange={(e) => {
@@ -1240,6 +1259,7 @@ function HistoryComponent({ onEditResult }: { onEditResult: (drawId: number, dra
                               <div className="text-center">
                                 <div className="text-slate-400 text-xs mb-2">{selectedDate} • 1:00 PM</div>
                                 <input
+                                  ref={nagaland1PMInputRef}
                                   type="text"
                                   value={nagaland1PM}
                                   onChange={(e) => {
@@ -1275,6 +1295,7 @@ function HistoryComponent({ onEditResult }: { onEditResult: (drawId: number, dra
                               <div className="text-center">
                                 <div className="text-slate-400 text-xs mb-2">{selectedDate} • 4:00 PM</div>
                                 <input
+                                  ref={nagaland4PMInputRef}
                                   type="text"
                                   value={nagaland4PM}
                                   onChange={(e) => {
@@ -1310,6 +1331,7 @@ function HistoryComponent({ onEditResult }: { onEditResult: (drawId: number, dra
                               <div className="text-center">
                                 <div className="text-slate-400 text-xs mb-2">{selectedDate} • 8:00 PM</div>
                                 <input
+                                  ref={nagaland8PMInputRef}
                                   type="text"
                                   value={nagaland8PM}
                                   onChange={(e) => {
