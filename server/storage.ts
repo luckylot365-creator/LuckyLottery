@@ -652,6 +652,43 @@ export class DatabaseStorage implements IStorage {
   }
 
   async updateBetResultsSingle(drawId: number, drawType: string, number: string): Promise<void> {
+    // Get the draw information to check the date and validate timing
+    const [draw] = await db.select().from(draws).where(eq(draws.id, drawId));
+    if (!draw) {
+      throw new Error(`Draw with ID ${drawId} not found`);
+    }
+
+    // Check if the draw time has actually passed before processing results
+    const now = new Date();
+    const drawDate = new Date(draw.drawDate);
+    
+    // Determine the draw time based on drawType
+    let drawHour = 13; // Default to 1 PM
+    if (drawType === 'nagaland4pm') {
+      drawHour = 16; // 4 PM
+    } else if (drawType === 'nagaland8pm') {
+      drawHour = 20; // 8 PM
+    }
+    
+    // Set the exact draw datetime (draw date + specific hour in India timezone)
+    const drawDateTime = new Date(drawDate);
+    drawDateTime.setHours(drawHour, 0, 0, 0);
+    
+    // Convert to India time (UTC+5:30) for comparison
+    const indiaTime = new Date(now.getTime() + (5.5 * 60 * 60 * 1000));
+    const drawDateTimeIndia = new Date(drawDateTime.getTime() + (5.5 * 60 * 60 * 1000));
+    
+    // Only process results if the draw time has actually passed OR if it's a historical draw (more than 1 day old)
+    const isHistoricalDraw = (now.getTime() - drawDateTime.getTime()) > (24 * 60 * 60 * 1000);
+    const drawTimeHasPassed = indiaTime >= drawDateTimeIndia;
+    
+    if (!drawTimeHasPassed && !isHistoricalDraw) {
+      console.log(`Skipping bet processing for ${drawType} on ${draw.drawDate} - draw time (${drawHour}:00 IST) has not passed yet`);
+      return; // Don't process results if draw time hasn't passed
+    }
+
+    console.log(`Processing bet results for ${drawType} on ${draw.drawDate} - draw time has passed or is historical`);
+
     // Get all bets for this draw
     const drawBets = await db.select().from(bets).where(eq(bets.drawId, drawId));
     
