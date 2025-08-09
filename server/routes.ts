@@ -855,6 +855,48 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Edit historical draw result (admin only)
+  app.post('/api/admin/draw/edit-result', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = (req.session as any).userId;
+      const user = await storage.getUser(userId);
+      
+      if (!user?.isAdmin) {
+        return res.status(403).json({ message: "Admin access required" });
+      }
+
+      const { drawId, drawType, number } = req.body;
+      
+      if (!drawId || !drawType || !number) {
+        return res.status(400).json({ message: "Draw ID, draw type, and number are required" });
+      }
+
+      if (!/^\d{3}$/.test(number)) {
+        return res.status(400).json({ message: "Number must be 3 digits" });
+      }
+
+      // Validate draw type
+      const validDrawTypes = ['kerala', 'nagaland1pm', 'nagaland4pm', 'nagaland8pm'];
+      if (!validDrawTypes.includes(drawType)) {
+        return res.status(400).json({ message: "Invalid draw type" });
+      }
+
+      // Update the specific draw number
+      const paddedNumber = number.toString().padStart(3, '0');
+      await storage.updateDrawNumber(drawId, drawType, paddedNumber);
+      
+      // Process all related bets for this specific draw type
+      await storage.updateBetResultsSingle(drawId, drawType, paddedNumber);
+      
+      console.log(`Historical draw ${drawId} - ${drawType} updated to ${paddedNumber} and bets processed`);
+      
+      res.json({ message: `${drawType} result updated successfully and all related bets processed` });
+    } catch (error) {
+      console.error("Error editing historical draw result:", error);
+      res.status(500).json({ message: "Failed to edit draw result" });
+    }
+  });
+
   // Create new draw (admin only)
   app.post('/api/admin/draws', isAuthenticated, async (req: any, res) => {
     try {
