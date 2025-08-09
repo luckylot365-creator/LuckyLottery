@@ -947,10 +947,26 @@ export class DatabaseStorage implements IStorage {
       .where(eq(paymentMethods.id, id));
   }
 
-  async getAllTransactions(): Promise<Transaction[]> {
+  async getAllTransactions(): Promise<any[]> {
     return await db
-      .select()
+      .select({
+        id: transactions.id,
+        userId: transactions.userId,
+        type: transactions.type,
+        amount: transactions.amount,
+        status: transactions.status,
+        description: transactions.description,
+        method: transactions.method,
+        paymentScreenshot: transactions.paymentScreenshot,
+        utrNumber: transactions.utrNumber,
+        createdAt: transactions.createdAt,
+        updatedAt: transactions.updatedAt,
+        userEmail: users.email,
+        username: users.username,
+        fullName: users.fullName,
+      })
       .from(transactions)
+      .leftJoin(users, eq(transactions.userId, users.id))
       .orderBy(desc(transactions.createdAt));
   }
 
