@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 export default function RecentResults() {
   // Fetch user's betting history
   const { data: bets } = useQuery({
-    queryKey: ["/api/bets"],
+    queryKey: ["/api/bets/recent"],
   });
 
   const getBetTypeColor = (betType: string) => {

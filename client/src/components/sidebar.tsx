@@ -9,7 +9,7 @@ export default function Sidebar() {
     queryKey: ["/api/stats"],
   });
 
-  // Fetch active bets
+  // Fetch active draws
   const { data: activeBets } = useQuery({
     queryKey: ["/api/bets/active"],
   });
@@ -68,7 +68,7 @@ export default function Sidebar() {
       <div className="bg-casino-dark/60 rounded-lg p-4 border border-casino-gold/20">
         <h3 className="text-sm font-semibold text-casino-gold mb-3 flex items-center">
           <i className="fas fa-dice mr-2"></i>
-          Active Bets ({activeBets?.length || 0})
+          Active Draws ({activeBets?.length || 0})
         </h3>
         <div className="space-y-3 max-h-64 overflow-y-auto">
           {activeBets && activeBets.length > 0 ? (
