@@ -1528,17 +1528,36 @@ function PreviousResultsModal() {
                     </div>
 
                     {/* Winning Numbers */}
-                    <div className="grid grid-cols-2 gap-3">
+                    <div className="space-y-3">
                       <div className="bg-gradient-to-r from-yellow-500 to-orange-500 p-4 rounded-lg text-center">
                         <div className="text-black text-sm font-medium mb-1">Kerala</div>
                         <div className="text-black text-2xl font-bold">
                           {draw.keralaNumber || "---"}
                         </div>
                       </div>
-                      <div className="bg-gradient-to-r from-green-500 to-teal-500 p-4 rounded-lg text-center">
-                        <div className="text-black text-sm font-medium mb-1">Nagaland</div>
-                        <div className="text-black text-2xl font-bold">
-                          {draw.nagalandNumber || "---"}
+                      
+                      {/* Nagaland Time Slots */}
+                      <div className="bg-gradient-to-r from-green-500 to-teal-500 p-4 rounded-lg">
+                        <div className="text-black text-sm font-medium mb-3 text-center">Nagaland</div>
+                        <div className="grid grid-cols-3 gap-2">
+                          <div className="text-center">
+                            <div className="text-black text-xs font-medium">1:00 PM</div>
+                            <div className="text-black text-lg font-bold">
+                              {draw.nagaland1PM || "---"}
+                            </div>
+                          </div>
+                          <div className="text-center">
+                            <div className="text-black text-xs font-medium">6:00 PM</div>
+                            <div className="text-black text-lg font-bold">
+                              {draw.nagaland6PM || "---"}
+                            </div>
+                          </div>
+                          <div className="text-center">
+                            <div className="text-black text-xs font-medium">8:00 PM</div>
+                            <div className="text-black text-lg font-bold">
+                              {draw.nagaland8PM || "---"}
+                            </div>
+                          </div>
                         </div>
                       </div>
                     </div>
