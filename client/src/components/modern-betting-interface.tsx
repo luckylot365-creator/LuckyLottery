@@ -297,9 +297,9 @@ export default function ModernBettingInterface() {
         // Check if current draw has results announced
         const hasResultsForToday = currentDraw && (currentDraw as any).keralaNumber && (currentDraw as any).nagalandNumber;
         
-        // Get scheduled result time (1:30 PM - 30 minutes after 1 PM draw)
+        // Get scheduled result time (3:30 PM - 30 minutes after 3 PM draw)
         let scheduledResultTime = new Date(indiaTime);
-        scheduledResultTime.setHours(13, 30, 0, 0); // 1:30 PM - result announcement time
+        scheduledResultTime.setHours(15, 30, 0, 0); // 3:30 PM - result announcement time
         
         const scheduledHour = scheduledResultTime.getHours();
         const scheduledMinute = scheduledResultTime.getMinutes();
@@ -307,12 +307,12 @@ export default function ModernBettingInterface() {
         if (hasResultsForToday) {
           // Results are already available - show countdown to next day
           targetTime.setDate(targetTime.getDate() + 1);
-          targetTime.setHours(12, 0, 0, 0);
+          targetTime.setHours(14, 30, 0, 0);
           setBettingStatus("open");
           setTimerMessage("Next draw betting closes in");
-        } else if (currentHour < 12) {
-          // Before 12 PM - count down to betting closure (12:00 PM today)
-          targetTime.setHours(12, 0, 0, 0);
+        } else if (currentHour < 14 || (currentHour === 14 && currentMinute < 30)) {
+          // Before 2:30 PM - count down to betting closure (2:30 PM today)
+          targetTime.setHours(14, 30, 0, 0);
           setBettingStatus("open");
           setTimerMessage("Betting closes in");
         } else if (currentHour < scheduledHour || (currentHour === scheduledHour && currentMinute < scheduledMinute)) {
@@ -379,6 +379,38 @@ export default function ModernBettingInterface() {
         const hours = Math.floor(timeDiff / (1000 * 60 * 60));
         const minutes = Math.floor((timeDiff % (1000 * 60 * 60)) / (1000 * 60));
         const seconds = Math.floor((timeDiff % (1000 * 60)) / 1000);
+        return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+      }
+      
+      return "00:00:00";
+    } catch (error) {
+      return "00:00:00";
+    }
+  };
+
+  // Helper function for Kerala draw timer
+  const getKeralaTimeLeft = () => {
+    try {
+      const now = new Date();
+      const utcTime = now.getTime() + (now.getTimezoneOffset() * 60000);
+      const indiaTime = new Date(utcTime + (5.5 * 60 * 60 * 1000));
+      
+      // Kerala results are announced at 3:30 PM (15:30)
+      const targetTime = new Date(indiaTime);
+      targetTime.setHours(15, 30, 0, 0); // 3:30 PM result time
+      
+      // If target time has passed today, show next day's time
+      if (targetTime.getTime() <= indiaTime.getTime()) {
+        targetTime.setDate(targetTime.getDate() + 1);
+      }
+      
+      const timeDiff = targetTime.getTime() - indiaTime.getTime();
+      
+      if (timeDiff > 0) {
+        const hours = Math.floor(timeDiff / (1000 * 60 * 60));
+        const minutes = Math.floor((timeDiff % (1000 * 60 * 60)) / (1000 * 60));
+        const seconds = Math.floor((timeDiff % (1000 * 60)) / 1000);
+        
         return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
       }
       
@@ -915,7 +947,7 @@ export default function ModernBettingInterface() {
                   </div>
                   <div className="text-right text-xs">
                     <div className="text-yellow-300 font-bold">
-                      {getNagalandTimeLeft("13:00")}
+                      {getKeralaTimeLeft()}
                     </div>
                     <div className="text-yellow-400">
                       {getKeralaStatus()}
@@ -999,7 +1031,7 @@ export default function ModernBettingInterface() {
           </div>
 
           <div className="mt-4 text-slate-400 text-sm">
-            Kerala: 1 daily draw • Nagaland: 3 daily draws (1PM, 6PM, 8PM)
+            Kerala: 1 daily draw (3PM) • Nagaland: 3 daily draws (1PM, 6PM, 8PM)
           </div>
           <div className="mt-2">
             <PreviousResultsModal />
