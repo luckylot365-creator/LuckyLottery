@@ -772,9 +772,9 @@ export default function ModernBettingInterface() {
       const amount = parseFloat(slip.amount);
       let multiplier = 1;
       switch (slip.betType) {
-        case "exact": multiplier = 500; break;
-        case "box": multiplier = 80; break;
-        case "sequence": multiplier = 80; break;
+        case "exact": multiplier = 600; break;
+        case "box": multiplier = 100; break;
+        case "sequence": multiplier = 100; break;
         case "lastDigit": multiplier = 8; break;
       }
       return total + (amount * multiplier);
