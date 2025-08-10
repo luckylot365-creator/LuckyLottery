@@ -2,6 +2,9 @@ import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
 
+// Set timezone to India Standard Time
+process.env.TZ = 'Asia/Kolkata';
+
 const app = express();
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
