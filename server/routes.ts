@@ -270,7 +270,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const indiaTime = new Date(utcTime + (5.5 * 60 * 60 * 1000));
       const today = indiaTime.toISOString().split('T')[0];
       
+      console.log(`[BETTING DEBUG] Target draw: ID=${targetDraw.id}, Date=${targetDraw.drawDate}, Completed=${targetDraw.isCompleted}, Today=${today}`);
+      
       if (targetDraw.isCompleted && targetDraw.drawDate <= today) {
+        console.log(`[BETTING DEBUG] Blocking bet - draw ${targetDraw.id} is completed and date ${targetDraw.drawDate} <= today ${today}`);
         return res.status(400).json({ 
           message: "This draw is completed. Results have been announced." 
         });
@@ -291,9 +294,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Invalid time slot. Must be 13:00, 18:00, or 20:00" });
       }
       
-      // Check max bet limit
+      // Check min draw limit
+      if (betAmount < 10) {
+        return res.status(400).json({ message: "Minimum draw amount is ₹10" });
+      }
+      
+      // Check max draw limit
       if (betAmount > 2000) {
-        return res.status(400).json({ message: "Maximum bet amount is ₹2000" });
+        return res.status(400).json({ message: "Maximum draw amount is ₹2000" });
       }
       
       // FIXED: Check user balance using accurate calculation from transactions
@@ -306,16 +314,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
       let multiplier = 1;
       switch (betData.betType) {
         case "exact":
-          multiplier = 500;
+          multiplier = 600;
           break;
         case "box":
-          multiplier = 80;
+          multiplier = 100;
           break;
         case "lastDigit":
           multiplier = 8;
           break;
         case "sequence":
-          multiplier = 80;
+          multiplier = 100;
           break;
       }
       
