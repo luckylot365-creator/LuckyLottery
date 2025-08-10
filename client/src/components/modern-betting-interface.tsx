@@ -297,19 +297,12 @@ export default function ModernBettingInterface() {
         // Check if current draw has results announced
         const hasResultsForToday = currentDraw && (currentDraw as any).keralaNumber && (currentDraw as any).nagalandNumber;
         
-        // Get scheduled draw time from database (fallback to 2 PM if not set)
-        let scheduledDrawTime = new Date(indiaTime);
-        if (currentDraw && (currentDraw as any).drawTime) {
-          scheduledDrawTime = new Date((currentDraw as any).drawTime);
-          // Convert to India time
-          const utcScheduled = scheduledDrawTime.getTime() + (scheduledDrawTime.getTimezoneOffset() * 60000);
-          scheduledDrawTime = new Date(utcScheduled + (5.5 * 60 * 60 * 1000));
-        } else {
-          scheduledDrawTime.setHours(14, 0, 0, 0); // Default 2 PM
-        }
+        // Get scheduled result time (1:30 PM - 30 minutes after 1 PM draw)
+        let scheduledResultTime = new Date(indiaTime);
+        scheduledResultTime.setHours(13, 30, 0, 0); // 1:30 PM - result announcement time
         
-        const scheduledHour = scheduledDrawTime.getHours();
-        const scheduledMinute = scheduledDrawTime.getMinutes();
+        const scheduledHour = scheduledResultTime.getHours();
+        const scheduledMinute = scheduledResultTime.getMinutes();
         
         if (hasResultsForToday) {
           // Results are already available - show countdown to next day
@@ -370,9 +363,10 @@ export default function ModernBettingInterface() {
       const utcTime = now.getTime() + (now.getTimezoneOffset() * 60000);
       const indiaTime = new Date(utcTime + (5.5 * 60 * 60 * 1000));
       
+      // Results are announced 30 minutes after each draw time
       const [hour, minute] = drawTime.split(':').map(Number);
       const targetTime = new Date(indiaTime);
-      targetTime.setHours(hour, minute, 0, 0);
+      targetTime.setHours(hour, minute + 30, 0, 0); // Add 30 minutes for result time
       
       // If target time has passed today, show next day's time
       if (targetTime.getTime() <= indiaTime.getTime()) {
@@ -410,13 +404,13 @@ export default function ModernBettingInterface() {
       
       if (drawTime === "13:00") {
         hasResult = !!(currentDraw as any)?.nagaland1PM;
-        cutoffTime.setHours(12, 30, 0, 0); // 12:30 PM cutoff
+        cutoffTime.setHours(13, 30, 0, 0); // 1:30 PM result time
       } else if (drawTime === "18:00") {
         hasResult = !!(currentDraw as any)?.nagaland6PM;
-        cutoffTime.setHours(17, 30, 0, 0); // 5:30 PM cutoff  
+        cutoffTime.setHours(18, 30, 0, 0); // 6:30 PM result time  
       } else if (drawTime === "20:00") {
         hasResult = !!(currentDraw as any)?.nagaland8PM;
-        cutoffTime.setHours(19, 30, 0, 0); // 7:30 PM cutoff
+        cutoffTime.setHours(20, 30, 0, 0); // 8:30 PM result time
       }
       
       // Only show results if we have them AND it's past the cutoff time
@@ -505,11 +499,11 @@ export default function ModernBettingInterface() {
       let cutoffTime = new Date(indiaTime);
       
       if (drawTime === "13:00") {
-        cutoffTime.setHours(12, 30, 0, 0); // 12:30 PM cutoff
+        cutoffTime.setHours(13, 30, 0, 0); // 1:30 PM result time
       } else if (drawTime === "18:00") {
-        cutoffTime.setHours(17, 30, 0, 0); // 5:30 PM cutoff  
+        cutoffTime.setHours(18, 30, 0, 0); // 6:30 PM result time  
       } else if (drawTime === "20:00") {
-        cutoffTime.setHours(19, 30, 0, 0); // 7:30 PM cutoff
+        cutoffTime.setHours(20, 30, 0, 0); // 8:30 PM result time
       }
       
       // Only show results for today if it's past the cutoff time
