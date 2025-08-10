@@ -702,15 +702,20 @@ export class DatabaseStorage implements IStorage {
     const drawDateTimeIndia = new Date(drawDateTime.getTime() + (5.5 * 60 * 60 * 1000));
     
     // Only process results if the draw time has actually passed OR if it's a historical draw (more than 1 day old)
+    // OR if results have been manually set (indicated by having a result number)
     const isHistoricalDraw = (now.getTime() - drawDateTime.getTime()) > (24 * 60 * 60 * 1000);
     const drawTimeHasPassed = indiaTime >= drawDateTimeIndia;
+    const hasManualResult = number && number !== "---" && number.trim() !== "";
     
-    if (!drawTimeHasPassed && !isHistoricalDraw) {
+    if (!drawTimeHasPassed && !isHistoricalDraw && !hasManualResult) {
       console.log(`Skipping bet processing for ${drawType} on ${draw.drawDate} - draw time (${drawHour}:00 IST) has not passed yet`);
       return; // Don't process results if draw time hasn't passed
     }
 
-    console.log(`Processing bet results for ${drawType} on ${draw.drawDate} - draw time has passed or is historical`);
+    const processingReason = hasManualResult ? "manual result set" : 
+                         isHistoricalDraw ? "historical draw" : 
+                         "draw time has passed";
+    console.log(`Processing bet results for ${drawType} on ${draw.drawDate} - ${processingReason}`);
 
     // Get all bets for this draw
     const drawBets = await db.select().from(bets).where(eq(bets.drawId, drawId));
