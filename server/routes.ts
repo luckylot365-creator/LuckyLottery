@@ -1677,7 +1677,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       const setting = await storage.getSystemSetting('whatsapp_number');
-      res.json({ phoneNumber: setting?.value || '' });
+      res.json({ phoneNumber: setting || '' });
     } catch (error) {
       console.error("Error fetching WhatsApp number:", error);
       res.status(500).json({ message: "Failed to fetch WhatsApp number" });
