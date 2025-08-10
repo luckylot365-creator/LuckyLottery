@@ -243,8 +243,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Place a bet
-  app.post('/api/bets', isAuthenticated, async (req: any, res) => {
+  // Place a draw
+  app.post('/api/draws/place', isAuthenticated, async (req: any, res) => {
     try {
       const userId = (req.session as any).userId;
       const user = await storage.getUser(userId);
@@ -253,54 +253,54 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "User not found" });
       }
 
-      const betData = insertBetSchema.parse(req.body);
+      const drawData = insertBetSchema.parse(req.body);
       
-      // Get the correct draw for new bets based on betting cycle and region-specific timing
-      const targetDraw = await storage.getDrawForNewBets(betData.betRegion, betData.betTimeSlot);
+      // Get the correct draw for new entries based on draw cycle and region-specific timing
+      const targetDraw = await storage.getDrawForNewBets(drawData.betRegion, drawData.betTimeSlot);
       if (!targetDraw) {
         return res.status(400).json({ 
-          message: "No draw available for betting. Please contact admin." 
+          message: "No draw available for placing entries. Please contact admin." 
         });
       }
       
       console.log(`[BETTING DEBUG] Target draw: ID=${targetDraw.id}, Date=${targetDraw.drawDate}, Completed=${targetDraw.isCompleted}`);
       
-      // NEVER block betting - users can always place bets, just on different dates based on cutoff times
+      // NEVER block entries - users can always place draws, just on different dates based on cutoff times
       
       // Timing validation will be handled by getDrawForNewBets function
       // which now considers region-specific cutoff times for Nagaland draws
-      const betAmount = parseFloat(betData.amount);
+      const drawAmount = parseFloat(drawData.amount);
       
       // Validate Nagaland time slot requirement
-      if (betData.betRegion === "Nagaland" && !betData.betTimeSlot) {
-        return res.status(400).json({ message: "Time slot is required for Nagaland bets" });
+      if (drawData.betRegion === "Nagaland" && !drawData.betTimeSlot) {
+        return res.status(400).json({ message: "Time slot is required for Nagaland draws" });
       }
       
       // Validate time slot format for Nagaland
-      if (betData.betRegion === "Nagaland" && betData.betTimeSlot && 
-          !["13:00", "18:00", "20:00"].includes(betData.betTimeSlot)) {
+      if (drawData.betRegion === "Nagaland" && drawData.betTimeSlot && 
+          !["13:00", "18:00", "20:00"].includes(drawData.betTimeSlot)) {
         return res.status(400).json({ message: "Invalid time slot. Must be 13:00, 18:00, or 20:00" });
       }
       
       // Check min draw limit
-      if (betAmount < 10) {
+      if (drawAmount < 10) {
         return res.status(400).json({ message: "Minimum draw amount is ₹10" });
       }
       
       // Check max draw limit
-      if (betAmount > 2000) {
+      if (drawAmount > 2000) {
         return res.status(400).json({ message: "Maximum draw amount is ₹2000" });
       }
       
       // FIXED: Check user balance using accurate calculation from transactions
       const currentBalance = await storage.calculateUserBalanceFromTransactions(userId);
-      if (parseFloat(currentBalance) < betAmount) {
+      if (parseFloat(currentBalance) < drawAmount) {
         return res.status(400).json({ message: "Insufficient balance" });
       }
 
-      // Calculate potential win based on bet type
+      // Calculate potential win based on draw type
       let multiplier = 1;
-      switch (betData.betType) {
+      switch (drawData.betType) {
         case "exact":
           multiplier = 600;
           break;
@@ -315,15 +315,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
           break;
       }
       
-      const potentialWin = (betAmount * multiplier).toFixed(2);
+      const potentialWin = (drawAmount * multiplier).toFixed(2);
 
-      // FIXED: Deduct bet amount from calculated balance
-      const newBalance = (parseFloat(currentBalance) - betAmount).toFixed(2);
+      // FIXED: Deduct draw amount from calculated balance
+      const newBalance = (parseFloat(currentBalance) - drawAmount).toFixed(2);
       await storage.updateUserBalance(userId, newBalance);
 
-      // Create bet with correct drawId based on betting cycle
-      const bet = await storage.createBet(userId, {
-        ...betData,
+      // Create draw entry with correct drawId based on draw cycle
+      const drawEntry = await storage.createBet(userId, {
+        ...drawData,
         drawId: targetDraw.id,
         potentialWin,
       });
@@ -331,30 +331,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Create transaction record
       await storage.createTransaction(userId, {
         type: "bet",
-        amount: `-${betAmount.toFixed(2)}`,
-        description: `Bet placed: ${betData.betType} ${betData.betNumber}`,
+        amount: `-${drawAmount.toFixed(2)}`,
+        description: `Draw placed: ${drawData.betType} ${drawData.betNumber}`,
       });
 
       // Create referral commission if user was referred by someone
       if (user.referredBy) {
         const commissionRate = 0.05; // 5% commission
-        const commissionAmount = (betAmount * commissionRate).toFixed(2);
+        const commissionAmount = (drawAmount * commissionRate).toFixed(2);
         
         await storage.createReferralCommission({
           referrerId: user.referredBy,
           referredUserId: userId,
-          betId: bet.id,
-          betAmount: betAmount.toFixed(2),
+          betId: drawEntry.id,
+          betAmount: drawAmount.toFixed(2),
           commissionAmount,
           commissionRate: commissionRate.toString(),
           status: 'pending'
         });
       }
 
-      res.json(bet);
+      res.json(drawEntry);
     } catch (error) {
-      console.error("Error placing bet:", error);
-      res.status(500).json({ message: "Failed to place bet" });
+      console.error("Error placing draw:", error);
+      res.status(500).json({ message: "Failed to place draw" });
     }
   });
 

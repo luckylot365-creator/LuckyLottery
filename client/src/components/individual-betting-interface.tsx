@@ -113,7 +113,7 @@ export default function IndividualBettingInterface() {
       }
 
       const promises = validBets.map(bet =>
-        apiRequest("/api/bets", "POST", {
+        apiRequest("/api/draws/place", "POST", {
           number: bet.number,
           betType: bet.betType,
           amount: bet.amount.toString()

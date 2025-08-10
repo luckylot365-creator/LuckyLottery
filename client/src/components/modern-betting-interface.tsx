@@ -666,7 +666,7 @@ export default function ModernBettingInterface() {
       
       // Place bet for each bet slip
       for (const slip of betSlips) {
-        await apiRequest("POST", "/api/bets", {
+        await apiRequest("POST", "/api/draws/place", {
           drawId: (currentDraw as any)?.id,
           betNumber: slip.number,
           betType: slip.betType,
@@ -716,7 +716,7 @@ export default function ModernBettingInterface() {
         throw new Error("Amount must be between ₹1 and ₹2,000");
       }
       
-      await apiRequest("POST", "/api/bets", {
+      await apiRequest("POST", "/api/draws/place", {
         drawId: (currentDraw as any)?.id,
         betNumber: selectedNumber,
         betType: selectedBetType,

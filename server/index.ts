@@ -42,8 +42,8 @@ app.use((req, res, next) => {
 (async () => {
   const server = await registerRoutes(app);
   
-  // Auto-process any pending bets on server startup
-  console.log("Server starting - checking for pending bets to auto-process...");
+  // Auto-process any pending draws on server startup
+  console.log("Server starting - checking for pending draws to auto-process...");
   try {
     const { storage } = await import("./storage");
     await storage.processAllPendingBets();

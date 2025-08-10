@@ -60,7 +60,7 @@ export default function BettingPanel() {
         amount: betAmount,
       };
 
-      await apiRequest("POST", "/api/bets", betData);
+      await apiRequest("POST", "/api/draws/place", betData);
     },
     onSuccess: () => {
       toast({

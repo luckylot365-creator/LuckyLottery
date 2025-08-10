@@ -140,7 +140,7 @@ export default function SimpleBetting() {
 
       for (const bet of validBets) {
         await apiRequest({
-          url: "/api/bets",
+          url: "/api/draws/place",
           method: "POST",
           body: {
             betNumber: bet.number,
