@@ -72,27 +72,27 @@ export default function Sidebar() {
         </h3>
         <div className="space-y-3 max-h-64 overflow-y-auto">
           {activeBets && activeBets.length > 0 ? (
-            activeBets.map((bet: any, index: number) => (
-              <div key={bet.id} className="bg-casino-gray/20 rounded-lg p-3 border border-casino-gold/10">
+            activeBets.map((draw: any, index: number) => (
+              <div key={draw.id} className="bg-casino-gray/20 rounded-lg p-3 border border-casino-gold/10">
                 <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center gap-2">
                     <div className="bg-yellow-500 text-black rounded-full w-5 h-5 flex items-center justify-center text-xs font-bold">
                       {index + 1}
                     </div>
                     <span className="font-mono font-bold text-casino-gold">
-                      {bet.betNumber}
+                      {draw.betNumber}
                     </span>
                   </div>
                   <span className="text-casino-green font-semibold">
-                    ₹{bet.amount}
+                    ₹{draw.amount}
                   </span>
                 </div>
                 <div className="flex items-center justify-between text-xs">
-                  <span className={getBetTypeColor(bet.betType)}>
-                    {getBetTypeLabel(bet.betType)}
+                  <span className={getBetTypeColor(draw.betType)}>
+                    {getBetTypeLabel(draw.betType)}
                   </span>
                   <span className="text-gray-400">
-                    Potential: ₹{bet.potentialWin}
+                    Potential: ₹{draw.potentialWin}
                   </span>
                 </div>
               </div>

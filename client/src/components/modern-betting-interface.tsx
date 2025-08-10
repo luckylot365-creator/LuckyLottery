@@ -44,23 +44,23 @@ function AllBetsModal({ recentBets }: { recentBets: any[] }) {
         </DialogHeader>
         
         <div className="space-y-3 mt-4">
-          {recentBets.map((bet: any, index: number) => {
-            const isCompleted = bet.drawCompleted === true;
-            const hasResult = bet.isWinner !== null && isCompleted;
-            const isWinner = bet.isWinner === true;
-            const isLoser = bet.isWinner === false && isCompleted;
+          {recentBets.map((draw: any, index: number) => {
+            const isCompleted = draw.drawCompleted === true;
+            const hasResult = draw.isWinner !== null && isCompleted;
+            const isWinner = draw.isWinner === true;
+            const isLoser = draw.isWinner === false && isCompleted;
             
             return (
               <div key={index} className="luckylottery-glass p-4 rounded-lg border border-gray-600">
                 <div className="flex justify-between items-center">
                   <div>
-                    <div className="text-white font-bold text-lg">{bet.betNumber}</div>
+                    <div className="text-white font-bold text-lg">{draw.betNumber}</div>
                     <div className="text-slate-400 text-sm">
-                      {bet.betType === "exact" ? "Exact Match (500x)" : bet.betType === "box" ? "Box Match (80x)" : bet.betType === "sequence" ? "Sequence Match (80x)" : "Last Digit (8x)"} • 
-                      Region {bet.betRegion || 'Kerala'} • ₹{bet.amount}
+                      {draw.betType === "exact" ? "Exact Match (500x)" : draw.betType === "box" ? "Box Match (80x)" : draw.betType === "sequence" ? "Sequence Match (80x)" : "Last Digit (8x)"} • 
+                      Region {draw.betRegion || 'Kerala'} • ₹{draw.amount}
                     </div>
                     <div className="text-slate-500 text-xs mt-1">
-                      Draw #{bet.drawId} • {new Date(bet.createdAt).toLocaleDateString('en-IN', {
+                      Draw #{draw.drawId} • {new Date(draw.createdAt).toLocaleDateString('en-IN', {
                         day: 'numeric',
                         month: 'short',
                         year: 'numeric',
@@ -71,9 +71,9 @@ function AllBetsModal({ recentBets }: { recentBets: any[] }) {
                   </div>
                   <div className="text-right">
                     {isWinner ? (
-                      <div className="text-green-400 font-bold text-lg">+₹{bet.actualWin}</div>
+                      <div className="text-green-400 font-bold text-lg">+₹{draw.actualWin}</div>
                     ) : isLoser ? (
-                      <div className="text-red-400 font-bold text-lg">-₹{bet.amount}</div>
+                      <div className="text-red-400 font-bold text-lg">-₹{draw.amount}</div>
                     ) : (
                       <div className="text-slate-400 text-lg">Pending</div>
                     )}
@@ -82,7 +82,7 @@ function AllBetsModal({ recentBets }: { recentBets: any[] }) {
                     </div>
                     {!isCompleted && (
                       <div className="text-yellow-400 text-xs mt-1">
-                        Potential: ₹{bet.potentialWin}
+                        Potential: ₹{draw.potentialWin}
                       </div>
                     )}
                   </div>
@@ -120,17 +120,17 @@ function AllActiveBetsModal({ activeBets }: { activeBets: any[] }) {
         </DialogHeader>
         
         <div className="space-y-3 mt-4">
-          {activeBets.map((bet: any, index: number) => (
+          {activeBets.map((draw: any, index: number) => (
             <div key={index} className="luckylottery-glass p-4 rounded-lg border border-gray-600">
               <div className="flex justify-between items-center">
                 <div>
-                  <div className="text-white font-bold text-lg">{bet.betNumber}</div>
+                  <div className="text-white font-bold text-lg">{draw.betNumber}</div>
                   <div className="text-slate-400 text-sm">
-                    {bet.betType === "exact" ? "Exact Match (500x)" : bet.betType === "box" ? "Box Match (80x)" : bet.betType === "sequence" ? "Sequence Match (80x)" : "Last Digit (8x)"} • 
-                    Region {bet.betRegion || 'Kerala'} • ₹{bet.amount}
+                    {draw.betType === "exact" ? "Exact Match (500x)" : draw.betType === "box" ? "Box Match (80x)" : draw.betType === "sequence" ? "Sequence Match (80x)" : "Last Digit (8x)"} • 
+                    Region {draw.betRegion || 'Kerala'} • ₹{draw.amount}
                   </div>
                   <div className="text-slate-500 text-xs mt-1">
-                    Draw #{bet.drawId} • {new Date(bet.createdAt).toLocaleDateString('en-IN', {
+                    Draw #{draw.drawId} • {new Date(draw.createdAt).toLocaleDateString('en-IN', {
                       day: 'numeric',
                       month: 'short',
                       year: 'numeric',
@@ -140,7 +140,7 @@ function AllActiveBetsModal({ activeBets }: { activeBets: any[] }) {
                   </div>
                 </div>
                 <div className="text-right">
-                  <div className="text-yellow-400 font-bold text-lg">₹{bet.potentialWin}</div>
+                  <div className="text-yellow-400 font-bold text-lg">₹{draw.potentialWin}</div>
                   <div className="text-slate-400 text-sm">Potential Win</div>
                   <div className="text-green-400 text-xs mt-1">
                     Active Bet
@@ -1384,7 +1384,7 @@ export default function ModernBettingInterface() {
               <h3 className="text-white font-bold text-lg">Current Draws</h3>
             </div>
             <div className="space-y-3">
-              {(activeBets as any[]).slice(0, 5).map((bet: any, index: number) => {
+              {(activeBets as any[]).slice(0, 5).map((draw: any, index: number) => {
                 const formatDrawDate = (dateStr: string) => {
                   const date = new Date(dateStr);
                   return date.toLocaleDateString('en-IN', { 
@@ -1394,7 +1394,7 @@ export default function ModernBettingInterface() {
                   });
                 };
                 
-                const formatBetTime = (dateStr: string) => {
+                const formatDrawTime = (dateStr: string) => {
                   const date = new Date(dateStr);
                   return date.toLocaleTimeString('en-IN', { 
                     hour: '2-digit', 
@@ -1410,24 +1410,24 @@ export default function ModernBettingInterface() {
                           {index + 1}
                         </div>
                         <div>
-                          <div className="text-white font-bold">{bet.betNumber} • {bet.betType === "exact" ? "Exact" : bet.betType === "box" ? "Box" : bet.betType === "sequence" ? "OC Sequence" : "Last Digit"}</div>
+                          <div className="text-white font-bold">{draw.betNumber} • {draw.betType === "exact" ? "Exact" : draw.betType === "box" ? "Box" : draw.betType === "sequence" ? "OC Sequence" : "Last Digit"}</div>
                           <div className="text-slate-400 text-sm">
-                            {bet.betRegion === "Nagaland" && bet.betTimeSlot 
-                              ? `${bet.betRegion} ${
-                                  bet.betTimeSlot === "13:00" ? "1PM" : 
-                                  bet.betTimeSlot === "18:00" || bet.betTimeSlot === "16:00" ? "6PM" : 
-                                  bet.betTimeSlot === "20:00" ? "8PM" : bet.betTimeSlot
+                            {draw.betRegion === "Nagaland" && draw.betTimeSlot 
+                              ? `${draw.betRegion} ${
+                                  draw.betTimeSlot === "13:00" ? "1PM" : 
+                                  draw.betTimeSlot === "18:00" || draw.betTimeSlot === "16:00" ? "6PM" : 
+                                  draw.betTimeSlot === "20:00" ? "8PM" : draw.betTimeSlot
                                 }`
-                              : bet.betRegion || 'Kerala'
-                            } • ₹{bet.amount}
+                              : draw.betRegion || 'Kerala'
+                            } • ₹{draw.amount}
                           </div>
                           <div className="text-yellow-400 text-xs mt-1">
-                            Draw: {formatDrawDate(bet.drawDate)} • Entry: {formatBetTime(bet.createdAt)}
+                            Draw: {formatDrawDate(draw.drawDate)} • Entry: {formatDrawTime(draw.createdAt)}
                           </div>
                         </div>
                       </div>
                       <div className="text-right">
-                        <div className="gold-text font-bold">₹{bet.potentialWin}</div>
+                        <div className="gold-text font-bold">₹{draw.potentialWin}</div>
                         <div className="text-slate-400 text-sm">Potential</div>
                       </div>
                     </div>
@@ -1451,12 +1451,12 @@ export default function ModernBettingInterface() {
               <h3 className="text-white font-bold text-lg">Recent Draws</h3>
             </div>
             <div className="space-y-3">
-              {(recentBets as any[]).slice(0, 5).map((bet: any, index: number) => {
+              {(recentBets as any[]).slice(0, 5).map((draw: any, index: number) => {
                 // Check if the bet's draw is completed to determine if results are available
-                const isCompleted = bet.drawCompleted;
-                const hasResult = bet.isWinner !== null && isCompleted;
-                const isWinner = bet.isWinner === true;
-                const isLoser = bet.isWinner === false && isCompleted;
+                const isCompleted = draw.drawCompleted;
+                const hasResult = draw.isWinner !== null && isCompleted;
+                const isWinner = draw.isWinner === true;
+                const isLoser = draw.isWinner === false && isCompleted;
                 
                 const formatDrawDate = (dateStr: string) => {
                   const date = new Date(dateStr);
@@ -1467,7 +1467,7 @@ export default function ModernBettingInterface() {
                   });
                 };
                 
-                const formatBetTime = (dateStr: string) => {
+                const formatDrawTime = (dateStr: string) => {
                   const date = new Date(dateStr);
                   return date.toLocaleTimeString('en-IN', { 
                     hour: '2-digit', 
@@ -1483,27 +1483,27 @@ export default function ModernBettingInterface() {
                           {index + 1}
                         </div>
                         <div>
-                          <div className="text-white font-bold">{bet.betNumber} • {bet.betType === "exact" ? "Exact" : bet.betType === "box" ? "Box" : bet.betType === "sequence" ? "OC Sequence" : "Last Digit"}</div>
+                          <div className="text-white font-bold">{draw.betNumber} • {draw.betType === "exact" ? "Exact" : draw.betType === "box" ? "Box" : draw.betType === "sequence" ? "OC Sequence" : "Last Digit"}</div>
                           <div className="text-slate-400 text-sm">
-                            {bet.betRegion === "Nagaland" && bet.betTimeSlot 
-                              ? `${bet.betRegion} ${
-                                  bet.betTimeSlot === "13:00" ? "1PM" : 
-                                  bet.betTimeSlot === "18:00" || bet.betTimeSlot === "16:00" ? "6PM" : 
-                                  bet.betTimeSlot === "20:00" ? "8PM" : bet.betTimeSlot
+                            {draw.betRegion === "Nagaland" && draw.betTimeSlot 
+                              ? `${draw.betRegion} ${
+                                  draw.betTimeSlot === "13:00" ? "1PM" : 
+                                  draw.betTimeSlot === "18:00" || draw.betTimeSlot === "16:00" ? "6PM" : 
+                                  draw.betTimeSlot === "20:00" ? "8PM" : draw.betTimeSlot
                                 }`
-                              : bet.betRegion || 'Kerala'
-                            } • ₹{bet.amount}
+                              : draw.betRegion || 'Kerala'
+                            } • ₹{draw.amount}
                           </div>
                           <div className="text-yellow-400 text-xs mt-1">
-                            Draw: {formatDrawDate(bet.drawDate)} • Entry: {formatBetTime(bet.createdAt)}
+                            Draw: {formatDrawDate(draw.drawDate)} • Entry: {formatDrawTime(draw.createdAt)}
                           </div>
                         </div>
                       </div>
                       <div className="text-right">
                         {isWinner ? (
-                          <div className="text-green-400 font-bold">+₹{bet.actualWin}</div>
+                          <div className="text-green-400 font-bold">+₹{draw.actualWin}</div>
                         ) : isLoser ? (
-                          <div className="text-red-400 font-bold">-₹{bet.amount}</div>
+                          <div className="text-red-400 font-bold">-₹{draw.amount}</div>
                         ) : (
                           <div className="text-slate-400">Pending</div>
                         )}
