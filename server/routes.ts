@@ -5,9 +5,11 @@ import { setupAuth, isAuthenticated, hashPassword, comparePassword } from "./aut
 import { insertUserSchema, loginSchema, type User, forgotPasswordSchema, resetPasswordSchema } from "@shared/schema";
 import crypto from "crypto";
 import { ZodError } from "zod";
-import { insertBetSchema, insertDrawSchema, insertSystemSettingsSchema } from "@shared/schema";
+import { insertBetSchema, insertDrawSchema, insertSystemSettingsSchema, draws } from "@shared/schema";
 import { uploadPaymentScreenshot, cloudinary } from './cloudinary';
 import multer from 'multer';
+import { db } from "./db";
+import { sql, desc } from "drizzle-orm";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Auth middleware
@@ -218,18 +220,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Public endpoint for historical draw results (available to all users)
   app.get("/api/draws/history", async (req, res) => {
     try {
-      const draws = await storage.getAllDraws();
-      // Only return completed draws with results for public viewing
-      const publicDraws = draws.filter(draw => draw.isCompleted).map(draw => ({
-        id: draw.id,
-        drawDate: draw.drawDate,
-        drawTime: draw.drawTime,
-        isCompleted: draw.isCompleted,
-        keralaNumber: draw.keralaNumber,
-        nagaland1PM: draw.nagaland1PM,
-        nagaland6PM: draw.nagaland6PM,
-        nagaland8PM: draw.nagaland8PM,
-      }));
+      const historicalDraws = await storage.getHistoricalDraws();
+      
+      // Only return completed draws with basic public info (no admin stats)
+      const publicDraws = historicalDraws
+        .filter(draw => draw.isCompleted)
+        .map(draw => ({
+          id: draw.id,
+          drawDate: draw.drawDate,
+          drawTime: draw.drawTime,
+          isCompleted: draw.isCompleted,
+          keralaNumber: draw.keralaNumber,
+          nagaland1PM: draw.nagaland1PM,
+          nagaland6PM: draw.nagaland6PM,
+          nagaland8PM: draw.nagaland8PM,
+        }));
+      
       res.json(publicDraws);
     } catch (error) {
       console.error("Error fetching historical draws:", error);
