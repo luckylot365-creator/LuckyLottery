@@ -381,6 +381,11 @@ export default function ModernBettingInterface() {
         return "Results Available";
       }
       
+      // If results exist but it's before cutoff time, show countdown
+      if (hasResult && indiaTime.getTime() < cutoffTime.getTime()) {
+        return "Until results";
+      }
+      
       if (targetTime.getTime() <= indiaTime.getTime()) {
         return "Next draw";
       }
@@ -393,18 +398,59 @@ export default function ModernBettingInterface() {
 
   // Kerala timer uses the same 1 PM countdown as Nagaland 1PM
 
+  // Helper function to determine if Kerala results should be displayed
+  const shouldShowKeralaResult = () => {
+    try {
+      const now = new Date();
+      const utcTime = now.getTime() + (now.getTimezoneOffset() * 60000);
+      const indiaTime = new Date(utcTime + (5.5 * 60 * 60 * 1000));
+      
+      let cutoffTime = new Date(indiaTime);
+      cutoffTime.setHours(12, 30, 0, 0); // 12:30 PM cutoff for Kerala
+      
+      // Only show results if it's past the cutoff time
+      return indiaTime.getTime() >= cutoffTime.getTime();
+    } catch (error) {
+      return false;
+    }
+  };
+
   const getKeralaStatus = () => {
     try {
       // Check if we have results for Kerala
       const hasResult = !!(currentDraw as any)?.keralaNumber;
       
-      if (hasResult) {
+      if (hasResult && shouldShowKeralaResult()) {
         return "Results Available";
       }
       
       return "Until next draw";
     } catch (error) {
       return "Loading...";
+    }
+  };
+
+  // Helper function to determine if Nagaland results should be displayed
+  const shouldShowNagalandResult = (drawTime: string) => {
+    try {
+      const now = new Date();
+      const utcTime = now.getTime() + (now.getTimezoneOffset() * 60000);
+      const indiaTime = new Date(utcTime + (5.5 * 60 * 60 * 1000));
+      
+      let cutoffTime = new Date(indiaTime);
+      
+      if (drawTime === "13:00") {
+        cutoffTime.setHours(12, 30, 0, 0); // 12:30 PM cutoff
+      } else if (drawTime === "18:00") {
+        cutoffTime.setHours(17, 30, 0, 0); // 5:30 PM cutoff  
+      } else if (drawTime === "20:00") {
+        cutoffTime.setHours(19, 30, 0, 0); // 7:30 PM cutoff
+      }
+      
+      // Only show results if it's past the cutoff time
+      return indiaTime.getTime() >= cutoffTime.getTime();
+    } catch (error) {
+      return false;
     }
   };
 
@@ -785,9 +831,8 @@ export default function ModernBettingInterface() {
                 <div className="flex items-center gap-3">
                   <div className="bg-black/20 px-3 py-1 rounded-lg border border-yellow-400/20">
                     <div className="gold-text text-xl font-black">
-                      {currentDraw && (currentDraw as any).keralaNumber ? 
-                        (currentDraw as any).keralaNumber : 
-                        (currentDraw as any)?.lastResults?.keralaNumber || "---"
+                      {shouldShowKeralaResult() && currentDraw && (currentDraw as any).keralaNumber ? 
+                        (currentDraw as any).keralaNumber : "---"
                       }
                     </div>
                   </div>
@@ -819,7 +864,7 @@ export default function ModernBettingInterface() {
                     <div className="text-left">
                       <div className="text-green-300 font-bold text-sm mb-1">1:00 PM</div>
                       <div className="gold-text text-xl font-black">
-                        {currentDraw && (currentDraw as any).nagaland1PM ? 
+                        {shouldShowNagalandResult("13:00") && currentDraw && (currentDraw as any).nagaland1PM ? 
                           (currentDraw as any).nagaland1PM : "---"
                         }
                       </div>
@@ -841,7 +886,7 @@ export default function ModernBettingInterface() {
                     <div className="text-left">
                       <div className="text-green-300 font-bold text-sm mb-1">6:00 PM</div>
                       <div className="gold-text text-xl font-black">
-                        {currentDraw && (currentDraw as any).nagaland6PM ? 
+                        {shouldShowNagalandResult("18:00") && currentDraw && (currentDraw as any).nagaland6PM ? 
                           (currentDraw as any).nagaland6PM : "---"
                         }
                       </div>
@@ -863,7 +908,7 @@ export default function ModernBettingInterface() {
                     <div className="text-left">
                       <div className="text-green-300 font-bold text-sm mb-1">8:00 PM</div>
                       <div className="gold-text text-xl font-black">
-                        {currentDraw && (currentDraw as any).nagaland8PM ? 
+                        {shouldShowNagalandResult("20:00") && currentDraw && (currentDraw as any).nagaland8PM ? 
                           (currentDraw as any).nagaland8PM : "---"
                         }
                       </div>
