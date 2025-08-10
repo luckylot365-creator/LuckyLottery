@@ -575,10 +575,10 @@ export default function ModernBettingInterface() {
   };
 
   const addCompleteBet = () => {
-    if (!selectedAmount || parseFloat(selectedAmount) < 1) {
+    if (!selectedAmount || parseFloat(selectedAmount) < 10) {
       toast({
         title: "Invalid Amount",
-        description: "Please enter a valid bet amount (minimum ₹1)",
+        description: "Please enter a valid draw amount (minimum ₹10)",
         variant: "destructive",
       });
       return;
@@ -623,7 +623,7 @@ export default function ModernBettingInterface() {
     if (!currentBetAmount || parseFloat(currentBetAmount) < 10) {
       toast({
         title: "Invalid Amount",
-        description: "Please enter a valid bet amount (minimum ₹10)",
+        description: "Please enter a valid draw amount (minimum ₹10)",
         variant: "destructive",
       });
       return;
