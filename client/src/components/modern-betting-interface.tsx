@@ -795,7 +795,7 @@ export default function ModernBettingInterface() {
             </div>
             <div>
               <h1 className="text-white font-bold text-xl">LuckyLottery365</h1>
-              <p className="text-slate-400 text-sm">Casino</p>
+              <p className="text-slate-400 text-sm">Daily Lottery</p>
             </div>
           </div>
           
