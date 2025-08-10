@@ -22,7 +22,7 @@ The frontend is built with React 18 and TypeScript, using Vite for fast developm
 - **Draw Management**: Supports two regions: "Kerala" and "Nagaland," with separate number tracking and results announcement. Kerala has one daily draw at 3 PM with 2:00 PM betting cutoff. Nagaland has three daily draws (1 PM, 6 PM, 8 PM) with specific betting cutoff times: 12:00 PM, 5:00 PM, and 7:00 PM respectively.
 - **Historical Data**: Features a "Previous Winners" section allowing users to view all historical draw results.
 - **Smart Countdown Timer**: Dynamically displays relevant information about the next draw based on its status. Kerala timer counts down to 2:00 PM betting cutoff, Nagaland timers count down to their respective betting cutoff times (12:00 PM for 1 PM draw, 5:00 PM for 6 PM draw, 7:00 PM for 8 PM draw). After draw times, shows "Coming Soon" until admin sets results.
-- **Official Verification Links**: Displays government lottery website links (statelottery.kerala.gov.in and nagalandstatelottery.in) so users can verify authentic results from official sources.
+- **Official Verification Links**: Displays government lottery website links (statelottery.kerala.gov.in and lotterysambadresult.in) so users can verify authentic results from official sources.
 
 ### System Design Choices
 - **Database Schema**: Includes tables for Users, Draws, Bets, Transactions, and Sessions, designed for a clear separation of concerns.
