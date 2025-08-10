@@ -353,11 +353,19 @@ export class DatabaseStorage implements IStorage {
     
     const targetDateStr = targetDate.toISOString().split('T')[0];
     
+    console.log(`[BETTING DEBUG] Looking for draw on date: ${targetDateStr}, cutoffPassed: ${cutoffPassed}`);
+    
     let [targetDraw] = await db
       .select()
       .from(draws)
       .where(eq(draws.drawDate, targetDateStr))
       .limit(1);
+    
+    console.log(`[BETTING DEBUG] Found draw:`, targetDraw ? `ID=${targetDraw.id}, Date=${targetDraw.drawDate}, Completed=${targetDraw.isCompleted}` : 'none');
+    
+    if (!targetDraw) {
+      console.log(`[BETTING DEBUG] No draw found for ${targetDateStr}, creating new draw`);
+    }
     
     // If no draw exists for the target date, create one automatically
     if (!targetDraw) {
