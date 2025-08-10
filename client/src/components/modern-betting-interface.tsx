@@ -186,9 +186,9 @@ export default function ModernBettingInterface() {
   const [refreshTimers, setRefreshTimers] = useState(0); // Force re-render for all timers
 
   const betMultipliers = {
-    exact: 500,
-    box: 80,
-    sequence: 80,
+    exact: 600,
+    box: 100,
+    sequence: 100,
     lastDigit: 8
   };
 
@@ -269,8 +269,8 @@ export default function ModernBettingInterface() {
           cutoffPassed = currentTimeInMinutes >= (12 * 60 + 30); // Default to 12:30 PM
       }
     } else {
-      // Kerala: After 12:30 PM today = bets for tomorrow's draw
-      cutoffPassed = currentTimeInMinutes >= (12 * 60 + 30); // 12:30 PM
+      // Kerala: After 2:30 PM today = bets for tomorrow's draw
+      cutoffPassed = currentTimeInMinutes >= (14 * 60 + 30); // 2:30 PM
     }
     
     if (cutoffPassed) {
@@ -404,7 +404,7 @@ export default function ModernBettingInterface() {
       
       if (drawTime === "13:00") {
         hasResult = !!(currentDraw as any)?.nagaland1PM;
-        cutoffTime.setHours(13, 30, 0, 0); // 1:30 PM result time
+        cutoffTime.setHours(15, 30, 0, 0); // 3:30 PM result time
       } else if (drawTime === "18:00") {
         hasResult = !!(currentDraw as any)?.nagaland6PM;
         cutoffTime.setHours(18, 30, 0, 0); // 6:30 PM result time  
@@ -454,7 +454,7 @@ export default function ModernBettingInterface() {
       }
       
       let cutoffTime = new Date(indiaTime);
-      cutoffTime.setHours(12, 30, 0, 0); // 12:30 PM cutoff for Kerala
+      cutoffTime.setHours(14, 30, 0, 0); // 2:30 PM cutoff for Kerala
       
       // Only show results for today if it's past the cutoff time
       return indiaTime.getTime() >= cutoffTime.getTime();
@@ -499,7 +499,7 @@ export default function ModernBettingInterface() {
       let cutoffTime = new Date(indiaTime);
       
       if (drawTime === "13:00") {
-        cutoffTime.setHours(13, 30, 0, 0); // 1:30 PM result time
+        cutoffTime.setHours(15, 30, 0, 0); // 3:30 PM result time
       } else if (drawTime === "18:00") {
         cutoffTime.setHours(18, 30, 0, 0); // 6:30 PM result time  
       } else if (drawTime === "20:00") {
@@ -1017,7 +1017,7 @@ export default function ModernBettingInterface() {
 
           {/* Draw Date Display - Shows actual betting date based on timing */}
           <div className="bg-blue-500/20 border border-blue-500/50 rounded-lg p-2 mb-3 text-center">
-            <div className="text-blue-300 text-xs font-medium">BETTING FOR</div>
+            <div className="text-blue-300 text-xs font-medium">DRAWING FOR</div>
             <div className="text-white font-bold text-sm">
               {getBettingDate().toLocaleDateString('en-IN', {
                 weekday: 'short',
@@ -1153,9 +1153,9 @@ export default function ModernBettingInterface() {
             </div>
             <div className="grid grid-cols-2 gap-2">
               {[
-                { id: "exact", name: "Exact", payout: "500x", icon: "🎯" },
-                { id: "box", name: "Box", payout: "80x", icon: "📦" },
-                { id: "sequence", name: "Sequence", payout: "80x", icon: "🔗" },
+                { id: "exact", name: "Exact", payout: "600x", icon: "🎯" },
+                { id: "box", name: "Box", payout: "100x", icon: "📦" },
+                { id: "sequence", name: "OC Sequence", payout: "100x", icon: "🔗" },
                 { id: "lastDigit", name: "Last Digit", payout: "8x", icon: "🔢" }
               ].map((type) => (
                 <button
@@ -1254,14 +1254,14 @@ export default function ModernBettingInterface() {
                     <div>
                       <div className="text-white font-bold">#{slip.number}</div>
                       <div className="text-slate-400 text-sm">
-                        {slip.betType === "exact" ? "Exact" : slip.betType === "box" ? "Box" : slip.betType === "sequence" ? "Sequence" : "Last Digit"} • 
+                        {slip.betType === "exact" ? "Exact" : slip.betType === "box" ? "Box" : slip.betType === "sequence" ? "OC Sequence" : "Last Digit"} • 
                         {slip.region}{slip.timeSlot ? ` (${slip.timeSlot === "13:00" ? "1 PM" : slip.timeSlot === "18:00" ? "6 PM" : "8 PM"})` : ""} • ₹{slip.amount}
                       </div>
                     </div>
                     <div className="flex items-center gap-2">
                       <div className="text-right">
                         <div className="gold-text font-bold">
-                          ₹{(parseFloat(slip.amount) * (slip.betType === "exact" ? 500 : slip.betType === "box" ? 80 : slip.betType === "sequence" ? 80 : 8)).toLocaleString()}
+                          ₹{(parseFloat(slip.amount) * (slip.betType === "exact" ? 600 : slip.betType === "box" ? 100 : slip.betType === "sequence" ? 100 : 8)).toLocaleString()}
                         </div>
                         <div className="text-slate-400 text-sm">Potential</div>
                       </div>
@@ -1349,7 +1349,7 @@ export default function ModernBettingInterface() {
                       <div>
                         <div className="text-white font-bold">{bet.betNumber}</div>
                         <div className="text-slate-400 text-sm">
-                          {bet.betType === "exact" ? "Exact" : bet.betType === "box" ? "Box" : bet.betType === "sequence" ? "Sequence" : "Last Digit"} • {bet.betRegion || 'Kerala'} • ₹{bet.amount}
+                          {bet.betType === "exact" ? "Exact" : bet.betType === "box" ? "Box" : bet.betType === "sequence" ? "OC Sequence" : "Last Digit"} • {bet.betRegion || 'Kerala'} • ₹{bet.amount}
                         </div>
                         <div className="text-yellow-400 text-xs mt-1">
                           Draw: {formatDrawDate(bet.drawDate)} • Bet: {formatBetTime(bet.createdAt)}
@@ -1410,7 +1410,7 @@ export default function ModernBettingInterface() {
                       <div>
                         <div className="text-white font-bold">{bet.betNumber}</div>
                         <div className="text-slate-400 text-sm">
-                          {bet.betType === "exact" ? "Exact" : bet.betType === "box" ? "Box" : bet.betType === "sequence" ? "Sequence" : "Last Digit"} • {bet.betRegion || 'Kerala'} • ₹{bet.amount}
+                          {bet.betType === "exact" ? "Exact" : bet.betType === "box" ? "Box" : bet.betType === "sequence" ? "OC Sequence" : "Last Digit"} • {bet.betRegion || 'Kerala'} • ₹{bet.amount}
                         </div>
                         <div className="text-yellow-400 text-xs mt-1">
                           Draw: {formatDrawDate(bet.drawDate)} • Bet: {formatBetTime(bet.createdAt)}
