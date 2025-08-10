@@ -1129,7 +1129,7 @@ export default function ModernBettingInterface() {
                       <div className="text-white font-bold">#{slip.number}</div>
                       <div className="text-slate-400 text-sm">
                         {slip.betType === "exact" ? "Exact" : slip.betType === "box" ? "Box" : slip.betType === "sequence" ? "Sequence" : "Last Digit"} • 
-                        {slip.region}{slip.timeSlot ? ` (${slip.timeSlot === "13:00" ? "1 PM" : slip.timeSlot === "16:00" ? "4 PM" : "8 PM"})` : ""} • ₹{slip.amount}
+                        {slip.region}{slip.timeSlot ? ` (${slip.timeSlot === "13:00" ? "1 PM" : slip.timeSlot === "18:00" ? "6 PM" : "8 PM"})` : ""} • ₹{slip.amount}
                       </div>
                     </div>
                     <div className="flex items-center gap-2">
