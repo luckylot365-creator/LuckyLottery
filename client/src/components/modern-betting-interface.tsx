@@ -1405,20 +1405,25 @@ export default function ModernBettingInterface() {
                 return (
                   <div key={index} className="luckylottery-glass p-3 rounded-lg">
                     <div className="flex justify-between items-center">
-                      <div>
-                        <div className="text-white font-bold">{bet.betNumber} • {bet.betType === "exact" ? "Exact" : bet.betType === "box" ? "Box" : bet.betType === "sequence" ? "OC Sequence" : "Last Digit"}</div>
-                        <div className="text-slate-400 text-sm">
-                          {bet.betRegion === "Nagaland" && bet.betTimeSlot 
-                            ? `${bet.betRegion} ${
-                                bet.betTimeSlot === "13:00" ? "1PM" : 
-                                bet.betTimeSlot === "18:00" || bet.betTimeSlot === "16:00" ? "6PM" : 
-                                bet.betTimeSlot === "20:00" ? "8PM" : bet.betTimeSlot
-                              }`
-                            : bet.betRegion || 'Kerala'
-                          } • ₹{bet.amount}
+                      <div className="flex items-start gap-3">
+                        <div className="bg-yellow-500 text-black rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold mt-0.5 flex-shrink-0">
+                          {index + 1}
                         </div>
-                        <div className="text-yellow-400 text-xs mt-1">
-                          Draw: {formatDrawDate(bet.drawDate)} • Entry: {formatBetTime(bet.createdAt)}
+                        <div>
+                          <div className="text-white font-bold">{bet.betNumber} • {bet.betType === "exact" ? "Exact" : bet.betType === "box" ? "Box" : bet.betType === "sequence" ? "OC Sequence" : "Last Digit"}</div>
+                          <div className="text-slate-400 text-sm">
+                            {bet.betRegion === "Nagaland" && bet.betTimeSlot 
+                              ? `${bet.betRegion} ${
+                                  bet.betTimeSlot === "13:00" ? "1PM" : 
+                                  bet.betTimeSlot === "18:00" || bet.betTimeSlot === "16:00" ? "6PM" : 
+                                  bet.betTimeSlot === "20:00" ? "8PM" : bet.betTimeSlot
+                                }`
+                              : bet.betRegion || 'Kerala'
+                            } • ₹{bet.amount}
+                          </div>
+                          <div className="text-yellow-400 text-xs mt-1">
+                            Draw: {formatDrawDate(bet.drawDate)} • Entry: {formatBetTime(bet.createdAt)}
+                          </div>
                         </div>
                       </div>
                       <div className="text-right">
@@ -1473,20 +1478,25 @@ export default function ModernBettingInterface() {
                 return (
                   <div key={index} className="luckylottery-glass p-3 rounded-lg">
                     <div className="flex justify-between items-center">
-                      <div>
-                        <div className="text-white font-bold">{bet.betNumber} • {bet.betType === "exact" ? "Exact" : bet.betType === "box" ? "Box" : bet.betType === "sequence" ? "OC Sequence" : "Last Digit"}</div>
-                        <div className="text-slate-400 text-sm">
-                          {bet.betRegion === "Nagaland" && bet.betTimeSlot 
-                            ? `${bet.betRegion} ${
-                                bet.betTimeSlot === "13:00" ? "1PM" : 
-                                bet.betTimeSlot === "18:00" || bet.betTimeSlot === "16:00" ? "6PM" : 
-                                bet.betTimeSlot === "20:00" ? "8PM" : bet.betTimeSlot
-                              }`
-                            : bet.betRegion || 'Kerala'
-                          } • ₹{bet.amount}
+                      <div className="flex items-start gap-3">
+                        <div className="bg-yellow-500 text-black rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold mt-0.5 flex-shrink-0">
+                          {index + 1}
                         </div>
-                        <div className="text-yellow-400 text-xs mt-1">
-                          Draw: {formatDrawDate(bet.drawDate)} • Entry: {formatBetTime(bet.createdAt)}
+                        <div>
+                          <div className="text-white font-bold">{bet.betNumber} • {bet.betType === "exact" ? "Exact" : bet.betType === "box" ? "Box" : bet.betType === "sequence" ? "OC Sequence" : "Last Digit"}</div>
+                          <div className="text-slate-400 text-sm">
+                            {bet.betRegion === "Nagaland" && bet.betTimeSlot 
+                              ? `${bet.betRegion} ${
+                                  bet.betTimeSlot === "13:00" ? "1PM" : 
+                                  bet.betTimeSlot === "18:00" || bet.betTimeSlot === "16:00" ? "6PM" : 
+                                  bet.betTimeSlot === "20:00" ? "8PM" : bet.betTimeSlot
+                                }`
+                              : bet.betRegion || 'Kerala'
+                            } • ₹{bet.amount}
+                          </div>
+                          <div className="text-yellow-400 text-xs mt-1">
+                            Draw: {formatDrawDate(bet.drawDate)} • Entry: {formatBetTime(bet.createdAt)}
+                          </div>
                         </div>
                       </div>
                       <div className="text-right">
