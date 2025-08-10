@@ -1427,9 +1427,9 @@ export default function ModernBettingInterface() {
                   <div key={index} className="luckylottery-glass p-3 rounded-lg">
                     <div className="flex justify-between items-center">
                       <div>
-                        <div className="text-white font-bold">{bet.betNumber}</div>
+                        <div className="text-white font-bold">{bet.betNumber} • {bet.betType === "exact" ? "Exact" : bet.betType === "box" ? "Box" : bet.betType === "sequence" ? "OC Sequence" : "Last Digit"}</div>
                         <div className="text-slate-400 text-sm">
-                          {bet.betType === "exact" ? "Exact" : bet.betType === "box" ? "Box" : bet.betType === "sequence" ? "OC Sequence" : "Last Digit"} • {bet.betRegion === "Nagaland" && bet.betTimeSlot 
+                          {bet.betRegion === "Nagaland" && bet.betTimeSlot 
                             ? `${bet.betRegion} ${
                                 bet.betTimeSlot === "13:00" ? "1PM" : 
                                 bet.betTimeSlot === "18:00" || bet.betTimeSlot === "16:00" ? "6PM" : 
@@ -1495,9 +1495,9 @@ export default function ModernBettingInterface() {
                   <div key={index} className="luckylottery-glass p-3 rounded-lg">
                     <div className="flex justify-between items-center">
                       <div>
-                        <div className="text-white font-bold">{bet.betNumber}</div>
+                        <div className="text-white font-bold">{bet.betNumber} • {bet.betType === "exact" ? "Exact" : bet.betType === "box" ? "Box" : bet.betType === "sequence" ? "OC Sequence" : "Last Digit"}</div>
                         <div className="text-slate-400 text-sm">
-                          {bet.betType === "exact" ? "Exact" : bet.betType === "box" ? "Box" : bet.betType === "sequence" ? "OC Sequence" : "Last Digit"} • {bet.betRegion === "Nagaland" && bet.betTimeSlot 
+                          {bet.betRegion === "Nagaland" && bet.betTimeSlot 
                             ? `${bet.betRegion} ${
                                 bet.betTimeSlot === "13:00" ? "1PM" : 
                                 bet.betTimeSlot === "18:00" || bet.betTimeSlot === "16:00" ? "6PM" : 
