@@ -932,27 +932,45 @@ export default function ModernBettingInterface() {
 
           {/* Two Main Regions: Kerala (top) and Nagaland (bottom) */}
           <div className="space-y-3">
-            {/* Kerala - Improved Compact */}
-            <div className="bg-gradient-to-r from-yellow-500/20 to-orange-500/20 p-3 rounded-xl border border-yellow-400/30 shadow-lg backdrop-blur-sm">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <div className="w-2 h-2 bg-yellow-400 rounded-full animate-pulse"></div>
-                  <span className="text-yellow-400 font-bold text-sm">Kerala</span>
+            {/* Kerala - Enhanced to match Nagaland size */}
+            <div className="bg-gradient-to-br from-yellow-600/30 via-yellow-500/20 to-orange-500/30 p-4 rounded-2xl border border-yellow-500/40 shadow-lg">
+              <div className="text-center mb-3">
+                <div className="flex items-center justify-center gap-2">
+                  <div className="w-3 h-3 bg-yellow-400 rounded-full animate-pulse"></div>
+                  <div className="text-yellow-400 font-bold text-base">Kerala State Lottery</div>
+                  <div className="w-3 h-3 bg-yellow-400 rounded-full animate-pulse"></div>
                 </div>
-                <div className="flex items-center gap-3">
-                  <div className="bg-black/20 px-3 py-1 rounded-lg border border-yellow-400/20">
-                    <div className="gold-text text-xl font-black">
+              </div>
+              
+              {/* Main Kerala Draw - Same structure as Nagaland draws */}
+              <div className="bg-gradient-to-r from-yellow-500/20 to-orange-500/20 p-4 rounded-xl border border-yellow-400/30 mb-3">
+                <div className="flex justify-between items-center">
+                  <div className="text-left">
+                    <div className="text-yellow-300 font-bold text-base mb-2">Daily Draw - 3:00 PM</div>
+                    <div className="gold-text text-2xl font-black">
                       {getKeralaDisplayResult()}
                     </div>
                   </div>
-                  <div className="text-right text-xs">
-                    <div className="text-yellow-300 font-bold">
+                  <div className="text-right">
+                    <div className="text-yellow-200 text-sm font-bold">
                       {getKeralaTimeLeft()}
                     </div>
-                    <div className="text-yellow-400">
+                    <div className="text-yellow-300 text-sm">
                       {getKeralaStatus()}
                     </div>
                   </div>
+                </div>
+              </div>
+              
+              {/* Kerala Draw Info Cards */}
+              <div className="grid grid-cols-2 gap-2">
+                <div className="bg-gradient-to-r from-yellow-500/10 to-orange-500/10 p-2 rounded-lg border border-yellow-400/20 text-center">
+                  <div className="text-yellow-300 font-semibold text-xs">Betting Closes</div>
+                  <div className="text-yellow-400 font-bold text-sm">2:30 PM</div>
+                </div>
+                <div className="bg-gradient-to-r from-yellow-500/10 to-orange-500/10 p-2 rounded-lg border border-yellow-400/20 text-center">
+                  <div className="text-yellow-300 font-semibold text-xs">Results At</div>
+                  <div className="text-yellow-400 font-bold text-sm">3:30 PM</div>
                 </div>
               </div>
             </div>
