@@ -960,7 +960,7 @@ export default function ModernBettingInterface() {
                   <div className="text-yellow-400 font-bold text-sm">2:00 PM</div>
                 </div>
                 <div className="bg-gradient-to-r from-yellow-500/10 to-orange-500/10 p-2 rounded-lg border border-yellow-400/20 text-center">
-                  <div className="text-yellow-300 font-semibold text-xs">Draw At</div>
+                  <div className="text-yellow-300 font-semibold text-xs">Next Draw After</div>
                   <div className="text-yellow-400 font-bold text-sm">3:00 PM</div>
                 </div>
               </div>
@@ -999,11 +999,11 @@ export default function ModernBettingInterface() {
                       </div>
                     </div>
                     <div className="text-right">
-                      <div className="text-green-200 text-xs font-bold">
-                        {getNagalandTimeLeft("13:00")}
-                      </div>
                       <div className="text-green-300 text-xs">
                         {getNagalandStatus("13:00")}
+                      </div>
+                      <div className="text-green-200 text-xs font-bold">
+                        {getNagalandTimeLeft("13:00")}
                       </div>
                     </div>
                   </div>
@@ -1019,11 +1019,11 @@ export default function ModernBettingInterface() {
                       </div>
                     </div>
                     <div className="text-right">
-                      <div className="text-green-200 text-xs font-bold">
-                        {getNagalandTimeLeft("18:00")}
-                      </div>
                       <div className="text-green-300 text-xs">
                         {getNagalandStatus("18:00")}
+                      </div>
+                      <div className="text-green-200 text-xs font-bold">
+                        {getNagalandTimeLeft("18:00")}
                       </div>
                     </div>
                   </div>
@@ -1039,11 +1039,11 @@ export default function ModernBettingInterface() {
                       </div>
                     </div>
                     <div className="text-right">
-                      <div className="text-green-200 text-xs font-bold">
-                        {getNagalandTimeLeft("20:00")}
-                      </div>
                       <div className="text-green-300 text-xs">
                         {getNagalandStatus("20:00")}
+                      </div>
+                      <div className="text-green-200 text-xs font-bold">
+                        {getNagalandTimeLeft("20:00")}
                       </div>
                     </div>
                   </div>
