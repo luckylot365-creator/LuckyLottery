@@ -914,12 +914,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Invalid draw type" });
       }
 
-      // Update the specific draw number
+      // Update the specific draw number (this will automatically trigger bet processing)
       const paddedNumber = number.toString().padStart(3, '0');
       await storage.updateDrawNumber(drawId, drawType, paddedNumber);
-      
-      // Process all related bets for this specific draw type
-      await storage.updateBetResultsSingle(drawId, drawType, paddedNumber);
       
       console.log(`Historical draw ${drawId} - ${drawType} updated to ${paddedNumber} and bets processed`);
       

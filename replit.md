@@ -28,6 +28,7 @@ The frontend is built with React 18 and TypeScript, using Vite for fast developm
 - **Database Schema**: Includes tables for Users, Draws, Bets, Transactions, and Sessions, designed for a clear separation of concerns.
 - **Authentication**: Utilizes secure, session-based authentication with password hashing and robust session storage.
 - **Data Flow**: User authentication leads to profile management, followed by bet placement with real-time validation. Admins manage draws, and the system processes results, calculates wins/losses, and updates balances, logging all financial activities.
+- **Automatic Bet Processing**: **CRITICAL FIX IMPLEMENTED** - All bet processing is now fully automated. When draw results are set via `updateDrawNumber()` or admin panel, bets are immediately processed without requiring manual intervention. Server startup also auto-processes any missed pending bets, ensuring zero manual daily maintenance.
 - **Deployment**: Vite for frontend builds, esbuild for backend compilation, Drizzle Kit for database migrations, and Neon for PostgreSQL. Environment configuration is managed via environment variables.
 
 ## External Dependencies

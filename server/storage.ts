@@ -398,6 +398,10 @@ export class DatabaseStorage implements IStorage {
         isCompleted: true 
       })
       .where(eq(draws.id, drawId));
+    
+    // Automatically process all bets for this draw
+    console.log(`Auto-processing all bets for draw ${drawId} with numbers: Kerala=${keralaNumber}, Nagaland1PM=${nagaland1PM}, Nagaland4PM=${nagaland4PM}, Nagaland8PM=${nagaland8PM}`);
+    await this.updateBetResultsMulti(drawId, keralaNumber, nagaland1PM, nagaland4PM, nagaland8PM);
   }
 
   async updateDrawNumber(drawId: number, drawType: string, number: string): Promise<void> {
@@ -424,6 +428,10 @@ export class DatabaseStorage implements IStorage {
       .update(draws)
       .set(updateData)
       .where(eq(draws.id, drawId));
+    
+    // Automatically process all bets for this specific draw type
+    console.log(`Auto-processing bets for ${drawType} draw ${drawId} with winning number ${number}`);
+    await this.updateBetResultsSingle(drawId, drawType, number);
   }
 
   async updateDrawTime(drawId: number, drawTime: Date): Promise<void> {
@@ -802,6 +810,60 @@ export class DatabaseStorage implements IStorage {
         }
       }
     }
+  }
+
+  // Auto-process all pending bets on completed draws (cleanup function)
+  async processAllPendingBets(): Promise<void> {
+    console.log("Starting auto-processing of all pending bets on completed draws...");
+    
+    // Get all completed draws that have pending bets
+    const completedDrawsWithPendingBets = await db
+      .select({
+        drawId: draws.id,
+        drawDate: draws.drawDate,
+        keralaNumber: draws.keralaNumber,
+        nagaland1PM: draws.nagaland1PM,
+        nagaland4PM: draws.nagaland4PM,
+        nagaland8PM: draws.nagaland8PM,
+      })
+      .from(draws)
+      .innerJoin(bets, eq(draws.id, bets.drawId))
+      .where(
+        and(
+          eq(draws.isCompleted, true),
+          sql`${bets.isWinner} IS NULL`
+        )
+      )
+      .groupBy(draws.id, draws.drawDate, draws.keralaNumber, draws.nagaland1PM, draws.nagaland4PM, draws.nagaland8PM);
+
+    console.log(`Found ${completedDrawsWithPendingBets.length} completed draws with pending bets`);
+
+    for (const draw of completedDrawsWithPendingBets) {
+      console.log(`Processing pending bets for draw ${draw.drawId} (${draw.drawDate})`);
+      
+      // Process each draw type that has a winning number
+      if (draw.keralaNumber) {
+        console.log(`  - Processing Kerala bets with winning number ${draw.keralaNumber}`);
+        await this.updateBetResultsSingle(draw.drawId, 'kerala', draw.keralaNumber);
+      }
+      
+      if (draw.nagaland1PM) {
+        console.log(`  - Processing Nagaland 1PM bets with winning number ${draw.nagaland1PM}`);
+        await this.updateBetResultsSingle(draw.drawId, 'nagaland1pm', draw.nagaland1PM);
+      }
+      
+      if (draw.nagaland4PM) {
+        console.log(`  - Processing Nagaland 4PM bets with winning number ${draw.nagaland4PM}`);
+        await this.updateBetResultsSingle(draw.drawId, 'nagaland4pm', draw.nagaland4PM);
+      }
+      
+      if (draw.nagaland8PM) {
+        console.log(`  - Processing Nagaland 8PM bets with winning number ${draw.nagaland8PM}`);
+        await this.updateBetResultsSingle(draw.drawId, 'nagaland8pm', draw.nagaland8PM);
+      }
+    }
+    
+    console.log("Completed auto-processing of all pending bets");
   }
 
   async getBetsByDraw(drawId: number): Promise<Bet[]> {
