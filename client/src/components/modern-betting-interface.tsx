@@ -202,6 +202,17 @@ export default function ModernBettingInterface() {
     queryKey: ["/api/draws/by-date", "2025-08-09"],
   });
 
+  // Active bets query
+  const { data: activeBets = [] } = useQuery({
+    queryKey: ["/api/bets/active"],
+  });
+
+  // Recent bets query
+  const { data: recentBets = [] } = useQuery({
+    queryKey: ["/api/bets/recent"],
+  });
+
+
   // Function to get the appropriate result to display
   const getDisplayResult = (drawTime: string, resultField: string) => {
     const todayResult = currentDraw && (currentDraw as any)[resultField];
@@ -605,14 +616,7 @@ export default function ModernBettingInterface() {
     });
   };
 
-  // User bets queries
-  const { data: activeBets } = useQuery({
-    queryKey: ["/api/bets/active"],
-  });
 
-  const { data: recentBets } = useQuery({
-    queryKey: ["/api/bets/recent"],
-  });
 
   // Add bet slip
   const addBetSlip = (number: string) => {
@@ -663,7 +667,7 @@ export default function ModernBettingInterface() {
       // Place bet for each bet slip
       for (const slip of betSlips) {
         await apiRequest("POST", "/api/bets", {
-          drawId: currentDraw?.id,
+          drawId: (currentDraw as any)?.id,
           betNumber: slip.number,
           betType: slip.betType,
           betRegion: slip.region,
@@ -713,7 +717,7 @@ export default function ModernBettingInterface() {
       }
       
       await apiRequest("POST", "/api/bets", {
-        drawId: currentDraw?.id,
+        drawId: (currentDraw as any)?.id,
         betNumber: selectedNumber,
         betType: selectedBetType,
         betRegion: betRegion,
@@ -1371,7 +1375,7 @@ export default function ModernBettingInterface() {
         </button>
 
         {/* Current Bets Section */}
-        {activeBets && activeBets.length > 0 && (
+        {activeBets && (activeBets as any[]).length > 0 && (
           <div className="luckylottery-card p-4 animate-slide-up">
             <div className="flex items-center justify-center gap-2 mb-4">
               <svg className="w-6 h-6 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
@@ -1380,7 +1384,7 @@ export default function ModernBettingInterface() {
               <h3 className="text-white font-bold text-lg">Current Bets</h3>
             </div>
             <div className="space-y-3">
-              {activeBets.slice(0, 5).map((bet: any, index: number) => {
+              {(activeBets as any[]).slice(0, 5).map((bet: any, index: number) => {
                 const formatDrawDate = (dateStr: string) => {
                   const date = new Date(dateStr);
                   return date.toLocaleDateString('en-IN', { 
@@ -1425,15 +1429,15 @@ export default function ModernBettingInterface() {
                   </div>
                 );
               })}
-              {activeBets.length > 5 && (
-                <AllActiveBetsModal activeBets={activeBets} />
+              {(activeBets as any[]).length > 5 && (
+                <AllActiveBetsModal activeBets={activeBets as any} />
               )}
             </div>
           </div>
         )}
 
         {/* Recent Bets Section */}
-        {recentBets && recentBets.length > 0 && (
+        {recentBets && (recentBets as any[]).length > 0 && (
           <div className="luckylottery-card p-4 animate-slide-up">
             <div className="flex items-center justify-center gap-2 mb-4">
               <svg className="w-6 h-6 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
@@ -1442,7 +1446,7 @@ export default function ModernBettingInterface() {
               <h3 className="text-white font-bold text-lg">Recent Bets</h3>
             </div>
             <div className="space-y-3">
-              {recentBets.slice(0, 5).map((bet: any, index: number) => {
+              {(recentBets as any[]).slice(0, 5).map((bet: any, index: number) => {
                 // Check if the bet's draw is completed to determine if results are available
                 const isCompleted = bet.drawCompleted;
                 const hasResult = bet.isWinner !== null && isCompleted;
@@ -1501,8 +1505,8 @@ export default function ModernBettingInterface() {
                   </div>
                 );
               })}
-              {recentBets && recentBets.length > 5 && (
-                <AllBetsModal recentBets={recentBets} />
+              {recentBets && (recentBets as any[]).length > 5 && (
+                <AllBetsModal recentBets={recentBets as any} />
               )}
             </div>
           </div>
