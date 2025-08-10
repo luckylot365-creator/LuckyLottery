@@ -1524,9 +1524,9 @@ export default function ModernBettingInterface() {
 function PreviousResultsModal() {
   const [isOpen, setIsOpen] = useState(false);
   
-  // Fetch historical draws
+  // Fetch historical draws using public endpoint
   const { data: historicalDraws, isLoading } = useQuery({
-    queryKey: ["/api/admin/draws/history"],
+    queryKey: ["/api/draws/history"],
     enabled: isOpen,
   });
 

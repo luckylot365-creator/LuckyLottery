@@ -215,6 +215,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Public endpoint for historical draw results (available to all users)
+  app.get("/api/draws/history", async (req, res) => {
+    try {
+      const draws = await storage.getAllDraws();
+      // Only return completed draws with results for public viewing
+      const publicDraws = draws.filter(draw => draw.isCompleted).map(draw => ({
+        id: draw.id,
+        drawDate: draw.drawDate,
+        drawTime: draw.drawTime,
+        isCompleted: draw.isCompleted,
+        keralaNumber: draw.keralaNumber,
+        nagaland1PM: draw.nagaland1PM,
+        nagaland6PM: draw.nagaland6PM,
+        nagaland8PM: draw.nagaland8PM,
+      }));
+      res.json(publicDraws);
+    } catch (error) {
+      console.error("Error fetching historical draws:", error);
+      res.status(500).json({ message: "Failed to fetch historical draws" });
+    }
+  });
+
   // Place a bet
   app.post('/api/bets', isAuthenticated, async (req: any, res) => {
     try {
