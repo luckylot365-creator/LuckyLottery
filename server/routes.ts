@@ -965,6 +965,53 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Update draw results (admin only) - FIXED: Auto-process bets immediately after setting results
+  app.put('/api/admin/draws/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = (req.session as any).userId;
+      const user = await storage.getUser(userId);
+      
+      if (!user?.isAdmin) {
+        return res.status(403).json({ message: "Admin access required" });
+      }
+
+      const drawId = parseInt(req.params.id);
+      const { keralaNumber, nagaland1PM, nagaland6PM, nagaland8PM } = req.body;
+      
+      console.log(`[DRAW_UPDATE] Admin updating draw ${drawId} with:`, { keralaNumber, nagaland1PM, nagaland6PM, nagaland8PM });
+
+      // Update individual numbers if provided
+      if (keralaNumber) {
+        await storage.updateDrawNumber(drawId, 'kerala', keralaNumber);
+        await storage.updateBetResultsSingle(drawId, 'kerala', keralaNumber);
+        console.log(`[AUTO_PROCESS] Processed Kerala bets for number ${keralaNumber}`);
+      }
+      
+      if (nagaland1PM) {
+        await storage.updateDrawNumber(drawId, 'nagaland1pm', nagaland1PM);
+        await storage.updateBetResultsSingle(drawId, 'nagaland1pm', nagaland1PM);
+        console.log(`[AUTO_PROCESS] Processed Nagaland 1PM bets for number ${nagaland1PM}`);
+      }
+      
+      if (nagaland6PM) {
+        await storage.updateDrawNumber(drawId, 'nagaland6pm', nagaland6PM);
+        await storage.updateBetResultsSingle(drawId, 'nagaland6pm', nagaland6PM);
+        console.log(`[AUTO_PROCESS] Processed Nagaland 6PM bets for number ${nagaland6PM}`);
+      }
+      
+      if (nagaland8PM) {
+        await storage.updateDrawNumber(drawId, 'nagaland8pm', nagaland8PM);
+        await storage.updateBetResultsSingle(drawId, 'nagaland8pm', nagaland8PM);
+        console.log(`[AUTO_PROCESS] Processed Nagaland 8PM bets for number ${nagaland8PM}`);
+      }
+
+      res.json({ message: "Draw results updated and bets processed automatically" });
+    } catch (error) {
+      console.error("Error updating draw results:", error);
+      res.status(500).json({ message: "Failed to update draw results" });
+    }
+  });
+
   // Get system settings (admin only)
   app.get('/api/admin/settings/:key', isAuthenticated, async (req: any, res) => {
     try {
