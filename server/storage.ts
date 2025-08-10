@@ -414,8 +414,8 @@ export class DatabaseStorage implements IStorage {
       case 'nagaland1pm':
         updateData.nagaland1PM = number;
         break;
-      case 'nagaland4pm':
-        updateData.nagaland4PM = number;
+      case 'nagaland6pm':
+        updateData.nagaland6PM = number;
         break;
       case 'nagaland8pm':
         updateData.nagaland8PM = number;
@@ -424,6 +424,7 @@ export class DatabaseStorage implements IStorage {
         throw new Error(`Invalid draw type: ${drawType}`);
     }
     
+    // Don't mark as completed automatically - let the betting logic handle this
     await db
       .update(draws)
       .set(updateData)

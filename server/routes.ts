@@ -263,8 +263,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
       
-      // Don't allow betting on completed draws
-      if (targetDraw.isCompleted) {
+      // Don't allow betting on completed draws - but only check for today's draw in India time
+      // For future draws, allow betting even if created with isCompleted=true (admin test data)
+      const now = new Date();
+      const utcTime = now.getTime() + (now.getTimezoneOffset() * 60000);
+      const indiaTime = new Date(utcTime + (5.5 * 60 * 60 * 1000));
+      const today = indiaTime.toISOString().split('T')[0];
+      
+      if (targetDraw.isCompleted && targetDraw.drawDate <= today) {
         return res.status(400).json({ 
           message: "This draw is completed. Results have been announced." 
         });
