@@ -58,6 +58,14 @@ export default function Navigation() {
               </span>
             </div>
             
+            {/* Referrals Button */}
+            <Link href="/referrals">
+              <Button variant="outline" size="sm" className="border-green-400/30 text-green-400 hover:bg-green-400/10">
+                <i className="fas fa-users mr-1"></i>
+                Refer & Earn
+              </Button>
+            </Link>
+            
             {/* Admin Button */}
             {user?.isAdmin && (
               <Link href="/admin">

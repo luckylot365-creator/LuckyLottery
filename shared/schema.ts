@@ -39,6 +39,11 @@ export const users = pgTable("users", {
   isAdmin: boolean("is_admin").default(false),
   resetToken: varchar("reset_token"),
   resetTokenExpiry: timestamp("reset_token_expiry"),
+  // Referral system fields
+  referralCode: varchar("referral_code", { length: 10 }).unique(),
+  referredBy: varchar("referred_by").references(() => users.id),
+  totalReferrals: integer("total_referrals").default(0),
+  totalCommission: decimal("total_commission", { precision: 10, scale: 2 }).default("0.00"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -121,14 +126,33 @@ export const transactions = pgTable("transactions", {
   paymentScreenshotPublicId: varchar("payment_screenshot_public_id"),
   adminNotes: text("admin_notes"),
   utrNumber: varchar("utr_number", { length: 50 }), // UTR number for deposits
+  // Referral system fields
+  referralBonusFor: varchar("referral_bonus_for").references(() => users.id), // For tracking referral bonuses
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+// Referral commissions table
+export const referralCommissions = pgTable("referral_commissions", {
+  id: serial("id").primaryKey(),
+  referrerId: varchar("referrer_id").notNull().references(() => users.id),
+  referredUserId: varchar("referred_user_id").notNull().references(() => users.id),
+  betId: integer("bet_id").references(() => bets.id),
+  commissionAmount: decimal("commission_amount", { precision: 10, scale: 2 }).notNull(),
+  commissionRate: decimal("commission_rate", { precision: 5, scale: 2 }).notNull(), // e.g., 5.00 for 5%
+  status: varchar("status").default("pending"), // pending, paid, cancelled
+  createdAt: timestamp("created_at").defaultNow(),
+  paidAt: timestamp("paid_at"),
+});
+
 // Relations
-export const usersRelations = relations(users, ({ many }) => ({
+export const usersRelations = relations(users, ({ one, many }) => ({
   bets: many(bets),
   transactions: many(transactions),
+  referrer: one(users, { fields: [users.referredBy], references: [users.id] }),
+  referredUsers: many(users, { relationName: "referredUsers" }),
+  referralCommissionsEarned: many(referralCommissions, { relationName: "referrerCommissions" }),
+  referralCommissionsGenerated: many(referralCommissions, { relationName: "referredUserCommissions" }),
 }));
 
 export const drawsRelations = relations(draws, ({ many }) => ({
@@ -142,6 +166,13 @@ export const betsRelations = relations(bets, ({ one }) => ({
 
 export const transactionsRelations = relations(transactions, ({ one }) => ({
   user: one(users, { fields: [transactions.userId], references: [users.id] }),
+  referralBonusRecipient: one(users, { fields: [transactions.referralBonusFor], references: [users.id] }),
+}));
+
+export const referralCommissionsRelations = relations(referralCommissions, ({ one }) => ({
+  referrer: one(users, { fields: [referralCommissions.referrerId], references: [users.id], relationName: "referrerCommissions" }),
+  referredUser: one(users, { fields: [referralCommissions.referredUserId], references: [users.id], relationName: "referredUserCommissions" }),
+  bet: one(bets, { fields: [referralCommissions.betId], references: [bets.id] }),
 }));
 
 // Schemas
@@ -218,6 +249,16 @@ export const insertTransactionSchema = createInsertSchema(transactions).pick({
   method: true,
 });
 
+export const insertReferralCommissionSchema = createInsertSchema(referralCommissions).omit({
+  id: true,
+  createdAt: true,
+  paidAt: true,
+});
+
+export const referralClaimSchema = z.object({
+  referralCode: z.string().min(6, "Invalid referral code").max(10, "Invalid referral code"),
+});
+
 // Types
 export type UpsertUser = typeof users.$inferInsert;
 export type User = typeof users.$inferSelect;
@@ -231,3 +272,6 @@ export type PaymentMethod = typeof paymentMethods.$inferSelect;
 export type InsertPaymentMethod = z.infer<typeof insertPaymentMethodSchema>;
 export type Transaction = typeof transactions.$inferSelect;
 export type InsertTransaction = z.infer<typeof insertTransactionSchema>;
+export type ReferralCommission = typeof referralCommissions.$inferSelect;
+export type InsertReferralCommission = z.infer<typeof insertReferralCommissionSchema>;
+export type ReferralClaimData = z.infer<typeof referralClaimSchema>;

@@ -305,6 +305,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
         description: `Bet placed: ${betData.betType} ${betData.betNumber}`,
       });
 
+      // Create referral commission if user was referred by someone
+      if (user.referredBy) {
+        const commissionRate = 0.05; // 5% commission
+        const commissionAmount = (betAmount * commissionRate).toFixed(2);
+        
+        await storage.createReferralCommission({
+          referrerId: user.referredBy,
+          referredUserId: userId,
+          betId: bet.id,
+          betAmount: betAmount.toFixed(2),
+          commissionAmount,
+          commissionRate: commissionRate.toString(),
+          status: 'pending'
+        });
+      }
+
       res.json(bet);
     } catch (error) {
       console.error("Error placing bet:", error);
@@ -1704,6 +1720,87 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error updating WhatsApp number:", error);
       res.status(500).json({ message: "Failed to update WhatsApp number" });
+    }
+  });
+
+  // Referral system routes
+  // Get user referral stats
+  app.get('/api/referrals/stats', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = (req.session as any).userId;
+      const stats = await storage.getUserReferralStats(userId);
+      res.json(stats);
+    } catch (error) {
+      console.error("Error fetching referral stats:", error);
+      res.status(500).json({ message: "Failed to fetch referral stats" });
+    }
+  });
+
+  // Generate referral code
+  app.post('/api/referrals/generate-code', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = (req.session as any).userId;
+      const referralCode = await storage.generateReferralCode(userId);
+      res.json({ referralCode });
+    } catch (error) {
+      console.error("Error generating referral code:", error);
+      res.status(500).json({ message: "Failed to generate referral code" });
+    }
+  });
+
+  // Apply referral code
+  app.post('/api/referrals/apply-code', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = (req.session as any).userId;
+      const { referralCode } = req.body;
+      
+      if (!referralCode) {
+        return res.status(400).json({ message: "Referral code is required" });
+      }
+
+      const success = await storage.applyReferralCode(userId, referralCode);
+      
+      if (success) {
+        res.json({ message: "Referral code applied successfully!" });
+      } else {
+        res.status(400).json({ message: "Invalid referral code or already applied" });
+      }
+    } catch (error) {
+      console.error("Error applying referral code:", error);
+      res.status(500).json({ message: "Failed to apply referral code" });
+    }
+  });
+
+  // Get referral commissions history
+  app.get('/api/referrals/commissions', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = (req.session as any).userId;
+      const limit = req.query.limit ? parseInt(req.query.limit as string) : 50;
+      const commissions = await storage.getReferralCommissions(userId, limit);
+      res.json(commissions);
+    } catch (error) {
+      console.error("Error fetching referral commissions:", error);
+      res.status(500).json({ message: "Failed to fetch referral commissions" });
+    }
+  });
+
+  // Admin: Process referral commission
+  app.post('/api/admin/referrals/process-commission/:commissionId', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = (req.session as any).userId;
+      const user = await storage.getUser(userId);
+      
+      if (!user?.isAdmin) {
+        return res.status(403).json({ message: "Admin access required" });
+      }
+
+      const commissionId = parseInt(req.params.commissionId);
+      await storage.processReferralCommission(commissionId);
+      
+      res.json({ message: "Referral commission processed successfully" });
+    } catch (error) {
+      console.error("Error processing referral commission:", error);
+      res.status(500).json({ message: "Failed to process referral commission" });
     }
   });
 

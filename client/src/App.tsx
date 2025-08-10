@@ -15,6 +15,7 @@ import Settings from "@/pages/settings";
 import NotFound from "@/pages/not-found";
 import ForgotPassword from "@/pages/forgot-password";
 import ResetPassword from "@/pages/reset-password";
+import Referrals from "@/pages/referrals";
 
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -34,6 +35,7 @@ function Router() {
             <Route path="/profile" component={Profile} />
             <Route path="/deposit" component={Deposit} />
             <Route path="/withdraw" component={Withdraw} />
+            <Route path="/referrals" component={Referrals} />
             <Route path="/settings" component={Settings} />
           </>
         )}

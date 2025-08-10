@@ -4,6 +4,7 @@ import {
   bets,
   transactions,
   systemSettings,
+  referralCommissions,
   type User,
   type UpsertUser,
   type Draw,
@@ -14,6 +15,8 @@ import {
   type InsertTransaction,
   type SystemSettings,
   type InsertSystemSettings,
+  type ReferralCommission,
+  type InsertReferralCommission,
   paymentMethods,
   type PaymentMethod,
   type InsertPaymentMethod,
@@ -88,6 +91,20 @@ export interface IStorage {
   updateTransactionUtr(transactionId: number, utrNumber: string): Promise<void>;
   getHistoricalDraws(): Promise<any[]>;
   getDrawByDateString(dateString: string): Promise<Draw | undefined>;
+  
+  // Referral system operations
+  generateReferralCode(userId: string): Promise<string>;
+  getUserByReferralCode(referralCode: string): Promise<User | undefined>;
+  applyReferralCode(userId: string, referralCode: string): Promise<boolean>;
+  createReferralCommission(commission: InsertReferralCommission): Promise<ReferralCommission>;
+  getUserReferralStats(userId: string): Promise<{
+    referralCode: string | null;
+    totalReferrals: number;
+    totalCommission: string;
+    pendingCommission: string;
+  }>;
+  getReferralCommissions(userId: string, limit?: number): Promise<ReferralCommission[]>;
+  processReferralCommission(commissionId: number): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -1248,6 +1265,167 @@ export class DatabaseStorage implements IStorage {
         status: 'completed',
         description: description || `Admin ${type === 'add' ? 'credit' : 'debit'}: ₹${amount}`,
         method: 'admin_adjustment'
+      });
+    });
+  }
+
+  // Referral system implementations
+  async generateReferralCode(userId: string): Promise<string> {
+    // Generate unique 8-character code
+    const generateCode = (): string => {
+      const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+      let code = '';
+      for (let i = 0; i < 8; i++) {
+        code += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+      return code;
+    };
+
+    let attempts = 0;
+    while (attempts < 10) {
+      const code = generateCode();
+      
+      // Check if code already exists
+      const existingUser = await this.getUserByReferralCode(code);
+      if (!existingUser) {
+        // Update user with referral code
+        await db
+          .update(users)
+          .set({ referralCode: code, updatedAt: new Date() })
+          .where(eq(users.id, userId));
+        return code;
+      }
+      attempts++;
+    }
+    
+    throw new Error('Failed to generate unique referral code');
+  }
+
+  async getUserByReferralCode(referralCode: string): Promise<User | undefined> {
+    const [user] = await db
+      .select()
+      .from(users)
+      .where(eq(users.referralCode, referralCode));
+    return user;
+  }
+
+  async applyReferralCode(userId: string, referralCode: string): Promise<boolean> {
+    // Check if user already has a referrer
+    const [user] = await db.select().from(users).where(eq(users.id, userId));
+    if (!user || user.referredBy) {
+      return false; // User doesn't exist or already has a referrer
+    }
+
+    // Find the referrer
+    const referrer = await this.getUserByReferralCode(referralCode);
+    if (!referrer || referrer.id === userId) {
+      return false; // Referral code not found or user trying to refer themselves
+    }
+
+    await db.transaction(async (tx) => {
+      // Update the referred user
+      await tx
+        .update(users)
+        .set({ referredBy: referrer.id, updatedAt: new Date() })
+        .where(eq(users.id, userId));
+
+      // Update referrer's total referrals
+      await tx
+        .update(users)
+        .set({ 
+          totalReferrals: sql`total_referrals + 1`,
+          updatedAt: new Date()
+        })
+        .where(eq(users.id, referrer.id));
+    });
+
+    return true;
+  }
+
+  async createReferralCommission(commission: InsertReferralCommission): Promise<ReferralCommission> {
+    const [newCommission] = await db
+      .insert(referralCommissions)
+      .values(commission)
+      .returning();
+    return newCommission;
+  }
+
+  async getUserReferralStats(userId: string): Promise<{
+    referralCode: string | null;
+    totalReferrals: number;
+    totalCommission: string;
+    pendingCommission: string;
+  }> {
+    const [user] = await db.select().from(users).where(eq(users.id, userId));
+    
+    // Get pending commission amount
+    const [pendingResult] = await db
+      .select({ 
+        pending: sql<string>`COALESCE(SUM(commission_amount), 0)` 
+      })
+      .from(referralCommissions)
+      .where(
+        and(
+          eq(referralCommissions.referrerId, userId),
+          eq(referralCommissions.status, 'pending')
+        )
+      );
+
+    return {
+      referralCode: user?.referralCode || null,
+      totalReferrals: user?.totalReferrals || 0,
+      totalCommission: user?.totalCommission || "0.00",
+      pendingCommission: pendingResult?.pending || "0.00",
+    };
+  }
+
+  async getReferralCommissions(userId: string, limit = 50): Promise<ReferralCommission[]> {
+    const commissions = await db
+      .select()
+      .from(referralCommissions)
+      .where(eq(referralCommissions.referrerId, userId))
+      .orderBy(desc(referralCommissions.createdAt))
+      .limit(limit);
+    
+    return commissions;
+  }
+
+  async processReferralCommission(commissionId: number): Promise<void> {
+    await db.transaction(async (tx) => {
+      // Get the commission
+      const [commission] = await tx
+        .select()
+        .from(referralCommissions)
+        .where(eq(referralCommissions.id, commissionId));
+      
+      if (!commission || commission.status !== 'pending') {
+        throw new Error('Commission not found or already processed');
+      }
+
+      // Update commission status
+      await tx
+        .update(referralCommissions)
+        .set({ status: 'paid', paidAt: new Date() })
+        .where(eq(referralCommissions.id, commissionId));
+
+      // Add commission to referrer's balance
+      await tx
+        .update(users)
+        .set({ 
+          balance: sql`balance + ${commission.commissionAmount}`,
+          totalCommission: sql`total_commission + ${commission.commissionAmount}`,
+          updatedAt: new Date()
+        })
+        .where(eq(users.id, commission.referrerId));
+
+      // Create transaction record
+      await tx.insert(transactions).values({
+        userId: commission.referrerId,
+        type: 'referral_commission',
+        amount: commission.commissionAmount,
+        status: 'completed',
+        description: `Referral commission from user betting`,
+        method: 'referral_system'
       });
     });
   }
