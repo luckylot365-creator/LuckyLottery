@@ -263,21 +263,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
       
-      // Don't allow betting on completed draws - but only check for today's draw in India time
-      // For future draws, allow betting even if created with isCompleted=true (admin test data)
-      const now = new Date();
-      const utcTime = now.getTime() + (now.getTimezoneOffset() * 60000);
-      const indiaTime = new Date(utcTime + (5.5 * 60 * 60 * 1000));
-      const today = indiaTime.toISOString().split('T')[0];
+      console.log(`[BETTING DEBUG] Target draw: ID=${targetDraw.id}, Date=${targetDraw.drawDate}, Completed=${targetDraw.isCompleted}`);
       
-      console.log(`[BETTING DEBUG] Target draw: ID=${targetDraw.id}, Date=${targetDraw.drawDate}, Completed=${targetDraw.isCompleted}, Today=${today}`);
-      
-      if (targetDraw.isCompleted && targetDraw.drawDate <= today) {
-        console.log(`[BETTING DEBUG] Blocking bet - draw ${targetDraw.id} is completed and date ${targetDraw.drawDate} <= today ${today}`);
-        return res.status(400).json({ 
-          message: "This draw is completed. Results have been announced." 
-        });
-      }
+      // NEVER block betting - users can always place bets, just on different dates based on cutoff times
       
       // Timing validation will be handled by getDrawForNewBets function
       // which now considers region-specific cutoff times for Nagaland draws
