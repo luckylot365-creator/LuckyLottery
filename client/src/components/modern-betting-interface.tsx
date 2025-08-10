@@ -700,7 +700,7 @@ export default function ModernBettingInterface() {
     onSuccess: () => {
       toast({
         title: "Bets Placed Successfully!",
-        description: `${betSlips.length} bets placed successfully.`,
+        description: `${betSlips.length} bet${betSlips.length !== 1 ? 's' : ''} placed successfully across ${betRegion === "Nagaland" && betTimeSlot ? `${betRegion} ${betTimeSlot === "13:00" ? "1PM" : betTimeSlot === "18:00" ? "6PM" : betTimeSlot === "20:00" ? "8PM" : betTimeSlot}` : betRegion || 'Kerala'}.`,
       });
       queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
       queryClient.invalidateQueries({ queryKey: ["/api/bets/active"] });
@@ -747,9 +747,12 @@ export default function ModernBettingInterface() {
       });
     },
     onSuccess: () => {
+      const timeSlotText = betRegion === "Nagaland" && betTimeSlot 
+        ? ` - ${betTimeSlot === "13:00" ? "1PM" : betTimeSlot === "18:00" ? "6PM" : betTimeSlot === "20:00" ? "8PM" : betTimeSlot}`
+        : "";
       toast({
         title: "Bet Placed Successfully!",
-        description: `Your ${selectedBetType === "exact" ? "Exact Match" : selectedBetType === "box" ? "Box Match" : "Last Digit"} bet on ${selectedNumber} for ₹${selectedAmount} has been placed.`,
+        description: `Your ${selectedBetType === "exact" ? "Exact Match" : selectedBetType === "box" ? "Box Match" : "Last Digit"} bet on ${selectedNumber} for ₹${selectedAmount} has been placed for ${betRegion || 'Kerala'}${timeSlotText}.`,
       });
       queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
       queryClient.invalidateQueries({ queryKey: ["/api/bets/active"] });
@@ -1426,7 +1429,14 @@ export default function ModernBettingInterface() {
                       <div>
                         <div className="text-white font-bold">{bet.betNumber}</div>
                         <div className="text-slate-400 text-sm">
-                          {bet.betType === "exact" ? "Exact" : bet.betType === "box" ? "Box" : bet.betType === "sequence" ? "OC Sequence" : "Last Digit"} • {bet.betRegion || 'Kerala'} • ₹{bet.amount}
+                          {bet.betType === "exact" ? "Exact" : bet.betType === "box" ? "Box" : bet.betType === "sequence" ? "OC Sequence" : "Last Digit"} • {bet.betRegion === "Nagaland" && bet.betTimeSlot 
+                            ? `${bet.betRegion} ${
+                                bet.betTimeSlot === "13:00" ? "1PM" : 
+                                bet.betTimeSlot === "18:00" || bet.betTimeSlot === "16:00" ? "6PM" : 
+                                bet.betTimeSlot === "20:00" ? "8PM" : bet.betTimeSlot
+                              }`
+                            : bet.betRegion || 'Kerala'
+                          } • ₹{bet.amount}
                         </div>
                         <div className="text-yellow-400 text-xs mt-1">
                           Draw: {formatDrawDate(bet.drawDate)} • Bet: {formatBetTime(bet.createdAt)}
@@ -1487,7 +1497,14 @@ export default function ModernBettingInterface() {
                       <div>
                         <div className="text-white font-bold">{bet.betNumber}</div>
                         <div className="text-slate-400 text-sm">
-                          {bet.betType === "exact" ? "Exact" : bet.betType === "box" ? "Box" : bet.betType === "sequence" ? "OC Sequence" : "Last Digit"} • {bet.betRegion || 'Kerala'} • ₹{bet.amount}
+                          {bet.betType === "exact" ? "Exact" : bet.betType === "box" ? "Box" : bet.betType === "sequence" ? "OC Sequence" : "Last Digit"} • {bet.betRegion === "Nagaland" && bet.betTimeSlot 
+                            ? `${bet.betRegion} ${
+                                bet.betTimeSlot === "13:00" ? "1PM" : 
+                                bet.betTimeSlot === "18:00" || bet.betTimeSlot === "16:00" ? "6PM" : 
+                                bet.betTimeSlot === "20:00" ? "8PM" : bet.betTimeSlot
+                              }`
+                            : bet.betRegion || 'Kerala'
+                          } • ₹{bet.amount}
                         </div>
                         <div className="text-yellow-400 text-xs mt-1">
                           Draw: {formatDrawDate(bet.drawDate)} • Bet: {formatBetTime(bet.createdAt)}

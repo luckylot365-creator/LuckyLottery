@@ -70,9 +70,21 @@ export default function RecentResults() {
                         {formatDate(bet.createdAt)}
                       </td>
                       <td className="py-3 px-4">
-                        <span className="font-mono font-semibold text-casino-gold">
-                          {bet.betNumber}
-                        </span>
+                        <div className="flex flex-col">
+                          <span className="font-mono font-semibold text-casino-gold">
+                            {bet.betNumber}
+                          </span>
+                          <span className="text-xs text-gray-400 mt-1">
+                            {bet.betRegion === "Nagaland" && bet.betTimeSlot 
+                              ? `${bet.betRegion} ${
+                                  bet.betTimeSlot === "13:00" ? "1PM" : 
+                                  bet.betTimeSlot === "18:00" || bet.betTimeSlot === "16:00" ? "6PM" : 
+                                  bet.betTimeSlot === "20:00" ? "8PM" : bet.betTimeSlot
+                                }`
+                              : bet.betRegion || "Kerala"
+                            }
+                          </span>
+                        </div>
                       </td>
                       <td className="py-3 px-4">
                         <span className={`text-sm ${getBetTypeColor(bet.betType)}`}>
