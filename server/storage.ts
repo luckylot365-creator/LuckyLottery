@@ -767,7 +767,7 @@ export class DatabaseStorage implements IStorage {
         shouldProcess = true;
       } else if (drawType === 'nagaland1pm' && bet.betRegion === "Nagaland" && bet.betTimeSlot === "13:00") {
         shouldProcess = true;
-      } else if (drawType === 'nagaland4pm' && bet.betRegion === "Nagaland" && bet.betTimeSlot === "16:00") {
+      } else if (drawType === 'nagaland6pm' && bet.betRegion === "Nagaland" && bet.betTimeSlot === "18:00") {
         shouldProcess = true;
       } else if (drawType === 'nagaland8pm' && bet.betRegion === "Nagaland" && bet.betTimeSlot === "20:00") {
         shouldProcess = true;
@@ -827,14 +827,14 @@ export class DatabaseStorage implements IStorage {
   async processAllPendingBets(): Promise<void> {
     console.log("Starting auto-processing of all pending bets on completed draws...");
     
-    // Get all completed draws that have pending bets
+    // Get all completed draws that have pending bets - FIXED: Use proper column names
     const completedDrawsWithPendingBets = await db
       .select({
         drawId: draws.id,
         drawDate: draws.drawDate,
         keralaNumber: draws.keralaNumber,
         nagaland1PM: draws.nagaland1PM,
-        nagaland4PM: draws.nagaland4PM,
+        nagaland6PM: draws.nagaland6PM,
         nagaland8PM: draws.nagaland8PM,
       })
       .from(draws)
@@ -845,7 +845,7 @@ export class DatabaseStorage implements IStorage {
           sql`${bets.isWinner} IS NULL`
         )
       )
-      .groupBy(draws.id, draws.drawDate, draws.keralaNumber, draws.nagaland1PM, draws.nagaland4PM, draws.nagaland8PM);
+      .groupBy(draws.id, draws.drawDate, draws.keralaNumber, draws.nagaland1PM, draws.nagaland6PM, draws.nagaland8PM);
 
     console.log(`Found ${completedDrawsWithPendingBets.length} completed draws with pending bets`);
 
@@ -863,9 +863,9 @@ export class DatabaseStorage implements IStorage {
         await this.updateBetResultsSingle(draw.drawId, 'nagaland1pm', draw.nagaland1PM);
       }
       
-      if (draw.nagaland4PM) {
-        console.log(`  - Processing Nagaland 4PM bets with winning number ${draw.nagaland4PM}`);
-        await this.updateBetResultsSingle(draw.drawId, 'nagaland4pm', draw.nagaland4PM);
+      if (draw.nagaland6PM) {
+        console.log(`  - Processing Nagaland 6PM bets with winning number ${draw.nagaland6PM}`);
+        await this.updateBetResultsSingle(draw.drawId, 'nagaland6pm', draw.nagaland6PM);
       }
       
       if (draw.nagaland8PM) {

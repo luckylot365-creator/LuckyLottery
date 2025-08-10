@@ -464,8 +464,8 @@ export default function ModernBettingInterface() {
       const indiaTime = new Date(utcTime + (5.5 * 60 * 60 * 1000));
       
       // If current draw is from a previous date, always show results
-      if (currentDraw?.drawDate) {
-        const drawDate = new Date(currentDraw.drawDate);
+      if ((currentDraw as any)?.drawDate) {
+        const drawDate = new Date((currentDraw as any).drawDate);
         const todayDate = new Date(indiaTime.getFullYear(), indiaTime.getMonth(), indiaTime.getDate());
         const currentDrawDate = new Date(drawDate.getFullYear(), drawDate.getMonth(), drawDate.getDate());
         
@@ -504,8 +504,8 @@ export default function ModernBettingInterface() {
       const indiaTime = new Date(utcTime + (5.5 * 60 * 60 * 1000));
       
       // If current draw is from a previous date, always show results
-      if (currentDraw?.drawDate) {
-        const drawDate = new Date(currentDraw.drawDate);
+      if ((currentDraw as any)?.drawDate) {
+        const drawDate = new Date((currentDraw as any).drawDate);
         const todayDate = new Date(indiaTime.getFullYear(), indiaTime.getMonth(), indiaTime.getDate());
         const currentDrawDate = new Date(drawDate.getFullYear(), drawDate.getMonth(), drawDate.getDate());
         
@@ -1216,7 +1216,7 @@ export default function ModernBettingInterface() {
                 { id: "box", name: "Box", payout: "100x", icon: "📦" },
                 { id: "sequence", name: "OC Sequence", payout: "100x", icon: "🔗" },
                 { id: "lastDigit", name: "Last Digit", payout: "8x", icon: "🔢" }
-              ].map((type) => (
+              ].map((type: any) => (
                 <button
                   key={type.id}
                   onClick={() => selectBetType(type.id as "exact" | "box" | "sequence" | "lastDigit")}
@@ -1257,7 +1257,7 @@ export default function ModernBettingInterface() {
               
               {/* Quick amount buttons */}
               <div className="grid grid-cols-4 gap-2">
-                {[10, 50, 100, 500].map((amount) => (
+                {[10, 50, 100, 500].map((amount: any) => (
                   <button
                     key={amount}
                     onClick={() => setSelectedAmount(amount.toString())}
@@ -1574,9 +1574,9 @@ function PreviousResultsModal() {
               <div className="w-8 h-8 border-2 border-yellow-400 border-t-transparent rounded-full animate-spin"></div>
               <span className="text-white ml-3">Loading results...</span>
             </div>
-          ) : historicalDraws && historicalDraws.length > 0 ? (
+          ) : historicalDraws && Array.isArray(historicalDraws) && historicalDraws.length > 0 ? (
             <div className="space-y-4">
-              {historicalDraws.map((draw: any) => {
+              {(historicalDraws as any[]).map((draw: any) => {
                 const formatDate = (dateStr: string) => {
                   const date = new Date(dateStr);
                   return date.toLocaleDateString('en-IN', { 
