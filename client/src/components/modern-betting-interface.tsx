@@ -421,7 +421,7 @@ export default function ModernBettingInterface() {
       
       // Only show results if we have them AND it's past the cutoff time
       if (hasResult && indiaTime.getTime() >= cutoffTime.getTime()) {
-        return "Results Available";
+        return "Next Draw";
       }
       
       // If results exist but it's before cutoff time, show countdown
@@ -430,7 +430,7 @@ export default function ModernBettingInterface() {
       }
       
       if (targetTime.getTime() <= indiaTime.getTime()) {
-        return "Next draw";
+        return "Next Draw";
       }
       
       return "Until results";
@@ -475,10 +475,10 @@ export default function ModernBettingInterface() {
       const hasResult = !!(currentDraw as any)?.keralaNumber;
       
       if (hasResult && shouldShowKeralaResult()) {
-        return "Results Available";
+        return "Next Draw";
       }
       
-      return "Until next draw";
+      return "Until results";
     } catch (error) {
       return "Loading...";
     }
