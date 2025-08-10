@@ -204,7 +204,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Get draw by date
-  app.get("/api/draws/by-date/:date", isAuthenticated, async (req, res) => {
+  app.get("/api/draws/by-date/:date", async (req, res) => {
     try {
       const { date } = req.params;
       const draw = await storage.getDrawByDateString(date);

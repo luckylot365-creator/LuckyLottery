@@ -208,6 +208,8 @@ export default function ModernBettingInterface() {
     const todayResult = currentDraw && (currentDraw as any)[resultField];
     const yesterdayResult = yesterdayDraw && (yesterdayDraw as any)[resultField];
 
+
+
     // If we should show today's result and it exists, show it
     if (shouldShowToday && todayResult) {
       return todayResult;

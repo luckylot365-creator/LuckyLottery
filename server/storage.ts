@@ -929,11 +929,33 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getDrawByDateString(dateString: string): Promise<Draw | undefined> {
-    const targetDate = new Date(dateString);
+    // First try to get a draw with actual results
+    const [drawWithResults] = await db
+      .select()
+      .from(draws)
+      .where(
+        and(
+          eq(draws.drawDate, dateString),
+          or(
+            isNotNull(draws.keralaNumber),
+            isNotNull(draws.nagaland1PM),
+            isNotNull(draws.nagaland6PM),
+            isNotNull(draws.nagaland8PM)
+          )
+        )
+      )
+      .limit(1);
+    
+    if (drawWithResults) {
+      return drawWithResults;
+    }
+    
+    // Fallback to any draw for that date
     const [draw] = await db
       .select()
       .from(draws)
-      .where(eq(draws.drawDate, targetDate));
+      .where(eq(draws.drawDate, dateString))
+      .limit(1);
     return draw;
   }
 
