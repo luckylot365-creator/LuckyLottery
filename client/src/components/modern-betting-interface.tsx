@@ -872,7 +872,7 @@ export default function ModernBettingInterface() {
         <div className="luckylottery-card p-4 text-center animate-slide-up">
           <div className="text-center mb-4">
             <h3 className="text-white font-bold text-lg">
-              LuckyLottery365 - Daily Lottery
+              Today's Draw Results
             </h3>
             <div className="text-yellow-400 text-sm mt-1">
               {new Date().toLocaleDateString('en-IN', { 
