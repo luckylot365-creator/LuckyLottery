@@ -85,7 +85,7 @@ export const draws = pgTable("draws", {
   nagalandNumber: varchar("nagaland_number", { length: 3 }), // Kept for backward compatibility
   // Nagaland multi-draw support (3 draws per day)
   nagaland1PM: varchar("nagaland_1pm", { length: 3 }), // 13:00
-  nagaland4PM: varchar("nagaland_4pm", { length: 3 }), // 16:00
+  nagaland6PM: varchar("nagaland_6pm", { length: 3 }), // 18:00
   nagaland8PM: varchar("nagaland_8pm", { length: 3 }), // 20:00
   isActive: boolean("is_active").default(true),
   isCompleted: boolean("is_completed").default(false),

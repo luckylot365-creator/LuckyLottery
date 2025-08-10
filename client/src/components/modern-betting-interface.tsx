@@ -361,13 +361,23 @@ export default function ModernBettingInterface() {
       const targetTime = new Date(indiaTime);
       targetTime.setHours(hour, minute, 0, 0);
       
-      // Check if we have results for this time slot
+      // Check if we have results for this time slot AND if it's past the cutoff time
       let hasResult = false;
-      if (drawTime === "13:00") hasResult = !!(currentDraw as any)?.nagaland1PM;
-      else if (drawTime === "16:00") hasResult = !!(currentDraw as any)?.nagaland4PM;
-      else if (drawTime === "20:00") hasResult = !!(currentDraw as any)?.nagaland8PM;
+      let cutoffTime = new Date(indiaTime);
       
-      if (hasResult) {
+      if (drawTime === "13:00") {
+        hasResult = !!(currentDraw as any)?.nagaland1PM;
+        cutoffTime.setHours(12, 30, 0, 0); // 12:30 PM cutoff
+      } else if (drawTime === "18:00") {
+        hasResult = !!(currentDraw as any)?.nagaland6PM;
+        cutoffTime.setHours(17, 30, 0, 0); // 5:30 PM cutoff  
+      } else if (drawTime === "20:00") {
+        hasResult = !!(currentDraw as any)?.nagaland8PM;
+        cutoffTime.setHours(19, 30, 0, 0); // 7:30 PM cutoff
+      }
+      
+      // Only show results if we have them AND it's past the cutoff time
+      if (hasResult && indiaTime.getTime() >= cutoffTime.getTime()) {
         return "Results Available";
       }
       
@@ -825,23 +835,23 @@ export default function ModernBettingInterface() {
                   </div>
                 </div>
 
-                {/* Nagaland 4PM */}
+                {/* Nagaland 6PM */}
                 <div className="bg-gradient-to-r from-green-500/20 to-teal-500/20 p-3 rounded-xl border border-green-400/30">
                   <div className="flex justify-between items-center">
                     <div className="text-left">
-                      <div className="text-green-300 font-bold text-sm mb-1">4:00 PM</div>
+                      <div className="text-green-300 font-bold text-sm mb-1">6:00 PM</div>
                       <div className="gold-text text-xl font-black">
-                        {currentDraw && (currentDraw as any).nagaland4PM ? 
-                          (currentDraw as any).nagaland4PM : "---"
+                        {currentDraw && (currentDraw as any).nagaland6PM ? 
+                          (currentDraw as any).nagaland6PM : "---"
                         }
                       </div>
                     </div>
                     <div className="text-right">
                       <div className="text-green-200 text-xs font-bold">
-                        {getNagalandTimeLeft("16:00")}
+                        {getNagalandTimeLeft("18:00")}
                       </div>
                       <div className="text-green-300 text-xs">
-                        {getNagalandStatus("16:00")}
+                        {getNagalandStatus("18:00")}
                       </div>
                     </div>
                   </div>
@@ -873,7 +883,7 @@ export default function ModernBettingInterface() {
           </div>
 
           <div className="mt-4 text-slate-400 text-sm">
-            Kerala: 1 daily draw • Nagaland: 3 daily draws (1PM, 4PM, 8PM)
+            Kerala: 1 daily draw • Nagaland: 3 daily draws (1PM, 6PM, 8PM)
           </div>
           <div className="mt-2">
             <PreviousResultsModal />
