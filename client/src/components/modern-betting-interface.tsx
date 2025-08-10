@@ -937,7 +937,20 @@ export default function ModernBettingInterface() {
               <div className="text-center mb-3">
                 <div className="flex items-center justify-center gap-2">
                   <div className="w-3 h-3 bg-yellow-400 rounded-full animate-pulse"></div>
-                  <div className="text-yellow-400 font-bold text-base">Kerala State Lottery</div>
+                  <div className="flex items-center gap-2 text-yellow-400 font-bold text-base">
+                    Kerala State Lottery
+                    <a 
+                      href="https://statelottery.kerala.gov.in/English/index.php/" 
+                      target="_blank" 
+                      rel="noopener noreferrer"
+                      className="text-blue-400 hover:text-blue-300 transition-colors"
+                      title="Verify on official Kerala state lottery website"
+                    >
+                      <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                        <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
+                      </svg>
+                    </a>
+                  </div>
                   <div className="w-3 h-3 bg-yellow-400 rounded-full animate-pulse"></div>
                 </div>
               </div>
@@ -980,7 +993,20 @@ export default function ModernBettingInterface() {
               <div className="text-center mb-3">
                 <div className="flex items-center justify-center gap-2">
                   <div className="w-3 h-3 bg-green-400 rounded-full animate-pulse"></div>
-                  <div className="text-green-400 font-bold text-base">Nagaland</div>
+                  <div className="flex items-center gap-2 text-green-400 font-bold text-base">
+                    Nagaland
+                    <a 
+                      href="https://nagalandstatelottery.in/" 
+                      target="_blank" 
+                      rel="noopener noreferrer"
+                      className="text-blue-400 hover:text-blue-300 transition-colors"
+                      title="Verify on official Nagaland state lottery website"
+                    >
+                      <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                        <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
+                      </svg>
+                    </a>
+                  </div>
                   <div className="w-3 h-3 bg-green-400 rounded-full animate-pulse"></div>
                 </div>
               </div>
@@ -1050,43 +1076,6 @@ export default function ModernBettingInterface() {
 
           <div className="mt-4 text-slate-400 text-sm">
             Kerala: 1 daily draw (3PM) • Nagaland: 3 daily draws (1PM, 6PM, 8PM)
-          </div>
-          
-          {/* Official Lottery Information */}
-          <div className="mt-3 bg-blue-500/10 border border-blue-500/30 rounded-lg p-3">
-            <div className="flex items-center gap-2 mb-2">
-              <svg className="w-4 h-4 text-blue-400" fill="currentColor" viewBox="0 0 20 20">
-                <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
-              </svg>
-              <div className="text-blue-300 font-semibold text-sm">Official Draw Verification</div>
-            </div>
-            <div className="text-blue-200 text-xs leading-relaxed">
-              We bring offline state lottery draws online. Verify official results at:
-              <div className="mt-1 space-y-1">
-                <div>
-                  <span className="text-blue-300 font-medium">Kerala:</span>{" "}
-                  <a 
-                    href="https://statelottery.kerala.gov.in/English/index.php/" 
-                    target="_blank" 
-                    rel="noopener noreferrer"
-                    className="text-blue-400 hover:text-blue-300 underline transition-colors"
-                  >
-                    statelottery.kerala.gov.in
-                  </a>
-                </div>
-                <div>
-                  <span className="text-blue-300 font-medium">Nagaland:</span>{" "}
-                  <a 
-                    href="https://nagalandstatelottery.in/" 
-                    target="_blank" 
-                    rel="noopener noreferrer"
-                    className="text-blue-400 hover:text-blue-300 underline transition-colors"
-                  >
-                    nagalandstatelottery.in
-                  </a>
-                </div>
-              </div>
-            </div>
           </div>
           
           <div className="mt-2">
