@@ -253,8 +253,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Validate time slot format for Nagaland
       if (betData.betRegion === "Nagaland" && betData.betTimeSlot && 
-          !["13:00", "16:00", "20:00"].includes(betData.betTimeSlot)) {
-        return res.status(400).json({ message: "Invalid time slot. Must be 13:00, 16:00, or 20:00" });
+          !["13:00", "18:00", "20:00"].includes(betData.betTimeSlot)) {
+        return res.status(400).json({ message: "Invalid time slot. Must be 13:00, 18:00, or 20:00" });
       }
       
       // Check max bet limit
