@@ -15,13 +15,11 @@ export function WhatsAppChat({
     refetchOnWindowFocus: false, // Don't refetch too often
   });
 
-  const phoneNumber = whatsappData?.phoneNumber || "1234567890"; // Fallback to placeholder
+  // Use configured number or default fallback
+  const phoneNumber = whatsappData?.phoneNumber || "919876543210";
   const whatsappUrl = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`;
 
-  // Don't show if no phone number is configured
-  if (!whatsappData?.phoneNumber) {
-    return null;
-  }
+  // Always show WhatsApp chat for all users
 
   return (
     <div className="fixed bottom-6 right-6 z-50">
