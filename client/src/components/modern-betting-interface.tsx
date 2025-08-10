@@ -204,40 +204,28 @@ export default function ModernBettingInterface() {
 
   // Function to get the appropriate result to display
   const getDisplayResult = (drawTime: string, resultField: string) => {
-    const shouldShowToday = shouldShowNagalandResult(drawTime);
     const todayResult = currentDraw && (currentDraw as any)[resultField];
-    const yesterdayResult = yesterdayDraw && (yesterdayDraw as any)[resultField];
-
-
-
-    // If we should show today's result and it exists, show it
-    if (shouldShowToday && todayResult) {
+    
+    // If we have today's result, show it immediately
+    if (todayResult) {
       return todayResult;
     }
     
-    // If today's result isn't available/visible yet, show yesterday's result as placeholder
-    if (yesterdayResult) {
-      return yesterdayResult;
-    }
-    
-    return "---";
+    // Otherwise show "Coming Soon"
+    return "Coming Soon";
   };
 
   // Function to get appropriate Kerala result
   const getKeralaDisplayResult = () => {
-    const shouldShowToday = shouldShowKeralaResult();
     const todayResult = currentDraw && (currentDraw as any).keralaNumber;
-    const yesterdayResult = yesterdayDraw && (yesterdayDraw as any).keralaNumber;
-
-    if (shouldShowToday && todayResult) {
+    
+    // If we have today's result, show it immediately
+    if (todayResult) {
       return todayResult;
     }
     
-    if (yesterdayResult) {
-      return yesterdayResult;
-    }
-    
-    return "---";
+    // Otherwise show "Coming Soon"
+    return "Coming Soon";
   };
 
   // Calculate the correct betting date based on region and time slot timing
@@ -256,21 +244,21 @@ export default function ModernBettingInterface() {
     if (betRegion === "Nagaland" && betTimeSlot) {
       // Nagaland-specific cutoff times
       switch (betTimeSlot) {
-        case "13:00": // 1 PM draw - betting closes at 12:30 PM
-          cutoffPassed = currentTimeInMinutes >= (12 * 60 + 30); // 12:30 PM
+        case "13:00": // 1 PM draw - betting closes at 12 PM
+          cutoffPassed = currentTimeInMinutes >= (12 * 60); // 12:00 PM
           break;
-        case "18:00": // 6 PM draw - betting closes at 5:30 PM  
-          cutoffPassed = currentTimeInMinutes >= (17 * 60 + 30); // 5:30 PM
+        case "18:00": // 6 PM draw - betting closes at 5 PM  
+          cutoffPassed = currentTimeInMinutes >= (17 * 60); // 5:00 PM
           break;
-        case "20:00": // 8 PM draw - betting closes at 7:30 PM
-          cutoffPassed = currentTimeInMinutes >= (19 * 60 + 30); // 7:30 PM
+        case "20:00": // 8 PM draw - betting closes at 7 PM
+          cutoffPassed = currentTimeInMinutes >= (19 * 60); // 7:00 PM
           break;
         default:
-          cutoffPassed = currentTimeInMinutes >= (12 * 60 + 30); // Default to 12:30 PM
+          cutoffPassed = currentTimeInMinutes >= (12 * 60); // Default to 12:00 PM
       }
     } else {
-      // Kerala: After 2:30 PM today = bets for tomorrow's draw
-      cutoffPassed = currentTimeInMinutes >= (14 * 60 + 30); // 2:30 PM
+      // Kerala: After 2 PM today = bets for tomorrow's draw
+      cutoffPassed = currentTimeInMinutes >= (14 * 60); // 2:00 PM
     }
     
     if (cutoffPassed) {
@@ -297,33 +285,23 @@ export default function ModernBettingInterface() {
         // Check if current draw has results announced
         const hasResultsForToday = currentDraw && (currentDraw as any).keralaNumber && (currentDraw as any).nagalandNumber;
         
-        // Get scheduled result time (3:30 PM - 30 minutes after 3 PM draw)
-        let scheduledResultTime = new Date(indiaTime);
-        scheduledResultTime.setHours(15, 30, 0, 0); // 3:30 PM - result announcement time
-        
-        const scheduledHour = scheduledResultTime.getHours();
-        const scheduledMinute = scheduledResultTime.getMinutes();
+        // Results are now available immediately when admin sets them (no waiting period)
         
         if (hasResultsForToday) {
           // Results are already available - show countdown to next day
           targetTime.setDate(targetTime.getDate() + 1);
-          targetTime.setHours(14, 30, 0, 0);
+          targetTime.setHours(14, 0, 0, 0);
           setBettingStatus("open");
           setTimerMessage("Next draw betting closes in");
-        } else if (currentHour < 14 || (currentHour === 14 && currentMinute < 30)) {
-          // Before 2:30 PM - count down to betting closure (2:30 PM today)
-          targetTime.setHours(14, 30, 0, 0);
+        } else if (currentHour < 14) {
+          // Before 2 PM - count down to betting closure (2:00 PM today)
+          targetTime.setHours(14, 0, 0, 0);
           setBettingStatus("open");
           setTimerMessage("Betting closes in");
-        } else if (currentHour < scheduledHour || (currentHour === scheduledHour && currentMinute < scheduledMinute)) {
-          // Between 12 PM and scheduled time - count down to results
-          targetTime.setHours(scheduledHour, scheduledMinute, 0, 0);
-          setBettingStatus("closed");
-          setTimerMessage("Results announced in");
         } else {
-          // After scheduled time and no results yet - waiting for admin to announce
-          setBettingStatus("closed");
-          setTimerMessage("Waiting for results announcement");
+          // After betting cutoff but no results yet - show "Coming Soon"
+          setBettingStatus("results");
+          setTimerMessage("Coming Soon - Results will appear when announced");
           setTimeLeft({ hours: 0, minutes: 0, seconds: 0 });
           return;
         }
@@ -363,10 +341,10 @@ export default function ModernBettingInterface() {
       const utcTime = now.getTime() + (now.getTimezoneOffset() * 60000);
       const indiaTime = new Date(utcTime + (5.5 * 60 * 60 * 1000));
       
-      // Results are announced 30 minutes after each draw time
+      // Results are now available immediately when admin sets them
       const [hour, minute] = drawTime.split(':').map(Number);
       const targetTime = new Date(indiaTime);
-      targetTime.setHours(hour, minute + 30, 0, 0); // Add 30 minutes for result time
+      targetTime.setHours(hour, minute, 0, 0); // Exact draw time
       
       // If target time has passed today, show next day's time
       if (targetTime.getTime() <= indiaTime.getTime()) {
@@ -395,9 +373,9 @@ export default function ModernBettingInterface() {
       const utcTime = now.getTime() + (now.getTimezoneOffset() * 60000);
       const indiaTime = new Date(utcTime + (5.5 * 60 * 60 * 1000));
       
-      // Kerala results are announced at 3:30 PM (15:30)
+      // Kerala results are now available immediately when admin sets them
       const targetTime = new Date(indiaTime);
-      targetTime.setHours(15, 30, 0, 0); // 3:30 PM result time
+      targetTime.setHours(15, 0, 0, 0); // 3:00 PM draw time
       
       // If target time has passed today, show next day's time
       if (targetTime.getTime() <= indiaTime.getTime()) {
@@ -436,17 +414,17 @@ export default function ModernBettingInterface() {
       
       if (drawTime === "13:00") {
         hasResult = !!(currentDraw as any)?.nagaland1PM;
-        cutoffTime.setHours(15, 30, 0, 0); // 3:30 PM result time
+        cutoffTime.setHours(13, 0, 0, 0); // 1:00 PM draw time
       } else if (drawTime === "18:00") {
         hasResult = !!(currentDraw as any)?.nagaland6PM;
-        cutoffTime.setHours(18, 30, 0, 0); // 6:30 PM result time  
+        cutoffTime.setHours(18, 0, 0, 0); // 6:00 PM draw time  
       } else if (drawTime === "20:00") {
         hasResult = !!(currentDraw as any)?.nagaland8PM;
-        cutoffTime.setHours(20, 30, 0, 0); // 8:30 PM result time
+        cutoffTime.setHours(20, 0, 0, 0); // 8:00 PM draw time
       }
       
-      // Only show results if we have them AND it's past the cutoff time
-      if (hasResult && indiaTime.getTime() >= cutoffTime.getTime()) {
+      // Show results immediately if we have them
+      if (hasResult) {
         return "Next Draw";
       }
       
@@ -485,11 +463,8 @@ export default function ModernBettingInterface() {
         }
       }
       
-      let cutoffTime = new Date(indiaTime);
-      cutoffTime.setHours(14, 30, 0, 0); // 2:30 PM cutoff for Kerala
-      
-      // Only show results for today if it's past the cutoff time
-      return indiaTime.getTime() >= cutoffTime.getTime();
+      // Show results immediately if we have them (no waiting period)
+      return !!(currentDraw as any)?.keralaNumber;
     } catch (error) {
       return false;
     }
@@ -530,16 +505,16 @@ export default function ModernBettingInterface() {
       
       let cutoffTime = new Date(indiaTime);
       
+      // Show results immediately if we have them for this specific draw time
       if (drawTime === "13:00") {
-        cutoffTime.setHours(15, 30, 0, 0); // 3:30 PM result time
+        return !!(currentDraw as any)?.nagaland1PM;
       } else if (drawTime === "18:00") {
-        cutoffTime.setHours(18, 30, 0, 0); // 6:30 PM result time  
+        return !!(currentDraw as any)?.nagaland6PM;
       } else if (drawTime === "20:00") {
-        cutoffTime.setHours(20, 30, 0, 0); // 8:30 PM result time
+        return !!(currentDraw as any)?.nagaland8PM;
       }
       
-      // Only show results for today if it's past the cutoff time
-      return indiaTime.getTime() >= cutoffTime.getTime();
+      return false;
     } catch (error) {
       return false;
     }
@@ -982,11 +957,11 @@ export default function ModernBettingInterface() {
               <div className="grid grid-cols-2 gap-2">
                 <div className="bg-gradient-to-r from-yellow-500/10 to-orange-500/10 p-2 rounded-lg border border-yellow-400/20 text-center">
                   <div className="text-yellow-300 font-semibold text-xs">Betting Closes</div>
-                  <div className="text-yellow-400 font-bold text-sm">2:30 PM</div>
+                  <div className="text-yellow-400 font-bold text-sm">2:00 PM</div>
                 </div>
                 <div className="bg-gradient-to-r from-yellow-500/10 to-orange-500/10 p-2 rounded-lg border border-yellow-400/20 text-center">
-                  <div className="text-yellow-300 font-semibold text-xs">Results At</div>
-                  <div className="text-yellow-400 font-bold text-sm">3:30 PM</div>
+                  <div className="text-yellow-300 font-semibold text-xs">Draw At</div>
+                  <div className="text-yellow-400 font-bold text-sm">3:00 PM</div>
                 </div>
               </div>
             </div>
@@ -1142,9 +1117,9 @@ export default function ModernBettingInterface() {
           {betRegion === "Nagaland" && (
             <div className="grid grid-cols-3 gap-2">
               {[
-                { slot: "13:00", label: "1PM", cutoff: "12:30" },
-                { slot: "18:00", label: "6PM", cutoff: "5:30" },
-                { slot: "20:00", label: "8PM", cutoff: "7:30" }
+                { slot: "13:00", label: "1PM", cutoff: "12:00" },
+                { slot: "18:00", label: "6PM", cutoff: "5:00" },
+                { slot: "20:00", label: "8PM", cutoff: "7:00" }
               ].map((timeSlot) => (
                 <button
                   key={timeSlot.slot}
