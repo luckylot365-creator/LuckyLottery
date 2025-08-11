@@ -261,11 +261,25 @@ export default function ModernBettingInterface() {
       
       // If not found, search through all draws for the most recent result
       if (!result && Array.isArray(allDraws) && allDraws.length > 0) {
-        // Sort draws by ID descending to get most recent first
-        const sortedDraws = [...allDraws].sort((a: any, b: any) => b.id - a.id);
-        const drawWithResult = sortedDraws.find((draw: any) => draw[resultField]);
-        if (drawWithResult) {
-          result = drawWithResult[resultField];
+        // Get today's date in IST
+        const now = new Date();
+        const utcTime = now.getTime() + (now.getTimezoneOffset() * 60000);
+        const indiaTime = new Date(utcTime + (5.5 * 60 * 60 * 1000));
+        const today = indiaTime.toISOString().split('T')[0];
+        
+        // First, try to find today's draw with the result
+        const todayDrawWithResult = allDraws.find((draw: any) => 
+          draw.drawDate === today && draw[resultField]
+        );
+        if (todayDrawWithResult?.[resultField]) {
+          result = todayDrawWithResult[resultField];
+        } else {
+          // If no today's result, fall back to most recent historical result
+          const sortedDraws = [...allDraws].sort((a: any, b: any) => b.id - a.id);
+          const drawWithResult = sortedDraws.find((draw: any) => draw[resultField]);
+          if (drawWithResult) {
+            result = drawWithResult[resultField];
+          }
         }
       }
       
@@ -580,6 +594,21 @@ export default function ModernBettingInterface() {
         }
         // Search through all draws for the most recent Nagaland 6PM result
         if (Array.isArray(allDraws) && allDraws.length > 0) {
+          // Get today's date in IST
+          const now = new Date();
+          const utcTime = now.getTime() + (now.getTimezoneOffset() * 60000);
+          const indiaTime = new Date(utcTime + (5.5 * 60 * 60 * 1000));
+          const today = indiaTime.toISOString().split('T')[0];
+          
+          // First, try to find today's draw with 6PM result
+          const todayDrawWithResult = allDraws.find((draw: any) => 
+            draw.drawDate === today && draw.nagaland6PM
+          );
+          if (todayDrawWithResult?.nagaland6PM) {
+            return true;
+          }
+          
+          // If no today's result, fall back to most recent historical result
           const sortedDraws = [...allDraws].sort((a: any, b: any) => b.id - a.id);
           const drawWithResult = sortedDraws.find((draw: any) => draw.nagaland6PM);
           return !!drawWithResult?.nagaland6PM;
