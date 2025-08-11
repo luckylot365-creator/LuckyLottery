@@ -421,7 +421,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           multiplier = 8;
           break;
         case "sequence":
-          multiplier = 100;
+          multiplier = 80;
           break;
       }
       
