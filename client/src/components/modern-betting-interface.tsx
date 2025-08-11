@@ -7,6 +7,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
 import { isUnauthorizedError } from "@/lib/authUtils";
 import { apiRequest } from "@/lib/queryClient";
+import { formatTimeIST, formatDateIST } from "@/lib/timezone";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -1412,7 +1413,7 @@ export default function ModernBettingInterface() {
                             } • ₹{draw.amount}
                           </div>
                           <div className="text-yellow-400 text-xs mt-1">
-                            Draw: {formatDrawDate(draw.drawDate)} • Entry: {formatDrawTime(draw.createdAt)} IST
+                            Draw: {formatDateIST(draw.drawDate)} • Entry: {formatTimeIST(draw.createdAt)} IST
                           </div>
                         </div>
                       </div>
@@ -1484,7 +1485,7 @@ export default function ModernBettingInterface() {
                             } • ₹{draw.amount}
                           </div>
                           <div className="text-yellow-400 text-xs mt-1">
-                            Draw: {formatDrawDate(draw.drawDate)} • Entry: {formatDrawTime(draw.createdAt)} IST
+                            Draw: {formatDateIST(draw.drawDate)} • Entry: {formatTimeIST(draw.createdAt)} IST
                           </div>
                         </div>
                       </div>
