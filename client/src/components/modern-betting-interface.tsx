@@ -1105,7 +1105,7 @@ export default function ModernBettingInterface() {
                 <div className="flex justify-between items-center">
                   <div className="text-left">
                     <div className="text-yellow-300 font-bold text-base mb-2">
-                      3:00 PM • {currentDraw?.drawDate ? new Date(currentDraw.drawDate).toLocaleDateString('en-IN') : 'Today'}
+                      3:00 PM • {(currentDraw as any)?.drawDate ? new Date((currentDraw as any).drawDate).toLocaleDateString('en-IN') : 'Today'}
                     </div>
                     <div className="gold-text text-2xl font-black">
                       {getKeralaDisplayResult()}
@@ -1163,7 +1163,7 @@ export default function ModernBettingInterface() {
                   <div className="flex justify-between items-center">
                     <div className="text-left">
                       <div className="text-green-300 font-bold text-sm mb-1">
-                        1:00 PM • {currentDraw?.drawDate ? new Date(currentDraw.drawDate).toLocaleDateString('en-IN') : 'Today'}
+                        1:00 PM • {(currentDraw as any)?.drawDate ? new Date((currentDraw as any).drawDate).toLocaleDateString('en-IN') : 'Today'}
                       </div>
                       <div className="gold-text text-xl font-black">
                         {getDisplayResult("13:00", "nagaland1PM")}
@@ -1185,7 +1185,7 @@ export default function ModernBettingInterface() {
                   <div className="flex justify-between items-center">
                     <div className="text-left">
                       <div className="text-green-300 font-bold text-sm mb-1">
-                        6:00 PM • {currentDraw?.drawDate ? new Date(currentDraw.drawDate).toLocaleDateString('en-IN') : 'Today'}
+                        6:00 PM • {(currentDraw as any)?.drawDate ? new Date((currentDraw as any).drawDate).toLocaleDateString('en-IN') : 'Today'}
                       </div>
                       <div className="gold-text text-xl font-black">
                         {getDisplayResult("18:00", "nagaland6PM")}
@@ -1207,7 +1207,7 @@ export default function ModernBettingInterface() {
                   <div className="flex justify-between items-center">
                     <div className="text-left">
                       <div className="text-green-300 font-bold text-sm mb-1">
-                        8:00 PM • {currentDraw?.drawDate ? new Date(currentDraw.drawDate).toLocaleDateString('en-IN') : 'Today'}
+                        8:00 PM • {(currentDraw as any)?.drawDate ? new Date((currentDraw as any).drawDate).toLocaleDateString('en-IN') : 'Today'}
                       </div>
                       <div className="gold-text text-xl font-black">
                         {getDisplayResult("20:00", "nagaland8PM")}
