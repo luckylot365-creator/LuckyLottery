@@ -213,29 +213,21 @@ export default function ModernBettingInterface() {
   });
 
 
-  // Function to get the appropriate result to display
+  // Function to get the appropriate result to display for Nagaland
   const getDisplayResult = (drawTime: string, resultField: string) => {
-    const todayResult = currentDraw && (currentDraw as any)[resultField];
-    
-    // If we have today's result, show it immediately
-    if (todayResult) {
-      return todayResult;
+    if (shouldShowNagalandResult(drawTime)) {
+      const result = currentDraw && (currentDraw as any)[resultField];
+      return result || "Coming Soon";
     }
-    
-    // Otherwise show "Coming Soon"
     return "Coming Soon";
   };
 
   // Function to get appropriate Kerala result
   const getKeralaDisplayResult = () => {
-    const todayResult = currentDraw && (currentDraw as any).keralaNumber;
-    
-    // If we have today's result, show it immediately
-    if (todayResult) {
-      return todayResult;
+    if (shouldShowKeralaResult()) {
+      const result = currentDraw && (currentDraw as any).keralaNumber;
+      return result || "Coming Soon";
     }
-    
-    // Otherwise show "Coming Soon"
     return "Coming Soon";
   };
 
@@ -474,8 +466,13 @@ export default function ModernBettingInterface() {
         }
       }
       
-      // Show results immediately if we have them (no waiting period)
-      return !!(currentDraw as any)?.keralaNumber;
+      // For today's draw: Show results only if we have them AND it's after 3 PM
+      const hasResult = !!(currentDraw as any)?.keralaNumber;
+      if (hasResult && indiaTime.getHours() >= 15) { // After 3 PM
+        return true;
+      }
+      
+      return false; // Show "Coming Soon" until 3 PM even if results are set
     } catch (error) {
       return false;
     }
@@ -514,18 +511,19 @@ export default function ModernBettingInterface() {
         }
       }
       
-      let cutoffTime = new Date(indiaTime);
-      
-      // Show results immediately if we have them for this specific draw time
+      // For today's draw: Show results only if we have them AND it's after the draw time
       if (drawTime === "13:00") {
-        return !!(currentDraw as any)?.nagaland1PM;
+        const hasResult = !!(currentDraw as any)?.nagaland1PM;
+        return hasResult && indiaTime.getHours() >= 13; // After 1 PM
       } else if (drawTime === "18:00") {
-        return !!(currentDraw as any)?.nagaland6PM;
+        const hasResult = !!(currentDraw as any)?.nagaland6PM;
+        return hasResult && indiaTime.getHours() >= 18; // After 6 PM
       } else if (drawTime === "20:00") {
-        return !!(currentDraw as any)?.nagaland8PM;
+        const hasResult = !!(currentDraw as any)?.nagaland8PM;
+        return hasResult && indiaTime.getHours() >= 20; // After 8 PM
       }
       
-      return false;
+      return false; // Show "Coming Soon" until draw time even if results are set
     } catch (error) {
       return false;
     }
