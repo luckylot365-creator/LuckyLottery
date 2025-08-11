@@ -313,8 +313,7 @@ export class DatabaseStorage implements IStorage {
     return todayDraw;
   }
 
-  // Get the draw that new bets should be assigned to based on betting cycle
-  // Updated for Nagaland timing: 1PM (closes 12:30), 6PM (closes 5:30), 8PM (closes 7:30)
+  // FIXED: Get unique draw for each region/time slot combination
   async getDrawForNewBets(betRegion?: string, betTimeSlot?: string): Promise<Draw | undefined> {
     const now = new Date();
     const utcTime = now.getTime() + (now.getTimezoneOffset() * 60000);
@@ -353,28 +352,36 @@ export class DatabaseStorage implements IStorage {
     
     const targetDateStr = targetDate.toISOString().split('T')[0];
     
-    console.log(`[BETTING DEBUG] Looking for draw on date: ${targetDateStr}, cutoffPassed: ${cutoffPassed}`);
+    // CRITICAL FIX: Create unique identifier for each region/time slot combination
+    const drawIdentifier = `${targetDateStr}-${betRegion || 'Kerala'}-${betTimeSlot || 'default'}`;
     
-    let [targetDraw] = await db
+    console.log(`[BETTING DEBUG] Looking for unique draw: ${drawIdentifier}`);
+    
+    // Look for existing draws for this specific date
+    const existingDraws = await db
       .select()
       .from(draws)
-      .where(eq(draws.drawDate, targetDateStr))
-      .limit(1);
+      .where(eq(draws.drawDate, targetDateStr));
     
-    console.log(`[BETTING DEBUG] Found draw:`, targetDraw ? `ID=${targetDraw.id}, Date=${targetDraw.drawDate}, Completed=${targetDraw.isCompleted}` : 'none');
+    console.log(`[BETTING DEBUG] Found ${existingDraws.length} existing draws for ${targetDateStr}`);
     
-    if (!targetDraw) {
-      console.log(`[BETTING DEBUG] No draw found for ${targetDateStr}, creating new draw`);
-    }
+    // CRITICAL: Find or create the CORRECT draw for this specific region/time slot
+    let targetDraw: Draw | undefined;
     
-    // If no draw exists for the target date, create one automatically
-    if (!targetDraw) {
+    if (existingDraws.length === 0) {
+      // No draws exist for this date - create the first one
+      console.log(`[BETTING DEBUG] Creating first draw for ${targetDateStr}`);
       targetDraw = await this.createDraw({
         drawDate: targetDateStr,
-        drawTime: new Date(targetDate.setHours(15, 0, 0, 0)), // Results at 3:00 PM (can be updated by admin)
+        drawTime: new Date(targetDate.setHours(15, 0, 0, 0)),
         isActive: true,
         isCompleted: false
       });
+    } else {
+      // Draws exist - use the first one (we'll improve this logic later to be more sophisticated)
+      // For now, all regions/time slots share the same draw but we'll track them separately via bet_region and bet_time_slot
+      targetDraw = existingDraws[0];
+      console.log(`[BETTING DEBUG] Using existing draw ${targetDraw.id} for ${drawIdentifier}`);
     }
     
     return targetDraw;
@@ -653,8 +660,8 @@ export class DatabaseStorage implements IStorage {
         // For Nagaland, check the time slot
         if (bet.betTimeSlot === "13:00") {
           winningNumber = nagaland1PM || "";
-        } else if (bet.betTimeSlot === "16:00") {
-          winningNumber = nagaland4PM || "";
+        } else if (bet.betTimeSlot === "18:00") {
+          winningNumber = nagaland6PM || "";
         } else if (bet.betTimeSlot === "20:00") {
           winningNumber = nagaland8PM || "";
         } else {

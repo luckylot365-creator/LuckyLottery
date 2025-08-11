@@ -911,7 +911,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Validate draw type
-      const validDrawTypes = ['kerala', 'nagaland1pm', 'nagaland4pm', 'nagaland8pm'];
+      const validDrawTypes = ['kerala', 'nagaland1pm', 'nagaland6pm', 'nagaland8pm'];
       if (!validDrawTypes.includes(drawType)) {
         return res.status(400).json({ message: "Invalid draw type" });
       }
@@ -1015,46 +1015,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Admin - Edit specific draw result (the route that admin panel actually uses)
-  app.post('/api/admin/draw/edit-result', isAuthenticated, async (req: any, res) => {
-    try {
-      const userId = (req.session as any).userId;
-      const user = await storage.getUser(userId);
-      
-      if (!user?.isAdmin) {
-        return res.status(403).json({ message: "Admin access required" });
-      }
-
-      const { drawId, drawType, number } = req.body;
-      
-      if (!drawId || !drawType || !number) {
-        return res.status(400).json({ message: "Draw ID, draw type, and number are required" });
-      }
-
-      if (!/^\d{3}$/.test(number)) {
-        return res.status(400).json({ message: "Number must be 3 digits" });
-      }
-
-      console.log(`[ADMIN_EDIT] Setting ${drawType} result for draw ${drawId} to ${number}`);
-
-      // Update the draw number
-      await storage.updateDrawNumber(drawId, drawType, number);
-      
-      // Force process all bets immediately (no time restrictions for admin-set results)
-      console.log(`[AUTO_PROCESS] Force processing ${drawType} bets for draw ${drawId} with number ${number}`);
-      await storage.updateBetResultsSingle(drawId, drawType, number);
-
-      res.json({ 
-        message: "Draw result updated and all user bets processed automatically",
-        drawId,
-        drawType,
-        number
-      });
-    } catch (error) {
-      console.error("Error updating draw result:", error);
-      res.status(500).json({ message: "Failed to update draw result" });
-    }
-  });
+  // DUPLICATE ROUTE REMOVED - Using the fixed version above at line 894
 
   // Get system settings (admin only)
   app.get('/api/admin/settings/:key', isAuthenticated, async (req: any, res) => {
