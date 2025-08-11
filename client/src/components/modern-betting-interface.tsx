@@ -939,24 +939,26 @@ export default function ModernBettingInterface() {
               <div className="gold-text text-lg font-bold">
                 ₹{(user as any)?.balance ? parseFloat((user as any).balance).toLocaleString() : "0"}
               </div>
-              <div className="text-xs text-slate-400 mt-1">
-                <button 
-                  onClick={() => {
-                    queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
-                    queryClient.invalidateQueries({ queryKey: ["/api/bets/active"] });
-                    queryClient.invalidateQueries({ queryKey: ["/api/bets/recent"] });
-                    queryClient.invalidateQueries({ queryKey: ["/api/draws/current"] });
-                    queryClient.refetchQueries({ queryKey: ["/api/bets/recent"] });
-                    queryClient.refetchQueries({ queryKey: ["/api/bets/active"] });
-                    toast({ title: "Refreshed", description: "All data updated from server" });
-                  }}
-                  className="hover:text-yellow-400 transition-colors text-base"
-                  title="Refresh all data from server"
-                >
-                  🔄
-                </button>
-              </div>
+              <div className="text-xs text-slate-400">Balance</div>
             </div>
+            
+            <button 
+              onClick={() => {
+                queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
+                queryClient.invalidateQueries({ queryKey: ["/api/bets/active"] });
+                queryClient.invalidateQueries({ queryKey: ["/api/bets/recent"] });
+                queryClient.invalidateQueries({ queryKey: ["/api/draws/current"] });
+                queryClient.refetchQueries({ queryKey: ["/api/bets/recent"] });
+                queryClient.refetchQueries({ queryKey: ["/api/bets/active"] });
+                toast({ title: "Refreshed", description: "All data updated from server" });
+              }}
+              className="luckylottery-button-secondary p-3 rounded-xl text-white hover:scale-105 transition-transform"
+              title="Refresh all data from server"
+            >
+              <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                <path fillRule="evenodd" d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z" clipRule="evenodd" />
+              </svg>
+            </button>
             
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
