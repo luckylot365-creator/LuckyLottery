@@ -140,7 +140,7 @@ function AllActiveBetsModal({ activeBets }: { activeBets: any[] }) {
                     Region {draw.betRegion || 'Kerala'} • ₹{draw.amount}
                   </div>
                   <div className="text-slate-500 text-xs mt-1">
-                    <strong>Draw #{draw.drawId}</strong> • {new Date(draw.createdAt).toLocaleDateString('en-IN', {
+                    <strong>Bet ID #{draw.id}</strong> • <strong>Draw #{draw.drawId}</strong> • {new Date(draw.createdAt).toLocaleDateString('en-IN', {
                       day: 'numeric',
                       month: 'short',
                       year: 'numeric',
