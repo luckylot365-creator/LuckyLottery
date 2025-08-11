@@ -252,7 +252,7 @@ export default function Admin() {
   const [keralaNumber, setKeralaNumber] = useState("");
   const [nagalandNumber, setNagalandNumber] = useState(""); // Kept for backward compatibility
   const [nagaland1PM, setNagaland1PM] = useState("");
-  const [nagaland4PM, setNagaland4PM] = useState("");
+  const [nagaland6PM, setNagaland6PM] = useState("");
   const [nagaland8PM, setNagaland8PM] = useState("");
   
   // Edit results states - removed unused variables
@@ -296,7 +296,7 @@ export default function Admin() {
   // Focus preservation refs
   const keralaInputRef = useRef<HTMLInputElement>(null);
   const nagaland1PMInputRef = useRef<HTMLInputElement>(null);
-  const nagaland4PMInputRef = useRef<HTMLInputElement>(null);
+  const nagaland6PMInputRef = useRef<HTMLInputElement>(null);
   const nagaland8PMInputRef = useRef<HTMLInputElement>(null);
 
   // Fetch current draw
@@ -432,23 +432,23 @@ export default function Admin() {
     },
   });
 
-  const setNagaland4PMMutation = useMutation({
+  const setNagaland6PMMutation = useMutation({
     mutationFn: async () => {
-      if (!selectedDate || !nagaland4PM) {
-        throw new Error("Date and Nagaland 4PM number are required");
+      if (!selectedDate || !nagaland6PM) {
+        throw new Error("Date and Nagaland 6PM number are required");
       }
       
       await apiRequest("POST", "/api/admin/draw/result", {
         drawDate: selectedDate,
-        drawTime: "16:00", // Nagaland 4PM draws at 4 PM
-        nagaland4PM,
-        betTimeSlot: "nagaland4pm", // Specify which draw we're setting
+        drawTime: "18:00", // Nagaland 6PM draws at 6 PM
+        nagaland6PM,
+        betTimeSlot: "nagaland6pm", // Specify which draw we're setting
       });
     },
     onSuccess: () => {
       toast({
         title: "Success",
-        description: "Nagaland 4:00 PM result set successfully!",
+        description: "Nagaland 6:00 PM result set successfully!",
       });
       queryClient.invalidateQueries({ queryKey: ["/api/draws/current"] });
       queryClient.invalidateQueries({ queryKey: ["/api/draws/by-date", selectedDate] });
@@ -1073,7 +1073,7 @@ function HistoryComponent({ onEditResult }: { onEditResult: (drawId: number, dra
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
             <div className="bg-gradient-to-r from-yellow-500 to-orange-500 p-4 rounded-xl text-center">
               <div className="text-black text-xs font-medium mb-1">Kerala</div>
-              <div className="text-black text-xs font-medium mb-1">1:00 PM</div>
+              <div className="text-black text-xs font-medium mb-1">3:00 PM</div>
               <div className="text-black text-2xl font-bold">{draw.keralaNumber || "---"}</div>
             </div>
             <div className="bg-gradient-to-r from-green-500 to-teal-500 p-4 rounded-xl text-center">
@@ -1083,8 +1083,8 @@ function HistoryComponent({ onEditResult }: { onEditResult: (drawId: number, dra
             </div>
             <div className="bg-gradient-to-r from-green-500 to-teal-500 p-4 rounded-xl text-center">
               <div className="text-black text-xs font-medium mb-1">Nagaland</div>
-              <div className="text-black text-xs font-medium mb-1">4:00 PM</div>
-              <div className="text-black text-2xl font-bold">{draw.nagaland4PM || "---"}</div>
+              <div className="text-black text-xs font-medium mb-1">6:00 PM</div>
+              <div className="text-black text-2xl font-bold">{draw.nagaland6PM || "---"}</div>
             </div>
             <div className="bg-gradient-to-r from-green-500 to-teal-500 p-4 rounded-xl text-center">
               <div className="text-black text-xs font-medium mb-1">Nagaland</div>
@@ -1283,11 +1283,11 @@ function HistoryComponent({ onEditResult }: { onEditResult: (drawId: number, dra
                             </p>
                             
                             {/* Multi-slot display for new draws */}
-                            {(selectedDrawData.keralaNumber || selectedDrawData.nagaland1PM || selectedDrawData.nagaland4PM || selectedDrawData.nagaland8PM) ? (
+                            {(selectedDrawData.keralaNumber || selectedDrawData.nagaland1PM || selectedDrawData.nagaland6PM || selectedDrawData.nagaland8PM) ? (
                               <div className="space-y-3">
                                 <div className="grid grid-cols-1 gap-2">
                                   <div className="text-center bg-yellow-500/10 rounded p-2">
-                                    <div className="text-slate-400 text-sm">Kerala 1PM</div>
+                                    <div className="text-slate-400 text-sm">Kerala 3PM</div>
                                     <div className="text-yellow-400 text-xl font-bold">{selectedDrawData.keralaNumber || "---"}</div>
                                   </div>
                                 </div>
@@ -1297,8 +1297,8 @@ function HistoryComponent({ onEditResult }: { onEditResult: (drawId: number, dra
                                     <div className="text-green-400 text-lg font-bold">{selectedDrawData.nagaland1PM || "---"}</div>
                                   </div>
                                   <div className="text-center bg-blue-500/10 rounded p-2">
-                                    <div className="text-slate-400 text-sm">Nagaland 4PM</div>
-                                    <div className="text-blue-400 text-lg font-bold">{selectedDrawData.nagaland4PM || "---"}</div>
+                                    <div className="text-slate-400 text-sm">Nagaland 6PM</div>
+                                    <div className="text-blue-400 text-lg font-bold">{selectedDrawData.nagaland6PM || "---"}</div>
                                   </div>
                                   <div className="text-center bg-purple-500/10 rounded p-2">
                                     <div className="text-slate-400 text-sm">Nagaland 8PM</div>
@@ -1323,18 +1323,18 @@ function HistoryComponent({ onEditResult }: { onEditResult: (drawId: number, dra
                         {/* Individual Draw Result Settings */}
                         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
                           
-                          {/* Kerala 1PM Draw */}
+                          {/* Kerala 3PM Draw */}
                           <div className="bg-black/20 rounded-lg p-4 border border-yellow-500/30">
                             <h3 className="text-white font-medium mb-3 flex items-center text-sm">
                               <div className="w-5 h-5 bg-gradient-to-r from-yellow-500 to-orange-500 rounded flex items-center justify-center mr-2">
                                 <span className="text-black text-xs font-bold">K</span>
                               </div>
-                              Kerala 1PM
+                              Kerala 3PM
                             </h3>
                             
                             <div className="space-y-3">
                               <div className="text-center">
-                                <div className="text-slate-400 text-xs mb-2">{selectedDate} • 1:00 PM</div>
+                                <div className="text-slate-400 text-xs mb-2">{selectedDate} • 3:00 PM</div>
                                 <input
                                   ref={keralaInputRef}
                                   type="text"
@@ -1395,25 +1395,25 @@ function HistoryComponent({ onEditResult }: { onEditResult: (drawId: number, dra
                             </div>
                           </div>
 
-                          {/* Nagaland 4PM Draw */}
+                          {/* Nagaland 6PM Draw */}
                           <div className="bg-black/20 rounded-lg p-4 border border-green-500/30">
                             <h3 className="text-white font-medium mb-3 flex items-center text-sm">
                               <div className="w-5 h-5 bg-gradient-to-r from-green-500 to-teal-500 rounded flex items-center justify-center mr-2">
-                                <span className="text-black text-xs font-bold">N4</span>
+                                <span className="text-black text-xs font-bold">N6</span>
                               </div>
-                              Nagaland 4PM
+                              Nagaland 6PM
                             </h3>
                             
                             <div className="space-y-3">
                               <div className="text-center">
-                                <div className="text-slate-400 text-xs mb-2">{selectedDate} • 4:00 PM</div>
+                                <div className="text-slate-400 text-xs mb-2">{selectedDate} • 6:00 PM</div>
                                 <input
-                                  ref={nagaland4PMInputRef}
+                                  ref={nagaland6PMInputRef}
                                   type="text"
-                                  value={nagaland4PM}
+                                  value={nagaland6PM}
                                   onChange={(e) => {
                                     const value = e.target.value.replace(/\D/g, '').slice(0, 3);
-                                    setNagaland4PM(value);
+                                    setNagaland6PM(value);
                                   }}
                                   className="w-full bg-gradient-to-r from-green-500 to-teal-500 border-0 text-black text-center text-lg font-bold h-10 rounded-lg px-3 outline-none"
                                   placeholder="000"
@@ -1422,11 +1422,11 @@ function HistoryComponent({ onEditResult }: { onEditResult: (drawId: number, dra
                               </div>
                               
                               <Button
-                                onClick={() => setNagaland4PMMutation.mutate()}
-                                disabled={nagaland4PM.length !== 3 || setNagaland4PMMutation.isPending}
+                                onClick={() => setNagaland6PMMutation.mutate()}
+                                disabled={nagaland6PM.length !== 3 || setNagaland6PMMutation.isPending}
                                 className="w-full bg-gradient-to-r from-green-500 to-teal-500 hover:from-green-600 hover:to-teal-600 text-black h-9 text-xs font-bold"
                               >
-                                {setNagaland4PMMutation.isPending ? "Setting..." : "Set Result"}
+                                {setNagaland6PMMutation.isPending ? "Setting..." : "Set Result"}
                               </Button>
                             </div>
                           </div>
