@@ -792,12 +792,14 @@ export default function ModernBettingInterface() {
                     queryClient.invalidateQueries({ queryKey: ["/api/bets/active"] });
                     queryClient.invalidateQueries({ queryKey: ["/api/bets/recent"] });
                     queryClient.invalidateQueries({ queryKey: ["/api/draws/current"] });
-                    toast({ title: "Refreshed", description: "Balance and bet data updated" });
+                    queryClient.refetchQueries({ queryKey: ["/api/bets/recent"] });
+                    queryClient.refetchQueries({ queryKey: ["/api/bets/active"] });
+                    toast({ title: "Force Refreshed", description: "All data updated from server" });
                   }}
                   className="hover:text-yellow-400 transition-colors"
-                  title="Force refresh all data"
+                  title="Force refresh all data from server"
                 >
-                  🔄 Refresh
+                  🔄 Force Refresh
                 </button>
               </div>
             </div>
