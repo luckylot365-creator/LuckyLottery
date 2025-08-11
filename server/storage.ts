@@ -539,35 +539,37 @@ export class DatabaseStorage implements IStorage {
 
   // Helper function to check sequence match
   private isSequenceMatch(betNumber: string, winningNumber: string): boolean {
-    // Check if at least 2 consecutive digits from bet match winning number in same order
-    // Examples: bet=153, winning=123 -> 1×3 match (positions 0,2 in winning) = true
-    //          bet=523, winning=123 -> ×23 match (positions 1,2 in winning) = true
-    //          bet=753, winning=123 -> ××3 match (only position 2) = false
-    //          bet=321, winning=123 -> no consecutive match = false
+    // FIXED: OC Sequence match requires at least 2 non-consecutive matching digits
+    // Examples: bet=123, winning=153 -> 1×3 match (positions 0,2) = true
+    //          bet=523, winning=123 -> ×23 match (positions 1,2) = true  
+    //          bet=002, winning=003 -> only one digit match (0) = false
+    //          bet=321, winning=123 -> 1,2,3 all match but wrong positions = true
     
     if (!betNumber || !winningNumber || betNumber.length !== 3 || winningNumber.length !== 3) {
       return false;
     }
     
-    // Check all possible 2-digit consecutive sequences from winning number
-    for (let i = 0; i < winningNumber.length - 1; i++) {
-      const winSequence = winningNumber.slice(i, i + 2);
-      
-      // Check if this sequence appears consecutively in bet number
-      for (let j = 0; j < betNumber.length - 1; j++) {
-        const betSequence = betNumber.slice(j, j + 2);
-        if (betSequence === winSequence) {
-          return true;
-        }
-      }
-    }
-    
-    // Also check 3-digit full match
+    // Full exact match always wins
     if (betNumber === winningNumber) {
       return true;
     }
     
-    return false;
+    // Count unique digit matches between bet and winning numbers
+    let matchCount = 0;
+    const winningDigits = winningNumber.split('');
+    const betDigits = betNumber.split('');
+    
+    // For each unique digit in bet number, check if it exists in winning number
+    const uniqueBetDigits = [...new Set(betDigits)];
+    
+    for (const betDigit of uniqueBetDigits) {
+      if (winningDigits.includes(betDigit)) {
+        matchCount++;
+      }
+    }
+    
+    // Sequence bet wins if at least 2 DIFFERENT digits match (OC = Out of Combination)
+    return matchCount >= 2;
   }
 
   async updateBetResults(drawId: number, keralaNumber?: string, nagalandNumber?: string): Promise<void> {
