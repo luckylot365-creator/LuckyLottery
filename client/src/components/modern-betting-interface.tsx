@@ -560,17 +560,44 @@ export default function ModernBettingInterface() {
     if (drawTime === "13:00") {
       // Show Nagaland 1PM results only after 1 PM (13:00)
       if (indiaTime.getHours() >= 13) {
-        return !!(currentDraw as any)?.nagaland1PM;
+        // Check current draw first, then search through all draws
+        if ((currentDraw as any)?.nagaland1PM) {
+          return true;
+        }
+        // Search through all draws for the most recent Nagaland 1PM result
+        if (Array.isArray(allDraws) && allDraws.length > 0) {
+          const sortedDraws = [...allDraws].sort((a: any, b: any) => b.id - a.id);
+          const drawWithResult = sortedDraws.find((draw: any) => draw.nagaland1PM);
+          return !!drawWithResult?.nagaland1PM;
+        }
       }
     } else if (drawTime === "18:00") {
       // Show Nagaland 6PM results only after 6 PM (18:00)
       if (indiaTime.getHours() >= 18) {
-        return !!(currentDraw as any)?.nagaland6PM;
+        // Check current draw first, then search through all draws
+        if ((currentDraw as any)?.nagaland6PM) {
+          return true;
+        }
+        // Search through all draws for the most recent Nagaland 6PM result
+        if (Array.isArray(allDraws) && allDraws.length > 0) {
+          const sortedDraws = [...allDraws].sort((a: any, b: any) => b.id - a.id);
+          const drawWithResult = sortedDraws.find((draw: any) => draw.nagaland6PM);
+          return !!drawWithResult?.nagaland6PM;
+        }
       }
     } else if (drawTime === "20:00") {
       // Show Nagaland 8PM results only after 8 PM (20:00)
       if (indiaTime.getHours() >= 20) {
-        return !!(currentDraw as any)?.nagaland8PM;
+        // Check current draw first, then search through all draws
+        if ((currentDraw as any)?.nagaland8PM) {
+          return true;
+        }
+        // Search through all draws for the most recent Nagaland 8PM result
+        if (Array.isArray(allDraws) && allDraws.length > 0) {
+          const sortedDraws = [...allDraws].sort((a: any, b: any) => b.id - a.id);
+          const drawWithResult = sortedDraws.find((draw: any) => draw.nagaland8PM);
+          return !!drawWithResult?.nagaland8PM;
+        }
       }
     }
     return false; // Before draw time, always show "Coming Soon"
