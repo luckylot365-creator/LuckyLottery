@@ -9,7 +9,14 @@ import { insertBetSchema, insertDrawSchema, insertSystemSettingsSchema, draws } 
 import { uploadPaymentScreenshot, cloudinary } from './cloudinary';
 import multer from 'multer';
 import { db } from "./db";
-import { sql, desc } from "drizzle-orm";
+import { sql, desc, and, eq, or } from "drizzle-orm";
+
+// Helper function to get next day
+function getNextDay(dateStr: string): string {
+  const date = new Date(dateStr);
+  date.setDate(date.getDate() + 1);
+  return date.toISOString().split('T')[0];
+}
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Auth middleware
@@ -169,40 +176,101 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Get current draw (public endpoint - no authentication required)
+  // Get current draws - SMART rotation based on region and time
   app.get('/api/draws/current', async (req, res) => {
     try {
-      let currentDraw = await storage.getCurrentDraw();
+      const now = new Date();
+      const utcTime = now.getTime() + (now.getTimezoneOffset() * 60000);
+      const indiaTime = new Date(utcTime + (5.5 * 60 * 60 * 1000));
+      const today = indiaTime.toISOString().split('T')[0];
+      const currentHour = indiaTime.getHours();
       
-      // Auto-create daily draw if none exists
-      if (!currentDraw) {
-        const today = new Date();
-        const todayStr = today.toISOString().split('T')[0];
-        
-        currentDraw = await storage.createDraw({
-          drawDate: todayStr,
+      // Get all active draws for today and tomorrow
+      const currentDraws = await db
+        .select()
+        .from(draws)
+        .where(and(
+          eq(draws.isActive, true),
+          or(eq(draws.drawDate, today), eq(draws.drawDate, getNextDay(today)))
+        ))
+        .orderBy(draws.drawDate, draws.id);
+      
+      if (currentDraws.length === 0) {
+        // Auto-create draws if none exist
+        const keralaDraw = await storage.createDraw({
+          drawDate: today,
           isActive: true,
           isCompleted: false,
         });
+        res.json(keralaDraw);
+        return;
       }
       
-      // If current draw has no results, get the most recent draw with results for display
-      if (!currentDraw.keralaNumber) {
-        const recentDrawWithResults = await storage.getMostRecentDrawWithResults();
-        if (recentDrawWithResults) {
-          // Return both current draw info and most recent results
-          res.json({
-            ...currentDraw,
-            lastResults: recentDrawWithResults
-          });
-          return;
-        }
+      // SMART PRIORITY: Return the most relevant draw based on current time
+      let primaryDraw;
+      
+      // Morning (before 12 PM): Show Kerala draw for tomorrow
+      if (currentHour < 12) {
+        primaryDraw = currentDraws.find(d => d.drawDate === getNextDay(today));
+      }
+      // Afternoon (12-6 PM): Show Nagaland draw for today  
+      else if (currentHour < 18) {
+        primaryDraw = currentDraws.find(d => d.drawDate === today);
+      }
+      // Evening (after 6 PM): Show Kerala draw for tomorrow
+      else {
+        primaryDraw = currentDraws.find(d => d.drawDate === getNextDay(today));
       }
       
-      res.json(currentDraw);
+      // Fallback to any available draw
+      if (!primaryDraw) {
+        primaryDraw = currentDraws[0];
+      }
+      
+      // Add rotation info for debugging
+      console.log(`[DRAW_ROTATION] Time: ${currentHour}:00, Returning Draw #${primaryDraw.id} (${primaryDraw.drawDate})`);
+      
+      res.json(primaryDraw);
     } catch (error) {
-      console.error("Error fetching current draw:", error);
-      res.status(500).json({ message: "Failed to fetch current draw" });
+      console.error("Error fetching current draws:", error);
+      res.status(500).json({ message: "Failed to fetch current draws" });
+    }
+  });
+
+  // Test endpoint for draw rotation at different times (for admin testing)
+  app.get('/api/draws/test-rotation/:hour', isAuthenticated, async (req, res) => {
+    try {
+      const testHour = parseInt(req.params.hour);
+      const today = new Date().toISOString().split('T')[0];
+      
+      const currentDraws = await db
+        .select()
+        .from(draws)
+        .where(and(
+          eq(draws.isActive, true),
+          or(eq(draws.drawDate, today), eq(draws.drawDate, getNextDay(today)))
+        ))
+        .orderBy(draws.drawDate, draws.id);
+      
+      let primaryDraw;
+      if (testHour < 12) {
+        primaryDraw = currentDraws.find(d => d.drawDate === getNextDay(today));
+      } else if (testHour < 18) {
+        primaryDraw = currentDraws.find(d => d.drawDate === today);
+      } else {
+        primaryDraw = currentDraws.find(d => d.drawDate === getNextDay(today));
+      }
+      
+      if (!primaryDraw) primaryDraw = currentDraws[0];
+      
+      res.json({
+        testHour,
+        logic: testHour < 12 ? "Morning: Kerala Tomorrow" : testHour < 18 ? "Afternoon: Nagaland Today" : "Evening: Kerala Tomorrow",
+        selectedDraw: primaryDraw,
+        availableDraws: currentDraws
+      });
+    } catch (error) {
+      res.status(500).json({ message: "Test failed" });
     }
   });
 
