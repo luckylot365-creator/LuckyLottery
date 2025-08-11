@@ -230,6 +230,7 @@ export default function ModernBettingInterface() {
   // Get all recent draws to find Kerala results
   const { data: allDraws = [] } = useQuery({
     queryKey: ["/api/draws/by-date"],
+    select: (data) => Array.isArray(data) ? data : [],
   });
 
   // Active bets query - CLEANED (ONLY ACTIVE DRAWS)
@@ -267,7 +268,7 @@ export default function ModernBettingInterface() {
       let result = currentDraw && (currentDraw as any).keralaNumber;
       
       // If not found, search through all draws for the most recent Kerala result
-      if (!result && allDraws && allDraws.length > 0) {
+      if (!result && Array.isArray(allDraws) && allDraws.length > 0) {
         // Sort draws by ID descending to get most recent first
         const sortedDraws = [...allDraws].sort((a: any, b: any) => b.id - a.id);
         const drawWithKeralaResult = sortedDraws.find((draw: any) => draw.keralaNumber);
@@ -1468,7 +1469,7 @@ export default function ModernBettingInterface() {
                             } • ₹{draw.amount}
                           </div>
                           <div className="text-yellow-400 text-xs mt-1">
-                            <strong>Bet ID #{draw.id}</strong> • <strong>Draw #{draw.drawId}</strong> • Entry: {formatTimeIST(draw.createdAt)} IST
+                            <strong>Bet ID #{draw.id}</strong> • <strong>Draw #{draw.drawId}</strong> • {formatDateIST(draw.drawDate)} • Entry: {formatTimeIST(draw.createdAt)} IST
                           </div>
                         </div>
                       </div>
@@ -1551,7 +1552,7 @@ export default function ModernBettingInterface() {
                             } • ₹{draw.amount}
                           </div>
                           <div className="text-yellow-400 text-xs mt-1">
-                            <strong>Bet ID #{draw.id}</strong> • <strong>Draw #{draw.drawId}</strong> • Entry: {formatTimeIST(draw.createdAt)} IST
+                            <strong>Bet ID #{draw.id}</strong> • <strong>Draw #{draw.drawId}</strong> • {formatDateIST(draw.drawDate)} • Entry: {formatTimeIST(draw.createdAt)} IST
                           </div>
                         </div>
                       </div>
