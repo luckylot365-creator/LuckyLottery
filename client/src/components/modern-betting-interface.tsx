@@ -1448,16 +1448,7 @@ export default function ModernBettingInterface() {
                 const isWinner = draw.isWinner === true;
                 const isLoser = draw.isWinner === false;
                 
-                // DEBUG: Log values for bet 50
-                if (draw.id === 50) {
-                  console.log('BET 50 DEBUG:', {
-                    id: draw.id,
-                    rawIsWinner: draw.isWinner,
-                    hasResult,
-                    isWinnerVar: isWinner,
-                    isLoserVar: isLoser
-                  });
-                }
+
                 
                 const formatDrawDate = (dateStr: string) => {
                   const date = new Date(dateStr);
@@ -1506,7 +1497,7 @@ export default function ModernBettingInterface() {
                         ) : isLoser ? (
                           <div className="text-red-400 font-bold">-₹{draw.amount}</div>
                         ) : (
-                          <div className="text-slate-400">Pending ({draw.isWinner})</div>
+                          <div className="text-slate-400">Pending</div>
                         )}
                         <div className="text-slate-400 text-sm">
                           {isWinner ? 'Won' : isLoser ? 'Lost' : 'Waiting'}
