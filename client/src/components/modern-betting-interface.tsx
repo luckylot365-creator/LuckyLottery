@@ -508,7 +508,18 @@ export default function ModernBettingInterface() {
     
     // Only show Kerala results after 3 PM (15:00)
     if (indiaTime.getHours() >= 15) {
-      return !!(currentDraw as any)?.keralaNumber;
+      // Check current draw first
+      let hasResult = !!(currentDraw as any)?.keralaNumber;
+      
+      // If not found, search through all draws for the most recent Kerala result
+      if (!hasResult && Array.isArray(allDraws) && allDraws.length > 0) {
+        // Sort draws by ID descending to get most recent first
+        const sortedDraws = [...allDraws].sort((a: any, b: any) => b.id - a.id);
+        const drawWithKeralaResult = sortedDraws.find((draw: any) => draw.keralaNumber);
+        hasResult = !!drawWithKeralaResult;
+      }
+      
+      return hasResult;
     }
     return false; // Before 3 PM, always show "Coming Soon"
   };
