@@ -783,7 +783,16 @@ export default function ModernBettingInterface() {
           <div className="flex items-center space-x-4">
             <div className="luckylottery-glass px-4 py-2 rounded-xl">
               <div className="gold-text text-lg font-bold">
-                ₹{(user as any)?.balance ? parseFloat((user as any).balance).toLocaleString() : "10,000"}
+                ₹{(user as any)?.balance ? parseFloat((user as any).balance).toLocaleString() : "0"}
+              </div>
+              <div className="text-xs text-slate-400 mt-1">
+                <button 
+                  onClick={() => queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] })}
+                  className="hover:text-yellow-400 transition-colors"
+                  title="Refresh balance"
+                >
+                  🔄 Refresh
+                </button>
               </div>
             </div>
             
