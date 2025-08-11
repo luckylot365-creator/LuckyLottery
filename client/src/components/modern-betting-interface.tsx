@@ -466,13 +466,14 @@ export default function ModernBettingInterface() {
         }
       }
       
-      // For today's draw: Show results only if we have them AND it's after 3 PM
+      // For today's draw: Show results if we have them, otherwise show "Coming Soon" after 3 PM
       const hasResult = !!(currentDraw as any)?.keralaNumber;
-      if (hasResult && indiaTime.getHours() >= 15) { // After 3 PM
-        return true;
+      if (hasResult) {
+        return true; // Show results immediately if admin has set them
       }
       
-      return false; // Show "Coming Soon" until 3 PM even if results are set
+      // If no results yet and it's after 3 PM, show "Coming Soon"
+      return false;
     } catch (error) {
       return false;
     }
@@ -511,19 +512,19 @@ export default function ModernBettingInterface() {
         }
       }
       
-      // For today's draw: Show results only if we have them AND it's after the draw time
+      // For today's draw: Show results if we have them, otherwise show "Coming Soon" after draw time
       if (drawTime === "13:00") {
         const hasResult = !!(currentDraw as any)?.nagaland1PM;
-        return hasResult && indiaTime.getHours() >= 13; // After 1 PM
+        return hasResult; // Show result if admin has set it
       } else if (drawTime === "18:00") {
         const hasResult = !!(currentDraw as any)?.nagaland6PM;
-        return hasResult && indiaTime.getHours() >= 18; // After 6 PM
+        return hasResult; // Show result if admin has set it
       } else if (drawTime === "20:00") {
         const hasResult = !!(currentDraw as any)?.nagaland8PM;
-        return hasResult && indiaTime.getHours() >= 20; // After 8 PM
+        return hasResult; // Show result if admin has set it
       }
       
-      return false; // Show "Coming Soon" until draw time even if results are set
+      return false; // Show "Coming Soon" until admin sets results
     } catch (error) {
       return false;
     }
