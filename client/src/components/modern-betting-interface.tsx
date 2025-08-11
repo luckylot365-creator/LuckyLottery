@@ -1089,6 +1089,9 @@ export default function ModernBettingInterface() {
                     <div className="gold-text text-2xl font-black">
                       {getKeralaDisplayResult()}
                     </div>
+                    <div className="text-yellow-200 text-xs mt-1">
+                      Kerala • {currentDraw?.drawDate ? new Date(currentDraw.drawDate).toLocaleDateString('en-IN') : 'Today'}
+                    </div>
                   </div>
                   <div className="text-right">
                     <div className="text-yellow-200 text-sm font-bold">
@@ -1145,6 +1148,9 @@ export default function ModernBettingInterface() {
                       <div className="gold-text text-xl font-black">
                         {getDisplayResult("13:00", "nagaland1PM")}
                       </div>
+                      <div className="text-green-200 text-xs mt-1">
+                        Nagaland 1PM • {currentDraw?.drawDate ? new Date(currentDraw.drawDate).toLocaleDateString('en-IN') : 'Today'}
+                      </div>
                     </div>
                     <div className="text-right">
                       <div className="text-green-300 text-xs">
@@ -1165,6 +1171,9 @@ export default function ModernBettingInterface() {
                       <div className="gold-text text-xl font-black">
                         {getDisplayResult("18:00", "nagaland6PM")}
                       </div>
+                      <div className="text-green-200 text-xs mt-1">
+                        Nagaland 6PM • {currentDraw?.drawDate ? new Date(currentDraw.drawDate).toLocaleDateString('en-IN') : 'Today'}
+                      </div>
                     </div>
                     <div className="text-right">
                       <div className="text-green-300 text-xs">
@@ -1184,6 +1193,9 @@ export default function ModernBettingInterface() {
                       <div className="text-green-300 font-bold text-sm mb-1">8:00 PM</div>
                       <div className="gold-text text-xl font-black">
                         {getDisplayResult("20:00", "nagaland8PM")}
+                      </div>
+                      <div className="text-green-200 text-xs mt-1">
+                        Nagaland 8PM • {currentDraw?.drawDate ? new Date(currentDraw.drawDate).toLocaleDateString('en-IN') : 'Today'}
                       </div>
                     </div>
                     <div className="text-right">
