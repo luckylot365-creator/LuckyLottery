@@ -1746,17 +1746,17 @@ export default function ModernBettingInterface() {
                 {
                   display: `x${sequenceBaseNumber.slice(1)}`,
                   value: `x${sequenceBaseNumber.slice(1)}`,
-                  description: `Match ${sequenceBaseNumber[1]} and ${sequenceBaseNumber[2]}`
+                  description: `Match positions 2,3: ${sequenceBaseNumber[1]}${sequenceBaseNumber[2]}`
                 },
                 {
                   display: `${sequenceBaseNumber[0]}x${sequenceBaseNumber[2]}`,
                   value: `${sequenceBaseNumber[0]}x${sequenceBaseNumber[2]}`,
-                  description: `Match ${sequenceBaseNumber[0]} and ${sequenceBaseNumber[2]}`
+                  description: `Match positions 1,3: ${sequenceBaseNumber[0]}_${sequenceBaseNumber[2]}`
                 },
                 {
                   display: `${sequenceBaseNumber.slice(0, 2)}x`,
                   value: `${sequenceBaseNumber.slice(0, 2)}x`,
-                  description: `Match ${sequenceBaseNumber[0]} and ${sequenceBaseNumber[1]}`
+                  description: `Match positions 1,2: ${sequenceBaseNumber[0]}${sequenceBaseNumber[1]}_`
                 }
               ].map((option, index) => (
                 <button

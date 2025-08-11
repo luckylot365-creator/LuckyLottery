@@ -629,11 +629,11 @@ export class DatabaseStorage implements IStorage {
 
   // Helper function to check sequence match
   private isSequenceMatch(betNumber: string, winningNumber: string): boolean {
-    // OC Sequence with positional matching using wildcards (x)
-    // Examples: bet=1x3, winning=153 -> positions 1,3 match (1=1, 3=3) = true
-    //          bet=x23, winning=153 -> positions 2,3 match (2≠5, 3=3) = false
-    //          bet=12x, winning=153 -> positions 1,2 match (1=1, 2≠5) = false
-    //          bet=123, winning=153 -> exact match check first, then fallback
+    // OC Sequence with serial positional matching using wildcards (x)
+    // Examples: bet=1x3, winning=153 -> positions 1,3 match exactly (1=1, 3=3) = true
+    //          bet=x23, winning=523 -> positions 2,3 match exactly (2=2, 3=3) = true
+    //          bet=x23, winning=153 -> positions 2,3 don't match (2≠5, 3=3) = false
+    //          bet=12x, winning=123 -> positions 1,2 match exactly (1=1, 2=2) = true
     
     if (!betNumber || !winningNumber || betNumber.length !== 3 || winningNumber.length !== 3) {
       return false;
@@ -644,18 +644,18 @@ export class DatabaseStorage implements IStorage {
       return true;
     }
     
-    // Check if bet number contains wildcards (x)
+    // Check if bet number contains wildcards (x) - this is the new position-specific betting
     if (betNumber.includes('x')) {
-      // Positional matching with wildcards
+      // Serial positional matching: each non-x digit must match exactly in its position
       for (let i = 0; i < 3; i++) {
         if (betNumber[i] !== 'x' && betNumber[i] !== winningNumber[i]) {
-          return false; // Position doesn't match
+          return false; // Position doesn't match exactly
         }
       }
-      return true; // All non-wildcard positions match
+      return true; // All non-wildcard positions match exactly in sequence
     }
     
-    // For regular numbers without wildcards, check if at least 2 digits match in position
+    // For regular numbers without wildcards (legacy behavior), check if at least 2 digits match in position
     let positionMatches = 0;
     for (let i = 0; i < 3; i++) {
       if (betNumber[i] === winningNumber[i]) {
