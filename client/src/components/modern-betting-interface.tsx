@@ -1495,7 +1495,7 @@ export default function ModernBettingInterface() {
                         ) : isLoser ? (
                           <div className="text-red-400 font-bold">-₹{draw.amount}</div>
                         ) : (
-                          <div className="text-slate-400">Pending</div>
+                          <div className="text-slate-400">Pending ({draw.isWinner})</div>
                         )}
                         <div className="text-slate-400 text-sm">
                           {isWinner ? 'Won' : isLoser ? 'Lost' : 'Waiting'}
