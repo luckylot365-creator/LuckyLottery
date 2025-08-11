@@ -1088,7 +1088,7 @@ export default function ModernBettingInterface() {
                 <div className="flex justify-between items-center">
                   <div className="text-left">
                     <div className="text-yellow-300 font-bold text-base mb-2">
-                      Daily Draw - 3:00 PM • {currentDraw?.drawDate ? new Date(currentDraw.drawDate).toLocaleDateString('en-IN') : 'Today'}
+                      3:00 PM • {currentDraw?.drawDate ? new Date(currentDraw.drawDate).toLocaleDateString('en-IN') : 'Today'}
                     </div>
                     <div className="gold-text text-2xl font-black">
                       {getKeralaDisplayResult()}
