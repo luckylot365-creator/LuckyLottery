@@ -1442,11 +1442,22 @@ export default function ModernBettingInterface() {
               <h3 className="text-white font-bold text-lg">Recent Draws</h3>
             </div>
             <div className="space-y-3">
-              {(recentBets as any[]).slice(0, 5).map((draw: any, index: number) => {
+              {(recentBets as any[]).slice(0, 10).map((draw: any, index: number) => {
                 // Check if bet has been processed (isWinner is not null)
                 const hasResult = draw.isWinner !== null;
                 const isWinner = draw.isWinner === true;
                 const isLoser = draw.isWinner === false;
+                
+                // DEBUG: Log values for bet 50
+                if (draw.id === 50) {
+                  console.log('BET 50 DEBUG:', {
+                    id: draw.id,
+                    rawIsWinner: draw.isWinner,
+                    hasResult,
+                    isWinnerVar: isWinner,
+                    isLoserVar: isLoser
+                  });
+                }
                 
                 const formatDrawDate = (dateStr: string) => {
                   const date = new Date(dateStr);
@@ -1505,7 +1516,7 @@ export default function ModernBettingInterface() {
                   </div>
                 );
               })}
-              {recentBets && (recentBets as any[]).length > 5 && (
+              {recentBets && (recentBets as any[]).length > 10 && (
                 <AllBetsModal recentBets={recentBets as any} />
               )}
             </div>
