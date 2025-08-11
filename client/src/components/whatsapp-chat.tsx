@@ -16,7 +16,7 @@ export function WhatsAppChat({
   });
 
   // Use configured number or default fallback
-  const phoneNumber = whatsappData?.phoneNumber || "919876543210";
+  const phoneNumber = whatsappData?.phoneNumber || "917219839318";
   const whatsappUrl = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`;
 
   // Always show WhatsApp chat for all users
