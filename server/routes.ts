@@ -274,6 +274,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get all recent draws (for finding Kerala results)
+  app.get("/api/draws/by-date", async (req, res) => {
+    try {
+      // Get all draws from the last 7 days to find Kerala results
+      const recentDraws = await storage.getHistoricalDraws();
+      res.json(recentDraws);
+    } catch (error) {
+      console.error("Error fetching recent draws:", error);
+      res.status(500).json({ message: "Failed to fetch recent draws" });
+    }
+  });
+
   // Get draw by date
   app.get("/api/draws/by-date/:date", async (req, res) => {
     try {

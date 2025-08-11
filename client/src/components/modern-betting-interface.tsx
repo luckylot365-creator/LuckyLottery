@@ -264,33 +264,22 @@ export default function ModernBettingInterface() {
 
   // Function to get appropriate Kerala result
   const getKeralaDisplayResult = () => {
-    console.log("=== KERALA DEBUG ===");
-    console.log("shouldShowKeralaResult():", shouldShowKeralaResult());
-    console.log("currentDraw:", currentDraw);
-    console.log("allDraws:", allDraws);
-    
     if (shouldShowKeralaResult()) {
       // Check current draw first
       let result = currentDraw && (currentDraw as any).keralaNumber;
-      console.log("result from currentDraw:", result);
       
       // If not found, search through all draws for the most recent Kerala result
       if (!result && Array.isArray(allDraws) && allDraws.length > 0) {
         // Sort draws by ID descending to get most recent first
         const sortedDraws = [...allDraws].sort((a: any, b: any) => b.id - a.id);
-        console.log("sortedDraws:", sortedDraws);
         const drawWithKeralaResult = sortedDraws.find((draw: any) => draw.keralaNumber);
-        console.log("drawWithKeralaResult:", drawWithKeralaResult);
         if (drawWithKeralaResult) {
           result = drawWithKeralaResult.keralaNumber;
-          console.log("Found Kerala result:", result);
         }
       }
       
-      console.log("Final result:", result || "Coming Soon");
       return result || "Coming Soon";
     }
-    console.log("shouldShowKeralaResult() returned false");
     return "Coming Soon";
   };
 
@@ -310,21 +299,21 @@ export default function ModernBettingInterface() {
     if (betRegion === "Nagaland" && betTimeSlot) {
       // Nagaland-specific cutoff times
       switch (betTimeSlot) {
-        case "13:00": // 1 PM draw - betting closes at 12 PM
-          cutoffPassed = currentTimeInMinutes >= (12 * 60); // 12:00 PM
+        case "13:00": // 1 PM draw - betting closes at 12:30 PM
+          cutoffPassed = currentTimeInMinutes >= (12 * 60 + 30); // 12:30 PM
           break;
-        case "18:00": // 6 PM draw - betting closes at 5 PM  
-          cutoffPassed = currentTimeInMinutes >= (17 * 60); // 5:00 PM
+        case "18:00": // 6 PM draw - betting closes at 5:30 PM  
+          cutoffPassed = currentTimeInMinutes >= (17 * 60 + 30); // 5:30 PM
           break;
-        case "20:00": // 8 PM draw - betting closes at 7 PM
-          cutoffPassed = currentTimeInMinutes >= (19 * 60); // 7:00 PM
+        case "20:00": // 8 PM draw - betting closes at 7:30 PM
+          cutoffPassed = currentTimeInMinutes >= (19 * 60 + 30); // 7:30 PM
           break;
         default:
           cutoffPassed = currentTimeInMinutes >= (12 * 60); // Default to 12:00 PM
       }
     } else {
-      // Kerala: After 2 PM today = bets for tomorrow's draw
-      cutoffPassed = currentTimeInMinutes >= (14 * 60); // 2:00 PM
+      // Kerala: After 2:30 PM today = bets for tomorrow's draw
+      cutoffPassed = currentTimeInMinutes >= (14 * 60 + 30); // 2:30 PM
     }
     
     if (cutoffPassed) {
@@ -480,13 +469,13 @@ export default function ModernBettingInterface() {
       
       if (drawTime === "13:00") {
         hasResult = !!(currentDraw as any)?.nagaland1PM;
-        cutoffTime.setHours(13, 0, 0, 0); // 1:00 PM draw time
+        cutoffTime.setHours(12, 30, 0, 0); // 12:30 PM cutoff time for 1PM draw
       } else if (drawTime === "18:00") {
         hasResult = !!(currentDraw as any)?.nagaland6PM;
-        cutoffTime.setHours(18, 0, 0, 0); // 6:00 PM draw time  
+        cutoffTime.setHours(17, 30, 0, 0); // 5:30 PM cutoff time for 6PM draw  
       } else if (drawTime === "20:00") {
         hasResult = !!(currentDraw as any)?.nagaland8PM;
-        cutoffTime.setHours(20, 0, 0, 0); // 8:00 PM draw time
+        cutoffTime.setHours(19, 30, 0, 0); // 7:30 PM cutoff time for 8PM draw
       }
       
       // Show results immediately if we have them
