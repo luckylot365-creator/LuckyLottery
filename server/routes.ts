@@ -209,16 +209,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // SMART PRIORITY: Return the most relevant draw based on current time
       let primaryDraw;
       
-      // Morning (before 12 PM): Show Kerala draw for tomorrow
-      if (currentHour < 12) {
-        primaryDraw = currentDraws.find(d => d.drawDate === getNextDay(today));
-      }
-      // Afternoon (12-6 PM): Show Nagaland draw for today  
-      else if (currentHour < 18) {
-        primaryDraw = currentDraws.find(d => d.drawDate === today);
-      }
-      // Evening (after 6 PM): Show Kerala draw for tomorrow
-      else {
+      // Always prioritize today's draw first - show tomorrow only if today is completed
+      primaryDraw = currentDraws.find(d => d.drawDate === today);
+      
+      // If today's draw doesn't exist or is completed, show tomorrow's draw
+      if (!primaryDraw || primaryDraw.isCompleted) {
         primaryDraw = currentDraws.find(d => d.drawDate === getNextDay(today));
       }
       
