@@ -965,7 +965,7 @@ function EditModalContent({ draw, onEditResult, onClearResult }: { draw: any; on
   const [editNumbers, setEditNumbers] = useState({
     kerala: draw.keralaNumber || '',
     nagaland1pm: draw.nagaland1PM || '',
-    nagaland4pm: draw.nagaland4PM || '',
+    nagaland6pm: draw.nagaland6PM || '',
     nagaland8pm: draw.nagaland8PM || ''
   });
 
@@ -1046,10 +1046,10 @@ function EditModalContent({ draw, onEditResult, onClearResult }: { draw: any; on
         <h5 className="text-green-400 text-sm font-medium mb-2">Nagaland 6PM</h5>
         <input
           type="text"
-          value={editNumbers.nagaland4pm}
+          value={editNumbers.nagaland6pm}
           onChange={(e) => {
             const value = e.target.value.replace(/\D/g, '').slice(0, 3);
-            setEditNumbers(prev => ({ ...prev, nagaland4pm: value }));
+            setEditNumbers(prev => ({ ...prev, nagaland6pm: value }));
           }}
           className="w-full bg-gradient-to-r from-green-500 to-teal-500 border-0 text-black text-center text-lg font-bold rounded-lg h-10 px-3 outline-none"
           placeholder="000"
@@ -1057,13 +1057,13 @@ function EditModalContent({ draw, onEditResult, onClearResult }: { draw: any; on
         />
         <div className="flex gap-1 mt-2">
           <Button
-            onClick={() => onEditResult(draw.id, 'nagaland6pm', editNumbers.nagaland4pm)}
-            disabled={editNumbers.nagaland4pm.length !== 3}
+            onClick={() => onEditResult(draw.id, 'nagaland6pm', editNumbers.nagaland6pm)}
+            disabled={editNumbers.nagaland6pm.length !== 3}
             className="flex-1 bg-green-600 hover:bg-green-700 text-white text-xs"
           >
             Set N6PM
           </Button>
-          {draw.nagaland4PM && (
+          {draw.nagaland6PM && (
             <Button
               onClick={() => onClearResult(draw.id, 'nagaland6pm')}
               variant="destructive"
