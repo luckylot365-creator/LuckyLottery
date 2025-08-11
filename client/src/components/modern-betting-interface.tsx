@@ -1058,26 +1058,7 @@ export default function ModernBettingInterface() {
                 });
               })()}
             </div>
-            <div className="text-slate-400 text-xs mt-1">
-              {(() => {
-                const now = new Date();
-                const utcTime = now.getTime() + (now.getTimezoneOffset() * 60000);
-                const indiaTime = new Date(utcTime + (5.5 * 60 * 60 * 1000));
-                const currentHour = indiaTime.getHours();
-                const currentMinute = indiaTime.getMinutes();
-                
-                // Check if any of today's results should be visible
-                const showsAnyTodayResults = shouldShowKeralaResult() || 
-                  shouldShowNagalandResult("13:00") || 
-                  shouldShowNagalandResult("18:00") || 
-                  shouldShowNagalandResult("20:00");
-                
-                if (!showsAnyTodayResults) {
-                  return "Showing previous results until cutoff times";
-                }
-                return "";
-              })()}
-            </div>
+            
           </div>
 
           {/* Two Main Regions: Kerala (top) and Nagaland (bottom) */}
