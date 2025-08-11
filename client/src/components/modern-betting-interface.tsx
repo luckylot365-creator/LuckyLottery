@@ -453,33 +453,8 @@ export default function ModernBettingInterface() {
 
   // Helper function to determine if Kerala results should be displayed
   const shouldShowKeralaResult = () => {
-    try {
-      const now = new Date();
-      const utcTime = now.getTime() + (now.getTimezoneOffset() * 60000);
-      const indiaTime = new Date(utcTime + (5.5 * 60 * 60 * 1000));
-      
-      // If current draw is from a previous date, always show results
-      if ((currentDraw as any)?.drawDate) {
-        const drawDate = new Date((currentDraw as any).drawDate);
-        const todayDate = new Date(indiaTime.getFullYear(), indiaTime.getMonth(), indiaTime.getDate());
-        const currentDrawDate = new Date(drawDate.getFullYear(), drawDate.getMonth(), drawDate.getDate());
-        
-        if (currentDrawDate < todayDate) {
-          return true; // Show past results
-        }
-      }
-      
-      // For today's draw: Show results if we have them, otherwise show "Coming Soon" after 3 PM
-      const hasResult = !!(currentDraw as any)?.keralaNumber;
-      if (hasResult) {
-        return true; // Show results immediately if admin has set them
-      }
-      
-      // If no results yet and it's after 3 PM, show "Coming Soon"
-      return false;
-    } catch (error) {
-      return false;
-    }
+    // Simple logic: Show results if admin has set them
+    return !!(currentDraw as any)?.keralaNumber;
   };
 
   const getKeralaStatus = () => {
@@ -499,38 +474,15 @@ export default function ModernBettingInterface() {
 
   // Helper function to determine if Nagaland results should be displayed
   const shouldShowNagalandResult = (drawTime: string) => {
-    try {
-      const now = new Date();
-      const utcTime = now.getTime() + (now.getTimezoneOffset() * 60000);
-      const indiaTime = new Date(utcTime + (5.5 * 60 * 60 * 1000));
-      
-      // If current draw is from a previous date, always show results
-      if ((currentDraw as any)?.drawDate) {
-        const drawDate = new Date((currentDraw as any).drawDate);
-        const todayDate = new Date(indiaTime.getFullYear(), indiaTime.getMonth(), indiaTime.getDate());
-        const currentDrawDate = new Date(drawDate.getFullYear(), drawDate.getMonth(), drawDate.getDate());
-        
-        if (currentDrawDate < todayDate) {
-          return true; // Show past results
-        }
-      }
-      
-      // For today's draw: Show results if we have them, otherwise show "Coming Soon" after draw time
-      if (drawTime === "13:00") {
-        const hasResult = !!(currentDraw as any)?.nagaland1PM;
-        return hasResult; // Show result if admin has set it
-      } else if (drawTime === "18:00") {
-        const hasResult = !!(currentDraw as any)?.nagaland6PM;
-        return hasResult; // Show result if admin has set it
-      } else if (drawTime === "20:00") {
-        const hasResult = !!(currentDraw as any)?.nagaland8PM;
-        return hasResult; // Show result if admin has set it
-      }
-      
-      return false; // Show "Coming Soon" until admin sets results
-    } catch (error) {
-      return false;
+    // Simple logic: Show results if admin has set them
+    if (drawTime === "13:00") {
+      return !!(currentDraw as any)?.nagaland1PM;
+    } else if (drawTime === "18:00") {
+      return !!(currentDraw as any)?.nagaland6PM;
+    } else if (drawTime === "20:00") {
+      return !!(currentDraw as any)?.nagaland8PM;
     }
+    return false;
   };
 
   // Step-by-step workflow functions
