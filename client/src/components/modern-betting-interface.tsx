@@ -1046,12 +1046,17 @@ export default function ModernBettingInterface() {
               Today's Draw Results
             </h3>
             <div className="text-yellow-400 text-sm mt-1">
-              {new Date().toLocaleDateString('en-IN', { 
-                weekday: 'long',
-                day: '2-digit', 
-                month: 'short', 
-                year: 'numeric' 
-              })}
+              {(() => {
+                const now = new Date();
+                const utcTime = now.getTime() + (now.getTimezoneOffset() * 60000);
+                const indiaTime = new Date(utcTime + (5.5 * 60 * 60 * 1000));
+                return indiaTime.toLocaleDateString('en-IN', { 
+                  weekday: 'long',
+                  day: '2-digit', 
+                  month: 'short', 
+                  year: 'numeric' 
+                });
+              })()}
             </div>
             <div className="text-slate-400 text-xs mt-1">
               {(() => {
@@ -1105,7 +1110,7 @@ export default function ModernBettingInterface() {
                 <div className="flex justify-between items-center">
                   <div className="text-left">
                     <div className="text-yellow-300 font-bold text-base mb-2">
-                      3:00 PM • {(currentDraw as any)?.drawDate ? new Date((currentDraw as any).drawDate).toLocaleDateString('en-IN') : 'Today'}
+                      3:00 PM
                     </div>
                     <div className="gold-text text-2xl font-black">
                       {getKeralaDisplayResult()}
@@ -1125,8 +1130,8 @@ export default function ModernBettingInterface() {
               {/* Kerala Draw Info Cards */}
               <div className="grid grid-cols-2 gap-2">
                 <div className="bg-gradient-to-r from-yellow-500/10 to-orange-500/10 p-2 rounded-lg border border-yellow-400/20 text-center">
-                  <div className="text-yellow-300 font-semibold text-xs">Betting Closes</div>
-                  <div className="text-yellow-400 font-bold text-sm">2:00 PM</div>
+                  <div className="text-yellow-300 font-semibold text-xs">Drawing Closes</div>
+                  <div className="text-yellow-400 font-bold text-sm">2:30 PM</div>
                 </div>
                 <div className="bg-gradient-to-r from-yellow-500/10 to-orange-500/10 p-2 rounded-lg border border-yellow-400/20 text-center">
                   <div className="text-yellow-300 font-semibold text-xs">Next Draw After</div>
@@ -1163,7 +1168,7 @@ export default function ModernBettingInterface() {
                   <div className="flex justify-between items-center">
                     <div className="text-left">
                       <div className="text-green-300 font-bold text-sm mb-1">
-                        1:00 PM • {(currentDraw as any)?.drawDate ? new Date((currentDraw as any).drawDate).toLocaleDateString('en-IN') : 'Today'}
+                        1:00 PM
                       </div>
                       <div className="gold-text text-xl font-black">
                         {getDisplayResult("13:00", "nagaland1PM")}
@@ -1185,7 +1190,7 @@ export default function ModernBettingInterface() {
                   <div className="flex justify-between items-center">
                     <div className="text-left">
                       <div className="text-green-300 font-bold text-sm mb-1">
-                        6:00 PM • {(currentDraw as any)?.drawDate ? new Date((currentDraw as any).drawDate).toLocaleDateString('en-IN') : 'Today'}
+                        6:00 PM
                       </div>
                       <div className="gold-text text-xl font-black">
                         {getDisplayResult("18:00", "nagaland6PM")}
@@ -1207,7 +1212,7 @@ export default function ModernBettingInterface() {
                   <div className="flex justify-between items-center">
                     <div className="text-left">
                       <div className="text-green-300 font-bold text-sm mb-1">
-                        8:00 PM • {(currentDraw as any)?.drawDate ? new Date((currentDraw as any).drawDate).toLocaleDateString('en-IN') : 'Today'}
+                        8:00 PM
                       </div>
                       <div className="gold-text text-xl font-black">
                         {getDisplayResult("20:00", "nagaland8PM")}
