@@ -94,15 +94,15 @@ export default function RecentResults() {
                       <td className="py-3 px-4">
                         {bet.isWinner === null ? (
                           <span className="bg-yellow-500/20 text-yellow-400 px-2 py-1 rounded text-xs">
-                            Pending
+                            Pending ({bet.id})
                           </span>
                         ) : bet.isWinner ? (
                           <span className="bg-green-500/20 text-green-400 px-2 py-1 rounded text-xs">
-                            Win
+                            Win ({bet.id})
                           </span>
                         ) : (
                           <span className="bg-red-500/20 text-red-400 px-2 py-1 rounded text-xs">
-                            Loss
+                            Loss ({bet.id})
                           </span>
                         )}
                       </td>
