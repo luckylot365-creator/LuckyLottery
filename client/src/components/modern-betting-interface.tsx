@@ -227,9 +227,9 @@ export default function ModernBettingInterface() {
     staleTime: 0, // Always fetch fresh data
   });
 
-  // Get yesterday's results for display when today's aren't available yet
-  const { data: yesterdayDraw } = useQuery({
-    queryKey: ["/api/draws/by-date", "2025-08-09"],
+  // Get all recent draws to find Kerala results
+  const { data: allDraws = [] } = useQuery({
+    queryKey: ["/api/draws/by-date"],
   });
 
   // Active bets query - CLEANED (ONLY ACTIVE DRAWS)
@@ -263,7 +263,19 @@ export default function ModernBettingInterface() {
   // Function to get appropriate Kerala result
   const getKeralaDisplayResult = () => {
     if (shouldShowKeralaResult()) {
-      const result = currentDraw && (currentDraw as any).keralaNumber;
+      // Check current draw first
+      let result = currentDraw && (currentDraw as any).keralaNumber;
+      
+      // If not found, search through all draws for the most recent Kerala result
+      if (!result && allDraws && allDraws.length > 0) {
+        // Sort draws by ID descending to get most recent first
+        const sortedDraws = [...allDraws].sort((a: any, b: any) => b.id - a.id);
+        const drawWithKeralaResult = sortedDraws.find((draw: any) => draw.keralaNumber);
+        if (drawWithKeralaResult) {
+          result = drawWithKeralaResult.keralaNumber;
+        }
+      }
+      
       return result || "Coming Soon";
     }
     return "Coming Soon";
