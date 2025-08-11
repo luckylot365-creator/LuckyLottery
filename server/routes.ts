@@ -352,6 +352,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       console.log(`[BETTING DEBUG] Target draw: ID=${targetDraw.id}, Date=${targetDraw.drawDate}, Completed=${targetDraw.isCompleted}`);
       
+      // Prevent betting on completed draws
+      if (targetDraw.isCompleted) {
+        return res.status(400).json({ 
+          message: "Cannot place bets on completed draws. Results have already been announced." 
+        });
+      }
+      
       // Validate the extracted data
       if (!betNumber || !betType || !betRegion || !amount) {
         return res.status(400).json({ message: "Missing required fields" });
