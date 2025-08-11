@@ -264,22 +264,33 @@ export default function ModernBettingInterface() {
 
   // Function to get appropriate Kerala result
   const getKeralaDisplayResult = () => {
+    console.log("=== KERALA DEBUG ===");
+    console.log("shouldShowKeralaResult():", shouldShowKeralaResult());
+    console.log("currentDraw:", currentDraw);
+    console.log("allDraws:", allDraws);
+    
     if (shouldShowKeralaResult()) {
       // Check current draw first
       let result = currentDraw && (currentDraw as any).keralaNumber;
+      console.log("result from currentDraw:", result);
       
       // If not found, search through all draws for the most recent Kerala result
       if (!result && Array.isArray(allDraws) && allDraws.length > 0) {
         // Sort draws by ID descending to get most recent first
         const sortedDraws = [...allDraws].sort((a: any, b: any) => b.id - a.id);
+        console.log("sortedDraws:", sortedDraws);
         const drawWithKeralaResult = sortedDraws.find((draw: any) => draw.keralaNumber);
+        console.log("drawWithKeralaResult:", drawWithKeralaResult);
         if (drawWithKeralaResult) {
           result = drawWithKeralaResult.keralaNumber;
+          console.log("Found Kerala result:", result);
         }
       }
       
+      console.log("Final result:", result || "Coming Soon");
       return result || "Coming Soon";
     }
+    console.log("shouldShowKeralaResult() returned false");
     return "Coming Soon";
   };
 
