@@ -201,6 +201,10 @@ export default function ModernBettingInterface() {
   const [selectedBetType, setSelectedBetType] = useState<"exact" | "box" | "sequence" | "lastDigit">("exact");
   const [selectedAmount, setSelectedAmount] = useState("");
   
+  // OC Sequence position selector states
+  const [showSequencePopup, setShowSequencePopup] = useState(false);
+  const [sequenceBaseNumber, setSequenceBaseNumber] = useState("");
+  
   const [betSlips, setBetSlips] = useState<Array<{
     number: string;
     amount: string;
@@ -676,6 +680,20 @@ export default function ModernBettingInterface() {
 
   const selectBetType = (betType: "exact" | "box" | "sequence" | "lastDigit") => {
     setSelectedBetType(betType);
+    
+    // If sequence type is selected, show position popup
+    if (betType === "sequence") {
+      setSequenceBaseNumber(selectedNumber);
+      setShowSequencePopup(true);
+    } else {
+      setCurrentStep("amount");
+    }
+  };
+
+  // Handle OC Sequence position selection
+  const selectSequencePosition = (positionNumber: string) => {
+    setSelectedNumber(positionNumber);
+    setShowSequencePopup(false);
     setCurrentStep("amount");
   };
 
@@ -1694,6 +1712,96 @@ export default function ModernBettingInterface() {
           </div>
         )}
       </div>
+
+      {/* OC Sequence Position Selector Popup */}
+      {showSequencePopup && typeof document !== 'undefined' && createPortal(
+        <div 
+          className="fixed inset-0 bg-black/80 flex items-center justify-center p-4"
+          style={{ 
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            zIndex: 999999999
+          }}
+          onClick={() => setShowSequencePopup(false)}
+        >
+          <div 
+            className="luckylottery-card p-6 rounded-xl max-w-sm w-full border border-yellow-500/30"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="text-center mb-6">
+              <h3 className="text-white text-xl font-bold mb-2">Choose OC Sequence Position</h3>
+              <div className="text-slate-400 text-sm mb-4">
+                Your number: <span className="text-white font-bold">{sequenceBaseNumber}</span>
+              </div>
+              <p className="text-slate-400 text-xs">
+                Select which digits to match (x = wildcard)
+              </p>
+            </div>
+
+            <div className="space-y-3">
+              {sequenceBaseNumber && sequenceBaseNumber.length === 3 && [
+                {
+                  display: `x${sequenceBaseNumber.slice(1)}`,
+                  value: `x${sequenceBaseNumber.slice(1)}`,
+                  description: `Match ${sequenceBaseNumber[1]} and ${sequenceBaseNumber[2]}`
+                },
+                {
+                  display: `${sequenceBaseNumber[0]}x${sequenceBaseNumber[2]}`,
+                  value: `${sequenceBaseNumber[0]}x${sequenceBaseNumber[2]}`,
+                  description: `Match ${sequenceBaseNumber[0]} and ${sequenceBaseNumber[2]}`
+                },
+                {
+                  display: `${sequenceBaseNumber.slice(0, 2)}x`,
+                  value: `${sequenceBaseNumber.slice(0, 2)}x`,
+                  description: `Match ${sequenceBaseNumber[0]} and ${sequenceBaseNumber[1]}`
+                }
+              ].map((option, index) => (
+                <button
+                  key={index}
+                  onClick={() => selectSequencePosition(option.value)}
+                  className="w-full luckylottery-button-secondary p-4 rounded-lg hover:scale-[1.02] transition-all duration-200"
+                >
+                  <div className="text-center">
+                    <div className="text-white font-bold text-lg mb-1">
+                      {option.display}
+                    </div>
+                    <div className="text-slate-400 text-xs">
+                      {option.description}
+                    </div>
+                  </div>
+                </button>
+              ))}
+              
+              <button
+                onClick={() => selectSequencePosition(sequenceBaseNumber)}
+                className="w-full luckylottery-button-primary p-4 rounded-lg hover:scale-[1.02] transition-all duration-200"
+              >
+                <div className="text-center">
+                  <div className="text-white font-bold text-lg mb-1">
+                    {sequenceBaseNumber}
+                  </div>
+                  <div className="text-slate-400 text-xs">
+                    Full number match (all 3 digits)
+                  </div>
+                </div>
+              </button>
+            </div>
+
+            <div className="mt-4 pt-4 border-t border-gray-700">
+              <button
+                onClick={() => setShowSequencePopup(false)}
+                className="w-full text-slate-400 hover:text-white transition-colors text-sm py-2"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>,
+        document.body
+      )}
     </div>
   );
 }
