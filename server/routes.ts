@@ -339,10 +339,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "User not found" });
       }
 
-      const drawData = insertBetSchema.parse(req.body);
+      // Extract betting data without drawId (we'll auto-determine it)
+      const { betNumber, betType, betRegion, betTimeSlot, amount } = req.body;
       
       // Get the correct draw for new entries based on draw cycle and region-specific timing
-      const targetDraw = await storage.getDrawForNewBets(drawData.betRegion, drawData.betTimeSlot);
+      const targetDraw = await storage.getDrawForNewBets(betRegion, betTimeSlot);
       if (!targetDraw) {
         return res.status(400).json({ 
           message: "No draw available for placing entries. Please contact admin." 
@@ -351,20 +352,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       console.log(`[BETTING DEBUG] Target draw: ID=${targetDraw.id}, Date=${targetDraw.drawDate}, Completed=${targetDraw.isCompleted}`);
       
-      // NEVER block entries - users can always place draws, just on different dates based on cutoff times
+      // Validate the extracted data
+      if (!betNumber || !betType || !betRegion || !amount) {
+        return res.status(400).json({ message: "Missing required fields" });
+      }
       
-      // Timing validation will be handled by getDrawForNewBets function
-      // which now considers region-specific cutoff times for Nagaland draws
-      const drawAmount = parseFloat(drawData.amount);
+      // Validate bet number format
+      if (!/^\d{3}$/.test(betNumber) && !/^x\d{2}$|^\dx\d$|^\d{2}x$/.test(betNumber)) {
+        return res.status(400).json({ message: "Must be a 3-digit number or valid wildcard pattern (x23, 1x3, 12x)" });
+      }
+      
+      // Validate bet type
+      if (!["exact", "box", "lastDigit", "sequence"].includes(betType)) {
+        return res.status(400).json({ message: "Invalid bet type" });
+      }
+      
+      // Validate bet region
+      if (!["Kerala", "Nagaland"].includes(betRegion)) {
+        return res.status(400).json({ message: "Invalid bet region" });
+      }
+      
+      const drawAmount = parseFloat(amount);
       
       // Validate Nagaland time slot requirement
-      if (drawData.betRegion === "Nagaland" && !drawData.betTimeSlot) {
+      if (betRegion === "Nagaland" && !betTimeSlot) {
         return res.status(400).json({ message: "Time slot is required for Nagaland draws" });
       }
       
       // Validate time slot format for Nagaland
-      if (drawData.betRegion === "Nagaland" && drawData.betTimeSlot && 
-          !["13:00", "18:00", "20:00"].includes(drawData.betTimeSlot)) {
+      if (betRegion === "Nagaland" && betTimeSlot && 
+          !["13:00", "18:00", "20:00"].includes(betTimeSlot)) {
         return res.status(400).json({ message: "Invalid time slot. Must be 13:00, 18:00, or 20:00" });
       }
       
@@ -384,9 +401,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Insufficient balance" });
       }
 
-      // Calculate potential win based on draw type
+      // Calculate potential win based on bet type
       let multiplier = 1;
-      switch (drawData.betType) {
+      switch (betType) {
         case "exact":
           multiplier = 600;
           break;
@@ -403,14 +420,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       const potentialWin = (drawAmount * multiplier).toFixed(2);
 
-      // FIXED: Deduct draw amount from calculated balance
+      // FIXED: Deduct bet amount from calculated balance
       const newBalance = (parseFloat(currentBalance) - drawAmount).toFixed(2);
       await storage.updateUserBalance(userId, newBalance);
 
-      // Create draw entry with correct drawId based on draw cycle
+      // Create bet entry with correct drawId based on draw cycle
       const drawEntry = await storage.createBet(userId, {
-        ...drawData,
         drawId: targetDraw.id,
+        betNumber: betNumber,
+        betType: betType,
+        betRegion: betRegion,
+        betTimeSlot: betTimeSlot || null,
+        amount: drawAmount.toString(),
         potentialWin,
       });
 
@@ -418,7 +439,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       await storage.createTransaction(userId, {
         type: "bet",
         amount: `-${drawAmount.toFixed(2)}`,
-        description: `Draw placed: ${drawData.betType} ${drawData.betNumber}`,
+        description: `Bet placed: ${betType} ${betNumber}`,
       });
 
       // Create referral commission if user was referred by someone
