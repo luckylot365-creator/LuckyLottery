@@ -225,7 +225,13 @@ export const insertBetSchema = createInsertSchema(bets).pick({
   betTimeSlot: true,
   amount: true,
 }).extend({
-  betNumber: z.string().regex(/^\d{3}$/, "Must be a 3-digit number"),
+  betNumber: z.string().refine((val) => {
+    // For regular bets: allow 3-digit numbers
+    if (/^\d{3}$/.test(val)) return true;
+    // For OC Sequence bets: allow wildcard patterns (x23, 1x3, 12x)
+    if (/^x\d{2}$|^\dx\d$|^\d{2}x$/.test(val)) return true;
+    return false;
+  }, "Must be a 3-digit number or valid wildcard pattern (x23, 1x3, 12x)"),
   betType: z.enum(["exact", "box", "lastDigit", "sequence"]),
   betRegion: z.enum(["Kerala", "Nagaland"]),
   betTimeSlot: z.string().optional(), // Optional for Kerala, required for Nagaland (handled in validation)
