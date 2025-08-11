@@ -465,23 +465,31 @@ export class DatabaseStorage implements IStorage {
     }
   }
 
-  // Check if all required numbers are set and mark draw as completed
+  // Check if draw should be marked as completed
   async checkAndMarkDrawCompleted(drawId: number): Promise<void> {
     const [draw] = await db.select().from(draws).where(eq(draws.id, drawId));
     if (!draw) return;
 
-    // Check if all numbers are set (Kerala + all 3 Nagaland times)
-    const allNumbersSet = draw.keralaNumber && 
-                         draw.nagaland1PM && 
-                         draw.nagaland6PM && 
-                         draw.nagaland8PM;
+    // Check if any required numbers are set - mark as completed if admin has set at least one result
+    const hasAnyResult = draw.keralaNumber || 
+                        draw.nagaland1PM || 
+                        draw.nagaland6PM || 
+                        draw.nagaland8PM;
 
-    if (allNumbersSet && !draw.isCompleted) {
-      console.log(`All numbers set for draw ${drawId}, marking as completed`);
-      await db
-        .update(draws)
-        .set({ isCompleted: true })
-        .where(eq(draws.id, drawId));
+    // More flexible completion logic - mark as completed if results are being set
+    if (hasAnyResult && !draw.isCompleted) {
+      // Only mark as completed if it looks like admin is done setting results
+      // (has results for multiple regions or time slots)
+      const resultCount = [draw.keralaNumber, draw.nagaland1PM, draw.nagaland6PM, draw.nagaland8PM]
+        .filter(n => n && n !== "---" && n.trim() !== "").length;
+      
+      if (resultCount >= 2) {
+        console.log(`Multiple results set for draw ${drawId} (${resultCount} results), marking as completed`);
+        await db
+          .update(draws)
+          .set({ isCompleted: true })
+          .where(eq(draws.id, drawId));
+      }
     }
   }
 
