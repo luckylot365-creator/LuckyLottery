@@ -1847,7 +1847,12 @@ function PreviousResultsModal() {
             </div>
           ) : historicalDraws && Array.isArray(historicalDraws) && historicalDraws.length > 0 ? (
             <div className="space-y-4">
-              {(historicalDraws as any[]).map((draw: any) => {
+              {(historicalDraws as any[]).filter((draw: any) => {
+                // Only show draws from August 11, 2025 onwards (when system went live)
+                const drawDate = new Date(draw.drawDate);
+                const liveDate = new Date('2025-08-11');
+                return drawDate >= liveDate;
+              }).map((draw: any) => {
                 const formatDate = (dateStr: string) => {
                   const date = new Date(dateStr);
                   return date.toLocaleDateString('en-IN', { 
