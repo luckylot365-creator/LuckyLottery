@@ -528,6 +528,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const userId = (req.session as any).userId;
       const activeBets = await storage.getActiveBets(userId);
+      console.log(`[ACTIVE_BETS_DEBUG] Found ${activeBets.length} active bets for user ${userId}`);
+      console.log(`[ACTIVE_BETS_DEBUG] Draw IDs: ${activeBets.map(b => b.drawId).join(', ')}`);
       res.json(activeBets);
     } catch (error) {
       console.error("Error fetching active bets:", error);
@@ -539,7 +541,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get('/api/bets/recent', isAuthenticated, async (req: any, res) => {
     try {
       const userId = (req.session as any).userId;
-      const recentBets = await storage.getUserBets(userId, 20);
+      const recentBets = await storage.getUserBets(userId, 50); // INCREASED LIMIT
+      console.log(`[RECENT_BETS_DEBUG] Found ${recentBets.length} bets for user ${userId}`);
+      console.log(`[RECENT_BETS_DEBUG] Draw IDs: ${recentBets.map(b => b.drawId).join(', ')}`);
       res.json(recentBets);
     } catch (error) {
       console.error("Error fetching recent bets:", error);
