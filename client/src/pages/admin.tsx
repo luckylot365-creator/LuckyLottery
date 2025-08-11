@@ -919,26 +919,33 @@ export default function Admin() {
     },
   });
 
-  // Create notification sound function
+  // Create notification sound function with multiple beeps
   const playNotificationSound = () => {
     try {
       // Create audio context for notification sound
       const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
-      const oscillator = audioContext.createOscillator();
-      const gainNode = audioContext.createGain();
       
-      oscillator.connect(gainNode);
-      gainNode.connect(audioContext.destination);
-      
-      oscillator.frequency.setValueAtTime(800, audioContext.currentTime);
-      oscillator.frequency.setValueAtTime(600, audioContext.currentTime + 0.1);
-      oscillator.frequency.setValueAtTime(800, audioContext.currentTime + 0.2);
-      
-      gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
-      gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
-      
-      oscillator.start(audioContext.currentTime);
-      oscillator.stop(audioContext.currentTime + 0.3);
+      // Play 3 beeps to make it more noticeable
+      for (let i = 0; i < 3; i++) {
+        setTimeout(() => {
+          const oscillator = audioContext.createOscillator();
+          const gainNode = audioContext.createGain();
+          
+          oscillator.connect(gainNode);
+          gainNode.connect(audioContext.destination);
+          
+          // Higher frequency for more attention-grabbing sound
+          oscillator.frequency.setValueAtTime(1000, audioContext.currentTime);
+          oscillator.frequency.setValueAtTime(800, audioContext.currentTime + 0.1);
+          oscillator.frequency.setValueAtTime(1000, audioContext.currentTime + 0.2);
+          
+          gainNode.gain.setValueAtTime(0.4, audioContext.currentTime);
+          gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+          
+          oscillator.start(audioContext.currentTime);
+          oscillator.stop(audioContext.currentTime + 0.3);
+        }, i * 400); // 400ms between beeps
+      }
     } catch (error) {
       console.log('Sound notification not available:', error);
     }
@@ -947,13 +954,31 @@ export default function Admin() {
   // Detect new deposits and play notification sound
   useEffect(() => {
     if (allTransactions && allTransactions.length > 0) {
-      const currentCount = allTransactions.filter((t: any) => t.type === 'deposit').length;
+      const pendingDeposits = allTransactions.filter((t: any) => t.type === 'deposit' && t.status === 'pending');
+      const currentCount = pendingDeposits.length;
       
       if (lastTransactionCount > 0 && currentCount > lastTransactionCount) {
-        // New deposit detected - play sound and show notification
+        // New pending deposit detected - play sound and show notification
         playNotificationSound();
         setShowNotification(true);
-        setTimeout(() => setShowNotification(false), 5000); // Hide notification after 5 seconds
+        setTimeout(() => setShowNotification(false), 8000); // Hide notification after 8 seconds
+        
+        // Also show browser notification if permission granted
+        if (Notification.permission === 'granted') {
+          new Notification('New Deposit Received!', {
+            body: `A new deposit is waiting for approval`,
+            icon: '/favicon.ico'
+          });
+        } else if (Notification.permission !== 'denied') {
+          Notification.requestPermission().then(permission => {
+            if (permission === 'granted') {
+              new Notification('New Deposit Received!', {
+                body: `A new deposit is waiting for approval`,
+                icon: '/favicon.ico'
+              });
+            }
+          });
+        }
       }
       
       setLastTransactionCount(currentCount);
@@ -1271,8 +1296,13 @@ function HistoryComponent({ onEditResult }: { onEditResult: (drawId: number, dra
               <TabsTrigger value="payments" className="text-slate-300 data-[state=active]:bg-yellow-500 data-[state=active]:text-black data-[state=active]:font-semibold hover:text-white font-medium">
                 Payments
               </TabsTrigger>
-              <TabsTrigger value="deposits" className="text-slate-300 data-[state=active]:bg-yellow-500 data-[state=active]:text-black data-[state=active]:font-semibold hover:text-white font-medium">
+              <TabsTrigger value="deposits" className="text-slate-300 data-[state=active]:bg-yellow-500 data-[state=active]:text-black data-[state=active]:font-semibold hover:text-white font-medium relative">
                 Deposits
+                {allTransactions && allTransactions.filter((t: any) => t.type === 'deposit' && t.status === 'pending').length > 0 && (
+                  <Badge className="bg-red-600 hover:bg-red-600 text-white text-xs absolute -top-2 -right-2 px-1 py-0 h-5 w-5 rounded-full flex items-center justify-center animate-pulse">
+                    {allTransactions.filter((t: any) => t.type === 'deposit' && t.status === 'pending').length}
+                  </Badge>
+                )}
               </TabsTrigger>
               <TabsTrigger value="withdrawals" className="text-slate-300 data-[state=active]:bg-yellow-500 data-[state=active]:text-black data-[state=active]:font-semibold hover:text-white font-medium">
                 Withdrawals
@@ -2768,9 +2798,24 @@ function HistoryComponent({ onEditResult }: { onEditResult: (drawId: number, dra
 
       {/* New Deposit Notification */}
       {showNotification && (
-        <div className="fixed top-4 right-4 bg-green-600 text-white px-6 py-3 rounded-lg shadow-lg z-50 flex items-center gap-2 animate-bounce">
-          <div className="w-3 h-3 bg-white rounded-full"></div>
-          <span className="font-medium">New Deposit Received!</span>
+        <div className="fixed top-4 right-4 bg-gradient-to-r from-green-600 to-green-500 text-white px-8 py-4 rounded-xl shadow-2xl z-50 flex items-center gap-3 animate-bounce border-2 border-green-400">
+          <div className="flex items-center gap-1">
+            <div className="w-2 h-2 bg-white rounded-full animate-pulse"></div>
+            <div className="w-2 h-2 bg-white rounded-full animate-pulse" style={{ animationDelay: '0.2s' }}></div>
+            <div className="w-2 h-2 bg-white rounded-full animate-pulse" style={{ animationDelay: '0.4s' }}></div>
+          </div>
+          <div className="flex items-center gap-2">
+            <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+              <path fillRule="evenodd" d="M4 4a2 2 0 00-2 2v4a2 2 0 002 2V6h10a2 2 0 00-2-2H4zm2 6a2 2 0 012-2h8a2 2 0 012 2v4a2 2 0 01-2 2H8a2 2 0 01-2-2v-4zm6 4a2 2 0 100-4 2 2 0 000 4z" clipRule="evenodd" />
+            </svg>
+            <span className="font-bold text-lg">New Deposit Received!</span>
+          </div>
+          <button 
+            onClick={() => setShowNotification(false)}
+            className="ml-2 text-white hover:text-gray-200 text-xl font-bold"
+          >
+            ×
+          </button>
         </div>
       )}
     </PageWrapper>
