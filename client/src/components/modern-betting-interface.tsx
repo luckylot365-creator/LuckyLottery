@@ -1412,7 +1412,7 @@ export default function ModernBettingInterface() {
                             } • ₹{draw.amount}
                           </div>
                           <div className="text-yellow-400 text-xs mt-1">
-                            Draw: {formatDrawDate(draw.drawDate)} • Entry: {formatDrawTime(draw.createdAt)}
+                            Draw: {formatDrawDate(draw.drawDate)} • Entry: {formatDrawTime(draw.createdAt)} IST
                           </div>
                         </div>
                       </div>
@@ -1442,11 +1442,10 @@ export default function ModernBettingInterface() {
             </div>
             <div className="space-y-3">
               {(recentBets as any[]).slice(0, 5).map((draw: any, index: number) => {
-                // Check if the bet's draw is completed to determine if results are available
-                const isCompleted = draw.drawCompleted;
-                const hasResult = draw.isWinner !== null && isCompleted;
+                // Check if bet has been processed (isWinner is not null)
+                const hasResult = draw.isWinner !== null;
                 const isWinner = draw.isWinner === true;
-                const isLoser = draw.isWinner === false && isCompleted;
+                const isLoser = draw.isWinner === false;
                 
                 const formatDrawDate = (dateStr: string) => {
                   const date = new Date(dateStr);
@@ -1485,7 +1484,7 @@ export default function ModernBettingInterface() {
                             } • ₹{draw.amount}
                           </div>
                           <div className="text-yellow-400 text-xs mt-1">
-                            Draw: {formatDrawDate(draw.drawDate)} • Entry: {formatDrawTime(draw.createdAt)}
+                            Draw: {formatDrawDate(draw.drawDate)} • Entry: {formatDrawTime(draw.createdAt)} IST
                           </div>
                         </div>
                       </div>
