@@ -449,16 +449,39 @@ export class DatabaseStorage implements IStorage {
         throw new Error(`Invalid draw type: ${drawType}`);
     }
     
-    // Don't mark as completed automatically - let the betting logic handle this
+    // Update the draw with the new number
     await db
       .update(draws)
       .set(updateData)
       .where(eq(draws.id, drawId));
     
+    // Check if draw should be marked as completed after this update
+    await this.checkAndMarkDrawCompleted(drawId);
+    
     // Only process bets if setting a number (not clearing)
     if (number) {
       console.log(`Auto-processing bets for ${drawType} draw ${drawId} with winning number ${number}`);
       await this.updateBetResultsSingle(drawId, drawType, number);
+    }
+  }
+
+  // Check if all required numbers are set and mark draw as completed
+  async checkAndMarkDrawCompleted(drawId: number): Promise<void> {
+    const [draw] = await db.select().from(draws).where(eq(draws.id, drawId));
+    if (!draw) return;
+
+    // Check if all numbers are set (Kerala + all 3 Nagaland times)
+    const allNumbersSet = draw.keralaNumber && 
+                         draw.nagaland1PM && 
+                         draw.nagaland6PM && 
+                         draw.nagaland8PM;
+
+    if (allNumbersSet && !draw.isCompleted) {
+      console.log(`All numbers set for draw ${drawId}, marking as completed`);
+      await db
+        .update(draws)
+        .set({ isCompleted: true })
+        .where(eq(draws.id, drawId));
     }
   }
 

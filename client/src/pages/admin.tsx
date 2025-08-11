@@ -365,7 +365,7 @@ export default function Admin() {
 
   useEffect(() => {
     if (whatsappData) {
-      setWhatsappNumber(whatsappData.phoneNumber || '');
+      setWhatsappNumber(whatsappData.phoneNumber || '917219839318');
     }
   }, [whatsappData]);
 
