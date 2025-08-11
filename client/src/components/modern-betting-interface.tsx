@@ -162,6 +162,14 @@ export default function ModernBettingInterface() {
   const queryClient = useQueryClient();
   const [, setLocation] = useLocation();
   
+  // FORCE CACHE REFRESH on component mount
+  useEffect(() => {
+    queryClient.invalidateQueries({ queryKey: ["/api/bets/active"] });
+    queryClient.invalidateQueries({ queryKey: ["/api/bets/recent"] });
+    queryClient.refetchQueries({ queryKey: ["/api/bets/active"] });
+    queryClient.refetchQueries({ queryKey: ["/api/bets/recent"] });
+  }, [queryClient]);
+  
   const [betRegion, setBetRegion] = useState("Kerala");
   const [betTimeSlot, setBetTimeSlot] = useState(""); // For Nagaland time slots
   const [manualInput, setManualInput] = useState("");
@@ -206,14 +214,20 @@ export default function ModernBettingInterface() {
     queryKey: ["/api/draws/by-date", "2025-08-09"],
   });
 
-  // Active bets query
+  // Active bets query - CLEANED (ONLY ACTIVE DRAWS)
   const { data: activeBets = [] } = useQuery({
     queryKey: ["/api/bets/active"],
+    staleTime: 0, // Always fetch fresh data
+    refetchInterval: 5000, // Refresh every 5 seconds
+    retry: false,
   });
 
-  // Recent bets query
+  // Recent bets query - CLEANED (ONLY ACTIVE DRAWS)
   const { data: recentBets = [] } = useQuery({
     queryKey: ["/api/bets/recent"],
+    staleTime: 0, // Always fetch fresh data
+    refetchInterval: 5000, // Refresh every 5 seconds
+    retry: false,
   });
 
 
