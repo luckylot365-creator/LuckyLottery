@@ -375,7 +375,7 @@ export default function Admin() {
 
   // Fetch bet details for selected draw
   const { data: betDetails, isLoading: betDetailsLoading } = useQuery({
-    queryKey: ["/api/admin/draws", selectedDrawForBets, "bets"],
+    queryKey: [`/api/admin/draws/${selectedDrawForBets}/bets`],
     enabled: !!user?.isAdmin && selectedDrawForBets !== null,
     staleTime: 30000,
   });
@@ -1156,7 +1156,10 @@ function EditModalContent({ draw, onEditResult, onClearResult }: { draw: any; on
   );
 }
 
-function HistoryComponent({ onEditResult }: { onEditResult: (drawId: number, drawType: string, number: string) => void }) {
+function HistoryComponent({ onEditResult, onBetDetails }: { 
+  onEditResult: (drawId: number, drawType: string, number: string) => void;
+  onBetDetails: (drawId: number) => void;
+}) {
   const { data: historicalDraws } = useQuery({
     queryKey: ["/api/admin/draws/history"],
     refetchOnWindowFocus: false,
@@ -1240,7 +1243,7 @@ function HistoryComponent({ onEditResult }: { onEditResult: (drawId: number, dra
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <div 
               className="bg-gray-800/50 p-4 rounded-lg text-center cursor-pointer hover:bg-gray-700/50 transition-colors"
-              onClick={() => openBetDetails(draw.id)}
+              onClick={() => onBetDetails(draw.id)}
             >
               <div className="text-2xl font-bold text-white">{draw.totalBets || 0}</div>
               <div className="text-slate-400 text-sm">Total Bets</div>
@@ -1611,7 +1614,7 @@ function HistoryComponent({ onEditResult }: { onEditResult: (drawId: number, dra
                               Previous Results
                             </h3>
                           </div>
-                          <HistoryComponent onEditResult={handleEditResult} />
+                          <HistoryComponent onEditResult={handleEditResult} onBetDetails={openBetDetails} />
                         </div>
                       </div>
                     </div>
@@ -2884,51 +2887,49 @@ function HistoryComponent({ onEditResult }: { onEditResult: (drawId: number, dra
                         <td className="py-3 px-4 text-slate-300">{bet.user?.mobileNumber || 'N/A'}</td>
                         <td className="py-3 px-4">
                           <span className="bg-yellow-500/20 text-yellow-400 px-2 py-1 rounded text-sm font-mono">
-                            {bet.selectedNumber}
+                            {bet.betNumber}
                           </span>
                         </td>
                         <td className="py-3 px-4">
                           <span className={`px-2 py-1 rounded text-xs ${
                             bet.betType === 'exact' ? 'bg-red-500/20 text-red-400' :
                             bet.betType === 'box' ? 'bg-blue-500/20 text-blue-400' :
-                            bet.betType === 'digit' ? 'bg-purple-500/20 text-purple-400' :
-                            'bg-green-500/20 text-green-400'
+                            bet.betType === 'lastDigit' ? 'bg-purple-500/20 text-purple-400' :
+                            bet.betType === 'sequence' ? 'bg-green-500/20 text-green-400' :
+                            'bg-gray-500/20 text-gray-400'
                           }`}>
                             {bet.betType === 'exact' ? 'Exact' :
                              bet.betType === 'box' ? 'Box' :
-                             bet.betType === 'digit' ? 'Last Digit' :
-                             bet.betType === 'oc' ? 'OC Sequence' : bet.betType}
+                             bet.betType === 'lastDigit' ? 'Last Digit' :
+                             bet.betType === 'sequence' ? 'OC Sequence' : bet.betType}
                           </span>
                         </td>
-                        <td className="py-3 px-4 text-green-400 font-medium">₹{bet.betAmount}</td>
+                        <td className="py-3 px-4 text-green-400 font-medium">₹{bet.amount}</td>
                         <td className="py-3 px-4">
                           <span className={`px-2 py-1 rounded text-xs ${
-                            bet.drawType === 'kerala' ? 'bg-yellow-500/20 text-yellow-400' :
-                            bet.drawType === 'nagaland1pm' ? 'bg-green-500/20 text-green-400' :
-                            bet.drawType === 'nagaland6pm' ? 'bg-blue-500/20 text-blue-400' :
-                            'bg-purple-500/20 text-purple-400'
+                            bet.betRegion === 'Kerala' ? 'bg-yellow-500/20 text-yellow-400' :
+                            bet.betRegion === 'Nagaland' ? 'bg-green-500/20 text-green-400' :
+                            'bg-gray-500/20 text-gray-400'
                           }`}>
-                            {bet.drawType === 'kerala' ? 'Kerala 3PM' :
-                             bet.drawType === 'nagaland1pm' ? 'Nagaland 1PM' :
-                             bet.drawType === 'nagaland6pm' ? 'Nagaland 6PM' :
-                             bet.drawType === 'nagaland8pm' ? 'Nagaland 8PM' : bet.drawType}
+                            {bet.betRegion === 'Kerala' ? 'Kerala 3PM' :
+                             bet.betRegion === 'Nagaland' ? 'Nagaland' : bet.betRegion}
                           </span>
                         </td>
                         <td className="py-3 px-4">
                           <Badge className={
-                            bet.status === 'won' ? 'bg-green-500' :
-                            bet.status === 'lost' ? 'bg-red-500' :
+                            bet.isWinner === true ? 'bg-green-500' :
+                            bet.isWinner === false ? 'bg-red-500' :
                             'bg-gray-500'
                           }>
-                            {bet.status === 'won' ? 'Won' :
-                             bet.status === 'lost' ? 'Lost' :
+                            {bet.isWinner === true ? 'Won' :
+                             bet.isWinner === false ? 'Lost' :
                              'Pending'}
                           </Badge>
                         </td>
                         <td className="py-3 px-4">
-                          {bet.status === 'won' ? (
-                            <span className="text-green-400 font-bold">₹{bet.winAmount || 0}</span>
-                          ) : bet.status === 'lost' ? (
+                          {bet.isWinner === true ? (
+                            <span className="text-green-400 font-bold">₹{bet.actualWin || 0}</span>
+                          ) : bet.isWinner === false ? (
                             <span className="text-red-400">₹0</span>
                           ) : (
                             <span className="text-slate-400">-</span>
@@ -2956,19 +2957,19 @@ function HistoryComponent({ onEditResult }: { onEditResult: (drawId: number, dra
                   </div>
                   <div>
                     <div className="text-2xl font-bold text-green-400">
-                      ₹{betDetails.reduce((sum: number, bet: any) => sum + parseFloat(bet.betAmount), 0)}
+                      ₹{betDetails.reduce((sum: number, bet: any) => sum + parseFloat(bet.amount), 0)}
                     </div>
                     <div className="text-slate-400 text-sm">Total Amount</div>
                   </div>
                   <div>
                     <div className="text-2xl font-bold text-yellow-400">
-                      {betDetails.filter((bet: any) => bet.status === 'won').length}
+                      {betDetails.filter((bet: any) => bet.isWinner === true).length}
                     </div>
                     <div className="text-slate-400 text-sm">Winners</div>
                   </div>
                   <div>
                     <div className="text-2xl font-bold text-red-400">
-                      ₹{betDetails.filter((bet: any) => bet.status === 'won').reduce((sum: number, bet: any) => sum + parseFloat(bet.winAmount || 0), 0)}
+                      ₹{betDetails.filter((bet: any) => bet.isWinner === true).reduce((sum: number, bet: any) => sum + parseFloat(bet.actualWin || 0), 0)}
                     </div>
                     <div className="text-slate-400 text-sm">Total Payout</div>
                   </div>
