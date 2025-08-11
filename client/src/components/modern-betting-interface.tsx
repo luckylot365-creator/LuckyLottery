@@ -787,9 +787,15 @@ export default function ModernBettingInterface() {
               </div>
               <div className="text-xs text-slate-400 mt-1">
                 <button 
-                  onClick={() => queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] })}
+                  onClick={() => {
+                    queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
+                    queryClient.invalidateQueries({ queryKey: ["/api/bets/active"] });
+                    queryClient.invalidateQueries({ queryKey: ["/api/bets/recent"] });
+                    queryClient.invalidateQueries({ queryKey: ["/api/draws/current"] });
+                    toast({ title: "Refreshed", description: "Balance and bet data updated" });
+                  }}
                   className="hover:text-yellow-400 transition-colors"
-                  title="Refresh balance"
+                  title="Force refresh all data"
                 >
                   🔄 Refresh
                 </button>
