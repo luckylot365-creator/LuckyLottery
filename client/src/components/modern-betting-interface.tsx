@@ -1266,7 +1266,7 @@ export default function ModernBettingInterface() {
                 { id: "box", name: "Box", payout: "100x", icon: "📦" },
                 { id: "sequence", name: "OC Sequence", payout: "100x", icon: "🔗" },
                 { id: "lastDigit", name: "Last Digit", payout: "8x", icon: "🔢" }
-              ].map((type: any) => (
+              ].map((type) => (
                 <button
                   key={type.id}
                   onClick={() => selectBetType(type.id as "exact" | "box" | "sequence" | "lastDigit")}
@@ -1307,7 +1307,7 @@ export default function ModernBettingInterface() {
               
               {/* Quick amount buttons */}
               <div className="grid grid-cols-4 gap-2">
-                {[10, 50, 100, 500].map((amount: any) => (
+                {[10, 50, 100, 500].map((amount) => (
                   <button
                     key={amount}
                     onClick={() => setSelectedAmount(amount.toString())}
