@@ -723,8 +723,12 @@ export class DatabaseStorage implements IStorage {
     
     // Determine the draw time based on drawType
     let drawHour = 13; // Default to 1 PM
-    if (drawType === 'nagaland4pm') {
-      drawHour = 16; // 4 PM
+    if (drawType === 'kerala') {
+      drawHour = 15; // 3 PM for Kerala
+    } else if (drawType === 'nagaland1pm') {
+      drawHour = 13; // 1 PM
+    } else if (drawType === 'nagaland6pm') {
+      drawHour = 18; // 6 PM
     } else if (drawType === 'nagaland8pm') {
       drawHour = 20; // 8 PM
     }
@@ -737,15 +741,13 @@ export class DatabaseStorage implements IStorage {
     const indiaTime = new Date(now.getTime() + (5.5 * 60 * 60 * 1000));
     const drawDateTimeIndia = new Date(drawDateTime.getTime() + (5.5 * 60 * 60 * 1000));
     
-    // Only process results if the draw time has actually passed OR if it's a historical draw (more than 1 day old)
-    // OR if results have been manually set (indicated by having a result number)
-    const isHistoricalDraw = (now.getTime() - drawDateTime.getTime()) > (24 * 60 * 60 * 1000);
-    const drawTimeHasPassed = indiaTime >= drawDateTimeIndia;
+    // **SIMPLIFIED PROCESSING LOGIC** - When admin sets a result, process it immediately
+    // This ensures ALL users see results instantly when admin sets winning numbers
     const hasManualResult = number && number !== "---" && number.trim() !== "";
     
-    if (!drawTimeHasPassed && !isHistoricalDraw && !hasManualResult) {
-      console.log(`Skipping bet processing for ${drawType} on ${draw.drawDate} - draw time (${drawHour}:00 IST) has not passed yet`);
-      return; // Don't process results if draw time hasn't passed
+    if (!hasManualResult) {
+      console.log(`Skipping bet processing for ${drawType} on ${draw.drawDate} - no winning number set yet`);
+      return; // Only process when admin actually sets a winning number
     }
 
     const processingReason = hasManualResult ? "manual result set" : 
