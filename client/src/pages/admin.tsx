@@ -2908,11 +2908,16 @@ function HistoryComponent({ onEditResult, onBetDetails }: {
                         <td className="py-3 px-4">
                           <span className={`px-2 py-1 rounded text-xs ${
                             bet.betRegion === 'Kerala' ? 'bg-yellow-500/20 text-yellow-400' :
-                            bet.betRegion === 'Nagaland' ? 'bg-green-500/20 text-green-400' :
+                            bet.betTimeSlot === '13:00' ? 'bg-green-500/20 text-green-400' :
+                            bet.betTimeSlot === '18:00' ? 'bg-blue-500/20 text-blue-400' :
+                            bet.betTimeSlot === '20:00' ? 'bg-purple-500/20 text-purple-400' :
                             'bg-gray-500/20 text-gray-400'
                           }`}>
                             {bet.betRegion === 'Kerala' ? 'Kerala 3PM' :
-                             bet.betRegion === 'Nagaland' ? 'Nagaland' : bet.betRegion}
+                             bet.betTimeSlot === '13:00' ? 'Nagaland 1PM' :
+                             bet.betTimeSlot === '18:00' ? 'Nagaland 6PM' :
+                             bet.betTimeSlot === '20:00' ? 'Nagaland 8PM' :
+                             `${bet.betRegion} ${bet.betTimeSlot || ''}`}
                           </span>
                         </td>
                         <td className="py-3 px-4">
