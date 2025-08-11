@@ -987,9 +987,9 @@ function EditModalContent({ draw, onEditResult }: { draw: any; onEditResult: (dr
         </Button>
       </div>
 
-      {/* Nagaland 4PM Edit */}
+      {/* Nagaland 6PM Edit */}
       <div className="bg-black/30 rounded-lg p-4">
-        <h5 className="text-green-400 text-sm font-medium mb-2">Nagaland 4PM</h5>
+        <h5 className="text-green-400 text-sm font-medium mb-2">Nagaland 6PM</h5>
         <input
           type="text"
           value={editNumbers.nagaland4pm}
@@ -1002,11 +1002,11 @@ function EditModalContent({ draw, onEditResult }: { draw: any; onEditResult: (dr
           maxLength={3}
         />
         <Button
-          onClick={() => onEditResult(draw.id, 'nagaland4pm', editNumbers.nagaland4pm)}
+          onClick={() => onEditResult(draw.id, 'nagaland6pm', editNumbers.nagaland4pm)}
           disabled={editNumbers.nagaland4pm.length !== 3}
           className="w-full mt-2 bg-green-600 hover:bg-green-700 text-white text-xs"
         >
-          Set N4PM
+          Set N6PM
         </Button>
       </div>
 
