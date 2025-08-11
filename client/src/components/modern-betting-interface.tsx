@@ -192,9 +192,12 @@ export default function ModernBettingInterface() {
     lastDigit: 8
   };
 
-  // Current draw query
+  // Current draw query - refresh every 30 seconds to get latest results
   const { data: currentDraw } = useQuery({
     queryKey: ["/api/draws/current"],
+    refetchInterval: 5000, // Refresh every 5 seconds for testing
+    retry: 3,
+    staleTime: 0, // Always fetch fresh data
   });
 
   // Get yesterday's results for display when today's aren't available yet

@@ -168,8 +168,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Get current draw
-  app.get('/api/draws/current', isAuthenticated, async (req, res) => {
+  // Get current draw (public endpoint - no authentication required)
+  app.get('/api/draws/current', async (req, res) => {
     try {
       let currentDraw = await storage.getCurrentDraw();
       
