@@ -221,6 +221,15 @@ export default function ModernBettingInterface() {
     refetchInterval: 5000, // Refresh every 5 seconds
     retry: false,
   });
+  
+  // DEBUG: Log what data we're receiving
+  useEffect(() => {
+    console.log(`[FRONTEND_DEBUG] activeBets length: ${activeBets.length}`);
+    console.log(`[FRONTEND_DEBUG] activeBets drawIds: ${activeBets.map(b => b.drawId).join(', ')}`);
+    if (activeBets.length > 0) {
+      console.log(`[FRONTEND_DEBUG] First 3 bets:`, activeBets.slice(0, 3));
+    }
+  }, [activeBets]);
 
   // Recent bets query - CLEANED (ONLY ACTIVE DRAWS)
   const { data: recentBets = [] } = useQuery({
