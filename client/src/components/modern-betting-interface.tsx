@@ -453,8 +453,15 @@ export default function ModernBettingInterface() {
 
   // Helper function to determine if Kerala results should be displayed
   const shouldShowKeralaResult = () => {
-    // Simple logic: Show results if admin has set them
-    return !!(currentDraw as any)?.keralaNumber;
+    const now = new Date();
+    const utcTime = now.getTime() + (now.getTimezoneOffset() * 60000);
+    const indiaTime = new Date(utcTime + (5.5 * 60 * 60 * 1000));
+    
+    // Only show Kerala results after 3 PM (15:00)
+    if (indiaTime.getHours() >= 15) {
+      return !!(currentDraw as any)?.keralaNumber;
+    }
+    return false; // Before 3 PM, always show "Coming Soon"
   };
 
   const getKeralaStatus = () => {
@@ -474,15 +481,27 @@ export default function ModernBettingInterface() {
 
   // Helper function to determine if Nagaland results should be displayed
   const shouldShowNagalandResult = (drawTime: string) => {
-    // Simple logic: Show results if admin has set them
+    const now = new Date();
+    const utcTime = now.getTime() + (now.getTimezoneOffset() * 60000);
+    const indiaTime = new Date(utcTime + (5.5 * 60 * 60 * 1000));
+    
     if (drawTime === "13:00") {
-      return !!(currentDraw as any)?.nagaland1PM;
+      // Show Nagaland 1PM results only after 1 PM (13:00)
+      if (indiaTime.getHours() >= 13) {
+        return !!(currentDraw as any)?.nagaland1PM;
+      }
     } else if (drawTime === "18:00") {
-      return !!(currentDraw as any)?.nagaland6PM;
+      // Show Nagaland 6PM results only after 6 PM (18:00)
+      if (indiaTime.getHours() >= 18) {
+        return !!(currentDraw as any)?.nagaland6PM;
+      }
     } else if (drawTime === "20:00") {
-      return !!(currentDraw as any)?.nagaland8PM;
+      // Show Nagaland 8PM results only after 8 PM (20:00)
+      if (indiaTime.getHours() >= 20) {
+        return !!(currentDraw as any)?.nagaland8PM;
+      }
     }
-    return false;
+    return false; // Before draw time, always show "Coming Soon"
   };
 
   // Step-by-step workflow functions
