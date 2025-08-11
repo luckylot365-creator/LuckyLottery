@@ -1052,8 +1052,8 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getDrawByDateString(dateString: string): Promise<Draw | undefined> {
-    // First try to get a draw with actual results
-    const [drawWithResults] = await db
+    // Get all draws with actual results for this date
+    const drawsWithResults = await db
       .select()
       .from(draws)
       .where(
@@ -1066,11 +1066,17 @@ export class DatabaseStorage implements IStorage {
             isNotNull(draws.nagaland8PM)
           )
         )
-      )
-      .limit(1);
+      );
     
-    if (drawWithResults) {
-      return drawWithResults;
+    if (drawsWithResults.length > 0) {
+      // If multiple draws with results, prioritize the one with the MOST complete data
+      const sortedDraws = drawsWithResults.sort((a, b) => {
+        const aCount = [a.keralaNumber, a.nagaland1PM, a.nagaland6PM, a.nagaland8PM].filter(Boolean).length;
+        const bCount = [b.keralaNumber, b.nagaland1PM, b.nagaland6PM, b.nagaland8PM].filter(Boolean).length;
+        return bCount - aCount; // Most complete first
+      });
+      console.log(`[DRAW_SEARCH] Found ${drawsWithResults.length} draws for ${dateString}, selected Draw #${sortedDraws[0].id} with ${[sortedDraws[0].keralaNumber, sortedDraws[0].nagaland1PM, sortedDraws[0].nagaland6PM, sortedDraws[0].nagaland8PM].filter(Boolean).length} results`);
+      return sortedDraws[0];
     }
     
     // Fallback to any draw for that date
