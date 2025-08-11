@@ -98,6 +98,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
     try {
       const userId = (req.session as any).userId;
+      console.log(`[AUTH_DEBUG] /api/auth/user - userId from session: ${userId}`);
       const user = await storage.getUser(userId);
       if (!user) {
         return res.status(404).json({ message: "User not found" });
@@ -355,6 +356,90 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error placing draw:", error);
       res.status(500).json({ message: "Failed to place draw" });
+    }
+  });
+
+  // Create bet (simplified route for frontend compatibility)
+  app.post('/api/bets', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = (req.session as any).userId;
+      console.log(`[BET_CREATE] Starting bet creation for user ${userId}`);
+      console.log(`[BET_CREATE] Session data:`, { 
+        hasSession: !!req.session, 
+        sessionUserId: (req.session as any)?.userId,
+        isAuthenticated: req.isAuthenticated ? req.isAuthenticated() : 'no passport'
+      });
+      
+      if (!userId) {
+        return res.status(401).json({ message: "User not authenticated" });
+      }
+      
+      const user = await storage.getUser(userId);
+      
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      // First validate the basic bet data without userId and drawId
+      const betData = {
+        ...req.body,
+        userId,
+      };
+      
+      console.log(`[BET_CREATE] Raw bet data:`, betData);
+
+      // Get the correct draw for new bets FIRST
+      console.log(`[BET_CREATE] Getting draw for region: ${betData.betRegion}, timeSlot: ${betData.betTimeSlot}`);
+      const draw = await storage.getDrawForNewBets(betData.betRegion, betData.betTimeSlot);
+      console.log(`[BET_CREATE] Got draw: ${draw.id} for date ${draw.drawDate}`);
+      
+      // Now add the correct drawId and validate everything
+      betData.drawId = draw.id;
+      const validatedData = insertBetSchema.parse(betData);
+      
+      console.log(`[BET_CREATE] Final validated data:`, { 
+        drawId: validatedData.drawId,
+        betNumber: validatedData.betNumber, 
+        betRegion: validatedData.betRegion, 
+        betTimeSlot: validatedData.betTimeSlot,
+        amount: validatedData.amount 
+      });
+
+      // Check if user has sufficient balance
+      const user_balance = parseFloat(user.balance);
+      const bet_amount = parseFloat(validatedData.amount);
+      
+      if (user_balance < bet_amount) {
+        return res.status(400).json({ message: "Insufficient balance" });
+      }
+
+      console.log(`[BET_CREATE] Creating bet with draw_id: ${validatedData.drawId}`);
+      
+      // Calculate potential win
+      let multiplier = 1;
+      switch (validatedData.betType) {
+        case "exact": multiplier = 600; break;
+        case "box": multiplier = 100; break;
+        case "lastDigit": multiplier = 8; break;
+        case "sequence": multiplier = 100; break;
+      }
+      const potentialWin = (parseFloat(validatedData.amount) * multiplier).toFixed(2);
+      
+      const bet = await storage.createBet(userId, {
+        ...validatedData,
+        potentialWin,
+      });
+      console.log(`[BET_CREATE] Created bet: ${bet.id}`);
+      
+      // Deduct bet amount from user's balance
+      const newBalance = user_balance - bet_amount;
+      await storage.updateUserBalance(userId, newBalance.toFixed(2));
+      console.log(`[BET_CREATE] Updated user balance`);
+      
+      res.json(bet);
+    } catch (error) {
+      console.error("Error creating bet:", error);
+      res.status(400).json({ message: "Failed to create bet" });
     }
   });
 

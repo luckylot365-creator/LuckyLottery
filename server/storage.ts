@@ -365,7 +365,7 @@ export class DatabaseStorage implements IStorage {
     
     console.log(`[BETTING DEBUG] Found ${existingDraws.length} existing draws for ${targetDateStr}`);
     
-    // CRITICAL: Find or create the CORRECT draw for this specific region/time slot
+    // CRITICAL FIX: Find the ACTIVE draw for the target date
     let targetDraw: Draw | undefined;
     
     if (existingDraws.length === 0) {
@@ -378,10 +378,20 @@ export class DatabaseStorage implements IStorage {
         isCompleted: false
       });
     } else {
-      // Draws exist - use the first one (we'll improve this logic later to be more sophisticated)
-      // For now, all regions/time slots share the same draw but we'll track them separately via bet_region and bet_time_slot
-      targetDraw = existingDraws[0];
-      console.log(`[BETTING DEBUG] Using existing draw ${targetDraw.id} for ${drawIdentifier}`);
+      // FIXED: Find the ACTIVE draw for this date (there should only be one active draw at a time)
+      targetDraw = existingDraws.find(draw => draw.isActive);
+      
+      if (!targetDraw) {
+        // No active draw found - use the first one or create new
+        console.log(`[BETTING DEBUG] No active draw found for ${targetDateStr}, using first available`);
+        targetDraw = existingDraws[0];
+        
+        // Make sure this draw is active
+        await db.update(draws).set({ isActive: true }).where(eq(draws.id, targetDraw.id));
+        targetDraw.isActive = true;
+      }
+      
+      console.log(`[BETTING DEBUG] Using draw ${targetDraw.id} (active: ${targetDraw.isActive}) for ${drawIdentifier}`);
     }
     
     return targetDraw;
@@ -483,10 +493,16 @@ export class DatabaseStorage implements IStorage {
 
   // Bet operations
   async createBet(userId: string, betData: InsertBet & { potentialWin: string }): Promise<Bet> {
-    const [bet] = await db.insert(bets).values({
+    console.log(`[STORAGE] createBet called with userId: ${userId}, betData:`, betData);
+    
+    const insertData = {
       ...betData,
       userId,
-    }).returning();
+    };
+    
+    console.log(`[STORAGE] Final insert data:`, insertData);
+    
+    const [bet] = await db.insert(bets).values(insertData).returning();
     return bet;
   }
 
