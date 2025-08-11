@@ -1440,14 +1440,23 @@ export default function ModernBettingInterface() {
                 };
                 
                 return (
-                  <div key={index} className="luckylottery-glass p-3 rounded-lg">
+                  <div key={index} className={`luckylottery-glass p-3 rounded-lg border-2 ${
+                    draw.drawId === 41 ? 'border-blue-500 bg-blue-900/20' : 'border-green-500 bg-green-900/20'
+                  }`}>
                     <div className="flex justify-between items-center">
                       <div className="flex items-start gap-3">
                         <div className="bg-yellow-500 text-black rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold mt-0.5 flex-shrink-0">
                           {index + 1}
                         </div>
                         <div>
-                          <div className="text-white font-bold">{draw.betNumber} • {draw.betType === "exact" ? "Exact" : draw.betType === "box" ? "Box" : draw.betType === "sequence" ? "OC Sequence" : "Last Digit"}</div>
+                          <div className="flex items-center gap-2">
+                            <div className="text-white font-bold">{draw.betNumber} • {draw.betType === "exact" ? "Exact" : draw.betType === "box" ? "Box" : draw.betType === "sequence" ? "OC Sequence" : "Last Digit"}</div>
+                            <div className={`px-2 py-1 rounded text-xs font-bold ${
+                              draw.drawId === 41 ? 'bg-blue-600 text-white' : 'bg-green-600 text-white'
+                            }`}>
+                              {draw.drawId === 41 ? 'KERALA' : 'NAGALAND'}
+                            </div>
+                          </div>
                           <div className="text-slate-400 text-sm">
                             {draw.betRegion === "Nagaland" && draw.betTimeSlot 
                               ? `${draw.betRegion} ${
@@ -1459,7 +1468,7 @@ export default function ModernBettingInterface() {
                             } • ₹{draw.amount}
                           </div>
                           <div className="text-yellow-400 text-xs mt-1">
-                            Draw: {formatDateIST(draw.drawDate)} • Entry: {formatTimeIST(draw.createdAt)} IST
+                            <strong>Bet ID #{draw.id}</strong> • <strong>Draw #{draw.drawId}</strong> • Entry: {formatTimeIST(draw.createdAt)} IST
                           </div>
                         </div>
                       </div>
@@ -1514,14 +1523,23 @@ export default function ModernBettingInterface() {
                 };
                 
                 return (
-                  <div key={index} className="luckylottery-glass p-3 rounded-lg">
+                  <div key={index} className={`luckylottery-glass p-3 rounded-lg border-2 ${
+                    draw.drawId === 41 ? 'border-blue-500 bg-blue-900/20' : 'border-green-500 bg-green-900/20'
+                  }`}>
                     <div className="flex justify-between items-center">
                       <div className="flex items-start gap-3">
                         <div className="bg-yellow-500 text-black rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold mt-0.5 flex-shrink-0">
                           {index + 1}
                         </div>
                         <div>
-                          <div className="text-white font-bold">{draw.betNumber} • {draw.betType === "exact" ? "Exact" : draw.betType === "box" ? "Box" : draw.betType === "sequence" ? "OC Sequence" : "Last Digit"}</div>
+                          <div className="flex items-center gap-2">
+                            <div className="text-white font-bold">{draw.betNumber} • {draw.betType === "exact" ? "Exact" : draw.betType === "box" ? "Box" : draw.betType === "sequence" ? "OC Sequence" : "Last Digit"}</div>
+                            <div className={`px-2 py-1 rounded text-xs font-bold ${
+                              draw.drawId === 41 ? 'bg-blue-600 text-white' : 'bg-green-600 text-white'
+                            }`}>
+                              {draw.drawId === 41 ? 'KERALA' : 'NAGALAND'}
+                            </div>
+                          </div>
                           <div className="text-slate-400 text-sm">
                             {draw.betRegion === "Nagaland" && draw.betTimeSlot 
                               ? `${draw.betRegion} ${
@@ -1533,7 +1551,7 @@ export default function ModernBettingInterface() {
                             } • ₹{draw.amount}
                           </div>
                           <div className="text-yellow-400 text-xs mt-1">
-                            Draw: {formatDateIST(draw.drawDate)} • Entry: {formatTimeIST(draw.createdAt)} IST
+                            <strong>Bet ID #{draw.id}</strong> • <strong>Draw #{draw.drawId}</strong> • Entry: {formatTimeIST(draw.createdAt)} IST
                           </div>
                         </div>
                       </div>
