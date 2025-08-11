@@ -122,29 +122,38 @@ function AllActiveBetsModal({ activeBets }: { activeBets: any[] }) {
         
         <div className="space-y-3 mt-4">
           {activeBets.map((draw: any, index: number) => (
-            <div key={index} className="luckylottery-glass p-4 rounded-lg border border-gray-600">
+            <div key={index} className={`luckylottery-glass p-4 rounded-lg border-2 ${
+              draw.drawId === 41 ? 'border-blue-500 bg-blue-900/20' : 'border-green-500 bg-green-900/20'
+            }`}>
               <div className="flex justify-between items-center">
                 <div>
-                  <div className="text-white font-bold text-lg">{draw.betNumber}</div>
+                  <div className="flex items-center gap-2">
+                    <div className="text-white font-bold text-lg">{draw.betNumber}</div>
+                    <div className={`px-2 py-1 rounded text-xs font-bold ${
+                      draw.drawId === 41 ? 'bg-blue-600 text-white' : 'bg-green-600 text-white'
+                    }`}>
+                      {draw.drawId === 41 ? 'KERALA' : 'NAGALAND'}
+                    </div>
+                  </div>
                   <div className="text-slate-400 text-sm">
-                    {draw.betType === "exact" ? "Exact Match (500x)" : draw.betType === "box" ? "Box Match (80x)" : draw.betType === "sequence" ? "Sequence Match (80x)" : "Last Digit (8x)"} • 
+                    {draw.betType === "exact" ? "Exact Match (600x)" : draw.betType === "box" ? "Box Match (100x)" : draw.betType === "sequence" ? "Sequence Match (100x)" : "Last Digit (8x)"} • 
                     Region {draw.betRegion || 'Kerala'} • ₹{draw.amount}
                   </div>
                   <div className="text-slate-500 text-xs mt-1">
-                    Draw #{draw.drawId} • {new Date(draw.createdAt).toLocaleDateString('en-IN', {
+                    <strong>Draw #{draw.drawId}</strong> • {new Date(draw.createdAt).toLocaleDateString('en-IN', {
                       day: 'numeric',
                       month: 'short',
                       year: 'numeric',
                       hour: '2-digit',
                       minute: '2-digit'
-                    })}
+                    })} • Draw Date: {draw.drawDate}
                   </div>
                 </div>
                 <div className="text-right">
                   <div className="text-yellow-400 font-bold text-lg">₹{draw.potentialWin}</div>
                   <div className="text-slate-400 text-sm">Potential Win</div>
                   <div className="text-green-400 text-xs mt-1">
-                    Active Bet
+                    Active Bet #{index + 1}
                   </div>
                 </div>
               </div>
