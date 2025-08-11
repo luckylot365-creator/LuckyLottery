@@ -53,6 +53,7 @@ export interface IStorage {
   updateBetResultsMulti(drawId: number, keralaNumber?: string, nagaland1PM?: string, nagaland4PM?: string, nagaland8PM?: string): Promise<void>;
   updateBetResultsSingle(drawId: number, drawType: string, number: string): Promise<void>;
   getBetsByDraw(drawId: number): Promise<Bet[]>;
+  getBetsByDrawId(drawId: number): Promise<Bet[]>;
   
   // Transaction operations
   createTransaction(userId: string, transaction: InsertTransaction): Promise<Transaction>;
@@ -977,6 +978,10 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getBetsByDraw(drawId: number): Promise<Bet[]> {
+    return await db.select().from(bets).where(eq(bets.drawId, drawId));
+  }
+
+  async getBetsByDrawId(drawId: number): Promise<Bet[]> {
     return await db.select().from(bets).where(eq(bets.drawId, drawId));
   }
 

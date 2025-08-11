@@ -292,6 +292,10 @@ export default function Admin() {
   // System settings states
   const [showBankTransfer, setShowBankTransfer] = useState(true);
   const [whatsappNumber, setWhatsappNumber] = useState('');
+  
+  // Bet details popup states
+  const [selectedDrawForBets, setSelectedDrawForBets] = useState<number | null>(null);
+  const [showBetDetailsDialog, setShowBetDetailsDialog] = useState(false);
 
   // Focus preservation refs
   const keralaInputRef = useRef<HTMLInputElement>(null);
@@ -368,6 +372,19 @@ export default function Admin() {
       setWhatsappNumber(whatsappData.phoneNumber || '917219839318');
     }
   }, [whatsappData]);
+
+  // Fetch bet details for selected draw
+  const { data: betDetails, isLoading: betDetailsLoading } = useQuery({
+    queryKey: ["/api/admin/draws", selectedDrawForBets, "bets"],
+    enabled: !!user?.isAdmin && selectedDrawForBets !== null,
+    staleTime: 30000,
+  });
+
+  // Function to open bet details popup
+  const openBetDetails = (drawId: number) => {
+    setSelectedDrawForBets(drawId);
+    setShowBetDetailsDialog(true);
+  };
 
   // Individual draw result mutations
   const setKeralaNumberMutation = useMutation({
@@ -1221,9 +1238,13 @@ function HistoryComponent({ onEditResult }: { onEditResult: (drawId: number, dra
 
           {/* Statistics */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <div className="bg-gray-800/50 p-4 rounded-lg text-center">
+            <div 
+              className="bg-gray-800/50 p-4 rounded-lg text-center cursor-pointer hover:bg-gray-700/50 transition-colors"
+              onClick={() => openBetDetails(draw.id)}
+            >
               <div className="text-2xl font-bold text-white">{draw.totalBets || 0}</div>
               <div className="text-slate-400 text-sm">Total Bets</div>
+              <div className="text-blue-400 text-xs mt-1">Click to view details</div>
             </div>
             <div className="bg-gray-800/50 p-4 rounded-lg text-center">
               <div className="text-2xl font-bold text-red-400">₹{draw.totalBetAmount || 0}</div>
@@ -2818,6 +2839,145 @@ function HistoryComponent({ onEditResult }: { onEditResult: (drawId: number, dra
           </button>
         </div>
       )}
+
+      {/* Bet Details Dialog */}
+      <Dialog open={showBetDetailsDialog} onOpenChange={setShowBetDetailsDialog}>
+        <DialogContent className="bg-black border-gray-700 text-white max-w-4xl max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="text-white text-xl">
+              Bet Details - Draw #{selectedDrawForBets}
+            </DialogTitle>
+            <DialogDescription className="text-slate-400">
+              All users and their bets for this draw
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="space-y-4">
+            {betDetailsLoading ? (
+              <div className="text-center py-8">
+                <div className="text-slate-400">Loading bet details...</div>
+              </div>
+            ) : betDetails && betDetails.length > 0 ? (
+              <div className="overflow-x-auto">
+                <table className="w-full text-white">
+                  <thead>
+                    <tr className="border-b border-gray-600">
+                      <th className="text-left py-3 px-4">User</th>
+                      <th className="text-left py-3 px-4">Mobile</th>
+                      <th className="text-left py-3 px-4">Number</th>
+                      <th className="text-left py-3 px-4">Type</th>
+                      <th className="text-left py-3 px-4">Amount</th>
+                      <th className="text-left py-3 px-4">Time Slot</th>
+                      <th className="text-left py-3 px-4">Status</th>
+                      <th className="text-left py-3 px-4">Payout</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {betDetails.map((bet: any) => (
+                      <tr key={bet.id} className="border-b border-gray-700">
+                        <td className="py-3 px-4">
+                          <div>
+                            <div className="font-medium">{bet.user?.fullName || 'Unknown'}</div>
+                            <div className="text-slate-400 text-xs">@{bet.user?.username}</div>
+                          </div>
+                        </td>
+                        <td className="py-3 px-4 text-slate-300">{bet.user?.mobileNumber || 'N/A'}</td>
+                        <td className="py-3 px-4">
+                          <span className="bg-yellow-500/20 text-yellow-400 px-2 py-1 rounded text-sm font-mono">
+                            {bet.selectedNumber}
+                          </span>
+                        </td>
+                        <td className="py-3 px-4">
+                          <span className={`px-2 py-1 rounded text-xs ${
+                            bet.betType === 'exact' ? 'bg-red-500/20 text-red-400' :
+                            bet.betType === 'box' ? 'bg-blue-500/20 text-blue-400' :
+                            bet.betType === 'digit' ? 'bg-purple-500/20 text-purple-400' :
+                            'bg-green-500/20 text-green-400'
+                          }`}>
+                            {bet.betType === 'exact' ? 'Exact' :
+                             bet.betType === 'box' ? 'Box' :
+                             bet.betType === 'digit' ? 'Last Digit' :
+                             bet.betType === 'oc' ? 'OC Sequence' : bet.betType}
+                          </span>
+                        </td>
+                        <td className="py-3 px-4 text-green-400 font-medium">₹{bet.betAmount}</td>
+                        <td className="py-3 px-4">
+                          <span className={`px-2 py-1 rounded text-xs ${
+                            bet.drawType === 'kerala' ? 'bg-yellow-500/20 text-yellow-400' :
+                            bet.drawType === 'nagaland1pm' ? 'bg-green-500/20 text-green-400' :
+                            bet.drawType === 'nagaland6pm' ? 'bg-blue-500/20 text-blue-400' :
+                            'bg-purple-500/20 text-purple-400'
+                          }`}>
+                            {bet.drawType === 'kerala' ? 'Kerala 3PM' :
+                             bet.drawType === 'nagaland1pm' ? 'Nagaland 1PM' :
+                             bet.drawType === 'nagaland6pm' ? 'Nagaland 6PM' :
+                             bet.drawType === 'nagaland8pm' ? 'Nagaland 8PM' : bet.drawType}
+                          </span>
+                        </td>
+                        <td className="py-3 px-4">
+                          <Badge className={
+                            bet.status === 'won' ? 'bg-green-500' :
+                            bet.status === 'lost' ? 'bg-red-500' :
+                            'bg-gray-500'
+                          }>
+                            {bet.status === 'won' ? 'Won' :
+                             bet.status === 'lost' ? 'Lost' :
+                             'Pending'}
+                          </Badge>
+                        </td>
+                        <td className="py-3 px-4">
+                          {bet.status === 'won' ? (
+                            <span className="text-green-400 font-bold">₹{bet.winAmount || 0}</span>
+                          ) : bet.status === 'lost' ? (
+                            <span className="text-red-400">₹0</span>
+                          ) : (
+                            <span className="text-slate-400">-</span>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <div className="text-center py-8">
+                <div className="text-gray-400">No bets found for this draw</div>
+              </div>
+            )}
+            
+            {betDetails && betDetails.length > 0 && (
+              <div className="mt-4 p-4 bg-gray-800/50 rounded-lg">
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
+                  <div>
+                    <div className="text-2xl font-bold text-white">
+                      {betDetails.length}
+                    </div>
+                    <div className="text-slate-400 text-sm">Total Bets</div>
+                  </div>
+                  <div>
+                    <div className="text-2xl font-bold text-green-400">
+                      ₹{betDetails.reduce((sum: number, bet: any) => sum + parseFloat(bet.betAmount), 0)}
+                    </div>
+                    <div className="text-slate-400 text-sm">Total Amount</div>
+                  </div>
+                  <div>
+                    <div className="text-2xl font-bold text-yellow-400">
+                      {betDetails.filter((bet: any) => bet.status === 'won').length}
+                    </div>
+                    <div className="text-slate-400 text-sm">Winners</div>
+                  </div>
+                  <div>
+                    <div className="text-2xl font-bold text-red-400">
+                      ₹{betDetails.filter((bet: any) => bet.status === 'won').reduce((sum: number, bet: any) => sum + parseFloat(bet.winAmount || 0), 0)}
+                    </div>
+                    <div className="text-slate-400 text-sm">Total Payout</div>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
     </PageWrapper>
   );
 }

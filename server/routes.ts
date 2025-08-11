@@ -1689,6 +1689,41 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Admin - Get detailed bets for a specific draw
+  app.get('/api/admin/draws/:drawId/bets', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = (req.session as any).userId;
+      const user = await storage.getUser(userId);
+      
+      if (!user?.isAdmin) {
+        return res.status(403).json({ message: "Admin access required" });
+      }
+
+      const drawId = parseInt(req.params.drawId);
+      const bets = await storage.getBetsByDrawId(drawId);
+      
+      // Get user details for each bet
+      const betDetails = [];
+      for (const bet of bets) {
+        const betUser = await storage.getUser(bet.userId);
+        betDetails.push({
+          ...bet,
+          user: {
+            id: betUser?.id,
+            username: betUser?.username,
+            fullName: betUser?.fullName,
+            mobileNumber: betUser?.mobileNumber
+          }
+        });
+      }
+
+      res.json(betDetails);
+    } catch (error) {
+      console.error("Error fetching draw bets:", error);
+      res.status(500).json({ message: "Failed to fetch draw bets" });
+    }
+  });
+
   // SAFETY: Balance audit endpoints to prevent future balance calculation bugs
   // PRODUCTION: Balance monitoring system for hundreds of users (admin only)
   app.get('/api/admin/balance-audit', isAuthenticated, async (req: any, res) => {
