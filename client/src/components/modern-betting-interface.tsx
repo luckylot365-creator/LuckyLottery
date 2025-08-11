@@ -1774,20 +1774,6 @@ export default function ModernBettingInterface() {
                   </div>
                 </button>
               ))}
-              
-              <button
-                onClick={() => selectSequencePosition(sequenceBaseNumber)}
-                className="w-full luckylottery-button-primary p-4 rounded-lg hover:scale-[1.02] transition-all duration-200"
-              >
-                <div className="text-center">
-                  <div className="text-white font-bold text-lg mb-1">
-                    {sequenceBaseNumber}
-                  </div>
-                  <div className="text-slate-400 text-xs">
-                    Full number match (all 3 digits)
-                  </div>
-                </div>
-              </button>
             </div>
 
             <div className="mt-4 pt-4 border-t border-gray-700">
