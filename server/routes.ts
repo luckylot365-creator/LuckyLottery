@@ -1100,6 +1100,43 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Clear draw result (admin only)  
+  app.post('/api/admin/draw/clear-result', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = (req.session as any).userId;
+      const user = await storage.getUser(userId);
+      
+      if (!user?.isAdmin) {
+        return res.status(403).json({ message: "Admin access required" });
+      }
+
+      const { drawId, drawType } = req.body;
+      
+      if (!drawId || !drawType) {
+        return res.status(400).json({ message: "Draw ID and draw type are required" });
+      }
+
+      // Validate draw type
+      const validDrawTypes = ['kerala', 'nagaland1pm', 'nagaland6pm', 'nagaland8pm'];
+      if (!validDrawTypes.includes(drawType)) {
+        return res.status(400).json({ message: "Invalid draw type" });
+      }
+
+      // Clear the specific draw number (set to null)
+      await storage.updateDrawNumber(drawId, drawType, null);
+      
+      // Reset related bets to unprocessed state (is_winner = null, actual_win = '0.00')
+      await storage.resetBetResults(drawId, drawType);
+      
+      console.log(`[CLEAR_RESULT] Draw ${drawId} - ${drawType} cleared and related bets reset to pending`);
+      
+      res.json({ message: `${drawType} result cleared successfully and related bets reset to pending` });
+    } catch (error) {
+      console.error("Error clearing draw result:", error);
+      res.status(500).json({ message: "Failed to clear draw result" });
+    }
+  });
+
   // Create new draw (admin only)
   app.post('/api/admin/draws', isAuthenticated, async (req: any, res) => {
     try {

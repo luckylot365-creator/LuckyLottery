@@ -429,7 +429,7 @@ export class DatabaseStorage implements IStorage {
     await this.updateBetResultsMulti(drawId, keralaNumber, nagaland1PM, nagaland4PM, nagaland8PM);
   }
 
-  async updateDrawNumber(drawId: number, drawType: string, number: string): Promise<void> {
+  async updateDrawNumber(drawId: number, drawType: string, number: string | null): Promise<void> {
     const updateData: any = {};
     
     switch (drawType) {
@@ -455,9 +455,39 @@ export class DatabaseStorage implements IStorage {
       .set(updateData)
       .where(eq(draws.id, drawId));
     
-    // Automatically process all bets for this specific draw type
-    console.log(`Auto-processing bets for ${drawType} draw ${drawId} with winning number ${number}`);
-    await this.updateBetResultsSingle(drawId, drawType, number);
+    // Only process bets if setting a number (not clearing)
+    if (number) {
+      console.log(`Auto-processing bets for ${drawType} draw ${drawId} with winning number ${number}`);
+      await this.updateBetResultsSingle(drawId, drawType, number);
+    }
+  }
+
+  // Reset bet results to unprocessed state (admin feature for clearing results)
+  async resetBetResults(drawId: number, drawType: string) {
+    const timeSlotMap = {
+      kerala: '15:00',
+      nagaland1pm: '13:00',
+      nagaland6pm: '18:00', 
+      nagaland8pm: '20:00'
+    };
+
+    const timeSlot = timeSlotMap[drawType as keyof typeof timeSlotMap];
+    if (!timeSlot) {
+      throw new Error(`Invalid draw type: ${drawType}`);
+    }
+
+    // Reset bets for this specific draw and time slot to unprocessed state
+    await db.update(bets)
+      .set({
+        isWinner: null,
+        actualWin: '0.00'
+      })
+      .where(and(
+        eq(bets.drawId, drawId),
+        eq(bets.betTimeSlot, timeSlot)
+      ));
+
+    console.log(`Reset bet results for draw ${drawId}, time slot ${timeSlot}`);
   }
 
   async updateDrawTime(drawId: number, drawTime: Date): Promise<void> {

@@ -525,6 +525,36 @@ export default function Admin() {
     editResultMutation.mutate({ drawId, drawType, number });
   };
 
+  // Clear result mutation for clearing mistakenly set numbers
+  const clearResultMutation = useMutation({
+    mutationFn: async ({ drawId, drawType }: { drawId: number, drawType: string }) => {
+      await apiRequest("POST", "/api/admin/draw/clear-result", {
+        drawId,
+        drawType,
+      });
+    },
+    onSuccess: () => {
+      toast({
+        title: "Success",
+        description: "Draw result cleared successfully! Related bets have been reset to pending.",
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/draws/history"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/stats"] });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Handler for clearing individual draw results
+  const handleClearResult = (drawId: number, drawType: string) => {
+    clearResultMutation.mutate({ drawId, drawType });
+  };
+
   // Set all numbers at once mutation (for convenience)
   const setAllNumbersMutation = useMutation({
     mutationFn: async () => {
@@ -931,7 +961,7 @@ export default function Admin() {
   }, [allTransactions, lastTransactionCount]);
 
 // Modal component for editing results
-function EditModalContent({ draw, onEditResult }: { draw: any; onEditResult: (drawId: number, drawType: string, number: string) => void }) {
+function EditModalContent({ draw, onEditResult, onClearResult }: { draw: any; onEditResult: (drawId: number, drawType: string, number: string) => void; onClearResult: (drawId: number, drawType: string) => void }) {
   const [editNumbers, setEditNumbers] = useState({
     kerala: draw.keralaNumber || '',
     nagaland1pm: draw.nagaland1PM || '',
@@ -955,13 +985,25 @@ function EditModalContent({ draw, onEditResult }: { draw: any; onEditResult: (dr
           placeholder="000"
           maxLength={3}
         />
-        <Button
-          onClick={() => onEditResult(draw.id, 'kerala', editNumbers.kerala)}
-          disabled={editNumbers.kerala.length !== 3}
-          className="w-full mt-2 bg-yellow-600 hover:bg-yellow-700 text-white text-xs"
-        >
-          Set Kerala
-        </Button>
+        <div className="flex gap-1 mt-2">
+          <Button
+            onClick={() => onEditResult(draw.id, 'kerala', editNumbers.kerala)}
+            disabled={editNumbers.kerala.length !== 3}
+            className="flex-1 bg-yellow-600 hover:bg-yellow-700 text-white text-xs"
+          >
+            Set Kerala
+          </Button>
+          {draw.keralaNumber && (
+            <Button
+              onClick={() => onClearResult(draw.id, 'kerala')}
+              variant="destructive"
+              size="sm"
+              className="px-2 text-xs"
+            >
+              Clear
+            </Button>
+          )}
+        </div>
       </div>
 
       {/* Nagaland 1PM Edit */}
@@ -978,13 +1020,25 @@ function EditModalContent({ draw, onEditResult }: { draw: any; onEditResult: (dr
           placeholder="000"
           maxLength={3}
         />
-        <Button
-          onClick={() => onEditResult(draw.id, 'nagaland1pm', editNumbers.nagaland1pm)}
-          disabled={editNumbers.nagaland1pm.length !== 3}
-          className="w-full mt-2 bg-green-600 hover:bg-green-700 text-white text-xs"
-        >
-          Set N1PM
-        </Button>
+        <div className="flex gap-1 mt-2">
+          <Button
+            onClick={() => onEditResult(draw.id, 'nagaland1pm', editNumbers.nagaland1pm)}
+            disabled={editNumbers.nagaland1pm.length !== 3}
+            className="flex-1 bg-green-600 hover:bg-green-700 text-white text-xs"
+          >
+            Set N1PM
+          </Button>
+          {draw.nagaland1PM && (
+            <Button
+              onClick={() => onClearResult(draw.id, 'nagaland1pm')}
+              variant="destructive"
+              size="sm"
+              className="px-2 text-xs"
+            >
+              Clear
+            </Button>
+          )}
+        </div>
       </div>
 
       {/* Nagaland 6PM Edit */}
@@ -1001,13 +1055,25 @@ function EditModalContent({ draw, onEditResult }: { draw: any; onEditResult: (dr
           placeholder="000"
           maxLength={3}
         />
-        <Button
-          onClick={() => onEditResult(draw.id, 'nagaland6pm', editNumbers.nagaland4pm)}
-          disabled={editNumbers.nagaland4pm.length !== 3}
-          className="w-full mt-2 bg-green-600 hover:bg-green-700 text-white text-xs"
-        >
-          Set N6PM
-        </Button>
+        <div className="flex gap-1 mt-2">
+          <Button
+            onClick={() => onEditResult(draw.id, 'nagaland6pm', editNumbers.nagaland4pm)}
+            disabled={editNumbers.nagaland4pm.length !== 3}
+            className="flex-1 bg-green-600 hover:bg-green-700 text-white text-xs"
+          >
+            Set N6PM
+          </Button>
+          {draw.nagaland4PM && (
+            <Button
+              onClick={() => onClearResult(draw.id, 'nagaland6pm')}
+              variant="destructive"
+              size="sm"
+              className="px-2 text-xs"
+            >
+              Clear
+            </Button>
+          )}
+        </div>
       </div>
 
       {/* Nagaland 8PM Edit */}
@@ -1024,13 +1090,25 @@ function EditModalContent({ draw, onEditResult }: { draw: any; onEditResult: (dr
           placeholder="000"
           maxLength={3}
         />
-        <Button
-          onClick={() => onEditResult(draw.id, 'nagaland8pm', editNumbers.nagaland8pm)}
-          disabled={editNumbers.nagaland8pm.length !== 3}
-          className="w-full mt-2 bg-green-600 hover:bg-green-700 text-white text-xs"
-        >
-          Set N8PM
-        </Button>
+        <div className="flex gap-1 mt-2">
+          <Button
+            onClick={() => onEditResult(draw.id, 'nagaland8pm', editNumbers.nagaland8pm)}
+            disabled={editNumbers.nagaland8pm.length !== 3}
+            className="flex-1 bg-green-600 hover:bg-green-700 text-white text-xs"
+          >
+            Set N8PM
+          </Button>
+          {draw.nagaland8PM && (
+            <Button
+              onClick={() => onClearResult(draw.id, 'nagaland8pm')}
+              variant="destructive"
+              size="sm"
+              className="px-2 text-xs"
+            >
+              Clear
+            </Button>
+          )}
+        </div>
       </div>
     </div>
   );
@@ -1109,7 +1187,7 @@ function HistoryComponent({ onEditResult }: { onEditResult: (drawId: number, dra
                   </DialogDescription>
                 </DialogHeader>
                 
-                <EditModalContent draw={draw} onEditResult={onEditResult} />
+                <EditModalContent draw={draw} onEditResult={handleEditResult} onClearResult={handleClearResult} />
               </DialogContent>
             </Dialog>
           </div>
