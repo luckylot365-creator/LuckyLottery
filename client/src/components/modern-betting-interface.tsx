@@ -256,7 +256,19 @@ export default function ModernBettingInterface() {
   // Function to get the appropriate result to display for Nagaland
   const getDisplayResult = (drawTime: string, resultField: string) => {
     if (shouldShowNagalandResult(drawTime)) {
-      const result = currentDraw && (currentDraw as any)[resultField];
+      // Check current draw first
+      let result = currentDraw && (currentDraw as any)[resultField];
+      
+      // If not found, search through all draws for the most recent result
+      if (!result && Array.isArray(allDraws) && allDraws.length > 0) {
+        // Sort draws by ID descending to get most recent first
+        const sortedDraws = [...allDraws].sort((a: any, b: any) => b.id - a.id);
+        const drawWithResult = sortedDraws.find((draw: any) => draw[resultField]);
+        if (drawWithResult) {
+          result = drawWithResult[resultField];
+        }
+      }
+      
       return result || "Coming Soon";
     }
     return "Coming Soon";
