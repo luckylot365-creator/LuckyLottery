@@ -279,7 +279,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       // Get all draws from the last 7 days to find Kerala results
       const recentDraws = await storage.getHistoricalDraws();
-      res.json(recentDraws);
+      
+      // Sort draws by date DESC, then by ID DESC within same dates to ensure most recent results appear first
+      const sortedDraws = recentDraws.sort((a, b) => {
+        if (a.drawDate !== b.drawDate) {
+          return new Date(b.drawDate).getTime() - new Date(a.drawDate).getTime();
+        }
+        return b.id - a.id;
+      });
+      
+      console.log(`[HISTORICAL_DRAWS] Returning ${sortedDraws.length} draws sorted by date DESC, ID DESC`);
+      res.json(sortedDraws);
     } catch (error) {
       console.error("Error fetching recent draws:", error);
       res.status(500).json({ message: "Failed to fetch recent draws" });
