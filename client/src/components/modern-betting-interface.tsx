@@ -220,7 +220,7 @@ export default function ModernBettingInterface() {
   const betMultipliers = {
     exact: 600,
     box: 100,
-    sequence: 100,
+    sequence: 80,
     lastDigit: 8
   };
 
@@ -1371,7 +1371,7 @@ export default function ModernBettingInterface() {
               {[
                 { id: "exact", name: "Exact", payout: "600x", icon: "🎯" },
                 { id: "box", name: "Box", payout: "100x", icon: "📦" },
-                { id: "sequence", name: "OC Sequence", payout: "100x", icon: "🔗" },
+                { id: "sequence", name: "OC Sequence", payout: "80x", icon: "🔗" },
                 { id: "lastDigit", name: "Last Digit", payout: "8x", icon: "🔢" }
               ].map((type) => (
                 <button
@@ -1477,7 +1477,7 @@ export default function ModernBettingInterface() {
                     <div className="flex items-center gap-2">
                       <div className="text-right">
                         <div className="gold-text font-bold">
-                          ₹{(parseFloat(slip.amount) * (slip.betType === "exact" ? 600 : slip.betType === "box" ? 100 : slip.betType === "sequence" ? 100 : 8)).toLocaleString()}
+                          ₹{(parseFloat(slip.amount) * (slip.betType === "exact" ? 600 : slip.betType === "box" ? 100 : slip.betType === "sequence" ? 80 : 8)).toLocaleString()}
                         </div>
                         <div className="text-slate-400 text-sm">Potential</div>
                       </div>
