@@ -2866,7 +2866,7 @@ function HistoryComponent({ onEditResult, onBetDetails }: {
                   <thead>
                     <tr className="border-b border-gray-600">
                       <th className="text-left py-3 px-4">User</th>
-                      <th className="text-left py-3 px-4">Mobile</th>
+                      <th className="text-left py-3 px-4">Bet ID</th>
                       <th className="text-left py-3 px-4">Number</th>
                       <th className="text-left py-3 px-4">Type</th>
                       <th className="text-left py-3 px-4">Amount</th>
@@ -2884,7 +2884,11 @@ function HistoryComponent({ onEditResult, onBetDetails }: {
                             <div className="text-slate-400 text-xs">@{bet.user?.username}</div>
                           </div>
                         </td>
-                        <td className="py-3 px-4 text-slate-300">{bet.user?.mobileNumber || 'N/A'}</td>
+                        <td className="py-3 px-4">
+                          <span className="bg-gray-500/20 text-gray-300 px-2 py-1 rounded text-sm font-mono">
+                            #{bet.id}
+                          </span>
+                        </td>
                         <td className="py-3 px-4">
                           <span className="bg-yellow-500/20 text-yellow-400 px-2 py-1 rounded text-sm font-mono">
                             {bet.betNumber}
