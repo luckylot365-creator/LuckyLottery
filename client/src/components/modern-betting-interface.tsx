@@ -256,10 +256,10 @@ export default function ModernBettingInterface() {
   // Function to get the appropriate result to display for Nagaland
   const getDisplayResult = (drawTime: string, resultField: string) => {
     if (shouldShowNagalandResult(drawTime)) {
-      // Check current draw first
+      // Check current draw first (should be today's draw)
       let result = currentDraw && (currentDraw as any)[resultField];
       
-      // If not found, search through all draws for the most recent result
+      // If not found in current draw, search ONLY TODAY'S draws
       if (!result && Array.isArray(allDraws) && allDraws.length > 0) {
         // Get today's date in IST
         const now = new Date();
@@ -267,28 +267,14 @@ export default function ModernBettingInterface() {
         const indiaTime = new Date(utcTime + (5.5 * 60 * 60 * 1000));
         const today = indiaTime.toISOString().split('T')[0];
         
-        // First, try to find today's draw with the result
+        // ONLY search for today's draw with the result - NO historical fallback
         const todayDrawWithResult = allDraws.find((draw: any) => 
           draw.drawDate === today && draw[resultField]
         );
         if (todayDrawWithResult?.[resultField]) {
           result = todayDrawWithResult[resultField];
-        } else {
-          // If no today's result, fall back to most recent historical result BY DATE, not by ID
-          const sortedDraws = [...allDraws]
-            .filter((draw: any) => draw[resultField]) // Only draws with results
-            .sort((a: any, b: any) => {
-              // Sort by date DESC, then by ID DESC for same dates
-              if (a.drawDate !== b.drawDate) {
-                return new Date(b.drawDate).getTime() - new Date(a.drawDate).getTime();
-              }
-              return b.id - a.id;
-            });
-          
-          if (sortedDraws.length > 0) {
-            result = sortedDraws[0][resultField];
-          }
         }
+        // REMOVED: No fallback to historical data - if no today result, show "Coming Soon"
       }
       
       return result || "Coming Soon";
@@ -302,7 +288,7 @@ export default function ModernBettingInterface() {
       // Check current draw first
       let result = currentDraw && (currentDraw as any).keralaNumber;
       
-      // If not found, search through all draws for the most recent Kerala result
+      // If not found, search ONLY TODAY'S draws for Kerala result
       if (!result && Array.isArray(allDraws) && allDraws.length > 0) {
         // Get today's date in IST
         const now = new Date();
@@ -310,28 +296,14 @@ export default function ModernBettingInterface() {
         const indiaTime = new Date(utcTime + (5.5 * 60 * 60 * 1000));
         const today = indiaTime.toISOString().split('T')[0];
         
-        // First, try to find today's Kerala result
+        // ONLY search for today's Kerala result - NO historical fallback
         const todayDrawWithResult = allDraws.find((draw: any) => 
           draw.drawDate === today && draw.keralaNumber
         );
         if (todayDrawWithResult?.keralaNumber) {
           result = todayDrawWithResult.keralaNumber;
-        } else {
-          // If no today's result, fall back to most recent historical result BY DATE, not by ID
-          const sortedDraws = [...allDraws]
-            .filter((draw: any) => draw.keralaNumber) // Only draws with Kerala results
-            .sort((a: any, b: any) => {
-              // Sort by date DESC, then by ID DESC for same dates
-              if (a.drawDate !== b.drawDate) {
-                return new Date(b.drawDate).getTime() - new Date(a.drawDate).getTime();
-              }
-              return b.id - a.id;
-            });
-          
-          if (sortedDraws.length > 0) {
-            result = sortedDraws[0].keralaNumber;
-          }
         }
+        // REMOVED: No fallback to historical data - if no today result, show "Coming Soon"
       }
       
       return result || "Coming Soon";
