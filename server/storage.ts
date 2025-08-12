@@ -1263,6 +1263,11 @@ export class DatabaseStorage implements IStorage {
 
         return {
           ...draw,
+          // Map database snake_case to frontend camelCase for proper display
+          keralaNumber: draw.keralaNumber,
+          nagaland1PM: draw.nagaland1PM, 
+          nagaland6PM: draw.nagaland6PM,
+          nagaland8PM: draw.nagaland8PM,
           totalBets,
           totalBetAmount: totalBetAmount.toFixed(2),
           totalWinners,
