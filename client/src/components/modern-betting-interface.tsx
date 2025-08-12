@@ -62,8 +62,7 @@ function AllBetsModal({ recentBets }: { recentBets: any[] }) {
                     <div>
                       <div className="flex items-center gap-2">
                         <div className="text-white font-bold">{draw.betNumber} • {draw.betType === "exact" ? "Exact" : draw.betType === "box" ? "Box" : draw.betType === "sequence" ? "OC Sequence" : "Last Digit"}</div>
-                        <div className={`px-2 py-1 rounded text-xs font-bold ${
-                        </div>
+                        <div className="hidden"></div>
                       </div>
                       <div className="text-slate-400 text-sm">
                         {draw.betRegion === "Nagaland" && draw.betTimeSlot 
@@ -138,8 +137,7 @@ function AllActiveBetsModal({ activeBets }: { activeBets: any[] }) {
                   <div>
                     <div className="flex items-center gap-2">
                       <div className="text-white font-bold">{draw.betNumber} • {draw.betType === "exact" ? "Exact" : draw.betType === "box" ? "Box" : draw.betType === "sequence" ? "OC Sequence" : "Last Digit"}</div>
-                      <div className={`px-2 py-1 rounded text-xs font-bold ${
-                      </div>
+                      <div className="hidden"></div>
                     </div>
                     <div className="text-slate-400 text-sm">
                       {draw.betRegion === "Nagaland" && draw.betTimeSlot 
