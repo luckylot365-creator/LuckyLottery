@@ -584,9 +584,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get('/api/bets/recent', isAuthenticated, async (req: any, res) => {
     try {
       const userId = (req.session as any).userId;
-      console.log(`[DEBUG] Getting recent bets for userId: ${userId}`);
       const recentBets = await storage.getUserBets(userId, 50);
-      console.log(`[DEBUG] Found ${recentBets.length} recent bets`);
       res.json(recentBets);
     } catch (error) {
       console.error("Error fetching recent bets:", error);

@@ -569,8 +569,7 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getUserBets(userId: string, limit = 10): Promise<any[]> {
-    console.log(`[STORAGE_DEBUG] getUserBets called with userId: ${userId}, limit: ${limit}`);
-    const result = await db
+    return await db
       .select({
         id: bets.id,
         userId: bets.userId,
@@ -592,8 +591,6 @@ export class DatabaseStorage implements IStorage {
       .where(eq(bets.userId, userId))
       .orderBy(desc(bets.createdAt))
       .limit(limit);
-    console.log(`[STORAGE_DEBUG] getUserBets returned ${result.length} rows`);
-    return result;
   }
 
   async getActiveBets(userId: string): Promise<any[]> {
