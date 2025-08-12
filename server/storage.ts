@@ -380,16 +380,17 @@ export class DatabaseStorage implements IStorage {
       });
     } else {
       // FIXED: Find the ACTIVE draw for this date (there should only be one active draw at a time)
-      targetDraw = existingDraws.find(draw => draw.isActive);
+      targetDraw = existingDraws.find(draw => draw.isActive && !draw.isCompleted);
       
       if (!targetDraw) {
-        // No active draw found - use the first one or create new
-        console.log(`[BETTING DEBUG] No active draw found for ${targetDateStr}, using first available`);
-        targetDraw = existingDraws[0];
-        
-        // Make sure this draw is active
-        await db.update(draws).set({ isActive: true }).where(eq(draws.id, targetDraw.id));
-        targetDraw.isActive = true;
+        // No active, incomplete draw found - create new draw for this date
+        console.log(`[BETTING DEBUG] No active, incomplete draw found for ${targetDateStr}, creating new draw`);
+        targetDraw = await this.createDraw({
+          drawDate: targetDateStr,
+          drawTime: new Date(targetDate.setHours(15, 0, 0, 0)),
+          isActive: true,
+          isCompleted: false
+        });
       }
       
       console.log(`[BETTING DEBUG] Using draw ${targetDraw.id} (active: ${targetDraw.isActive}) for ${drawIdentifier}`);
