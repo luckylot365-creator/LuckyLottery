@@ -1563,8 +1563,7 @@ export default function ModernBettingInterface() {
                         <div>
                           <div className="flex items-center gap-2">
                             <div className="text-white font-bold">{draw.betNumber} • {draw.betType === "exact" ? "Exact" : draw.betType === "box" ? "Box" : draw.betType === "sequence" ? "OC Sequence" : "Last Digit"}</div>
-                            <div className={`px-2 py-1 rounded text-xs font-bold ${
-                            </div>
+                            <div className="hidden"></div>
                           </div>
                           <div className="text-slate-400 text-sm">
                             {draw.betRegion === "Nagaland" && draw.betTimeSlot 
@@ -1612,8 +1611,6 @@ export default function ModernBettingInterface() {
                 const isWinner = draw.isWinner === true;
                 const isLoser = draw.isWinner === false;
                 
-
-                
                 const formatDrawDate = (dateStr: string) => {
                   const date = new Date(dateStr);
                   return date.toLocaleDateString('en-IN', { 
@@ -1643,8 +1640,7 @@ export default function ModernBettingInterface() {
                         <div>
                           <div className="flex items-center gap-2">
                             <div className="text-white font-bold">{draw.betNumber} • {draw.betType === "exact" ? "Exact" : draw.betType === "box" ? "Box" : draw.betType === "sequence" ? "OC Sequence" : "Last Digit"}</div>
-                            <div className={`px-2 py-1 rounded text-xs font-bold ${
-                            </div>
+                            <div className="hidden"></div>
                           </div>
                           <div className="text-slate-400 text-sm">
                             {draw.betRegion === "Nagaland" && draw.betTimeSlot 
