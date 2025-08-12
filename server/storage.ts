@@ -588,12 +588,7 @@ export class DatabaseStorage implements IStorage {
       })
       .from(bets)
       .innerJoin(draws, eq(bets.drawId, draws.id))
-      .where(
-        and(
-          eq(bets.userId, userId),
-          eq(draws.isActive, true)  // FIXED: Only return bets from active draws
-        )
-      )
+      .where(eq(bets.userId, userId))
       .orderBy(desc(bets.createdAt))
       .limit(limit);
   }
