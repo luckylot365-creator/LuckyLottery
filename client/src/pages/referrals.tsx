@@ -1,9 +1,5 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { Copy, Share2, Users, Wallet, Gift } from "lucide-react";
@@ -91,7 +87,7 @@ export default function Referrals() {
 
   if (statsLoading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-purple-900 via-violet-900 to-purple-900">
+      <div className="min-h-screen luckylottery-bg">
         <Navigation />
         <div className="flex items-center justify-center min-h-screen">
           <div className="text-white">Loading...</div>
@@ -101,162 +97,182 @@ export default function Referrals() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-900 via-violet-900 to-purple-900">
+    <div className="min-h-screen luckylottery-bg">
       <Navigation />
       
       <div className="container max-w-6xl mx-auto p-6 space-y-8">
         <div className="text-center space-y-2">
           <h1 className="text-3xl font-bold text-white drop-shadow-lg">Refer & Earn</h1>
-          <p className="text-purple-200">Invite friends and earn 5% commission on their bets</p>
+          <p className="text-slate-300">Invite friends and earn 5% commission on their bets</p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {/* Referral Stats */}
-          <Card className="bg-white/10 border-white/20 backdrop-blur-sm">
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium text-white">Total Referrals</CardTitle>
-              <Users className="h-4 w-4 text-purple-200" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold text-blue-300">
-                {referralStats?.totalReferrals || 0}
-              </div>
-            </CardContent>
-          </Card>
+          <div className="luckylottery-card p-4">
+            <div className="flex items-center justify-between mb-3">
+              <h3 className="text-sm font-medium text-white">Total Referrals</h3>
+              <Users className="h-5 w-5 text-yellow-400" />
+            </div>
+            <div className="text-3xl font-bold gold-text">
+              {referralStats?.totalReferrals || 0}
+            </div>
+          </div>
 
-          <Card className="bg-white/10 border-white/20 backdrop-blur-sm">
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium text-white">Total Commission</CardTitle>
-              <Wallet className="h-4 w-4 text-purple-200" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold text-green-300">
-                ₹{referralStats?.totalCommission || "0.00"}
-              </div>
-            </CardContent>
-          </Card>
+          <div className="luckylottery-card p-4">
+            <div className="flex items-center justify-between mb-3">
+              <h3 className="text-sm font-medium text-white">Total Commission</h3>
+              <Wallet className="h-5 w-5 text-yellow-400" />
+            </div>
+            <div className="text-3xl font-bold text-green-400">
+              ₹{referralStats?.totalCommission || "0.00"}
+            </div>
+          </div>
 
-          <Card className="bg-white/10 border-white/20 backdrop-blur-sm">
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium text-white">Pending Commission</CardTitle>
-              <Gift className="h-4 w-4 text-purple-200" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold text-orange-300">
-                ₹{referralStats?.pendingCommission || "0.00"}
-              </div>
-            </CardContent>
-          </Card>
+          <div className="luckylottery-card p-4">
+            <div className="flex items-center justify-between mb-3">
+              <h3 className="text-sm font-medium text-white">Pending Commission</h3>
+              <Gift className="h-5 w-5 text-yellow-400" />
+            </div>
+            <div className="text-3xl font-bold text-orange-400">
+              ₹{referralStats?.pendingCommission || "0.00"}
+            </div>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Your Referral Code */}
-          <Card className="bg-white/10 border-white/20 backdrop-blur-sm">
-            <CardHeader>
-              <CardTitle className="text-white">Your Referral Code</CardTitle>
-              <CardDescription className="text-purple-200">
+          <div className="luckylottery-card p-6">
+            <div className="mb-4">
+              <h3 className="text-xl font-bold text-white mb-2">Your Referral Code</h3>
+              <p className="text-slate-300 text-sm">
                 Share this code with friends to earn 5% commission on their bets
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
+              </p>
+            </div>
+            <div className="space-y-4">
               {referralStats?.referralCode ? (
-                <div className="space-y-3">
+                <div className="space-y-4">
                   <div className="flex items-center space-x-2">
-                    <code className="bg-white/20 px-3 py-2 rounded text-lg font-mono flex-1 text-center text-white">
-                      {referralStats.referralCode}
-                    </code>
-                    <Button onClick={copyReferralCode} size="sm" variant="outline" className="border-white/20 text-white hover:bg-white/10">
+                    <div className="bg-yellow-500/20 border border-yellow-500/50 px-4 py-3 rounded-lg text-xl font-mono flex-1 text-center">
+                      <span className="text-yellow-400 font-bold">{referralStats.referralCode}</span>
+                    </div>
+                    <button 
+                      onClick={copyReferralCode} 
+                      className="luckylottery-button-secondary p-3 rounded-lg hover:scale-105 transition-all duration-200"
+                    >
                       <Copy className="h-4 w-4" />
-                    </Button>
-                    <Button onClick={shareReferralCode} size="sm" variant="outline" className="border-white/20 text-white hover:bg-white/10">
+                    </button>
+                    <button 
+                      onClick={shareReferralCode} 
+                      className="luckylottery-button-secondary p-3 rounded-lg hover:scale-105 transition-all duration-200"
+                    >
                       <Share2 className="h-4 w-4" />
-                    </Button>
+                    </button>
                   </div>
-                  <p className="text-sm text-purple-200">
-                    Earn ₹5 for every ₹100 your friends bet!
-                  </p>
+                  <div className="bg-green-500/20 border border-green-500/50 p-3 rounded-lg text-center">
+                    <p className="text-green-400 text-sm font-semibold">
+                      💰 Earn ₹5 for every ₹100 your friends bet!
+                    </p>
+                  </div>
                 </div>
               ) : (
-                <div className="space-y-3">
-                  <p className="text-purple-200">You don't have a referral code yet.</p>
-                  <Button 
+                <div className="space-y-4 text-center">
+                  <p className="text-slate-300">You don't have a referral code yet.</p>
+                  <button 
                     onClick={() => generateCodeMutation.mutate()}
                     disabled={generateCodeMutation.isPending}
-                    className="bg-green-600 hover:bg-green-700 text-white"
+                    className="luckylottery-button-primary px-6 py-3 rounded-lg font-bold transition-all duration-300 hover:scale-105"
                   >
                     {generateCodeMutation.isPending ? "Generating..." : "Generate Referral Code"}
-                  </Button>
+                  </button>
                 </div>
               )}
-            </CardContent>
-          </Card>
+            </div>
+          </div>
 
           {/* Apply Referral Code */}
-          <Card className="bg-white/10 border-white/20 backdrop-blur-sm">
-            <CardHeader>
-              <CardTitle className="text-white">Have a Referral Code?</CardTitle>
-              <CardDescription className="text-purple-200">
+          <div className="luckylottery-card p-6">
+            <div className="mb-4">
+              <h3 className="text-xl font-bold text-white mb-2">Have a Referral Code?</h3>
+              <p className="text-slate-300 text-sm">
                 Enter a friend's referral code to link your account
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
+              </p>
+            </div>
+            <div className="space-y-4">
               <div className="flex space-x-2">
-                <Input
+                <input
+                  type="text"
                   placeholder="Enter referral code"
                   value={referralCodeInput}
                   onChange={(e) => setReferralCodeInput(e.target.value)}
-                  className="flex-1 bg-white/10 border-white/20 text-white placeholder:text-purple-300"
+                  className="luckylottery-input flex-1 px-4 py-3 rounded-lg text-center font-mono text-lg"
                 />
-                <Button 
+                <button 
                   onClick={() => applyCodeMutation.mutate(referralCodeInput)}
                   disabled={applyCodeMutation.isPending || !referralCodeInput}
-                  className="bg-blue-600 hover:bg-blue-700 text-white"
+                  className="luckylottery-button-primary px-6 py-3 rounded-lg font-bold disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 hover:scale-105"
                 >
                   {applyCodeMutation.isPending ? "Applying..." : "Apply"}
-                </Button>
+                </button>
               </div>
-              <p className="text-xs text-purple-300">
+              <p className="text-xs text-slate-400 text-center">
                 Note: You can only apply a referral code once.
               </p>
-            </CardContent>
-          </Card>
+            </div>
+          </div>
         </div>
 
         {/* Commission History */}
-        <Card className="bg-white/10 border-white/20 backdrop-blur-sm">
-          <CardHeader>
-            <CardTitle className="text-white">Commission History</CardTitle>
-            <CardDescription className="text-purple-200">Track your referral earnings</CardDescription>
-          </CardHeader>
-          <CardContent>
+        <div className="luckylottery-card p-6">
+          <div className="mb-6">
+            <h3 className="text-xl font-bold text-white mb-2">Commission History</h3>
+            <p className="text-slate-300 text-sm">Track your referral earnings</p>
+          </div>
+          <div>
             {commissionsLoading ? (
-              <p className="text-white">Loading commissions...</p>
+              <div className="flex items-center justify-center py-12">
+                <div className="w-6 h-6 border-2 border-yellow-400 border-t-transparent rounded-full animate-spin mr-3"></div>
+                <span className="text-white">Loading commissions...</span>
+              </div>
             ) : !commissions || !Array.isArray(commissions) || commissions.length === 0 ? (
-              <p className="text-purple-200 text-center py-8">
-                No commissions yet. Start referring friends to earn!
-              </p>
+              <div className="text-center py-12">
+                <div className="text-6xl mb-4">🎯</div>
+                <p className="text-slate-400 text-lg">
+                  No commissions yet. Start referring friends to earn!
+                </p>
+              </div>
             ) : (
               <div className="space-y-4">
                 {commissions.map((commission: any) => (
-                  <div key={commission.id} className="flex justify-between items-center p-3 border border-white/20 rounded bg-white/5">
-                    <div>
-                      <p className="font-medium text-white">₹{commission.commissionAmount}</p>
-                      <p className="text-sm text-purple-200">
-                        From bet of ₹{commission.betAmount} • {commission.commissionRate * 100}% rate
-                      </p>
-                      <p className="text-xs text-purple-300">
-                        {new Date(commission.createdAt).toLocaleDateString()}
-                      </p>
+                  <div key={commission.id} className="luckylottery-glass p-4 rounded-lg border border-yellow-500/20">
+                    <div className="flex justify-between items-center">
+                      <div className="flex items-center gap-3">
+                        <div className="bg-yellow-500 text-black rounded-full w-8 h-8 flex items-center justify-center text-sm font-bold">
+                          ₹
+                        </div>
+                        <div>
+                          <p className="font-bold text-green-400 text-lg">+₹{commission.commissionAmount}</p>
+                          <p className="text-sm text-slate-300">
+                            From bet of ₹{commission.betAmount} • {commission.commissionRate * 100}% rate
+                          </p>
+                          <p className="text-xs text-slate-400">
+                            {new Date(commission.createdAt).toLocaleDateString()}
+                          </p>
+                        </div>
+                      </div>
+                      <div className={`px-3 py-1 rounded-full text-xs font-bold ${
+                        commission.status === 'paid' 
+                          ? 'bg-green-500/20 text-green-400 border border-green-500/50' 
+                          : 'bg-yellow-500/20 text-yellow-400 border border-yellow-500/50'
+                      }`}>
+                        {commission.status}
+                      </div>
                     </div>
-                    <Badge variant={commission.status === 'paid' ? 'default' : 'secondary'}>
-                      {commission.status}
-                    </Badge>
                   </div>
                 ))}
               </div>
             )}
-          </CardContent>
-        </Card>
+          </div>
+        </div>
       </div>
     </div>
   );
