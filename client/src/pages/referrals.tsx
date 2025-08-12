@@ -22,7 +22,7 @@ export default function Referrals() {
 
   // Generate referral code mutation
   const generateCodeMutation = useMutation({
-    mutationFn: () => apiRequest('/api/referrals/generate-code', 'POST', {}),
+    mutationFn: () => apiRequest('POST', '/api/referrals/generate-code', {}),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/referrals/stats'] });
       toast({
@@ -42,7 +42,7 @@ export default function Referrals() {
   // Apply referral code mutation
   const applyCodeMutation = useMutation({
     mutationFn: (referralCode: string) => 
-      apiRequest('/api/referrals/apply-code', 'POST', { referralCode }),
+      apiRequest('POST', '/api/referrals/apply-code', { referralCode }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/referrals/stats'] });
       setReferralCodeInput("");
