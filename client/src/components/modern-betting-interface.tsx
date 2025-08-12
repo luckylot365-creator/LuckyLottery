@@ -1655,20 +1655,13 @@ export default function ModernBettingInterface() {
                           <div className="flex items-center gap-2">
                             <div className="text-white font-bold">{draw.betNumber} • {draw.betType === "exact" ? "Exact" : draw.betType === "box" ? "Box" : draw.betType === "sequence" ? "OC Sequence" : "Last Digit"}</div>
                             <div className={`px-2 py-1 rounded text-xs font-bold ${
-                              draw.drawId === 41 ? 'bg-blue-600 text-white' : 'bg-green-600 text-white'
+                              draw.betRegion === 'Kerala' ? 'bg-blue-600 text-white' : 'bg-green-600 text-white'
                             }`}>
-                              {draw.drawId === 41 ? 'KERALA' : 'NAGALAND'}
+                              {draw.betRegion === 'Kerala' ? 'KERALA' : 'NAGALAND'}
                             </div>
                           </div>
                           <div className="text-slate-400 text-sm">
-                            {draw.betRegion === "Nagaland" && draw.betTimeSlot 
-                              ? `${draw.betRegion} ${
-                                  draw.betTimeSlot === "13:00" ? "1PM" : 
-                                  draw.betTimeSlot === "18:00" || draw.betTimeSlot === "16:00" ? "6PM" : 
-                                  draw.betTimeSlot === "20:00" ? "8PM" : draw.betTimeSlot
-                                }`
-                              : draw.betRegion || 'Kerala'
-                            } • ₹{draw.amount}
+                            {draw.betRegion || 'Kerala'} • ₹{draw.amount}
                           </div>
                           <div className="text-yellow-400 text-xs mt-1">
                             <strong>Bet ID #{draw.id}</strong> • <strong>Draw #{draw.drawId}</strong> • {formatDateIST(draw.drawDate)} • Entry: {formatTimeIST(draw.createdAt)} IST
