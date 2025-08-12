@@ -1333,21 +1333,7 @@ export default function ModernBettingInterface() {
             </button>
           </div>
 
-          {/* Compact Number Scroll */}
-          <div>
-            <h4 className="text-slate-300 text-xs mb-2">Or pick from 000-999:</h4>
-            <div className="flex gap-1 overflow-x-auto pb-2 scrollbar-thin scrollbar-thumb-yellow-500 scrollbar-track-black/20">
-              {Array.from({length: 1000}, (_, i) => String(i).padStart(3, '0')).map((number) => (
-                <button
-                  key={number}
-                  onClick={() => selectNumber(number)}
-                  className="number-button min-w-[50px] h-10 rounded-lg font-bold text-xs flex-shrink-0"
-                >
-                  {number}
-                </button>
-              ))}
-            </div>
-          </div>
+
         </div>
 
         {/* Compact Draw Type Selection */}
