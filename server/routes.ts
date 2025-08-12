@@ -916,40 +916,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Admin routes
-  app.get('/api/admin/draws/history', isAuthenticated, async (req: any, res) => {
-    try {
-      const userId = (req.session as any).userId;
-      const user = await storage.getUser(userId);
-      
-      if (!user?.isAdmin) {
-        return res.status(403).json({ message: "Admin access required" });
-      }
-
-      const historicalDraws = await storage.getHistoricalDraws();
-      res.json(historicalDraws);
-    } catch (error) {
-      console.error("Error fetching historical draws:", error);
-      res.status(500).json({ message: "Failed to fetch historical draws" });
-    }
-  });
-
-  app.get('/api/admin/stats', isAuthenticated, async (req: any, res) => {
-    try {
-      const userId = (req.session as any).userId;
-      const user = await storage.getUser(userId);
-      
-      if (!user?.isAdmin) {
-        return res.status(403).json({ message: "Admin access required" });
-      }
-
-      const stats = await storage.getAdminStats();
-      res.json(stats);
-    } catch (error) {
-      console.error("Error fetching admin stats:", error);
-      res.status(500).json({ message: "Failed to fetch admin stats" });
-    }
-  });
+  // Admin routes - duplicate routes removed
 
   // Set Kerala and Nagaland numbers (admin only)
   app.post('/api/admin/draw/result', isAuthenticated, async (req: any, res) => {
