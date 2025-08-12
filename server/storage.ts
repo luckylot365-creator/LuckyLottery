@@ -380,17 +380,16 @@ export class DatabaseStorage implements IStorage {
       });
     } else {
       // FIXED: Find the ACTIVE draw for this date (there should only be one active draw at a time)
-      targetDraw = existingDraws.find(draw => draw.isActive && !draw.isCompleted);
+      targetDraw = existingDraws.find(draw => draw.isActive);
       
       if (!targetDraw) {
-        // No active, incomplete draw found - create new draw for this date
-        console.log(`[BETTING DEBUG] No active, incomplete draw found for ${targetDateStr}, creating new draw`);
-        targetDraw = await this.createDraw({
-          drawDate: targetDateStr,
-          drawTime: new Date(targetDate.setHours(15, 0, 0, 0)),
-          isActive: true,
-          isCompleted: false
-        });
+        // No active draw found - use the first one or create new
+        console.log(`[BETTING DEBUG] No active draw found for ${targetDateStr}, using first available`);
+        targetDraw = existingDraws[0];
+        
+        // Make sure this draw is active
+        await db.update(draws).set({ isActive: true }).where(eq(draws.id, targetDraw.id));
+        targetDraw.isActive = true;
       }
       
       console.log(`[BETTING DEBUG] Using draw ${targetDraw.id} (active: ${targetDraw.isActive}) for ${drawIdentifier}`);
@@ -570,7 +569,8 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getUserBets(userId: string, limit = 10): Promise<any[]> {
-    return await db
+    console.log(`[STORAGE_DEBUG] getUserBets called with userId: ${userId}, limit: ${limit}`);
+    const result = await db
       .select({
         id: bets.id,
         userId: bets.userId,
@@ -592,6 +592,8 @@ export class DatabaseStorage implements IStorage {
       .where(eq(bets.userId, userId))
       .orderBy(desc(bets.createdAt))
       .limit(limit);
+    console.log(`[STORAGE_DEBUG] getUserBets returned ${result.length} rows`);
+    return result;
   }
 
   async getActiveBets(userId: string): Promise<any[]> {
@@ -1263,11 +1265,6 @@ export class DatabaseStorage implements IStorage {
 
         return {
           ...draw,
-          // Map database snake_case to frontend camelCase for proper display
-          keralaNumber: draw.keralaNumber,
-          nagaland1PM: draw.nagaland1PM, 
-          nagaland6PM: draw.nagaland6PM,
-          nagaland8PM: draw.nagaland8PM,
           totalBets,
           totalBetAmount: totalBetAmount.toFixed(2),
           totalWinners,
