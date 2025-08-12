@@ -65,7 +65,7 @@ function AllBetsModal({ recentBets }: { recentBets: any[] }) {
                         <div className={`px-2 py-1 rounded text-xs font-bold ${
                           draw.drawId === 41 ? 'bg-blue-600 text-white' : 'bg-green-600 text-white'
                         }`}>
-                          {draw.drawId === 41 ? 'KERALA' : 'NAGALAND'}
+                          {draw.drawId === 41 ? 'KERALA' : ''}
                         </div>
                       </div>
                       <div className="text-slate-400 text-sm">
@@ -144,7 +144,7 @@ function AllActiveBetsModal({ activeBets }: { activeBets: any[] }) {
                       <div className={`px-2 py-1 rounded text-xs font-bold ${
                         draw.drawId === 41 ? 'bg-blue-600 text-white' : 'bg-green-600 text-white'
                       }`}>
-                        {draw.drawId === 41 ? 'KERALA' : 'NAGALAND'}
+                        {draw.drawId === 41 ? 'KERALA' : ''}
                       </div>
                     </div>
                     <div className="text-slate-400 text-sm">
@@ -1574,7 +1574,7 @@ export default function ModernBettingInterface() {
                             <div className={`px-2 py-1 rounded text-xs font-bold ${
                               draw.drawId === 41 ? 'bg-blue-600 text-white' : 'bg-green-600 text-white'
                             }`}>
-                              {draw.drawId === 41 ? 'KERALA' : 'NAGALAND'}
+                              {draw.drawId === 41 ? 'KERALA' : ''}
                             </div>
                           </div>
                           <div className="text-slate-400 text-sm">
@@ -1657,7 +1657,7 @@ export default function ModernBettingInterface() {
                             <div className={`px-2 py-1 rounded text-xs font-bold ${
                               draw.drawId === 41 ? 'bg-blue-600 text-white' : 'bg-green-600 text-white'
                             }`}>
-                              {draw.drawId === 41 ? 'KERALA' : 'NAGALAND'}
+                              {draw.drawId === 41 ? 'KERALA' : ''}
                             </div>
                           </div>
                           <div className="text-slate-400 text-sm">
