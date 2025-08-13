@@ -152,7 +152,11 @@ export default function Referrals() {
               {referralStats?.referralCode ? (
                 <div className="space-y-4">
                   <div className="flex items-center space-x-2">
-                    <div className="bg-yellow-500/20 border border-yellow-500/50 px-4 py-3 rounded-lg text-xl font-mono flex-1 text-center">
+                    <div 
+                      onClick={copyReferralCode}
+                      className="bg-yellow-500/20 border border-yellow-500/50 px-4 py-3 rounded-lg text-xl font-mono flex-1 text-center cursor-pointer hover:bg-yellow-500/30 transition-all duration-200 hover:scale-105"
+                      title="Click to copy"
+                    >
                       <span className="text-yellow-400 font-bold">{referralStats.referralCode}</span>
                     </div>
                     <button 
