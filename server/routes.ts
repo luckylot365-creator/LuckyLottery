@@ -2331,6 +2331,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get detailed referral overview for current user
+  app.get('/api/referrals/overview', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = (req.session as any).userId;
+      const referralOverview = await storage.getUserReferralOverview(userId);
+      res.json(referralOverview);
+    } catch (error) {
+      console.error("Error fetching user referral overview:", error);
+      res.status(500).json({ message: "Failed to fetch referral overview" });
+    }
+  });
+
   // Admin: Process referral commission
   app.post('/api/admin/referrals/process-commission/:commissionId', isAuthenticated, async (req: any, res) => {
     try {

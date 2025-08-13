@@ -1611,6 +1611,100 @@ export class DatabaseStorage implements IStorage {
     return commissions;
   }
 
+  async getUserReferralOverview(userId: string): Promise<any[]> {
+    // Get all users referred by this user
+    const referredUsers = await db
+      .select({
+        id: users.id,
+        username: users.username,
+        fullName: users.fullName,
+        createdAt: users.createdAt,
+      })
+      .from(users)
+      .where(eq(users.referredBy, userId));
+
+    // Get referrer info
+    const [referrer] = await db
+      .select({
+        id: users.id,
+        username: users.username,
+        referralCode: users.referralCode,
+        totalReferrals: users.totalReferrals
+      })
+      .from(users)
+      .where(eq(users.id, userId));
+
+    const result = [];
+
+    for (const referredUser of referredUsers) {
+      // Get deposits for this referred user
+      const deposits = await db
+        .select({
+          id: transactions.id,
+          amount: transactions.amount,
+          status: transactions.status,
+          description: transactions.description,
+          method: transactions.method,
+          createdAt: transactions.createdAt,
+          updatedAt: transactions.updatedAt,
+        })
+        .from(transactions)
+        .where(
+          and(
+            eq(transactions.userId, referredUser.id),
+            eq(transactions.type, 'deposit')
+          )
+        )
+        .orderBy(desc(transactions.createdAt));
+
+      // Get commissions for this referred user
+      const commissions = await db
+        .select()
+        .from(referralCommissions)
+        .where(
+          and(
+            eq(referralCommissions.referrerId, userId),
+            eq(referralCommissions.referredUserId, referredUser.id)
+          )
+        );
+
+      // Calculate totals
+      const totalDeposits = deposits
+        .filter(d => d.status === 'completed')
+        .reduce((sum, d) => sum + parseFloat(d.amount), 0);
+      
+      const totalCommissions = commissions
+        .reduce((sum, c) => sum + parseFloat(c.commissionAmount), 0);
+
+      result.push({
+        referrer: {
+          id: referrer?.id || userId,
+          username: referrer?.username || 'Unknown',
+          referralCode: referrer?.referralCode || 'N/A',
+          totalReferrals: referrer?.totalReferrals || 0
+        },
+        referredUser: {
+          id: referredUser.id,
+          username: referredUser.username,
+          fullName: referredUser.fullName,
+          joinDate: referredUser.createdAt
+        },
+        deposits: {
+          total: totalDeposits.toFixed(2),
+          count: deposits.filter(d => d.status === 'completed').length,
+          transactions: deposits
+        },
+        commissions: {
+          total: totalCommissions.toFixed(2),
+          count: commissions.length,
+          details: commissions
+        }
+      });
+    }
+
+    return result;
+  }
+
   async processReferralCommission(commissionId: number): Promise<void> {
     await db.transaction(async (tx) => {
       // Get the commission

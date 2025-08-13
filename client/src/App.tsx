@@ -21,31 +21,37 @@ import Referrals from "@/pages/referrals";
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
 
+  if (isLoading) {
+    return (
+      <div className="min-h-screen luckylottery-bg flex items-center justify-center">
+        <div className="text-white">Loading...</div>
+      </div>
+    );
+  }
+
   return (
     <Switch>
-      <>
-        {isLoading || !isAuthenticated ? (
-          <>
-            <Route path="/" component={Login} />
-            <Route path="/forgot-password" component={ForgotPassword} />
-            <Route path="/reset-password" component={ResetPassword} />
-          </>
-        ) : (
-          <>
-            <Route path="/" component={NewHome} />
-            <Route path="/profile" component={Profile} />
-            <Route path="/deposit" component={Deposit} />
-            <Route path="/withdraw" component={Withdraw} />
-            <Route path="/referrals" component={Referrals} />
-            <Route path="/settings" component={Settings} />
-          </>
-        )}
-        <Route path="/admin">
-          <AdminGuard>
-            <Admin />
-          </AdminGuard>
-        </Route>
-      </>
+      {!isAuthenticated ? (
+        <>
+          <Route path="/" component={Login} />
+          <Route path="/forgot-password" component={ForgotPassword} />
+          <Route path="/reset-password" component={ResetPassword} />
+        </>
+      ) : (
+        <>
+          <Route path="/" component={NewHome} />
+          <Route path="/profile" component={Profile} />
+          <Route path="/deposit" component={Deposit} />
+          <Route path="/withdraw" component={Withdraw} />
+          <Route path="/referrals" component={Referrals} />
+          <Route path="/settings" component={Settings} />
+        </>
+      )}
+      <Route path="/admin">
+        <AdminGuard>
+          <Admin />
+        </AdminGuard>
+      </Route>
       <Route component={NotFound} />
     </Switch>
   );

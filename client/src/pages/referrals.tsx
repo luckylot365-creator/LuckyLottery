@@ -20,6 +20,11 @@ export default function Referrals() {
     queryKey: ['/api/referrals/commissions'],
   });
 
+  // Fetch detailed referral overview
+  const { data: referralOverview, isLoading: overviewLoading } = useQuery({
+    queryKey: ['/api/referrals/overview'],
+  });
+
   // Generate referral code mutation
   const generateCodeMutation = useMutation({
     mutationFn: () => apiRequest('POST', '/api/referrals/generate-code', {}),
@@ -61,7 +66,7 @@ export default function Referrals() {
   });
 
   const copyReferralCode = () => {
-    if (referralStats?.referralCode) {
+    if (referralStats && typeof referralStats === 'object' && 'referralCode' in referralStats && referralStats.referralCode) {
       const referralLink = `${window.location.origin}/?ref=${referralStats.referralCode}`;
       navigator.clipboard.writeText(referralLink);
       toast({
@@ -72,7 +77,7 @@ export default function Referrals() {
   };
 
   const shareReferralCode = () => {
-    if (referralStats?.referralCode) {
+    if (referralStats && typeof referralStats === 'object' && 'referralCode' in referralStats && referralStats.referralCode) {
       const referralLink = `${window.location.origin}/?ref=${referralStats.referralCode}`;
       const message = `🎰 Join LuckyLottery365 and start winning daily lottery draws!\n\nUse my referral link: ${referralLink}\n\nGet started with premium lottery gaming!`;
       if (navigator.share) {
@@ -90,7 +95,7 @@ export default function Referrals() {
     }
   };
 
-  if (statsLoading) {
+  if (statsLoading || overviewLoading) {
     return (
       <div className="min-h-screen luckylottery-bg">
         <Navigation />
@@ -119,7 +124,7 @@ export default function Referrals() {
               <Users className="h-5 w-5 text-yellow-400" />
             </div>
             <div className="text-3xl font-bold gold-text">
-              {referralStats?.totalReferrals || 0}
+              {(referralStats && typeof referralStats === 'object' && 'totalReferrals' in referralStats) ? referralStats.totalReferrals : 0}
             </div>
           </div>
 
@@ -129,7 +134,7 @@ export default function Referrals() {
               <Wallet className="h-5 w-5 text-yellow-400" />
             </div>
             <div className="text-3xl font-bold text-green-400">
-              ₹{referralStats?.totalCommission || "0.00"}
+              ₹{(referralStats && typeof referralStats === 'object' && 'totalCommission' in referralStats) ? referralStats.totalCommission : "0.00"}
             </div>
           </div>
 
@@ -139,7 +144,7 @@ export default function Referrals() {
               <Gift className="h-5 w-5 text-yellow-400" />
             </div>
             <div className="text-3xl font-bold text-orange-400">
-              ₹{referralStats?.pendingCommission || "0.00"}
+              ₹{(referralStats && typeof referralStats === 'object' && 'pendingCommission' in referralStats) ? referralStats.pendingCommission : "0.00"}
             </div>
           </div>
         </div>
@@ -154,7 +159,7 @@ export default function Referrals() {
               </p>
             </div>
             <div className="space-y-4">
-              {referralStats?.referralCode ? (
+              {(referralStats && typeof referralStats === 'object' && 'referralCode' in referralStats && referralStats.referralCode) ? (
                 <div className="space-y-4">
                   <div className="flex items-center space-x-2">
                     <div 
@@ -162,7 +167,7 @@ export default function Referrals() {
                       className="bg-yellow-500/20 border border-yellow-500/50 px-4 py-3 rounded-lg text-xl font-mono flex-1 text-center cursor-pointer hover:bg-yellow-500/30 transition-all duration-200 hover:scale-105"
                       title="Click to copy"
                     >
-                      <span className="text-yellow-400 font-bold">{referralStats.referralCode}</span>
+                      <span className="text-yellow-400 font-bold">{(referralStats && typeof referralStats === 'object' && 'referralCode' in referralStats) ? referralStats.referralCode : 'N/A'}</span>
                     </div>
                     <button 
                       onClick={copyReferralCode} 
@@ -229,6 +234,111 @@ export default function Referrals() {
             </div>
           </div>
         </div>
+
+        {/* Detailed Referral Overview */}
+        {(referralOverview && Array.isArray(referralOverview) && referralOverview.length > 0) && (
+          <div className="luckylottery-card p-6">
+            <div className="mb-6">
+              <h3 className="text-xl font-bold text-white mb-2">Your Referrals</h3>
+              <p className="text-slate-300 text-sm">Track your referred users and their activity</p>
+            </div>
+            <div className="space-y-4">
+              {(Array.isArray(referralOverview) ? referralOverview : [])
+                .sort((a: any, b: any) => parseFloat(b.deposits.total) - parseFloat(a.deposits.total))
+                .map((referralData: any, index: number) => (
+                  <div key={index} className="bg-black/30 border border-gray-700 rounded-lg p-4">
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                      
+                      {/* Left side - User Info */}
+                      <div className="space-y-3">
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <div className="text-white font-semibold">
+                              {referralData.referredUser.fullName}
+                            </div>
+                            <div className="text-slate-400 text-sm">
+                              @{referralData.referredUser.username}
+                            </div>
+                          </div>
+                          <div className="text-right">
+                            <div className="text-yellow-400 text-sm font-medium">
+                              Your Referral
+                            </div>
+                          </div>
+                        </div>
+                        
+                        <div className="text-slate-400 text-xs">
+                          Joined: {new Date(referralData.referredUser.joinDate).toLocaleDateString()}
+                        </div>
+                      </div>
+
+                      {/* Right side - Financial Info */}
+                      <div className="space-y-3">
+                        <div className="grid grid-cols-2 gap-4">
+                          <div className="bg-green-900/20 border border-green-600/30 rounded p-3">
+                            <div className="text-green-400 font-bold text-lg">
+                              ₹{referralData.deposits.total}
+                            </div>
+                            <div className="text-slate-400 text-xs">
+                              Total Deposits ({referralData.deposits.count})
+                            </div>
+                          </div>
+                          <div className="bg-yellow-900/20 border border-yellow-600/30 rounded p-3">
+                            <div className="text-yellow-400 font-bold text-lg">
+                              ₹{referralData.commissions.total}
+                            </div>
+                            <div className="text-slate-400 text-xs">
+                              Your Commission ({referralData.commissions.count})
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Commission Status */}
+                        <div className="flex items-center justify-between">
+                          <span className="text-slate-400 text-sm">Status:</span>
+                          {parseFloat(referralData.deposits.total) > 0 ? (
+                            parseFloat(referralData.commissions.total) > 0 ? (
+                              <div className="px-2 py-1 rounded text-xs bg-green-600 text-white">Commission Earned</div>
+                            ) : (
+                              <div className="px-2 py-1 rounded text-xs bg-red-600 text-white">⚠️ Commission Pending</div>
+                            )
+                          ) : (
+                            <div className="px-2 py-1 rounded text-xs bg-gray-600 text-white">No Deposits Yet</div>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Detailed Transaction History */}
+                    {referralData.deposits.transactions.length > 0 && (
+                      <div className="mt-4 pt-4 border-t border-gray-600">
+                        <div className="text-white text-sm font-medium mb-2">Recent Deposits:</div>
+                        <div className="space-y-2">
+                          {referralData.deposits.transactions.slice(0, 3).map((deposit: any, depIndex: number) => (
+                            <div key={depIndex} className="flex items-center justify-between text-xs">
+                              <span className="text-slate-400">
+                                {new Date(deposit.createdAt).toLocaleDateString()}
+                              </span>
+                              <span className={`font-medium ${
+                                deposit.status === 'completed' ? 'text-green-400' : 'text-yellow-400'
+                              }`}>
+                                ₹{deposit.amount} ({deposit.status})
+                              </span>
+                            </div>
+                          ))}
+                          {referralData.deposits.transactions.length > 3 && (
+                            <div className="text-slate-500 text-xs">
+                              +{referralData.deposits.transactions.length - 3} more deposits
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+              ))}
+            </div>
+          </div>
+        )}
 
         {/* Commission History */}
         <div className="luckylottery-card p-6">
