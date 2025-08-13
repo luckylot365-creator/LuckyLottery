@@ -352,11 +352,74 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       console.log(`[BETTING DEBUG] Target draw: ID=${targetDraw.id}, Date=${targetDraw.drawDate}, Completed=${targetDraw.isCompleted}`);
       
-      // Prevent betting on completed draws
-      if (targetDraw.isCompleted) {
+      // Check if this specific draw type already has results (granular completion check)
+      const hasResultsForDrawType = (() => {
+        if (betRegion === "Kerala") {
+          return !!targetDraw.keralaNumber;
+        } else if (betRegion === "Nagaland") {
+          switch (betTimeSlot) {
+            case "13:00":
+              return !!targetDraw.nagaland1PM;
+            case "18:00":
+              return !!targetDraw.nagaland6PM;
+            case "20:00":
+              return !!targetDraw.nagaland8PM;
+            default:
+              return false;
+          }
+        }
+        return false;
+      })();
+      
+      if (hasResultsForDrawType) {
+        const drawTypeLabel = betRegion === "Kerala" ? "Kerala" : `Nagaland ${betTimeSlot}`;
         return res.status(400).json({ 
-          message: "Cannot place bets on completed draws. Results have already been announced." 
+          message: `Cannot place bets on ${drawTypeLabel}. Results have already been announced for this draw type.` 
         });
+      }
+      
+      // Additional time-based validation to prevent betting after cutoff
+      const now = new Date();
+      const utcTime = now.getTime() + (now.getTimezoneOffset() * 60000);
+      const indiaTime = new Date(utcTime + (5.5 * 60 * 60 * 1000));
+      const currentHour = indiaTime.getHours();
+      const currentMinute = indiaTime.getMinutes();
+      const currentTimeInMinutes = currentHour * 60 + currentMinute;
+      
+      // Check if betting cutoff has passed for today's draws (not tomorrow's)
+      const today = indiaTime.toISOString().split('T')[0];
+      const isTodaysDraw = targetDraw.drawDate === today;
+      
+      if (isTodaysDraw) {
+        let cutoffPassed = false;
+        let cutoffTime = "";
+        
+        if (betRegion === "Kerala") {
+          cutoffPassed = currentTimeInMinutes >= (14 * 60 + 30); // 2:30 PM
+          cutoffTime = "2:30 PM";
+        } else if (betRegion === "Nagaland") {
+          switch (betTimeSlot) {
+            case "13:00":
+              cutoffPassed = currentTimeInMinutes >= (12 * 60 + 30); // 12:30 PM
+              cutoffTime = "12:30 PM";
+              break;
+            case "18:00":
+              cutoffPassed = currentTimeInMinutes >= (17 * 60 + 30); // 5:30 PM  
+              cutoffTime = "5:30 PM";
+              break;
+            case "20:00":
+              cutoffPassed = currentTimeInMinutes >= (19 * 60 + 30); // 7:30 PM
+              cutoffTime = "7:30 PM";
+              break;
+          }
+        }
+        
+        if (cutoffPassed) {
+          const drawTypeLabel = betRegion === "Kerala" ? "Kerala" : `Nagaland ${betTimeSlot}`;
+          return res.status(400).json({ 
+            message: `Betting closed for today's ${drawTypeLabel} draw. Cutoff was at ${cutoffTime}. You can place bets for tomorrow's draw.` 
+          });
+        }
       }
       
       // Validate the extracted data
