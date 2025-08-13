@@ -2382,6 +2382,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Admin: Fix commission balance separation (one-time fix)
+  app.post('/api/admin/referrals/fix-balance-separation', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = (req.session as any).userId;
+      const user = await storage.getUser(userId);
+      
+      if (!user?.isAdmin) {
+        return res.status(403).json({ message: "Admin access required" });
+      }
+
+      await storage.fixCommissionBalanceSeparation();
+      
+      res.json({ message: "Commission balance separation fixed successfully" });
+    } catch (error) {
+      console.error("Error fixing commission balance separation:", error);
+      res.status(500).json({ message: "Failed to fix commission balance separation" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

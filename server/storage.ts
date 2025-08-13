@@ -1651,33 +1651,30 @@ export class DatabaseStorage implements IStorage {
     
     console.log(`[AUTO_COMMISSION] Created commission record #${newCommission[0]?.id}`);
     
-    // IMMEDIATELY add commission to referrer's balance
+    // Add commission to referrer's SEPARATE referral balance (not main wallet)
     const [referrer] = await db.select().from(users).where(eq(users.id, user.referredBy));
     if (referrer) {
-      const currentBalance = parseFloat(referrer.balance || '0');
-      const newBalance = currentBalance + commissionAmount;
-      
-      // Update referrer balance
+      // Update referrer's totalCommission field only - this is the separate referral wallet
       await db
         .update(users)
         .set({ 
-          balance: newBalance.toFixed(2),
           totalCommission: sql`COALESCE(total_commission, 0) + ${commissionAmount.toFixed(2)}`,
           updatedAt: new Date()
         })
         .where(eq(users.id, user.referredBy));
       
-      // Create transaction record for the commission payment
+      // Create transaction record for the commission (separate from main wallet)
       await db.insert(transactions).values({
         userId: user.referredBy,
-        type: 'commission',
+        type: 'referral_commission',
         amount: commissionAmount.toFixed(2),
         status: 'completed',
         description: `Referral commission from ${user.username || user.fullName}'s ₹${depositAmount} deposit`,
         method: 'referral_system'
       });
       
-      console.log(`[AUTO_COMMISSION] SUCCESS: Added ₹${commissionAmount.toFixed(2)} to referrer ${user.referredBy} (new balance: ₹${newBalance.toFixed(2)})`);
+      const newReferralBalance = parseFloat(referrer.totalCommission || '0') + commissionAmount;
+      console.log(`[AUTO_COMMISSION] SUCCESS: Added ₹${commissionAmount.toFixed(2)} to referrer ${user.referredBy}'s referral wallet (referral balance: ₹${newReferralBalance.toFixed(2)})`);
     }
   }
 
@@ -1744,6 +1741,59 @@ export class DatabaseStorage implements IStorage {
     }
     
     console.log(`[RETROACTIVE_COMMISSION] COMPLETED: Processed ${processedCount} missing commissions`);
+  }
+
+  // FIX: Separate referral commissions from main wallet balance (one-time fix)
+  async fixCommissionBalanceSeparation(): Promise<void> {
+    console.log(`[BALANCE_SEPARATION_FIX] Starting to fix commission balance separation...`);
+    
+    // Get all commission transactions that were incorrectly added to main balance
+    const commissionTransactions = await db
+      .select()
+      .from(transactions)
+      .where(
+        and(
+          eq(transactions.type, 'commission'),
+          eq(transactions.status, 'completed')
+        )
+      );
+    
+    console.log(`[BALANCE_SEPARATION_FIX] Found ${commissionTransactions.length} commission transactions to process`);
+    
+    for (const transaction of commissionTransactions) {
+      const commissionAmount = parseFloat(transaction.amount);
+      
+      // Remove the commission amount from the user's main balance
+      const [user] = await db.select().from(users).where(eq(users.id, transaction.userId));
+      
+      if (user) {
+        const currentMainBalance = parseFloat(user.balance || '0');
+        const correctedMainBalance = currentMainBalance - commissionAmount;
+        
+        console.log(`[BALANCE_SEPARATION_FIX] User ${transaction.userId}: Removing ₹${commissionAmount} from main balance (₹${currentMainBalance} → ₹${correctedMainBalance})`);
+        
+        // Update user balance - remove commission from main balance
+        await db
+          .update(users)
+          .set({ 
+            balance: correctedMainBalance.toFixed(2),
+            updatedAt: new Date()
+          })
+          .where(eq(users.id, transaction.userId));
+        
+        // Update transaction type to indicate it's in referral wallet
+        await db
+          .update(transactions)
+          .set({
+            type: 'referral_commission',
+            description: `${transaction.description || ''} (Moved to referral wallet)`,
+            updatedAt: new Date()
+          })
+          .where(eq(transactions.id, transaction.id));
+      }
+    }
+    
+    console.log(`[BALANCE_SEPARATION_FIX] COMPLETED: Fixed balance separation for ${commissionTransactions.length} transactions`);
   }
 
   async getUserReferralOverview(userId: string): Promise<any[]> {
