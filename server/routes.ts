@@ -2363,6 +2363,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Admin: Process all missing commissions retroactively
+  app.post('/api/admin/referrals/process-missing', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = (req.session as any).userId;
+      const user = await storage.getUser(userId);
+      
+      if (!user?.isAdmin) {
+        return res.status(403).json({ message: "Admin access required" });
+      }
+
+      await storage.processAllMissingCommissions();
+      
+      res.json({ message: "All missing referral commissions processed successfully" });
+    } catch (error) {
+      console.error("Error processing missing referral commissions:", error);
+      res.status(500).json({ message: "Failed to process missing referral commissions" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

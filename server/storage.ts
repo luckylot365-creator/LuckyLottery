@@ -292,6 +292,11 @@ export class DatabaseStorage implements IStorage {
     // Update transaction status first
     await this.updateTransactionStatus(transactionId, 'completed');
     
+    // AUTO-COMMISSION: If this is a deposit, automatically process referral commission
+    if (transaction.type === 'deposit') {
+      await this.autoProcessReferralCommission(transaction.userId, parseFloat(transaction.amount));
+    }
+    
     // CRITICAL: Always recalculate balance from scratch - NEVER add/subtract to existing balance
     const correctBalance = await this.calculateUserBalanceFromTransactions(transaction.userId);
     await this.updateUserBalance(transaction.userId, correctBalance);
@@ -1609,6 +1614,136 @@ export class DatabaseStorage implements IStorage {
       .limit(limit);
     
     return commissions;
+  }
+
+  // AUTO-PROCESS REFERRAL COMMISSION (called immediately when deposit is approved)
+  async autoProcessReferralCommission(depositUserId: string, depositAmount: number): Promise<void> {
+    console.log(`[AUTO_COMMISSION] Processing commission for user ${depositUserId} deposit of ₹${depositAmount}`);
+    
+    // Get user who made the deposit
+    const [user] = await db.select().from(users).where(eq(users.id, depositUserId));
+    
+    if (!user || !user.referredBy) {
+      console.log(`[AUTO_COMMISSION] User ${depositUserId} has no referrer, skipping commission`);
+      return;
+    }
+    
+    console.log(`[AUTO_COMMISSION] User ${depositUserId} was referred by ${user.referredBy}`);
+    
+    // Calculate 20% commission
+    const commissionRate = 0.20; // 20%
+    const commissionAmount = depositAmount * commissionRate;
+    
+    console.log(`[AUTO_COMMISSION] Calculated commission: ₹${commissionAmount.toFixed(2)} (${commissionRate * 100}%)`);
+    
+    // Create commission record as COMPLETED (not pending)
+    const newCommission = await db
+      .insert(referralCommissions)
+      .values({
+        referrerId: user.referredBy,
+        referredUserId: depositUserId,
+        commissionAmount: commissionAmount.toFixed(2),
+        commissionRate: commissionRate.toString(),
+        status: 'completed', // IMMEDIATELY COMPLETED
+        betId: null // This is for deposit-based commission
+      })
+      .returning();
+    
+    console.log(`[AUTO_COMMISSION] Created commission record #${newCommission[0]?.id}`);
+    
+    // IMMEDIATELY add commission to referrer's balance
+    const [referrer] = await db.select().from(users).where(eq(users.id, user.referredBy));
+    if (referrer) {
+      const currentBalance = parseFloat(referrer.balance || '0');
+      const newBalance = currentBalance + commissionAmount;
+      
+      // Update referrer balance
+      await db
+        .update(users)
+        .set({ 
+          balance: newBalance.toFixed(2),
+          totalCommission: sql`COALESCE(total_commission, 0) + ${commissionAmount.toFixed(2)}`,
+          updatedAt: new Date()
+        })
+        .where(eq(users.id, user.referredBy));
+      
+      // Create transaction record for the commission payment
+      await db.insert(transactions).values({
+        userId: user.referredBy,
+        type: 'commission',
+        amount: commissionAmount.toFixed(2),
+        status: 'completed',
+        description: `Referral commission from ${user.username || user.fullName}'s ₹${depositAmount} deposit`,
+        method: 'referral_system'
+      });
+      
+      console.log(`[AUTO_COMMISSION] SUCCESS: Added ₹${commissionAmount.toFixed(2)} to referrer ${user.referredBy} (new balance: ₹${newBalance.toFixed(2)})`);
+    }
+  }
+
+  // RETROACTIVE COMMISSION PROCESSING for existing completed deposits
+  async processAllMissingCommissions(): Promise<void> {
+    console.log(`[RETROACTIVE_COMMISSION] Starting to process all missing commissions...`);
+    
+    // Get all completed deposits
+    const completedDeposits = await db
+      .select({
+        id: transactions.id,
+        userId: transactions.userId,
+        amount: transactions.amount,
+        createdAt: transactions.createdAt
+      })
+      .from(transactions)
+      .where(
+        and(
+          eq(transactions.type, 'deposit'),
+          eq(transactions.status, 'completed')
+        )
+      )
+      .orderBy(transactions.createdAt);
+    
+    console.log(`[RETROACTIVE_COMMISSION] Found ${completedDeposits.length} completed deposits to check`);
+    
+    let processedCount = 0;
+    
+    for (const deposit of completedDeposits) {
+      // Check if commission already exists for this deposit
+      const [user] = await db.select().from(users).where(eq(users.id, deposit.userId));
+      
+      if (!user || !user.referredBy) {
+        continue; // Skip if user has no referrer
+      }
+      
+      // Check if commission already processed
+      const existingCommissions = await db
+        .select()
+        .from(referralCommissions)
+        .where(
+          and(
+            eq(referralCommissions.referrerId, user.referredBy),
+            eq(referralCommissions.referredUserId, deposit.userId)
+          )
+        );
+      
+      // Calculate expected commission amount
+      const depositAmount = parseFloat(deposit.amount);
+      const expectedCommission = depositAmount * 0.20; // 20%
+      
+      // Check if this specific deposit amount has been processed
+      const hasMatchingCommission = existingCommissions.some(comm => 
+        Math.abs(parseFloat(comm.commissionAmount) - expectedCommission) < 0.01
+      );
+      
+      if (!hasMatchingCommission) {
+        console.log(`[RETROACTIVE_COMMISSION] Processing missing commission for deposit #${deposit.id} (₹${depositAmount}) from user ${deposit.userId}`);
+        
+        // Process this missing commission
+        await this.autoProcessReferralCommission(deposit.userId, depositAmount);
+        processedCount++;
+      }
+    }
+    
+    console.log(`[RETROACTIVE_COMMISSION] COMPLETED: Processed ${processedCount} missing commissions`);
   }
 
   async getUserReferralOverview(userId: string): Promise<any[]> {
