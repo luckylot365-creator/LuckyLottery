@@ -1531,6 +1531,38 @@ export class DatabaseStorage implements IStorage {
       .where(eq(users.id, referrerId));
   }
 
+  async getAllUsersWithReferrers(): Promise<User[]> {
+    const usersWithReferrers = await db
+      .select()
+      .from(users)
+      .where(sql`referred_by IS NOT NULL`);
+    return usersWithReferrers;
+  }
+
+  async getUserDeposits(userId: string): Promise<Transaction[]> {
+    const deposits = await db
+      .select()
+      .from(transactions)
+      .where(and(
+        eq(transactions.userId, userId),
+        eq(transactions.type, 'deposit')
+      ))
+      .orderBy(desc(transactions.createdAt));
+    return deposits;
+  }
+
+  async getReferralCommissionsByUser(referrerId: string, referredUserId: string): Promise<ReferralCommission[]> {
+    const commissions = await db
+      .select()
+      .from(referralCommissions)
+      .where(and(
+        eq(referralCommissions.referrerId, referrerId),
+        eq(referralCommissions.referredUserId, referredUserId)
+      ))
+      .orderBy(desc(referralCommissions.createdAt));
+    return commissions;
+  }
+
   async createReferralCommission(commission: InsertReferralCommission): Promise<ReferralCommission> {
     const [newCommission] = await db
       .insert(referralCommissions)

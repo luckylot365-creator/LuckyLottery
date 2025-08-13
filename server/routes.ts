@@ -1851,6 +1851,72 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Admin - Get referral overview
+  app.get('/api/admin/referral-overview', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = (req.session as any).userId;
+      const user = await storage.getUser(userId);
+      
+      if (!user?.isAdmin) {
+        return res.status(403).json({ message: "Admin access required" });
+      }
+
+      // Get all users who were referred by others
+      const referredUsers = await storage.getAllUsersWithReferrers();
+      
+      // Get detailed referral information
+      const referralDetails = [];
+      for (const referredUser of referredUsers) {
+        if (referredUser.referredBy) {
+          // Get referrer information
+          const referrer = await storage.getUser(referredUser.referredBy);
+          
+          // Get referred user's deposits
+          const deposits = await storage.getUserDeposits(referredUser.id);
+          const totalDeposits = deposits.reduce((sum, deposit) => 
+            deposit.status === 'completed' ? sum + parseFloat(deposit.amount) : sum, 0
+          );
+          
+          // Get commissions earned from this referral
+          const commissions = await storage.getReferralCommissionsByUser(referrer?.id || '', referredUser.id);
+          const totalCommissions = commissions.reduce((sum, commission) => 
+            sum + parseFloat(commission.commissionAmount), 0
+          );
+          
+          referralDetails.push({
+            referrer: {
+              id: referrer?.id,
+              username: referrer?.username,
+              referralCode: referrer?.referralCode,
+              totalReferrals: referrer?.totalReferrals || 0
+            },
+            referredUser: {
+              id: referredUser.id,
+              username: referredUser.username,
+              fullName: referredUser.fullName,
+              joinDate: referredUser.createdAt
+            },
+            deposits: {
+              total: totalDeposits.toFixed(2),
+              count: deposits.filter(d => d.status === 'completed').length,
+              transactions: deposits
+            },
+            commissions: {
+              total: totalCommissions.toFixed(2),
+              count: commissions.length,
+              details: commissions
+            }
+          });
+        }
+      }
+
+      res.json(referralDetails);
+    } catch (error) {
+      console.error("Error fetching referral overview:", error);
+      res.status(500).json({ message: "Failed to fetch referral overview" });
+    }
+  });
+
   // Admin - Get detailed bets for a specific draw
   app.get('/api/admin/draws/:drawId/bets', isAuthenticated, async (req: any, res) => {
     try {
