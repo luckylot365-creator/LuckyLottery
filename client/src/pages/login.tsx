@@ -16,7 +16,8 @@ export default function Login() {
     password: "",
     fullName: "",
     dateOfBirth: "",
-    mobileNumber: ""
+    mobileNumber: "",
+    manualReferralCode: ""
   });
 
   // Check for referral code in URL parameters
@@ -79,9 +80,10 @@ export default function Login() {
       
       if (isRegister) {
         data = { ...formData };
-        // Add referral code if it exists
-        if (referralCode) {
-          data.referralCode = referralCode;
+        // Add referral code if it exists (URL param takes priority over manual input)
+        const finalReferralCode = referralCode || formData.manualReferralCode;
+        if (finalReferralCode) {
+          data.referralCode = finalReferralCode;
         }
       } else {
         data = { username: formData.username, password: formData.password };
@@ -282,6 +284,21 @@ export default function Login() {
                     {errors.dateOfBirth && <p className="text-red-400 text-sm mt-1">{errors.dateOfBirth}</p>}
                   </div>
 
+                  {/* Manual Referral Code Input - only show if no URL referral code */}
+                  {!referralCode && (
+                    <div className="md:col-span-2">
+                      <label className="block text-white font-medium mb-2">Referral Code (Optional)</label>
+                      <input
+                        type="text"
+                        value={formData.manualReferralCode || ""}
+                        onChange={(e) => handleInputChange("manualReferralCode", e.target.value.toUpperCase())}
+                        placeholder="Enter referral code (optional)"
+                        className="luckylottery-input w-full h-12 px-4 text-white placeholder-slate-400 rounded-lg"
+                        maxLength={10}
+                      />
+                      <p className="text-slate-400 text-sm mt-1">Enter a friend's referral code to get bonus credits!</p>
+                    </div>
+                  )}
 
                 </div>
               </div>

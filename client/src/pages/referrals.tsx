@@ -108,7 +108,7 @@ export default function Referrals() {
       <div className="container max-w-6xl mx-auto p-6 space-y-8">
         <div className="text-center space-y-2">
           <h1 className="text-3xl font-bold text-white drop-shadow-lg">Refer & Earn</h1>
-          <p className="text-slate-300">Invite friends and earn 5% commission on their bets</p>
+          <p className="text-slate-300">Invite friends and earn 20% commission on their deposits</p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -150,7 +150,7 @@ export default function Referrals() {
             <div className="mb-4">
               <h3 className="text-xl font-bold text-white mb-2">Your Referral Code</h3>
               <p className="text-slate-300 text-sm">
-                Share this code with friends to earn 5% commission on their bets
+                Share this code with friends to earn 20% commission on their deposits
               </p>
             </div>
             <div className="space-y-4">
@@ -179,7 +179,7 @@ export default function Referrals() {
                   </div>
                   <div className="bg-green-500/20 border border-green-500/50 p-3 rounded-lg text-center">
                     <p className="text-green-400 text-sm font-semibold">
-                      💰 Earn ₹5 for every ₹100 your friends bet!
+                      💰 Earn 20% commission on every deposit your friends make!
                     </p>
                   </div>
                 </div>
