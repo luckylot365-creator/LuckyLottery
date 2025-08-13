@@ -27,11 +27,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       // Extract referral code from request body
       const { referralCode: inputReferralCode, ...userData } = req.body;
-      
       // Parse user data  
       const parsedUserData = insertUserSchema.parse({
         ...userData,
-        referredBy: inputReferralCode as string // Map referralCode to referredBy field
+        referredBy: inputReferralCode // Map referralCode to referredBy field
       });
       
       // Check if username already exists
@@ -69,9 +68,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Update referrer's stats and create welcome bonus if applicable
       if (referrerUser) {
-        // Update referrer's total referrals count using SQL
-        await storage.updateUserBalance(referrerUser.id, referrerUser.balance || "0.00");
-        // This will trigger a balance recalculation which is safe
+        // Properly update referrer's total referrals count
+        await storage.incrementReferrerStats(referrerUser.id);
         
         // Create a welcome bonus transaction for the new user
         await storage.createTransaction(newUser.id, {
@@ -1694,26 +1692,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
         
         // Handle referral commission for approved deposits
         if (status === 'completed' && type === 'deposit' && amount) {
+          console.log(`[REFERRAL_DEBUG] Processing deposit approval for user ${targetUserId}, amount: ${amount}`);
           const depositUser = await storage.getUser(targetUserId);
+          console.log(`[REFERRAL_DEBUG] Deposit user referredBy: ${depositUser?.referredBy}`);
+          
           if (depositUser?.referredBy) {
             // Calculate 20% commission on deposit
             const commissionAmount = (parseFloat(amount) * 0.20).toFixed(2);
+            console.log(`[REFERRAL_DEBUG] Commission amount calculated: ₹${commissionAmount}`);
             
-            // Create referral commission record
-            await storage.createReferralCommission({
-              referrerId: depositUser.referredBy,
-              referredUserId: targetUserId,
-              commissionAmount: commissionAmount,
-              commissionRate: "20.00", // 20%
-              status: "completed",
-            });
-            
-            // Add commission to referrer's totalCommission and balance
-            const referrer = await storage.getUser(depositUser.referredBy);
-            if (referrer) {
-              const newTotalCommission = (parseFloat(referrer.totalCommission || "0") + parseFloat(commissionAmount)).toFixed(2);
-              // Update totalCommission using direct SQL update would be safer here
-              // For now, we'll track it via the referral commission records
+            try {
+              // Create referral commission record
+              await storage.createReferralCommission({
+                referrerId: depositUser.referredBy,
+                referredUserId: targetUserId,
+                commissionAmount: commissionAmount,
+                commissionRate: "20.00", // 20%
+                status: "completed",
+              });
+              console.log(`[REFERRAL_DEBUG] Referral commission record created`);
               
               // Create commission transaction for referrer
               await storage.createTransaction(depositUser.referredBy, {
@@ -1724,8 +1721,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
                 method: "referral_system",
               });
               
-              console.log(`[REFERRAL_COMMISSION] ₹${commissionAmount} awarded to ${referrer.username} for ${depositUser.username}'s deposit`);
+              console.log(`[REFERRAL_COMMISSION] ₹${commissionAmount} awarded to referrer ${depositUser.referredBy} for ${depositUser.username}'s deposit`);
+            } catch (error) {
+              console.error(`[REFERRAL_ERROR] Failed to create commission:`, error);
             }
+          } else {
+            console.log(`[REFERRAL_DEBUG] User ${targetUserId} has no referrer, skipping commission`);
           }
         }
         

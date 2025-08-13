@@ -1520,6 +1520,17 @@ export class DatabaseStorage implements IStorage {
     return true;
   }
 
+  async incrementReferrerStats(referrerId: string): Promise<void> {
+    // Safely increment referrer's total referrals count
+    await db
+      .update(users)
+      .set({ 
+        totalReferrals: sql`total_referrals + 1`,
+        updatedAt: new Date()
+      })
+      .where(eq(users.id, referrerId));
+  }
+
   async createReferralCommission(commission: InsertReferralCommission): Promise<ReferralCommission> {
     const [newCommission] = await db
       .insert(referralCommissions)
