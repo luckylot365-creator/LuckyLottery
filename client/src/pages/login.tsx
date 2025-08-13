@@ -1,14 +1,16 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
 import { useToast } from "@/hooks/use-toast";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
+
 export default function Login() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   const queryClient = useQueryClient();
   
   const [isRegister, setIsRegister] = useState(false);
+  const [referralCode, setReferralCode] = useState("");
   const [formData, setFormData] = useState({
     username: "",
     password: "",
@@ -16,6 +18,21 @@ export default function Login() {
     dateOfBirth: "",
     mobileNumber: ""
   });
+
+  // Check for referral code in URL parameters
+  useEffect(() => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const refParam = urlParams.get('ref');
+    if (refParam) {
+      setReferralCode(refParam);
+      setIsRegister(true); // Switch to registration mode
+      toast({
+        title: "Referral Code Applied!",
+        description: `Using referral code: ${refParam}`,
+        variant: "default",
+      });
+    }
+  }, [toast]);
 
   const [errors, setErrors] = useState<Record<string, string>>({});
 
@@ -58,7 +75,17 @@ export default function Login() {
   const loginMutation = useMutation({
     mutationFn: async () => {
       const endpoint = isRegister ? "/api/auth/register" : "/api/auth/login";
-      const data = isRegister ? formData : { username: formData.username, password: formData.password };
+      let data;
+      
+      if (isRegister) {
+        data = { ...formData };
+        // Add referral code if it exists
+        if (referralCode) {
+          data.referralCode = referralCode;
+        }
+      } else {
+        data = { username: formData.username, password: formData.password };
+      }
       
       if (isRegister && !validateRegisterForm()) {
         throw new Error("Please fix all validation errors");
@@ -179,6 +206,22 @@ export default function Login() {
             {isRegister && (
               <div className="luckylottery-card p-6">
                 <h2 className="text-xl font-bold text-white mb-4">Create Account</h2>
+                
+                {/* Referral Code Indicator */}
+                {referralCode && (
+                  <div className="mb-4 p-3 bg-gradient-to-r from-green-600/20 to-emerald-600/20 border border-green-500/30 rounded-lg">
+                    <div className="flex items-center space-x-2">
+                      <svg className="w-5 h-5 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                      </svg>
+                      <span className="text-green-400 font-medium">
+                        Referral Code Applied: <span className="text-white font-bold">{referralCode}</span>
+                      </span>
+                    </div>
+                    <p className="text-green-300 text-sm mt-1">You'll receive bonus credits after registration!</p>
+                  </div>
+                )}
+                
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="md:col-span-2">
                     <label className="block text-white font-medium mb-2">Full Name *</label>

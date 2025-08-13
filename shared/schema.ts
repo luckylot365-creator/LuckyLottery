@@ -184,12 +184,16 @@ export const insertUserSchema = createInsertSchema(users).omit({
   resetTokenExpiry: true,
   createdAt: true,
   updatedAt: true,
+  referralCode: true, // Generated automatically
+  totalReferrals: true,
+  totalCommission: true,
 }).extend({
   username: z.string().min(3, "Username must be at least 3 characters").max(50, "Username too long"),
   password: z.string().min(6, "Password must be at least 6 characters"),
   fullName: z.string().min(2, "Full name is required"),
   dateOfBirth: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Invalid date format"),
   mobileNumber: z.string().regex(/^[6-9]\d{9}$/, "Invalid mobile number"),
+  referredBy: z.string().optional(), // Optional referral code from another user
 });
 
 export const loginSchema = z.object({

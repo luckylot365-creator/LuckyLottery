@@ -25,16 +25,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Register new user
   app.post('/api/auth/register', async (req, res) => {
     try {
-      const userData = insertUserSchema.parse(req.body);
+      // Extract referral code from request body
+      const { referralCode: inputReferralCode, ...userData } = req.body;
+      
+      // Parse user data  
+      const parsedUserData = insertUserSchema.parse({
+        ...userData,
+        referredBy: inputReferralCode as string // Map referralCode to referredBy field
+      });
       
       // Check if username already exists
-      const existingUserByUsername = await storage.getUserByUsername(userData.username);
+      const existingUserByUsername = await storage.getUserByUsername(parsedUserData.username);
       if (existingUserByUsername) {
         return res.status(400).json({ message: "Username already exists" });
       }
 
+      // Validate referral code if provided
+      let referrerUser = null;
+      if (inputReferralCode) {
+        referrerUser = await storage.getUserByReferralCode(inputReferralCode as string);
+        if (!referrerUser) {
+          return res.status(400).json({ message: "Invalid referral code" });
+        }
+      }
+
       // Validate age (18+)
-      const birthDate = new Date(userData.dateOfBirth);
+      const birthDate = new Date(parsedUserData.dateOfBirth);
       const today = new Date();
       const age = today.getFullYear() - birthDate.getFullYear();
       if (age < 18) {
@@ -42,13 +58,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Hash password
-      const hashedPassword = await hashPassword(userData.password);
+      const hashedPassword = await hashPassword(parsedUserData.password);
       
-      // Create user
+      // Create user with referral data
       const newUser = await storage.createUser({
-        ...userData,
+        ...parsedUserData,
         password: hashedPassword,
+        referredBy: referrerUser?.id, // Set the referrer's ID if valid
       });
+
+      // Update referrer's stats and create welcome bonus if applicable
+      if (referrerUser) {
+        // Update referrer's total referrals count
+        await storage.updateUser(referrerUser.id, {
+          totalReferrals: (referrerUser.totalReferrals || 0) + 1,
+        });
+        
+        // Create a welcome bonus transaction for the new user
+        await storage.createTransaction(newUser.id, {
+          type: "credit",
+          amount: "50.00", // Welcome bonus amount
+          status: "completed",
+          description: `Welcome bonus for using referral code ${inputReferralCode}`,
+          method: "referral_bonus",
+        });
+      }
 
       // Set session
       (req.session as any).userId = newUser.id;

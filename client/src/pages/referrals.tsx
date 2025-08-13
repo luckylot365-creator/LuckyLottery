@@ -62,24 +62,29 @@ export default function Referrals() {
 
   const copyReferralCode = () => {
     if (referralStats?.referralCode) {
-      navigator.clipboard.writeText(referralStats.referralCode);
+      const referralLink = `${window.location.origin}/?ref=${referralStats.referralCode}`;
+      navigator.clipboard.writeText(referralLink);
       toast({
         title: "Copied!",
-        description: "Referral code copied to clipboard",
+        description: "Referral link copied to clipboard",
       });
     }
   };
 
   const shareReferralCode = () => {
     if (referralStats?.referralCode) {
-      const message = `Join LuckyLottery365 with my referral code: ${referralStats.referralCode} and start winning daily lottery draws!`;
+      const referralLink = `${window.location.origin}/?ref=${referralStats.referralCode}`;
+      const message = `🎰 Join LuckyLottery365 and start winning daily lottery draws!\n\nUse my referral link: ${referralLink}\n\nGet started with premium lottery gaming!`;
       if (navigator.share) {
-        navigator.share({ text: message });
+        navigator.share({ 
+          title: "Join LuckyLottery365", 
+          text: message 
+        });
       } else {
         navigator.clipboard.writeText(message);
         toast({
           title: "Copied!",
-          description: "Referral message copied to clipboard",
+          description: "Referral message with link copied to clipboard",
         });
       }
     }
