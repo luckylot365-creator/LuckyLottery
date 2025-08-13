@@ -1613,7 +1613,8 @@ export class DatabaseStorage implements IStorage {
     };
   }
 
-  async getReferralCommissions(userId: string, limit = 50): Promise<ReferralCommission[]> {
+  async getReferralCommissions(userId: string, limit = 50): Promise<any[]> {
+    // Get regular commissions
     const commissions = await db
       .select()
       .from(referralCommissions)
@@ -1621,7 +1622,37 @@ export class DatabaseStorage implements IStorage {
       .orderBy(desc(referralCommissions.createdAt))
       .limit(limit);
     
-    return commissions;
+    // Add type field and format for display
+    const formattedCommissions = commissions.map(c => ({
+      ...c,
+      type: 'commission',
+      betAmount: null // Commission from deposits, not bets
+    }));
+    
+    return formattedCommissions;
+  }
+
+  // Get commission withdrawals for a user
+  async getCommissionWithdrawals(userId: string): Promise<any[]> {
+    const withdrawals = await db
+      .select()
+      .from(transactions)
+      .where(
+        and(
+          eq(transactions.userId, userId),
+          eq(transactions.type, 'commission_withdrawal')
+        )
+      )
+      .orderBy(desc(transactions.createdAt));
+    
+    // Format for display consistency
+    const formattedWithdrawals = withdrawals.map(w => ({
+      ...w,
+      commissionAmount: w.amount, // Map amount to commissionAmount for consistency
+      type: 'withdrawal'
+    }));
+    
+    return formattedWithdrawals;
   }
 
   // AUTO-PROCESS REFERRAL COMMISSION (called immediately when deposit is approved)

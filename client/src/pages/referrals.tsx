@@ -444,29 +444,44 @@ export default function Referrals() {
               </div>
             ) : (
               <div className="space-y-4">
-                {commissions.map((commission: any) => (
-                  <div key={commission.id} className="luckylottery-glass p-4 rounded-lg border border-yellow-500/20">
+                {commissions.map((transaction: any) => (
+                  <div key={`${transaction.type}-${transaction.id}`} className="luckylottery-glass p-4 rounded-lg border border-yellow-500/20">
                     <div className="flex justify-between items-center">
                       <div className="flex items-center gap-3">
-                        <div className="bg-yellow-500 text-black rounded-full w-8 h-8 flex items-center justify-center text-sm font-bold">
-                          ₹
+                        <div className={`rounded-full w-8 h-8 flex items-center justify-center text-sm font-bold ${
+                          transaction.type === 'withdrawal' 
+                            ? 'bg-red-500 text-white' 
+                            : 'bg-yellow-500 text-black'
+                        }`}>
+                          {transaction.type === 'withdrawal' ? '↓' : '₹'}
                         </div>
                         <div>
-                          <p className="font-bold text-green-400 text-lg">+₹{commission.commissionAmount}</p>
+                          <p className={`font-bold text-lg ${
+                            transaction.type === 'withdrawal' 
+                              ? 'text-red-400' 
+                              : 'text-green-400'
+                          }`}>
+                            {transaction.type === 'withdrawal' ? '-' : '+'}₹{transaction.commissionAmount}
+                          </p>
                           <p className="text-sm text-slate-300">
-                            From bet of ₹{commission.betAmount} • {commission.commissionRate * 100}% rate
+                            {transaction.type === 'withdrawal' 
+                              ? `Commission Withdrawal ${transaction.description ? `• ${transaction.description}` : ''}`
+                              : `From bet of ₹${transaction.betAmount || '0'} • ${(transaction.commissionRate || 0) * 100}% rate`
+                            }
                           </p>
                           <p className="text-xs text-slate-400">
-                            {new Date(commission.createdAt).toLocaleDateString()}
+                            {new Date(transaction.createdAt).toLocaleDateString()}
                           </p>
                         </div>
                       </div>
                       <div className={`px-3 py-1 rounded-full text-xs font-bold ${
-                        commission.status === 'paid' 
+                        transaction.status === 'completed' 
                           ? 'bg-green-500/20 text-green-400 border border-green-500/50' 
-                          : 'bg-yellow-500/20 text-yellow-400 border border-yellow-500/50'
+                          : transaction.status === 'pending'
+                          ? 'bg-yellow-500/20 text-yellow-400 border border-yellow-500/50'
+                          : 'bg-red-500/20 text-red-400 border border-red-500/50'
                       }`}>
-                        {commission.status}
+                        {transaction.status}
                       </div>
                     </div>
                   </div>

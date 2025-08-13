@@ -2318,13 +2318,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Get referral commissions history
+  // Get referral commissions history (including withdrawals)
   app.get('/api/referrals/commissions', isAuthenticated, async (req: any, res) => {
     try {
       const userId = (req.session as any).userId;
       const limit = req.query.limit ? parseInt(req.query.limit as string) : 50;
+      
+      // Get regular commissions
       const commissions = await storage.getReferralCommissions(userId, limit);
-      res.json(commissions);
+      
+      // Get commission withdrawals
+      const withdrawals = await storage.getCommissionWithdrawals(userId);
+      
+      // Combine and sort by date (most recent first)
+      const allTransactions = [...commissions, ...withdrawals].sort((a, b) => 
+        new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+      );
+      
+      res.json(allTransactions.slice(0, limit));
     } catch (error) {
       console.error("Error fetching referral commissions:", error);
       res.status(500).json({ message: "Failed to fetch referral commissions" });
