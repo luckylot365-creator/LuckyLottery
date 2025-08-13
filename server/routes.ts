@@ -2401,6 +2401,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // User: Withdraw commission
+  app.post('/api/referrals/withdraw', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = (req.session as any).userId;
+      const { amount } = req.body;
+
+      if (!amount || isNaN(amount) || amount <= 0) {
+        return res.status(400).json({ message: "Valid withdrawal amount is required" });
+      }
+
+      await storage.withdrawCommission(userId, parseFloat(amount));
+      
+      res.json({ message: "Commission withdrawal request submitted successfully" });
+    } catch (error) {
+      console.error("Error processing commission withdrawal:", error);
+      res.status(400).json({ message: error.message || "Failed to process commission withdrawal" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

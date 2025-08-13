@@ -2,11 +2,17 @@ import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
-import { Copy, Share2, Users, Wallet, Gift } from "lucide-react";
+import { Copy, Share2, Users, Wallet, Gift, Download } from "lucide-react";
 import Navigation from "@/components/navigation";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
 
 export default function Referrals() {
   const [referralCodeInput, setReferralCodeInput] = useState("");
+  const [withdrawAmount, setWithdrawAmount] = useState("");
+  const [withdrawDialogOpen, setWithdrawDialogOpen] = useState(false);
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -60,6 +66,28 @@ export default function Referrals() {
       toast({
         title: "Error",
         description: error.message || "Failed to apply referral code",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Commission withdrawal mutation
+  const withdrawMutation = useMutation({
+    mutationFn: (amount: number) => 
+      apiRequest('POST', '/api/referrals/withdraw', { amount }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/referrals/stats'] });
+      setWithdrawAmount("");
+      setWithdrawDialogOpen(false);
+      toast({
+        title: "Success",
+        description: "Withdrawal request submitted successfully!",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to process withdrawal",
         variant: "destructive",
       });
     },
@@ -131,7 +159,62 @@ export default function Referrals() {
           <div className="luckylottery-card p-4">
             <div className="flex items-center justify-between mb-3">
               <h3 className="text-sm font-medium text-white">Total Commission</h3>
-              <Wallet className="h-5 w-5 text-yellow-400" />
+              <div className="flex items-center space-x-2">
+                <Wallet className="h-5 w-5 text-yellow-400" />
+                {(referralStats && typeof referralStats === 'object' && 'totalCommission' in referralStats && parseFloat(referralStats.totalCommission) > 0) && (
+                  <Dialog open={withdrawDialogOpen} onOpenChange={setWithdrawDialogOpen}>
+                    <DialogTrigger asChild>
+                      <Button size="sm" variant="outline" className="text-xs border-green-400 text-green-400 hover:bg-green-400/10">
+                        <Download className="h-3 w-3 mr-1" />
+                        Withdraw
+                      </Button>
+                    </DialogTrigger>
+                    <DialogContent className="sm:max-w-md bg-gray-900 border-gray-700">
+                      <DialogHeader>
+                        <DialogTitle className="text-white">Withdraw Commission</DialogTitle>
+                        <DialogDescription className="text-slate-300">
+                          Withdraw your commission earnings to your account.
+                        </DialogDescription>
+                      </DialogHeader>
+                      <div className="space-y-4">
+                        <div>
+                          <Label htmlFor="amount" className="text-white">Amount (₹)</Label>
+                          <Input
+                            id="amount"
+                            type="number"
+                            placeholder="Enter amount"
+                            value={withdrawAmount}
+                            onChange={(e) => setWithdrawAmount(e.target.value)}
+                            className="bg-gray-800 border-gray-600 text-white"
+                            max={referralStats?.totalCommission || "0"}
+                          />
+                          <p className="text-xs text-slate-400 mt-1">
+                            Available: ₹{referralStats?.totalCommission || "0.00"}
+                          </p>
+                        </div>
+                      </div>
+                      <DialogFooter>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          onClick={() => setWithdrawDialogOpen(false)}
+                          className="border-gray-600 text-gray-300"
+                        >
+                          Cancel
+                        </Button>
+                        <Button
+                          type="button"
+                          onClick={() => withdrawMutation.mutate(parseFloat(withdrawAmount))}
+                          disabled={withdrawMutation.isPending || !withdrawAmount || parseFloat(withdrawAmount) <= 0}
+                          className="bg-green-600 hover:bg-green-700 text-white"
+                        >
+                          {withdrawMutation.isPending ? "Processing..." : "Withdraw"}
+                        </Button>
+                      </DialogFooter>
+                    </DialogContent>
+                  </Dialog>
+                )}
+              </div>
             </div>
             <div className="text-3xl font-bold text-green-400">
               ₹{(referralStats && typeof referralStats === 'object' && 'totalCommission' in referralStats) ? referralStats.totalCommission : "0.00"}

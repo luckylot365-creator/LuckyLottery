@@ -22,7 +22,7 @@ import {
   type InsertPaymentMethod,
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, desc, and, or, sql, isNotNull, ne } from "drizzle-orm";
+import { eq, desc, and, or, sql, isNotNull, ne, count, sum, between, isNull, inArray, gte, lte } from "drizzle-orm";
 
 export interface IStorage {
   // User operations
@@ -1584,6 +1584,14 @@ export class DatabaseStorage implements IStorage {
   }> {
     const [user] = await db.select().from(users).where(eq(users.id, userId));
     
+    // Count actual referred users (more accurate than stored totalReferrals)
+    const [actualReferralCount] = await db
+      .select({
+        count: count()
+      })
+      .from(users)
+      .where(eq(users.referredBy, userId));
+    
     // Get pending commission amount
     const [pendingResult] = await db
       .select({ 
@@ -1599,7 +1607,7 @@ export class DatabaseStorage implements IStorage {
 
     return {
       referralCode: user?.referralCode || null,
-      totalReferrals: user?.totalReferrals || 0,
+      totalReferrals: actualReferralCount?.count || 0,
       totalCommission: user?.totalCommission || "0.00",
       pendingCommission: pendingResult?.pending || "0.00",
     };
@@ -1926,6 +1934,46 @@ export class DatabaseStorage implements IStorage {
         status: 'completed',
         description: `Referral commission from user betting`,
         method: 'referral_system'
+      });
+    });
+  }
+
+  // Commission withdrawal functionality
+  async withdrawCommission(userId: string, amount: number): Promise<void> {
+    const user = await this.getUser(userId);
+    if (!user) {
+      throw new Error('User not found');
+    }
+
+    const currentCommission = parseFloat(user.totalCommission || '0');
+    if (currentCommission < amount) {
+      throw new Error('Insufficient commission balance');
+    }
+
+    if (amount <= 0) {
+      throw new Error('Invalid withdrawal amount');
+    }
+
+    await db.transaction(async (tx) => {
+      // Deduct from commission balance
+      const newCommissionBalance = currentCommission - amount;
+      
+      await tx
+        .update(users)
+        .set({ 
+          totalCommission: newCommissionBalance.toFixed(2),
+          updatedAt: new Date()
+        })
+        .where(eq(users.id, userId));
+
+      // Create withdrawal transaction
+      await tx.insert(transactions).values({
+        userId: userId,
+        type: 'commission_withdrawal',
+        amount: amount.toFixed(2),
+        status: 'pending',
+        description: `Commission withdrawal request - ₹${amount}`,
+        method: 'commission_wallet'
       });
     });
   }
