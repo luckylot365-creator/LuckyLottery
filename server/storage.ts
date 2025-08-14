@@ -598,7 +598,7 @@ export class DatabaseStorage implements IStorage {
         betTimeSlot: bets.betTimeSlot,
         amount: bets.amount,
         potentialWin: bets.potentialWin,
-        isWinner: bets.isWinner,
+        isWon: bets.isWinner, // Map isWinner to isWon for frontend compatibility
         actualWin: bets.actualWin,
         createdAt: bets.createdAt,
         drawDate: draws.drawDate,
@@ -625,7 +625,7 @@ export class DatabaseStorage implements IStorage {
         betTimeSlot: bets.betTimeSlot,
         amount: bets.amount,
         potentialWin: bets.potentialWin,
-        isWinner: bets.isWinner,
+        isWon: bets.isWinner, // Map isWinner to isWon for frontend compatibility
         actualWin: bets.actualWin,
         createdAt: bets.createdAt,
         drawDate: draws.drawDate,
