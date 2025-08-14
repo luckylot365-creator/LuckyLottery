@@ -612,6 +612,8 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getActiveBets(userId: string): Promise<any[]> {
+    const today = new Date().toISOString().split('T')[0];
+    
     return await db
       .select({
         id: bets.id,
@@ -634,8 +636,16 @@ export class DatabaseStorage implements IStorage {
       .where(
         and(
           eq(bets.userId, userId),
-          eq(draws.isActive, true),  // FIXED: Only return bets from active draws
-          eq(draws.isCompleted, false)
+          eq(draws.isActive, true),
+          or(
+            // Future draws that haven't started
+            eq(draws.isCompleted, false),
+            // Today's bets that haven't been processed yet (isWinner is still null)
+            and(
+              sql`DATE(${draws.drawDate}) = ${today}`,
+              isNull(bets.isWinner)
+            )
+          )
         )
       )
       .orderBy(desc(bets.createdAt));
