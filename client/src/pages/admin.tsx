@@ -102,12 +102,12 @@ function UserBetHistoryComponent({ userId }: { userId: string }) {
               <td className="py-3 px-4 text-red-400">₹{bet.amount}</td>
               <td className="py-3 px-4">
                 <Badge className={
-                  bet.isWon === true ? 'bg-green-500' : 
-                  bet.isWon === false ? 'bg-red-500' : 
+                  bet.isWinner === true ? 'bg-green-500' : 
+                  bet.isWinner === false ? 'bg-red-500' : 
                   'bg-yellow-500'
                 }>
-                  {bet.isWon === true ? 'Won' : 
-                   bet.isWon === false ? 'Lost' : 
+                  {bet.isWinner === true ? 'Won' : 
+                   bet.isWinner === false ? 'Lost' : 
                    'Pending'}
                 </Badge>
               </td>
