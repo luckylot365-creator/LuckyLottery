@@ -540,7 +540,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Create referral commission if user was referred by someone
       if (user.referredBy) {
-        const commissionRate = 0.05; // 5% commission
+        const commissionRate = 0.20; // 20% commission on losses
         const commissionAmount = (drawAmount * commissionRate).toFixed(2);
         
         await storage.createReferralCommission({

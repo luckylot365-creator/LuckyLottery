@@ -290,7 +290,7 @@ export default function Referrals() {
                   </div>
                   <div className="bg-green-500/20 border border-green-500/50 p-3 rounded-lg text-center">
                     <p className="text-green-400 text-sm font-semibold">
-                      💰 Earn 20% commission on every deposit your friends make!
+                      💰 Earn 20% commission on your referrals' betting losses!
                     </p>
                   </div>
                 </div>
