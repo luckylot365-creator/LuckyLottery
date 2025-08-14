@@ -38,6 +38,8 @@ function UserBetHistoryComponent({ userId }: { userId: string }) {
       if (!response.ok) throw new Error('Failed to fetch user bets');
       return response.json();
     },
+    enabled: !!userId, // Only fetch when userId is provided
+    retry: 1, // Limit retries to avoid excessive API calls
   });
 
   if (isLoading) {
@@ -1936,7 +1938,10 @@ function HistoryComponent({ onEditResult, onBetDetails }: {
                               <Button
                                 size="sm"
                                 variant="outline"
-                                onClick={() => setSelectedUserForHistory(user.id)}
+                                onClick={() => {
+                                  console.log('Opening history modal for user:', user.id);
+                                  setSelectedUserForHistory(user.id);
+                                }}
                                 className="border-yellow-500 text-yellow-500 hover:bg-yellow-500 hover:text-black"
                               >
                                 View History
@@ -1962,9 +1967,10 @@ function HistoryComponent({ onEditResult, onBetDetails }: {
                       margin: 0,
                       padding: '1rem'
                     }}
-                    onClick={(e) => {
-                      // Only close if clicking on the backdrop (not on any child elements)
+                    onMouseDown={(e) => {
+                      // Use onMouseDown instead of onClick to prevent interference with Radix UI
                       if (e.target === e.currentTarget) {
+                        console.log('Closing modal via backdrop click');
                         setSelectedUserForHistory(null);
                       }
                     }}
@@ -1988,6 +1994,10 @@ function HistoryComponent({ onEditResult, onBetDetails }: {
                       <Tabs defaultValue="bets" className="w-full">
                         <TabsList 
                           className="grid w-full grid-cols-4 bg-black/40 rounded-xl p-1 mb-6"
+                          onMouseDown={(e) => {
+                            // Prevent modal from closing when clicking on tabs
+                            e.stopPropagation();
+                          }}
                         >
                           <TabsTrigger 
                             value="bets" 
