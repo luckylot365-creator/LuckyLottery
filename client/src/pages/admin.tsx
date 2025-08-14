@@ -1995,36 +1995,28 @@ function HistoryComponent({ onEditResult, onBetDetails }: {
                       <Tabs defaultValue="bets" className="w-full">
                         <TabsList 
                           className="grid w-full grid-cols-4 bg-black/40 rounded-xl p-1 mb-6"
-                          onClick={(e) => {
-                            // Ensure tab clicks don't propagate and close the modal
-                            e.stopPropagation();
-                          }}
                         >
                           <TabsTrigger 
                             value="bets" 
                             className="text-slate-300 data-[state=active]:bg-yellow-500 data-[state=active]:text-black data-[state=active]:font-semibold hover:text-white"
-                            onClick={(e) => e.stopPropagation()}
                           >
                             Bet History
                           </TabsTrigger>
                           <TabsTrigger 
                             value="deposits" 
                             className="text-slate-300 data-[state=active]:bg-yellow-500 data-[state=active]:text-black data-[state=active]:font-semibold hover:text-white"
-                            onClick={(e) => e.stopPropagation()}
                           >
                             Deposits
                           </TabsTrigger>
                           <TabsTrigger 
                             value="withdrawals" 
                             className="text-slate-300 data-[state=active]:bg-yellow-500 data-[state=active]:text-black data-[state=active]:font-semibold hover:text-white"
-                            onClick={(e) => e.stopPropagation()}
                           >
                             Withdrawals
                           </TabsTrigger>
                           <TabsTrigger 
                             value="adjustments" 
                             className="text-slate-300 data-[state=active]:bg-yellow-500 data-[state=active]:text-black data-[state=active]:font-semibold hover:text-white"
-                            onClick={(e) => e.stopPropagation()}
                           >
                             Wallet Adjustments
                           </TabsTrigger>
