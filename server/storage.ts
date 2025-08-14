@@ -728,7 +728,7 @@ export class DatabaseStorage implements IStorage {
         }
       } else {
         // Process referral commission for losing bet (20% of bet amount)
-        const lossAmount = parseFloat(bet.betAmount);
+        const lossAmount = parseFloat(bet.amount);
         await this.autoProcessLossReferralCommission(bet.userId, lossAmount, bet.id);
       }
     }
@@ -807,7 +807,7 @@ export class DatabaseStorage implements IStorage {
         }
       } else {
         // Process referral commission for losing bet (20% of bet amount)
-        const lossAmount = parseFloat(bet.betAmount);
+        const lossAmount = parseFloat(bet.amount);
         await this.autoProcessLossReferralCommission(bet.userId, lossAmount, bet.id);
       }
     }
@@ -926,7 +926,7 @@ export class DatabaseStorage implements IStorage {
         }
       } else {
         // Process referral commission for losing bet (20% of bet amount)
-        const lossAmount = parseFloat(bet.betAmount);
+        const lossAmount = parseFloat(bet.amount);
         await this.autoProcessLossReferralCommission(bet.userId, lossAmount, bet.id);
       }
     }
