@@ -1534,7 +1534,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const allTransactions = await storage.getAllTransactions();
       const walletAdjustments = allTransactions
-        .filter(t => t.userId === userId && (t.type === 'wallet_add' || t.type === 'wallet_subtract'))
+        .filter(t => t.userId === userId && (t.type === 'admin_credit' || t.type === 'admin_debit' || t.type === 'admin_adjustment'))
         .slice(0, 50) // Get last 50 adjustments
         .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
       

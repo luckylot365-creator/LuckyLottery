@@ -172,13 +172,13 @@ function UserWalletAdjustmentHistoryComponent({ userId }: { userId: string }) {
                 {new Date(adjustment.createdAt).toLocaleDateString()} {new Date(adjustment.createdAt).toLocaleTimeString()}
               </td>
               <td className="py-3 px-4">
-                <Badge className={adjustment.type === 'wallet_add' ? 'bg-green-500' : 'bg-red-500'}>
-                  {adjustment.type === 'wallet_add' ? 'Added Funds' : 'Deducted Funds'}
+                <Badge className={adjustment.type === 'admin_credit' ? 'bg-green-500' : 'bg-red-500'}>
+                  {adjustment.type === 'admin_credit' ? 'Added Funds' : 'Deducted Funds'}
                 </Badge>
               </td>
               <td className="py-3 px-4 font-mono">
-                <span className={adjustment.type === 'wallet_add' ? 'text-green-400' : 'text-red-400'}>
-                  {adjustment.type === 'wallet_add' ? '+' : '-'}₹{Math.abs(adjustment.amount)}
+                <span className={adjustment.type === 'admin_credit' ? 'text-green-400' : 'text-red-400'}>
+                  {adjustment.type === 'admin_credit' ? '+' : '-'}₹{Math.abs(adjustment.amount)}
                 </span>
               </td>
               <td className="py-3 px-4 text-gray-300">
