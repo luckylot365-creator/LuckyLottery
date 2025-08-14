@@ -949,8 +949,8 @@ export default function Admin() {
       // Create audio context for notification sound
       const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
       
-      // Play 3 beeps to make it more noticeable
-      for (let i = 0; i < 3; i++) {
+      // Play 5 loud beeps to make it more noticeable
+      for (let i = 0; i < 5; i++) {
         setTimeout(() => {
           const oscillator = audioContext.createOscillator();
           const gainNode = audioContext.createGain();
@@ -959,17 +959,34 @@ export default function Admin() {
           gainNode.connect(audioContext.destination);
           
           // Higher frequency for more attention-grabbing sound
-          oscillator.frequency.setValueAtTime(1000, audioContext.currentTime);
-          oscillator.frequency.setValueAtTime(800, audioContext.currentTime + 0.1);
-          oscillator.frequency.setValueAtTime(1000, audioContext.currentTime + 0.2);
+          oscillator.frequency.setValueAtTime(1200, audioContext.currentTime);
+          oscillator.frequency.setValueAtTime(900, audioContext.currentTime + 0.1);
+          oscillator.frequency.setValueAtTime(1200, audioContext.currentTime + 0.2);
           
-          gainNode.gain.setValueAtTime(0.4, audioContext.currentTime);
-          gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+          // Increased volume significantly (0.8 instead of 0.4)
+          gainNode.gain.setValueAtTime(0.8, audioContext.currentTime);
+          gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.4);
           
           oscillator.start(audioContext.currentTime);
-          oscillator.stop(audioContext.currentTime + 0.3);
-        }, i * 400); // 400ms between beeps
+          oscillator.stop(audioContext.currentTime + 0.4);
+        }, i * 300); // 300ms between beeps for faster sequence
       }
+      
+      // Change page title to alert admin
+      const originalTitle = document.title;
+      document.title = "🔔 NEW DEPOSIT! - " + originalTitle;
+      
+      // Flash page title for background tabs
+      let flashCount = 0;
+      const titleFlash = setInterval(() => {
+        document.title = flashCount % 2 === 0 ? "🔔 NEW DEPOSIT!" : "💰 PENDING APPROVAL";
+        flashCount++;
+        if (flashCount > 20) { // Flash for 10 seconds
+          clearInterval(titleFlash);
+          document.title = originalTitle;
+        }
+      }, 500);
+      
     } catch (error) {
       console.log('Sound notification not available:', error);
     }
@@ -987,19 +1004,41 @@ export default function Admin() {
         setShowNotification(true);
         setTimeout(() => setShowNotification(false), 8000); // Hide notification after 8 seconds
         
-        // Also show browser notification if permission granted
+        // Enhanced browser notification for background tabs
         if (Notification.permission === 'granted') {
-          new Notification('New Deposit Received!', {
-            body: `A new deposit is waiting for approval`,
-            icon: '/favicon.ico'
+          const notification = new Notification('🔔 NEW DEPOSIT RECEIVED!', {
+            body: `💰 A new deposit is waiting for approval in admin panel`,
+            icon: '/favicon.ico',
+            tag: 'deposit-notification', // Prevents duplicate notifications
+            requireInteraction: true, // Keeps notification visible until clicked
+            actions: [
+              { action: 'approve', title: 'Open Admin Panel' }
+            ]
           });
+          
+          // Close notification after 30 seconds
+          setTimeout(() => notification.close(), 30000);
+          
+          // Focus admin panel when notification clicked
+          notification.onclick = () => {
+            window.focus();
+            notification.close();
+          };
         } else if (Notification.permission !== 'denied') {
           Notification.requestPermission().then(permission => {
             if (permission === 'granted') {
-              new Notification('New Deposit Received!', {
-                body: `A new deposit is waiting for approval`,
-                icon: '/favicon.ico'
+              const notification = new Notification('🔔 NEW DEPOSIT RECEIVED!', {
+                body: `💰 A new deposit is waiting for approval in admin panel`,
+                icon: '/favicon.ico',
+                tag: 'deposit-notification',
+                requireInteraction: true
               });
+              
+              setTimeout(() => notification.close(), 30000);
+              notification.onclick = () => {
+                window.focus();
+                notification.close();
+              };
             }
           });
         }
@@ -2815,6 +2854,54 @@ function HistoryComponent({ onEditResult, onBetDetails }: {
                       </div>
                     </div>
                   </div>
+
+                  {/* Notification Testing */}
+                  <div className="bg-black/30 rounded-xl p-6">
+                    <h3 className="text-white font-semibold mb-4">Notification Testing</h3>
+                    <div className="space-y-4">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <Label className="text-white font-medium">Test Deposit Notifications</Label>
+                          <p className="text-slate-400 text-sm">Test the enhanced notification system with louder sounds and page title alerts</p>
+                        </div>
+                        <Button
+                          onClick={() => {
+                            playNotificationSound();
+                            setShowNotification(true);
+                            setTimeout(() => setShowNotification(false), 8000);
+                            
+                            // Test browser notification
+                            if (Notification.permission === 'granted') {
+                              const notification = new Notification('🔔 TEST NOTIFICATION', {
+                                body: `💰 This is a test of the enhanced deposit notification system`,
+                                icon: '/favicon.ico',
+                                tag: 'test-notification',
+                                requireInteraction: true
+                              });
+                              setTimeout(() => notification.close(), 10000);
+                              notification.onclick = () => {
+                                window.focus();
+                                notification.close();
+                              };
+                            } else {
+                              Notification.requestPermission().then(permission => {
+                                if (permission === 'granted') {
+                                  toast({
+                                    title: "Notifications Enabled",
+                                    description: "Click the test button again to hear the notification",
+                                  });
+                                }
+                              });
+                            }
+                          }}
+                          className="luckylottery-button-primary text-sm px-4 py-2"
+                        >
+                          🔔 Test Notification
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
 
                   {/* WhatsApp Settings */}
                   <div className="bg-black/30 rounded-xl p-6">
