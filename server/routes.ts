@@ -71,14 +71,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Properly update referrer's total referrals count
         await storage.incrementReferrerStats(referrerUser.id);
         
-        // Create a welcome bonus transaction for the new user
-        await storage.createTransaction(newUser.id, {
-          type: "credit", 
-          amount: "100.00", // Welcome bonus amount
-          status: "completed",
-          description: `Welcome bonus for using referral code ${inputReferralCode}`,
-          method: "referral_bonus",
-        });
+        // Welcome bonus disabled - new users start with ₹0 balance
       }
 
       // Set session
