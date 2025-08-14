@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
-import { Copy, Share2, Users, Wallet, Gift, Download } from "lucide-react";
+import { Copy, Share2, Users, Wallet, Gift, Download, TrendingDown } from "lucide-react";
 import Navigation from "@/components/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -157,7 +157,7 @@ export default function Referrals() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
           {/* Referral Stats */}
           <div className="luckylottery-card p-4">
             <div className="flex items-center justify-between mb-3">
@@ -166,6 +166,16 @@ export default function Referrals() {
             </div>
             <div className="text-3xl font-bold gold-text">
               {(referralStats && typeof referralStats === 'object' && 'totalReferrals' in referralStats) ? referralStats.totalReferrals : 0}
+            </div>
+          </div>
+
+          <div className="luckylottery-card p-4">
+            <div className="flex items-center justify-between mb-3">
+              <h3 className="text-sm font-medium text-white">Total Losses</h3>
+              <TrendingDown className="h-5 w-5 text-red-400" />
+            </div>
+            <div className="text-3xl font-bold text-red-400">
+              ₹{(referralStats && typeof referralStats === 'object' && 'totalLosses' in referralStats) ? referralStats.totalLosses : "0.00"}
             </div>
           </div>
 
@@ -331,111 +341,19 @@ export default function Referrals() {
           </div>
         </div>
 
-        {/* Detailed Referral Overview */}
+        {/* Simple Referral Count */}
         {(referralOverview && Array.isArray(referralOverview) && referralOverview.length > 0) && (
-          <div className="luckylottery-card p-6">
-            <div className="mb-6">
-              <h3 className="text-xl font-bold text-white mb-2">Your Referrals</h3>
-              <p className="text-slate-300 text-sm">Track your referred users and earn 20% commission on their losses</p>
+          <div className="luckylottery-card p-6 text-center">
+            <div className="mb-4">
+              <h3 className="text-xl font-bold text-white mb-2">Users Joined</h3>
+              <p className="text-slate-300 text-sm">People who joined using your referral code</p>
             </div>
-            <div className="space-y-4">
-              {(Array.isArray(referralOverview) ? referralOverview : [])
-                .sort((a: any, b: any) => parseFloat(b.losses?.total || b.deposits?.total || 0) - parseFloat(a.losses?.total || a.deposits?.total || 0))
-                .map((referralData: any, index: number) => (
-                  <div key={index} className="bg-black/30 border border-gray-700 rounded-lg p-4">
-                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                      
-                      {/* Left side - User Info */}
-                      <div className="space-y-3">
-                        <div className="flex items-center justify-between">
-                          <div>
-                            <div className="text-white font-semibold">
-                              {referralData.referredUser.fullName}
-                            </div>
-                            <div className="text-slate-400 text-sm">
-                              @{referralData.referredUser.username}
-                            </div>
-                          </div>
-                          <div className="text-right">
-                            <div className="text-yellow-400 text-sm font-medium">
-                              Your Referral
-                            </div>
-                          </div>
-                        </div>
-                        
-                        <div className="text-slate-400 text-xs">
-                          Joined: {new Date(referralData.referredUser.joinDate).toLocaleDateString()}
-                        </div>
-                      </div>
-
-                      {/* Right side - Financial Info */}
-                      <div className="space-y-3">
-                        <div className="grid grid-cols-2 gap-4">
-                          <div className="bg-red-900/20 border border-red-600/30 rounded p-3">
-                            <div className="text-red-400 font-bold text-lg">
-                              ₹{referralData.losses?.total || referralData.deposits?.total || "0.00"}
-                            </div>
-                            <div className="text-slate-400 text-xs">
-                              {referralData.losses ? `Total Losses (${referralData.losses.count})` : `Total Deposits (${referralData.deposits?.count || 0})`}
-                            </div>
-                          </div>
-                          <div className="bg-yellow-900/20 border border-yellow-600/30 rounded p-3">
-                            <div className="text-yellow-400 font-bold text-lg">
-                              ₹{referralData.commissions.total}
-                            </div>
-                            <div className="text-slate-400 text-xs">
-                              Your Commission ({referralData.commissions.count})
-                            </div>
-                          </div>
-                        </div>
-
-                        {/* Commission Status */}
-                        <div className="flex items-center justify-between">
-                          <span className="text-slate-400 text-sm">Status:</span>
-                          {parseFloat(referralData.losses?.total || referralData.deposits?.total || "0") > 0 ? (
-                            parseFloat(referralData.commissions.total) > 0 ? (
-                              <div className="px-2 py-1 rounded text-xs bg-green-600 text-white">Commission Earned</div>
-                            ) : (
-                              <div className="px-2 py-1 rounded text-xs bg-orange-600 text-white">⚠️ No Losses Yet</div>
-                            )
-                          ) : (
-                            <div className="px-2 py-1 rounded text-xs bg-gray-600 text-white">No Activity Yet</div>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Detailed Transaction History */}
-                    {(referralData.losses?.transactions?.length > 0 || referralData.deposits?.transactions?.length > 0) && (
-                      <div className="mt-4 pt-4 border-t border-gray-600">
-                        <div className="text-white text-sm font-medium mb-2">
-                          {referralData.losses ? "Recent Losses:" : "Recent Deposits:"}
-                        </div>
-                        <div className="space-y-2">
-                          {(referralData.losses?.transactions || referralData.deposits?.transactions || []).slice(0, 3).map((transaction: any, txIndex: number) => (
-                            <div key={txIndex} className="flex items-center justify-between text-xs">
-                              <span className="text-slate-400">
-                                {new Date(transaction.createdAt).toLocaleDateString()}
-                              </span>
-                              <span className={`font-medium ${
-                                referralData.losses ? 'text-red-400' : 
-                                (transaction.status === 'completed' ? 'text-green-400' : 'text-yellow-400')
-                              }`}>
-                                ₹{transaction.amount} {referralData.losses ? `(${transaction.betType})` : `(${transaction.status})`}
-                              </span>
-                            </div>
-                          ))}
-                          {(referralData.losses?.transactions?.length || referralData.deposits?.transactions?.length || 0) > 3 && (
-                            <div className="text-slate-500 text-xs">
-                              +{(referralData.losses?.transactions?.length || referralData.deposits?.transactions?.length || 0) - 3} more {referralData.losses ? 'losses' : 'deposits'}
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-              ))}
+            <div className="text-4xl font-bold text-yellow-400 mb-2">
+              {referralOverview.length}
             </div>
+            <p className="text-slate-400 text-sm">
+              {referralOverview.length === 1 ? 'user has' : 'users have'} joined with your code
+            </p>
           </div>
         )}
 

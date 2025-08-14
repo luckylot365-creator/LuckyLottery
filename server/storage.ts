@@ -1649,6 +1649,7 @@ export class DatabaseStorage implements IStorage {
     totalReferrals: number;
     totalCommission: string;
     pendingCommission: string;
+    totalLosses: string;
   }> {
     const [user] = await db.select().from(users).where(eq(users.id, userId));
     
@@ -1673,11 +1674,26 @@ export class DatabaseStorage implements IStorage {
         )
       );
 
+    // Calculate total losses from referred users (for commission calculation)
+    const [totalLossesResult] = await db
+      .select({
+        totalLosses: sql<string>`COALESCE(SUM(b.amount), 0)`
+      })
+      .from(bets.as('b'))
+      .innerJoin(users.as('u'), eq(sql`u.id`, sql`b.user_id`))
+      .where(
+        and(
+          eq(sql`u.referred_by`, userId),
+          eq(sql`b.is_winner`, false)
+        )
+      );
+
     return {
       referralCode: user?.referralCode || null,
       totalReferrals: actualReferralCount?.count || 0,
       totalCommission: user?.totalCommission || "0.00",
       pendingCommission: pendingResult?.pending || "0.00",
+      totalLosses: totalLossesResult?.totalLosses || "0.00",
     };
   }
 
