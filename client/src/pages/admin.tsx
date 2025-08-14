@@ -24,7 +24,9 @@ import {
   ArrowUpDown,
   Search,
   X,
-  Settings
+  Settings,
+  Crown,
+  Eye
 } from "lucide-react";
 import { isUnauthorizedError } from "@/lib/authUtils";
 import PageWrapper from "@/components/page-wrapper";
@@ -2073,9 +2075,9 @@ function HistoryComponent({ onEditResult, onBetDetails }: {
                       </div>
                       <div className="bg-blue-900/20 border border-blue-500/30 rounded-xl p-4">
                         <div className="text-blue-400 text-2xl font-bold">
-                          ₹{referralOverview.reduce((sum, item) => sum + parseFloat(item.deposits.total), 0).toFixed(2)}
+                          ₹{referralOverview.reduce((sum, item) => sum + parseFloat(item.losses?.total || item.deposits?.total || 0), 0).toFixed(2)}
                         </div>
-                        <div className="text-slate-400 text-sm">Total Deposits from Referrals</div>
+                        <div className="text-slate-400 text-sm">Total Losses from Referrals</div>
                       </div>
                       <div className="bg-yellow-900/20 border border-yellow-500/30 rounded-xl p-4">
                         <div className="text-yellow-400 text-2xl font-bold">
@@ -2085,127 +2087,128 @@ function HistoryComponent({ onEditResult, onBetDetails }: {
                       </div>
                     </div>
 
-                    {/* Detailed Referral List */}
+                    {/* Main Referrers and Their Referred Users */}
                     <div className="bg-black/30 rounded-xl p-6">
                       <h3 className="text-white font-semibold mb-4 flex items-center">
                         <Users className="w-4 h-4 mr-2" />
-                        Referral Details
+                        Referrers & Their Network
                       </h3>
                       
-                      <div className="space-y-4">
-                        {referralOverview
-                          .sort((a, b) => parseFloat(b.deposits.total) - parseFloat(a.deposits.total))
-                          .map((referralData, index) => (
-                            <div key={index} className="bg-gray-900/50 border border-gray-700 rounded-lg p-4">
-                              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                                
-                                {/* Left side - User Info */}
-                                <div className="space-y-3">
-                                  <div className="flex items-center justify-between">
-                                    <div>
-                                      <div className="text-white font-semibold">
-                                        {referralData.referredUser.fullName}
-                                      </div>
-                                      <div className="text-slate-400 text-sm">
-                                        @{referralData.referredUser.username}
-                                      </div>
-                                    </div>
-                                    <div className="text-right">
-                                      <div className="text-slate-400 text-xs">Referred by</div>
-                                      <div className="text-yellow-400 font-medium">
-                                        {referralData.referrer.username}
-                                      </div>
-                                      <div className="text-slate-500 text-xs">
-                                        {referralData.referrer.referralCode}
-                                      </div>
-                                    </div>
-                                  </div>
-                                  
-                                  <div className="text-slate-400 text-xs">
-                                    Joined: {new Date(referralData.referredUser.joinDate).toLocaleDateString()}
-                                  </div>
-                                </div>
+                      <div className="space-y-6">
+                        {(() => {
+                          // Group referral data by referrer
+                          const referrerGroups = referralOverview.reduce((groups, referralData) => {
+                            const referrerId = referralData.referrer.id;
+                            if (!groups[referrerId]) {
+                              groups[referrerId] = {
+                                referrer: referralData.referrer,
+                                referredUsers: []
+                              };
+                            }
+                            groups[referrerId].referredUsers.push(referralData);
+                            return groups;
+                          }, {} as Record<string, any>);
 
-                                {/* Right side - Financial Info */}
-                                <div className="space-y-3">
-                                  <div className="grid grid-cols-2 gap-4">
-                                    <div className="bg-green-900/20 border border-green-600/30 rounded p-3">
-                                      <div className="text-green-400 font-bold text-lg">
-                                        ₹{referralData.deposits.total}
-                                      </div>
-                                      <div className="text-slate-400 text-xs">
-                                        Total Deposits ({referralData.deposits.count})
-                                      </div>
-                                    </div>
-                                    <div className="bg-yellow-900/20 border border-yellow-600/30 rounded p-3">
-                                      <div className="text-yellow-400 font-bold text-lg">
-                                        ₹{referralData.commissions.total}
-                                      </div>
-                                      <div className="text-slate-400 text-xs">
-                                        Commission Earned ({referralData.commissions.count})
-                                      </div>
+                          return Object.values(referrerGroups).map((group: any, groupIndex) => (
+                            <div key={groupIndex} className="border border-gray-600 rounded-xl p-6 bg-gray-900/30">
+                              
+                              {/* Main Referrer Header */}
+                              <div className="mb-4 pb-4 border-b border-gray-600">
+                                <div className="flex items-center justify-between">
+                                  <div>
+                                    <h4 className="text-white text-lg font-bold flex items-center">
+                                      <Crown className="w-5 h-5 text-yellow-400 mr-2" />
+                                      {group.referrer.fullName}
+                                    </h4>
+                                    <div className="text-slate-400 text-sm">
+                                      @{group.referrer.username} • Code: {group.referrer.referralCode}
                                     </div>
                                   </div>
-
-                                  {/* Commission Status */}
-                                  <div className="flex items-center justify-between">
-                                    <span className="text-slate-400 text-sm">Commission Status:</span>
-                                    {parseFloat(referralData.deposits.total) > 0 ? (
-                                      parseFloat(referralData.commissions.total) > 0 ? (
-                                        <Badge className="bg-green-600 text-white">Commissions Paid</Badge>
-                                      ) : (
-                                        <Badge className="bg-red-600 text-white">⚠️ Missing Commissions</Badge>
-                                      )
-                                    ) : (
-                                      <Badge className="bg-gray-600 text-white">No Deposits Yet</Badge>
-                                    )}
+                                  <div className="text-right">
+                                    <div className="text-yellow-400 font-bold text-lg">
+                                      {group.referredUsers.length} Referrals
+                                    </div>
+                                    <div className="text-slate-400 text-sm">
+                                      ₹{group.referredUsers.reduce((sum: number, user: any) => 
+                                        sum + parseFloat(user.commissions.total), 0).toFixed(2)} Earned
+                                    </div>
                                   </div>
                                 </div>
                               </div>
 
-                              {/* Detailed Transaction History */}
-                              {referralData.deposits.transactions.length > 0 && (
-                                <div className="mt-4 pt-4 border-t border-gray-600">
-                                  <div className="text-white text-sm font-medium mb-2">Recent Deposits:</div>
-                                  <div className="space-y-2">
-                                    {referralData.deposits.transactions.slice(0, 3).map((deposit, depIndex) => (
-                                      <div key={depIndex} className="flex items-center justify-between text-xs">
-                                        <span className="text-slate-400">
-                                          {new Date(deposit.createdAt).toLocaleDateString()}
-                                        </span>
-                                        <span className={`font-medium ${
-                                          deposit.status === 'completed' ? 'text-green-400' : 'text-yellow-400'
-                                        }`}>
-                                          ₹{deposit.amount} ({deposit.status})
-                                        </span>
+                              {/* Referred Users List */}
+                              <div className="space-y-3">
+                                {group.referredUsers
+                                  .sort((a: any, b: any) => parseFloat(b.losses?.total || b.deposits?.total || 0) - parseFloat(a.losses?.total || a.deposits?.total || 0))
+                                  .map((referralData: any, userIndex: number) => (
+                                    <div key={userIndex} className="bg-black/40 border border-gray-700 rounded-lg p-4">
+                                      <div className="flex items-center justify-between">
+                                        
+                                        {/* User Info */}
+                                        <div className="flex items-center gap-4">
+                                          <div className="bg-blue-600 rounded-full w-10 h-10 flex items-center justify-center">
+                                            <span className="text-white font-bold text-sm">
+                                              {referralData.referredUser.fullName.charAt(0).toUpperCase()}
+                                            </span>
+                                          </div>
+                                          <div>
+                                            <div className="text-white font-semibold">
+                                              {referralData.referredUser.fullName}
+                                            </div>
+                                            <div className="text-slate-400 text-sm">
+                                              @{referralData.referredUser.username} • #{referralData.referredUser.id}
+                                            </div>
+                                            <div className="text-slate-500 text-xs">
+                                              Joined: {new Date(referralData.referredUser.joinDate).toLocaleDateString()}
+                                            </div>
+                                          </div>
+                                        </div>
+
+                                        {/* Stats & Actions */}
+                                        <div className="flex items-center gap-4">
+                                          <div className="grid grid-cols-3 gap-3 text-center">
+                                            <div className="bg-green-900/30 border border-green-600/30 rounded p-2">
+                                              <div className="text-green-400 font-bold text-sm">
+                                                ₹{referralData.losses?.total || referralData.deposits?.total || "0.00"}
+                                              </div>
+                                              <div className="text-slate-400 text-xs">
+                                                {referralData.losses ? 'Losses' : 'Deposits'}
+                                              </div>
+                                            </div>
+                                            <div className="bg-yellow-900/30 border border-yellow-600/30 rounded p-2">
+                                              <div className="text-yellow-400 font-bold text-sm">
+                                                ₹{referralData.commissions.total}
+                                              </div>
+                                              <div className="text-slate-400 text-xs">Commission</div>
+                                            </div>
+                                            <div className="bg-blue-900/30 border border-blue-600/30 rounded p-2">
+                                              <div className="text-blue-400 font-bold text-sm">
+                                                {referralData.losses?.count || referralData.deposits?.count || 0}
+                                              </div>
+                                              <div className="text-slate-400 text-xs">
+                                                {referralData.losses ? 'Bets' : 'Txns'}
+                                              </div>
+                                            </div>
+                                          </div>
+                                          
+                                          <Button
+                                            size="sm"
+                                            onClick={() => setSelectedUserId(referralData.referredUser.id)}
+                                            className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 text-xs flex items-center gap-1"
+                                          >
+                                            <Eye className="w-3 h-3" />
+                                            History
+                                          </Button>
+                                        </div>
                                       </div>
-                                    ))}
-                                    {referralData.deposits.transactions.length > 3 && (
-                                      <div className="text-slate-500 text-xs">
-                                        +{referralData.deposits.transactions.length - 3} more deposits
-                                      </div>
-                                    )}
-                                  </div>
-                                </div>
-                              )}
+                                    </div>
+                                  ))}
+                              </div>
                             </div>
-                        ))}
+                          ));
+                        })()}
                       </div>
                     </div>
-
-                    {/* Commission Issues Alert */}
-                    {referralOverview.some(item => parseFloat(item.deposits.total) > 0 && parseFloat(item.commissions.total) === 0) && (
-                      <div className="bg-red-900/20 border border-red-500/30 rounded-xl p-4">
-                        <h3 className="text-red-400 font-semibold mb-2 flex items-center">
-                          <TrendingDown className="w-4 h-4 mr-2" />
-                          Commission Issues Detected
-                        </h3>
-                        <p className="text-slate-400 text-sm">
-                          Some users have completed deposits but haven't received their referral commissions. 
-                          Check the deposit approval process to ensure commissions are being created correctly.
-                        </p>
-                      </div>
-                    )}
 
                   </div>
                 ) : (
