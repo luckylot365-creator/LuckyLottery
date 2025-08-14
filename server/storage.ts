@@ -1677,7 +1677,7 @@ export class DatabaseStorage implements IStorage {
     // Calculate total losses from referred users (for commission calculation)
     const [totalLossesResult] = await db
       .select({
-        totalLosses: sql<string>`COALESCE(SUM(b.amount), 0)`
+        totalLosses: sql<string>`COALESCE(SUM(${bets.amount}), 0)`
       })
       .from(bets)
       .innerJoin(users, eq(users.id, bets.userId))
