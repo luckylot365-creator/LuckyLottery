@@ -69,6 +69,8 @@ function UserBetHistoryComponent({ userId }: { userId: string }) {
         <thead>
           <tr className="border-b border-gray-600">
             <th className="text-left py-3 px-4">Date</th>
+            <th className="text-left py-3 px-4">Region</th>
+            <th className="text-left py-3 px-4">Time</th>
             <th className="text-left py-3 px-4">Number</th>
             <th className="text-left py-3 px-4">Type</th>
             <th className="text-left py-3 px-4">Amount</th>
@@ -81,12 +83,26 @@ function UserBetHistoryComponent({ userId }: { userId: string }) {
               <td className="py-3 px-4 text-gray-400">
                 {new Date(bet.createdAt).toLocaleDateString()}
               </td>
+              <td className="py-3 px-4 text-blue-400">{bet.betRegion || 'N/A'}</td>
+              <td className="py-3 px-4 text-purple-400">
+                {bet.betTimeSlot ? new Date(`1970-01-01T${bet.betTimeSlot}`).toLocaleTimeString('en-US', { 
+                  hour: '2-digit', 
+                  minute: '2-digit',
+                  hour12: true 
+                }) : 'N/A'}
+              </td>
               <td className="py-3 px-4 font-mono">{bet.betNumber}</td>
               <td className="py-3 px-4">{bet.betType}</td>
               <td className="py-3 px-4 text-red-400">₹{bet.amount}</td>
               <td className="py-3 px-4">
-                <Badge className={bet.isWon ? 'bg-green-500' : 'bg-red-500'}>
-                  {bet.isWon ? 'Won' : 'Lost'}
+                <Badge className={
+                  bet.isWon === true ? 'bg-green-500' : 
+                  bet.isWon === false ? 'bg-red-500' : 
+                  'bg-yellow-500'
+                }>
+                  {bet.isWon === true ? 'Won' : 
+                   bet.isWon === false ? 'Lost' : 
+                   'Pending'}
                 </Badge>
               </td>
             </tr>
