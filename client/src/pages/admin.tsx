@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -1948,14 +1949,29 @@ function HistoryComponent({ onEditResult, onBetDetails }: {
                   </table>
                 </div>
 
-                {/* User History Modal */}
-                {selectedUserForHistory && (
+                {/* User History Modal Portal */}
+                {selectedUserForHistory && createPortal(
                   <div 
-                    className="fixed inset-0 bg-black/80 z-[9999] overflow-hidden"
-                    style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0 }}
+                    className="fixed inset-0 bg-black/80 z-[9999] flex items-center justify-center p-4"
+                    style={{ 
+                      position: 'fixed', 
+                      top: 0, 
+                      left: 0, 
+                      right: 0, 
+                      bottom: 0,
+                      margin: 0,
+                      padding: '1rem'
+                    }}
+                    onClick={(e) => {
+                      if (e.target === e.currentTarget) {
+                        setSelectedUserForHistory(null);
+                      }
+                    }}
                   >
-                    <div className="absolute top-4 left-1/2 transform -translate-x-1/2 w-full max-w-4xl px-4">
-                      <div className="luckylottery-card p-6 w-full max-h-[90vh] overflow-y-auto relative">
+                    <div 
+                      className="luckylottery-card p-6 w-full max-w-4xl max-h-[90vh] overflow-y-auto relative"
+                      onClick={(e) => e.stopPropagation()}
+                    >
                         <div className="flex justify-between items-center mb-6">
                         <h3 className="text-white text-xl font-bold">
                           User History - {allUsers?.find(u => u.id === selectedUserForHistory)?.fullName || allUsers?.find(u => u.id === selectedUserForHistory)?.username}
@@ -2001,9 +2017,9 @@ function HistoryComponent({ onEditResult, onBetDetails }: {
                           <UserWalletAdjustmentHistoryComponent userId={selectedUserForHistory} />
                         </TabsContent>
                       </Tabs>
-                      </div>
                     </div>
-                  </div>
+                  </div>,
+                  document.body
                 )}
               </div>
             </TabsContent>
