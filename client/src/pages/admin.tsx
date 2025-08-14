@@ -1971,10 +1971,6 @@ function HistoryComponent({ onEditResult, onBetDetails }: {
                   >
                     <div 
                       className="luckylottery-card p-6 w-full max-w-4xl max-h-[90vh] overflow-y-auto relative"
-                      onClick={(e) => {
-                        // Prevent any clicks inside the modal content from closing it
-                        e.stopPropagation();
-                      }}
                     >
                         <div className="flex justify-between items-center mb-6">
                         <h3 className="text-white text-xl font-bold">
@@ -1982,10 +1978,7 @@ function HistoryComponent({ onEditResult, onBetDetails }: {
                         </h3>
                         <Button
                           variant="ghost"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setSelectedUserForHistory(null);
-                          }}
+                          onClick={() => setSelectedUserForHistory(null)}
                           className="text-white hover:bg-red-500"
                         >
                           ✕
