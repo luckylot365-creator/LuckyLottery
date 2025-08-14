@@ -1963,6 +1963,7 @@ function HistoryComponent({ onEditResult, onBetDetails }: {
                       padding: '1rem'
                     }}
                     onClick={(e) => {
+                      // Only close if clicking on the backdrop (not on any child elements)
                       if (e.target === e.currentTarget) {
                         setSelectedUserForHistory(null);
                       }
@@ -1970,7 +1971,10 @@ function HistoryComponent({ onEditResult, onBetDetails }: {
                   >
                     <div 
                       className="luckylottery-card p-6 w-full max-w-4xl max-h-[90vh] overflow-y-auto relative"
-                      onClick={(e) => e.stopPropagation()}
+                      onClick={(e) => {
+                        // Prevent any clicks inside the modal content from closing it
+                        e.stopPropagation();
+                      }}
                     >
                         <div className="flex justify-between items-center mb-6">
                         <h3 className="text-white text-xl font-bold">
@@ -1978,7 +1982,10 @@ function HistoryComponent({ onEditResult, onBetDetails }: {
                         </h3>
                         <Button
                           variant="ghost"
-                          onClick={() => setSelectedUserForHistory(null)}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setSelectedUserForHistory(null);
+                          }}
                           className="text-white hover:bg-red-500"
                         >
                           ✕
@@ -1986,17 +1993,39 @@ function HistoryComponent({ onEditResult, onBetDetails }: {
                       </div>
 
                       <Tabs defaultValue="bets" className="w-full">
-                        <TabsList className="grid w-full grid-cols-4 bg-black/40 rounded-xl p-1 mb-6">
-                          <TabsTrigger value="bets" className="text-slate-300 data-[state=active]:bg-yellow-500 data-[state=active]:text-black data-[state=active]:font-semibold hover:text-white">
+                        <TabsList 
+                          className="grid w-full grid-cols-4 bg-black/40 rounded-xl p-1 mb-6"
+                          onClick={(e) => {
+                            // Ensure tab clicks don't propagate and close the modal
+                            e.stopPropagation();
+                          }}
+                        >
+                          <TabsTrigger 
+                            value="bets" 
+                            className="text-slate-300 data-[state=active]:bg-yellow-500 data-[state=active]:text-black data-[state=active]:font-semibold hover:text-white"
+                            onClick={(e) => e.stopPropagation()}
+                          >
                             Bet History
                           </TabsTrigger>
-                          <TabsTrigger value="deposits" className="text-slate-300 data-[state=active]:bg-yellow-500 data-[state=active]:text-black data-[state=active]:font-semibold hover:text-white">
+                          <TabsTrigger 
+                            value="deposits" 
+                            className="text-slate-300 data-[state=active]:bg-yellow-500 data-[state=active]:text-black data-[state=active]:font-semibold hover:text-white"
+                            onClick={(e) => e.stopPropagation()}
+                          >
                             Deposits
                           </TabsTrigger>
-                          <TabsTrigger value="withdrawals" className="text-slate-300 data-[state=active]:bg-yellow-500 data-[state=active]:text-black data-[state=active]:font-semibold hover:text-white">
+                          <TabsTrigger 
+                            value="withdrawals" 
+                            className="text-slate-300 data-[state=active]:bg-yellow-500 data-[state=active]:text-black data-[state=active]:font-semibold hover:text-white"
+                            onClick={(e) => e.stopPropagation()}
+                          >
                             Withdrawals
                           </TabsTrigger>
-                          <TabsTrigger value="adjustments" className="text-slate-300 data-[state=active]:bg-yellow-500 data-[state=active]:text-black data-[state=active]:font-semibold hover:text-white">
+                          <TabsTrigger 
+                            value="adjustments" 
+                            className="text-slate-300 data-[state=active]:bg-yellow-500 data-[state=active]:text-black data-[state=active]:font-semibold hover:text-white"
+                            onClick={(e) => e.stopPropagation()}
+                          >
                             Wallet Adjustments
                           </TabsTrigger>
                         </TabsList>
