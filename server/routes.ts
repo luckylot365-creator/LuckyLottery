@@ -1685,45 +1685,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if ((status === 'completed' || status === 'rejected') && targetUserId) {
         console.log(`[ADMIN_APPROVAL] Admin ${userId} ${status} transaction ${transactionId} for user ${targetUserId}`);
         
-        // Handle referral commission for approved deposits
-        if (status === 'completed' && type === 'deposit' && amount) {
-          console.log(`[REFERRAL_DEBUG] Processing deposit approval for user ${targetUserId}, amount: ${amount}`);
-          const depositUser = await storage.getUser(targetUserId);
-          console.log(`[REFERRAL_DEBUG] Deposit user referredBy: ${depositUser?.referredBy}`);
-          
-          if (depositUser?.referredBy) {
-            // Calculate 20% commission on deposit
-            const commissionAmount = (parseFloat(amount) * 0.20).toFixed(2);
-            console.log(`[REFERRAL_DEBUG] Commission amount calculated: ₹${commissionAmount}`);
-            
-            try {
-              // Create referral commission record
-              await storage.createReferralCommission({
-                referrerId: depositUser.referredBy,
-                referredUserId: targetUserId,
-                commissionAmount: commissionAmount,
-                commissionRate: "20.00", // 20%
-                status: "completed",
-              });
-              console.log(`[REFERRAL_DEBUG] Referral commission record created`);
-              
-              // Create commission transaction for referrer
-              await storage.createTransaction(depositUser.referredBy, {
-                type: "referral_commission",
-                amount: commissionAmount,
-                status: "completed",
-                description: `20% commission from ${depositUser.fullName}'s deposit of ₹${amount}`,
-                method: "referral_system",
-              });
-              
-              console.log(`[REFERRAL_COMMISSION] ₹${commissionAmount} awarded to referrer ${depositUser.referredBy} for ${depositUser.username}'s deposit`);
-            } catch (error) {
-              console.error(`[REFERRAL_ERROR] Failed to create commission:`, error);
-            }
-          } else {
-            console.log(`[REFERRAL_DEBUG] User ${targetUserId} has no referrer, skipping commission`);
-          }
-        }
+        // Commission system changed to loss-based only (August 15, 2025)
+        // No more deposit-based commissions - only 20% commission on losing bets
+        console.log(`[COMMISSION_DISABLED] Deposit-based commissions are disabled. Only loss-based commissions are active.`);
         
         // PRODUCTION SAFETY: Always recalculate balance from transactions - NEVER add/subtract amounts
         const correctBalance = await storage.calculateUserBalanceFromTransactions(targetUserId);
