@@ -226,6 +226,22 @@ export class DatabaseStorage implements IStorage {
           totalWins += amount;
           console.log(`[BALANCE_CALC] Added win: ${amount}`);
           break;
+        case 'admin_credit':
+          // Admin manually added credit - always count if completed
+          if (transaction.status === 'completed') {
+            balance += amount;
+            approvedDeposits += amount; // Count as deposits for tracking
+            console.log(`[BALANCE_CALC] Added admin credit: ${amount}`);
+          }
+          break;
+        case 'credit':
+          // System credit (referral bonus, etc.) - always count if completed
+          if (transaction.status === 'completed') {
+            balance += amount;
+            approvedDeposits += amount; // Count as deposits for tracking
+            console.log(`[BALANCE_CALC] Added system credit: ${amount}`);
+          }
+          break;
       }
     }
     
