@@ -215,10 +215,10 @@ export class DatabaseStorage implements IStorage {
           }
           break;
         case 'bet':
-          // SECURITY: Only count bets if user had approved deposits to fund them
-          balance -= Math.abs(amount); // Bet amounts should be negative in DB, but ensure they reduce balance
-          totalBets += Math.abs(amount);
-          console.log(`[BALANCE_CALC] Subtracted bet: ${Math.abs(amount)}`);
+          // Bet amounts are stored as negative, so add them directly to balance
+          balance += amount; // amount is already negative (e.g., -100.00)
+          totalBets += Math.abs(amount); // Track absolute amount for stats
+          console.log(`[BALANCE_CALC] Added bet amount: ${amount} (reduces balance)`);
           break;
         case 'win':
           // SECURITY: Only count wins from valid bets (this will be corrected separately)
