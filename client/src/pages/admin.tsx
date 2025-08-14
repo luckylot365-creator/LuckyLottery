@@ -1890,8 +1890,8 @@ function HistoryComponent({ onEditResult, onBetDetails }: {
 
                 {/* User History Modal */}
                 {selectedUserForHistory && (
-                  <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4">
-                    <div className="luckylottery-card p-6 max-w-4xl w-full max-h-[80vh] overflow-y-auto">
+                  <div className="fixed inset-0 bg-black/80 flex items-start justify-center z-50 p-4 pt-8 overflow-y-auto">
+                    <div className="luckylottery-card p-6 max-w-4xl w-full max-h-[90vh] overflow-y-auto">
                       <div className="flex justify-between items-center mb-6">
                         <h3 className="text-white text-xl font-bold">
                           User History - {allUsers?.find(u => u.id === selectedUserForHistory)?.fullName || allUsers?.find(u => u.id === selectedUserForHistory)?.username}
