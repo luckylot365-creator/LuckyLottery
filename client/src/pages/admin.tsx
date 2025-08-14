@@ -1950,9 +1950,10 @@ function HistoryComponent({ onEditResult, onBetDetails }: {
 
                 {/* User History Modal */}
                 {selectedUserForHistory && (
-                  <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4 overflow-y-auto">
-                    <div className="luckylottery-card p-6 max-w-4xl w-full max-h-[90vh] overflow-y-auto">
-                      <div className="flex justify-between items-center mb-6">
+                  <div className="fixed inset-0 bg-black/80 z-50 overflow-y-auto">
+                    <div className="min-h-screen flex items-center justify-center p-4">
+                      <div className="luckylottery-card p-6 max-w-4xl w-full max-h-[90vh] overflow-y-auto my-8">
+                        <div className="flex justify-between items-center mb-6">
                         <h3 className="text-white text-xl font-bold">
                           User History - {allUsers?.find(u => u.id === selectedUserForHistory)?.fullName || allUsers?.find(u => u.id === selectedUserForHistory)?.username}
                         </h3>
@@ -1997,6 +1998,7 @@ function HistoryComponent({ onEditResult, onBetDetails }: {
                           <UserWalletAdjustmentHistoryComponent userId={selectedUserForHistory} />
                         </TabsContent>
                       </Tabs>
+                      </div>
                     </div>
                   </div>
                 )}
