@@ -1886,25 +1886,18 @@ export class DatabaseStorage implements IStorage {
     const result = [];
 
     for (const referredUser of referredUsers) {
-      // Get deposits for this referred user
-      const deposits = await db
-        .select({
-          id: transactions.id,
-          amount: transactions.amount,
-          status: transactions.status,
-          description: transactions.description,
-          method: transactions.method,
-          createdAt: transactions.createdAt,
-          updatedAt: transactions.updatedAt,
-        })
-        .from(transactions)
+      // Get losses (failed bets) for this referred user
+      const losses = await db
+        .select()
+        .from(bets)
         .where(
           and(
-            eq(transactions.userId, referredUser.id),
-            eq(transactions.type, 'deposit')
+            eq(bets.userId, referredUser.id),
+            eq(bets.isWinner, false),
+            isNotNull(bets.isWinner) // Only include processed bets
           )
         )
-        .orderBy(desc(transactions.createdAt));
+        .orderBy(desc(bets.createdAt));
 
       // Get commissions for this referred user
       const commissions = await db
@@ -1918,9 +1911,8 @@ export class DatabaseStorage implements IStorage {
         );
 
       // Calculate totals
-      const totalDeposits = deposits
-        .filter(d => d.status === 'completed')
-        .reduce((sum, d) => sum + parseFloat(d.amount), 0);
+      const totalLosses = losses
+        .reduce((sum, bet) => sum + parseFloat(bet.amount), 0);
       
       const totalCommissions = commissions
         .reduce((sum, c) => sum + parseFloat(c.commissionAmount), 0);
@@ -1938,10 +1930,10 @@ export class DatabaseStorage implements IStorage {
           fullName: referredUser.fullName,
           joinDate: referredUser.createdAt
         },
-        deposits: {
-          total: totalDeposits.toFixed(2),
-          count: deposits.filter(d => d.status === 'completed').length,
-          transactions: deposits
+        losses: {
+          total: totalLosses.toFixed(2),
+          count: losses.length,
+          transactions: losses
         },
         commissions: {
           total: totalCommissions.toFixed(2),
