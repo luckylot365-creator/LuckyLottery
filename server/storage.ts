@@ -692,8 +692,12 @@ export class DatabaseStorage implements IStorage {
   }
 
   async updateBetResults(drawId: number, keralaNumber?: string, nagalandNumber?: string): Promise<void> {
-    // Get all bets for this draw
-    const drawBets = await db.select().from(bets).where(eq(bets.drawId, drawId));
+    // Get all bets for this draw that haven't been processed yet (isWinner is NULL)
+    const drawBets = await db.select().from(bets).where(
+      and(eq(bets.drawId, drawId), isNull(bets.isWinner))
+    );
+    
+    console.log(`Processing ${drawBets.length} unprocessed bets for draw ${drawId}`);
     
     for (const bet of drawBets) {
       let isWinner = false;
@@ -733,7 +737,7 @@ export class DatabaseStorage implements IStorage {
         }
       }
       
-      // Update bet result
+      // Update bet result - this will prevent duplicate processing
       await db
         .update(bets)
         .set({ isWinner, actualWin })
@@ -741,6 +745,7 @@ export class DatabaseStorage implements IStorage {
       
       // If winner, update user balance and create transaction
       if (isWinner) {
+        console.log(`Processing win for bet #${bet.id}: ${bet.betType} ${bet.betNumber} won ₹${actualWin}`);
         const user = await this.getUser(bet.userId);
         if (user) {
           const newBalance = (parseFloat(user.balance || "0") + parseFloat(actualWin)).toFixed(2);
@@ -761,8 +766,12 @@ export class DatabaseStorage implements IStorage {
   }
 
   async updateBetResultsMulti(drawId: number, keralaNumber?: string, nagaland1PM?: string, nagaland4PM?: string, nagaland8PM?: string): Promise<void> {
-    // Get all bets for this draw
-    const drawBets = await db.select().from(bets).where(eq(bets.drawId, drawId));
+    // Get all bets for this draw that haven't been processed yet (isWinner is NULL)
+    const drawBets = await db.select().from(bets).where(
+      and(eq(bets.drawId, drawId), isNull(bets.isWinner))
+    );
+    
+    console.log(`Processing ${drawBets.length} unprocessed bets for draw ${drawId}`);
     
     for (const bet of drawBets) {
       let isWinner = false;
@@ -820,6 +829,7 @@ export class DatabaseStorage implements IStorage {
       
       // If winner, update user balance and create transaction
       if (isWinner) {
+        console.log(`Processing win for bet #${bet.id}: ${bet.betType} ${bet.betNumber} won ₹${actualWin} (${bet.betRegion} ${bet.betTimeSlot || ''})`);
         const user = await this.getUser(bet.userId);
         if (user) {
           const newBalance = (parseFloat(user.balance || "0") + parseFloat(actualWin)).toFixed(2);
@@ -884,29 +894,51 @@ export class DatabaseStorage implements IStorage {
                          "draw time has passed";
     console.log(`Processing bet results for ${drawType} on ${draw.drawDate} - ${processingReason}`);
 
-    // Get all bets for this draw
-    const drawBets = await db.select().from(bets).where(eq(bets.drawId, drawId));
+    // Get all unprocessed bets for this draw that match the specific draw type
+    let drawBets = [];
+    
+    if (drawType === 'kerala') {
+      drawBets = await db.select().from(bets).where(
+        and(
+          eq(bets.drawId, drawId),
+          eq(bets.betRegion, 'Kerala'),
+          isNull(bets.isWinner)
+        )
+      );
+    } else if (drawType === 'nagaland1pm') {
+      drawBets = await db.select().from(bets).where(
+        and(
+          eq(bets.drawId, drawId),
+          eq(bets.betRegion, 'Nagaland'),
+          eq(bets.betTimeSlot, '13:00'),
+          isNull(bets.isWinner)
+        )
+      );
+    } else if (drawType === 'nagaland6pm') {
+      drawBets = await db.select().from(bets).where(
+        and(
+          eq(bets.drawId, drawId),
+          eq(bets.betRegion, 'Nagaland'),
+          eq(bets.betTimeSlot, '18:00'),
+          isNull(bets.isWinner)
+        )
+      );
+    } else if (drawType === 'nagaland8pm') {
+      drawBets = await db.select().from(bets).where(
+        and(
+          eq(bets.drawId, drawId),
+          eq(bets.betRegion, 'Nagaland'),
+          eq(bets.betTimeSlot, '20:00'),
+          isNull(bets.isWinner)
+        )
+      );
+    }
+    
+    console.log(`Processing ${drawBets.length} unprocessed ${drawType} bets for draw ${drawId}`);
     
     for (const bet of drawBets) {
       let isWinner = false;
       let actualWin = "0.00";
-      
-      // Determine if this bet should be processed for this specific draw type
-      let shouldProcess = false;
-      
-      if (drawType === 'kerala' && bet.betRegion === "Kerala") {
-        shouldProcess = true;
-      } else if (drawType === 'nagaland1pm' && bet.betRegion === "Nagaland" && bet.betTimeSlot === "13:00") {
-        shouldProcess = true;
-      } else if (drawType === 'nagaland6pm' && bet.betRegion === "Nagaland" && bet.betTimeSlot === "18:00") {
-        shouldProcess = true;
-      } else if (drawType === 'nagaland8pm' && bet.betRegion === "Nagaland" && bet.betTimeSlot === "20:00") {
-        shouldProcess = true;
-      }
-      
-      if (!shouldProcess) {
-        continue; // Skip this bet as it's not for the current draw type
-      }
       
       if (bet.betType === "exact" && bet.betNumber === number) {
         isWinner = true;
@@ -939,6 +971,7 @@ export class DatabaseStorage implements IStorage {
       
       // If winner, update user balance and create transaction
       if (isWinner) {
+        console.log(`Processing win for bet #${bet.id}: ${bet.betType} ${bet.betNumber} won ₹${actualWin} (${drawType})`);
         const user = await this.getUser(bet.userId);
         if (user) {
           const newBalance = (parseFloat(user.balance || "0") + parseFloat(actualWin)).toFixed(2);
