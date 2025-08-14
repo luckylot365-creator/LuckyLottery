@@ -521,9 +521,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       const potentialWin = (drawAmount * multiplier).toFixed(2);
 
-      // FIXED: Deduct bet amount from calculated balance
-      const newBalance = (parseFloat(currentBalance) - drawAmount).toFixed(2);
-      await storage.updateUserBalance(userId, newBalance);
+      // No manual balance deduction - balance will be calculated from transactions
 
       // Create bet entry with correct drawId based on draw cycle
       const drawEntry = await storage.createBet(userId, {
@@ -542,6 +540,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         amount: `-${drawAmount.toFixed(2)}`,
         description: `Bet placed: ${betType} ${betNumber}`,
       });
+
+      // Update user balance from transactions to reflect the bet
+      const updatedBalance = await storage.calculateUserBalanceFromTransactions(userId);
+      await storage.updateUserBalance(userId, updatedBalance);
 
       // Create referral commission if user was referred by someone
       if (user.referredBy) {
