@@ -1679,12 +1679,12 @@ export class DatabaseStorage implements IStorage {
       .select({
         totalLosses: sql<string>`COALESCE(SUM(b.amount), 0)`
       })
-      .from(bets.as('b'))
-      .innerJoin(users.as('u'), eq(sql`u.id`, sql`b.user_id`))
+      .from(bets)
+      .innerJoin(users, eq(users.id, bets.userId))
       .where(
         and(
-          eq(sql`u.referred_by`, userId),
-          eq(sql`b.is_winner`, false)
+          eq(users.referredBy, userId),
+          eq(bets.isWinner, false)
         )
       );
 

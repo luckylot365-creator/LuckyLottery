@@ -341,19 +341,37 @@ export default function Referrals() {
           </div>
         </div>
 
-        {/* Simple Referral Count */}
+        {/* Users Joined with Names */}
         {(referralOverview && Array.isArray(referralOverview) && referralOverview.length > 0) && (
-          <div className="luckylottery-card p-6 text-center">
+          <div className="luckylottery-card p-6">
             <div className="mb-4">
-              <h3 className="text-xl font-bold text-white mb-2">Users Joined</h3>
+              <h3 className="text-xl font-bold text-white mb-2">Users Joined ({referralOverview.length})</h3>
               <p className="text-slate-300 text-sm">People who joined using your referral code</p>
             </div>
-            <div className="text-4xl font-bold text-yellow-400 mb-2">
-              {referralOverview.length}
+            <div className="space-y-3">
+              {referralOverview.map((referralData: any, index: number) => (
+                <div key={index} className="bg-black/30 border border-gray-700 rounded-lg p-3">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <div className="text-white font-semibold">
+                        {referralData.referredUser.fullName}
+                      </div>
+                      <div className="text-slate-400 text-sm">
+                        @{referralData.referredUser.username} • #{referralData.referredUser.id}
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <div className="text-slate-400 text-xs">
+                        Joined: {new Date(referralData.referredUser.joinDate).toLocaleDateString()}
+                      </div>
+                      <div className="text-yellow-400 text-sm font-medium">
+                        Your Referral
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ))}
             </div>
-            <p className="text-slate-400 text-sm">
-              {referralOverview.length === 1 ? 'user has' : 'users have'} joined with your code
-            </p>
           </div>
         )}
 
