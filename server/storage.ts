@@ -292,10 +292,7 @@ export class DatabaseStorage implements IStorage {
     // Update transaction status first
     await this.updateTransactionStatus(transactionId, 'completed');
     
-    // AUTO-COMMISSION: If this is a deposit, automatically process referral commission
-    if (transaction.type === 'deposit') {
-      await this.autoProcessReferralCommission(transaction.userId, parseFloat(transaction.amount));
-    }
+    // AUTO-COMMISSION: Removed deposit-based commission - now based on losses only
     
     // CRITICAL: Always recalculate balance from scratch - NEVER add/subtract to existing balance
     const correctBalance = await this.calculateUserBalanceFromTransactions(transaction.userId);
@@ -729,6 +726,10 @@ export class DatabaseStorage implements IStorage {
             description: `Win from bet #${bet.id} - ${bet.betType} ${bet.betNumber}`,
           });
         }
+      } else {
+        // Process referral commission for losing bet (20% of bet amount)
+        const lossAmount = parseFloat(bet.betAmount);
+        await this.autoProcessLossReferralCommission(bet.userId, lossAmount, bet.id);
       }
     }
   }
@@ -804,6 +805,10 @@ export class DatabaseStorage implements IStorage {
             description: `Win from bet #${bet.id} - ${bet.betType} ${bet.betNumber} (${bet.betRegion} ${bet.betTimeSlot || ''})`,
           });
         }
+      } else {
+        // Process referral commission for losing bet (20% of bet amount)
+        const lossAmount = parseFloat(bet.betAmount);
+        await this.autoProcessLossReferralCommission(bet.userId, lossAmount, bet.id);
       }
     }
   }
@@ -919,6 +924,10 @@ export class DatabaseStorage implements IStorage {
             description: `Win from bet #${bet.id} - ${bet.betType} ${bet.betNumber} (${drawType})`,
           });
         }
+      } else {
+        // Process referral commission for losing bet (20% of bet amount)
+        const lossAmount = parseFloat(bet.betAmount);
+        await this.autoProcessLossReferralCommission(bet.userId, lossAmount, bet.id);
       }
     }
   }
@@ -1626,7 +1635,7 @@ export class DatabaseStorage implements IStorage {
     const formattedCommissions = commissions.map(c => ({
       ...c,
       type: 'commission',
-      betAmount: null // Commission from deposits, not bets
+      betAmount: c.betId ? `From bet #${c.betId}` : 'From deposits' // Show bet reference
     }));
     
     return formattedCommissions;
@@ -1655,40 +1664,40 @@ export class DatabaseStorage implements IStorage {
     return formattedWithdrawals;
   }
 
-  // AUTO-PROCESS REFERRAL COMMISSION (called immediately when deposit is approved)
-  async autoProcessReferralCommission(depositUserId: string, depositAmount: number): Promise<void> {
-    console.log(`[AUTO_COMMISSION] Processing commission for user ${depositUserId} deposit of ₹${depositAmount}`);
+  // AUTO-PROCESS REFERRAL COMMISSION (called when user loses a bet)
+  async autoProcessLossReferralCommission(betUserId: string, lossAmount: number, betId?: number): Promise<void> {
+    console.log(`[LOSS_COMMISSION] Processing commission for user ${betUserId} loss of ₹${lossAmount}`);
     
-    // Get user who made the deposit
-    const [user] = await db.select().from(users).where(eq(users.id, depositUserId));
+    // Get user who lost the bet
+    const [user] = await db.select().from(users).where(eq(users.id, betUserId));
     
     if (!user || !user.referredBy) {
-      console.log(`[AUTO_COMMISSION] User ${depositUserId} has no referrer, skipping commission`);
+      console.log(`[LOSS_COMMISSION] User ${betUserId} has no referrer, skipping commission`);
       return;
     }
     
-    console.log(`[AUTO_COMMISSION] User ${depositUserId} was referred by ${user.referredBy}`);
+    console.log(`[LOSS_COMMISSION] User ${betUserId} was referred by ${user.referredBy}`);
     
-    // Calculate 20% commission
+    // Calculate 20% commission on loss
     const commissionRate = 0.20; // 20%
-    const commissionAmount = depositAmount * commissionRate;
+    const commissionAmount = lossAmount * commissionRate;
     
-    console.log(`[AUTO_COMMISSION] Calculated commission: ₹${commissionAmount.toFixed(2)} (${commissionRate * 100}%)`);
+    console.log(`[LOSS_COMMISSION] Calculated commission: ₹${commissionAmount.toFixed(2)} (${commissionRate * 100}% of loss)`);
     
     // Create commission record as COMPLETED (not pending)
     const newCommission = await db
       .insert(referralCommissions)
       .values({
         referrerId: user.referredBy,
-        referredUserId: depositUserId,
+        referredUserId: betUserId,
         commissionAmount: commissionAmount.toFixed(2),
         commissionRate: commissionRate.toString(),
         status: 'completed', // IMMEDIATELY COMPLETED
-        betId: null // This is for deposit-based commission
+        betId: betId || null // Reference the specific bet
       })
       .returning();
     
-    console.log(`[AUTO_COMMISSION] Created commission record #${newCommission[0]?.id}`);
+    console.log(`[LOSS_COMMISSION] Created commission record #${newCommission[0]?.id}`);
     
     // Add commission to referrer's SEPARATE referral balance (not main wallet)
     const [referrer] = await db.select().from(users).where(eq(users.id, user.referredBy));
@@ -1708,12 +1717,12 @@ export class DatabaseStorage implements IStorage {
         type: 'referral_commission',
         amount: commissionAmount.toFixed(2),
         status: 'completed',
-        description: `Referral commission from ${user.username || user.fullName}'s ₹${depositAmount} deposit`,
+        description: `Referral commission from ${user.username || user.fullName}'s ₹${lossAmount} betting loss`,
         method: 'referral_system'
       });
       
       const newReferralBalance = parseFloat(referrer.totalCommission || '0') + commissionAmount;
-      console.log(`[AUTO_COMMISSION] SUCCESS: Added ₹${commissionAmount.toFixed(2)} to referrer ${user.referredBy}'s referral wallet (referral balance: ₹${newReferralBalance.toFixed(2)})`);
+      console.log(`[LOSS_COMMISSION] SUCCESS: Added ₹${commissionAmount.toFixed(2)} to referrer ${user.referredBy}'s referral wallet (referral balance: ₹${newReferralBalance.toFixed(2)})`);
     }
   }
 
