@@ -126,12 +126,72 @@ export default function Deposit() {
   });
 
   const handleImageSelect = (file: File) => {
-    setPaymentScreenshot(file);
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      setScreenshotPreview(e.target?.result as string);
-    };
-    reader.readAsDataURL(file);
+    try {
+      console.log('Image selected for deposit:', {
+        name: file.name,
+        type: file.type,
+        size: `${(file.size / (1024 * 1024)).toFixed(2)}MB`
+      });
+
+      setPaymentScreenshot(file);
+      
+      // Enhanced FileReader with better error handling
+      const reader = new FileReader();
+      
+      reader.onload = (e) => {
+        try {
+          const result = e.target?.result as string;
+          if (result) {
+            console.log('Image preview generated successfully');
+            setScreenshotPreview(result);
+          } else {
+            console.error('FileReader result is empty');
+            toast({
+              title: "Preview Error",
+              description: "Could not generate image preview, but file was selected",
+              variant: "destructive",
+            });
+          }
+        } catch (error) {
+          console.error('Error processing FileReader result:', error);
+          toast({
+            title: "Preview Error", 
+            description: "Image selected but preview failed. You can still proceed.",
+            variant: "destructive",
+          });
+        }
+      };
+
+      reader.onerror = (error) => {
+        console.error('FileReader error:', error);
+        toast({
+          title: "File Read Error",
+          description: "Could not read the selected image. Please try a different image.",
+          variant: "destructive",
+        });
+        setPaymentScreenshot(null);
+      };
+
+      reader.onabort = () => {
+        console.warn('FileReader aborted');
+        toast({
+          title: "Upload Cancelled",
+          description: "Image upload was cancelled. Please try again.",
+          variant: "destructive",
+        });
+      };
+
+      // Start reading the file
+      reader.readAsDataURL(file);
+      
+    } catch (error) {
+      console.error('Error in handleImageSelect:', error);
+      toast({
+        title: "Selection Error",
+        description: "Failed to process selected image. Please try again.",
+        variant: "destructive",
+      });
+    }
   };
 
   const handleImageRemove = () => {
