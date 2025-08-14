@@ -1954,8 +1954,8 @@ function HistoryComponent({ onEditResult, onBetDetails }: {
                     className="fixed inset-0 bg-black/80 z-[9999] overflow-hidden"
                     style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0 }}
                   >
-                    <div className="absolute inset-0 flex items-center justify-center p-4">
-                      <div className="luckylottery-card p-6 max-w-4xl w-full max-h-[90vh] overflow-y-auto relative">
+                    <div className="absolute top-4 left-1/2 transform -translate-x-1/2 w-full max-w-4xl px-4">
+                      <div className="luckylottery-card p-6 w-full max-h-[90vh] overflow-y-auto relative">
                         <div className="flex justify-between items-center mb-6">
                         <h3 className="text-white text-xl font-bold">
                           User History - {allUsers?.find(u => u.id === selectedUserForHistory)?.fullName || allUsers?.find(u => u.id === selectedUserForHistory)?.username}
