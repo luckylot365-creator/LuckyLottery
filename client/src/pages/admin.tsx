@@ -85,11 +85,16 @@ function UserBetHistoryComponent({ userId }: { userId: string }) {
               </td>
               <td className="py-3 px-4 text-blue-400">{bet.betRegion || 'N/A'}</td>
               <td className="py-3 px-4 text-purple-400">
-                {bet.betTimeSlot ? new Date(`1970-01-01T${bet.betTimeSlot}`).toLocaleTimeString('en-US', { 
-                  hour: '2-digit', 
-                  minute: '2-digit',
-                  hour12: true 
-                }) : 'N/A'}
+                {bet.betRegion === 'Kerala' ? '03:00 PM' : 
+                 bet.betTimeSlot ? (
+                  bet.betTimeSlot.includes(':') ? 
+                    new Date(`1970-01-01T${bet.betTimeSlot}`).toLocaleTimeString('en-US', { 
+                      hour: '2-digit', 
+                      minute: '2-digit',
+                      hour12: true 
+                    }) :
+                    bet.betTimeSlot 
+                ) : 'N/A'}
               </td>
               <td className="py-3 px-4 font-mono">{bet.betNumber}</td>
               <td className="py-3 px-4">{bet.betType}</td>
@@ -1945,7 +1950,7 @@ function HistoryComponent({ onEditResult, onBetDetails }: {
 
                 {/* User History Modal */}
                 {selectedUserForHistory && (
-                  <div className="fixed inset-0 bg-black/80 flex items-start justify-center z-50 p-4 pt-8 overflow-y-auto">
+                  <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4 overflow-y-auto">
                     <div className="luckylottery-card p-6 max-w-4xl w-full max-h-[90vh] overflow-y-auto">
                       <div className="flex justify-between items-center mb-6">
                         <h3 className="text-white text-xl font-bold">
