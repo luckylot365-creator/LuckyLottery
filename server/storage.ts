@@ -348,21 +348,21 @@ export class DatabaseStorage implements IStorage {
     if (betRegion === "Nagaland" && betTimeSlot) {
       // Nagaland-specific cutoff times - after cutoff = bet for next day's same time slot
       switch (betTimeSlot) {
-        case "13:00": // 1 PM draw - after 12:30 PM = bet for tomorrow's 1 PM
-          cutoffPassed = currentTimeInMinutes >= (12 * 60 + 30); // 12:30 PM
+        case "13:00": // 1 PM draw - after 12:50 PM = bet for tomorrow's 1 PM
+          cutoffPassed = currentTimeInMinutes >= (12 * 60 + 50); // 12:50 PM
           break;
-        case "18:00": // 6 PM draw - after 5:30 PM = bet for tomorrow's 6 PM  
-          cutoffPassed = currentTimeInMinutes >= (17 * 60 + 30); // 5:30 PM
+        case "18:00": // 6 PM draw - after 5:50 PM = bet for tomorrow's 6 PM  
+          cutoffPassed = currentTimeInMinutes >= (17 * 60 + 50); // 5:50 PM
           break;
-        case "20:00": // 8 PM draw - after 7:30 PM = bet for tomorrow's 8 PM
-          cutoffPassed = currentTimeInMinutes >= (19 * 60 + 30); // 7:30 PM
+        case "20:00": // 8 PM draw - after 7:50 PM = bet for tomorrow's 8 PM
+          cutoffPassed = currentTimeInMinutes >= (19 * 60 + 50); // 7:50 PM
           break;
         default:
-          cutoffPassed = currentTimeInMinutes >= (12 * 60 + 30); // Default to 12:30 PM
+          cutoffPassed = currentTimeInMinutes >= (12 * 60 + 50); // Default to 12:50 PM
       }
     } else {
-      // Kerala: After 2:30 PM today = bets for tomorrow's draw
-      cutoffPassed = currentTimeInMinutes >= (14 * 60 + 30); // 2:30 PM
+      // Kerala: After 2:50 PM today = bets for tomorrow's draw
+      cutoffPassed = currentTimeInMinutes >= (14 * 60 + 50); // 2:50 PM
     }
     
     if (cutoffPassed) {

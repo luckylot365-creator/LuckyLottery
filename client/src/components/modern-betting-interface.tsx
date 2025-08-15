@@ -323,21 +323,21 @@ export default function ModernBettingInterface() {
     if (betRegion === "Nagaland" && betTimeSlot) {
       // Nagaland-specific cutoff times
       switch (betTimeSlot) {
-        case "13:00": // 1 PM draw - betting closes at 12:30 PM
-          cutoffPassed = currentTimeInMinutes >= (12 * 60 + 30); // 12:30 PM
+        case "13:00": // 1 PM draw - betting closes at 12:50 PM
+          cutoffPassed = currentTimeInMinutes >= (12 * 60 + 50); // 12:50 PM
           break;
-        case "18:00": // 6 PM draw - betting closes at 5:30 PM  
-          cutoffPassed = currentTimeInMinutes >= (17 * 60 + 30); // 5:30 PM
+        case "18:00": // 6 PM draw - betting closes at 5:50 PM  
+          cutoffPassed = currentTimeInMinutes >= (17 * 60 + 50); // 5:50 PM
           break;
-        case "20:00": // 8 PM draw - betting closes at 7:30 PM
-          cutoffPassed = currentTimeInMinutes >= (19 * 60 + 30); // 7:30 PM
+        case "20:00": // 8 PM draw - betting closes at 7:50 PM
+          cutoffPassed = currentTimeInMinutes >= (19 * 60 + 50); // 7:50 PM
           break;
         default:
           cutoffPassed = currentTimeInMinutes >= (12 * 60); // Default to 12:00 PM
       }
     } else {
-      // Kerala: After 2:30 PM today = bets for tomorrow's draw
-      cutoffPassed = currentTimeInMinutes >= (14 * 60 + 30); // 2:30 PM
+      // Kerala: After 2:50 PM today = bets for tomorrow's draw
+      cutoffPassed = currentTimeInMinutes >= (14 * 60 + 50); // 2:50 PM
     }
     
     if (cutoffPassed) {
@@ -493,13 +493,13 @@ export default function ModernBettingInterface() {
       
       if (drawTime === "13:00") {
         hasResult = !!(currentDraw as any)?.nagaland1PM;
-        cutoffTime.setHours(12, 30, 0, 0); // 12:30 PM cutoff time for 1PM draw
+        cutoffTime.setHours(12, 50, 0, 0); // 12:50 PM cutoff time for 1PM draw
       } else if (drawTime === "18:00") {
         hasResult = !!(currentDraw as any)?.nagaland6PM;
-        cutoffTime.setHours(17, 30, 0, 0); // 5:30 PM cutoff time for 6PM draw  
+        cutoffTime.setHours(17, 50, 0, 0); // 5:50 PM cutoff time for 6PM draw  
       } else if (drawTime === "20:00") {
         hasResult = !!(currentDraw as any)?.nagaland8PM;
-        cutoffTime.setHours(19, 30, 0, 0); // 7:30 PM cutoff time for 8PM draw
+        cutoffTime.setHours(19, 50, 0, 0); // 7:50 PM cutoff time for 8PM draw
       }
       
       // Show results immediately if we have them

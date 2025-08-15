@@ -419,21 +419,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
         let cutoffTime = "";
         
         if (betRegion === "Kerala") {
-          cutoffPassed = currentTimeInMinutes >= (14 * 60 + 30); // 2:30 PM
-          cutoffTime = "2:30 PM";
+          cutoffPassed = currentTimeInMinutes >= (14 * 60 + 50); // 2:50 PM
+          cutoffTime = "2:50 PM";
         } else if (betRegion === "Nagaland") {
           switch (betTimeSlot) {
             case "13:00":
-              cutoffPassed = currentTimeInMinutes >= (12 * 60 + 30); // 12:30 PM
-              cutoffTime = "12:30 PM";
+              cutoffPassed = currentTimeInMinutes >= (12 * 60 + 50); // 12:50 PM
+              cutoffTime = "12:50 PM";
               break;
             case "18:00":
-              cutoffPassed = currentTimeInMinutes >= (17 * 60 + 30); // 5:30 PM  
-              cutoffTime = "5:30 PM";
+              cutoffPassed = currentTimeInMinutes >= (17 * 60 + 50); // 5:50 PM  
+              cutoffTime = "5:50 PM";
               break;
             case "20:00":
-              cutoffPassed = currentTimeInMinutes >= (19 * 60 + 30); // 7:30 PM
-              cutoffTime = "7:30 PM";
+              cutoffPassed = currentTimeInMinutes >= (19 * 60 + 50); // 7:50 PM
+              cutoffTime = "7:50 PM";
               break;
           }
         }
