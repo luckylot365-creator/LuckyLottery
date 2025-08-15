@@ -250,7 +250,6 @@ export function ImageUpload({
           onChange={handleFileInput}
           className="hidden"
           multiple={false}
-          capture="environment"
         />
         
         {imagePreview ? (
