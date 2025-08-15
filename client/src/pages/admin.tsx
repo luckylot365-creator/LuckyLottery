@@ -2118,7 +2118,7 @@ function HistoryComponent({ onEditResult, onBetDetails }: {
                                   <div>
                                     <h4 className="text-white text-lg font-bold flex items-center">
                                       <Crown className="w-5 h-5 text-yellow-400 mr-2" />
-                                      {group.referrer.fullName}
+                                      Referrer: {group.referrer.fullName}
                                     </h4>
                                     <div className="text-slate-400 text-sm">
                                       @{group.referrer.username} • Code: {group.referrer.referralCode}
