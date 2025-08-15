@@ -1602,6 +1602,8 @@ export default function ModernBettingInterface() {
                 const hasResult = draw.isWinner !== null;
                 const isWinner = draw.isWinner === true;
                 const isLoser = draw.isWinner === false;
+                // Check if this is a refunded bet (isWinner is null but actualWin equals original amount)
+                const isRefunded = draw.isWinner === null && draw.actualWin && parseFloat(draw.actualWin) === parseFloat(draw.amount);
                 
                 const formatDrawDate = (dateStr: string) => {
                   const date = new Date(dateStr);
@@ -1654,11 +1656,13 @@ export default function ModernBettingInterface() {
                           <div className="text-green-400 font-bold">+₹{draw.actualWin}</div>
                         ) : isLoser ? (
                           <div className="text-red-400 font-bold">-₹{draw.amount}</div>
+                        ) : isRefunded ? (
+                          <div className="text-blue-400 font-bold">₹{draw.amount}</div>
                         ) : (
                           <div className="text-slate-400">Pending</div>
                         )}
                         <div className="text-slate-400 text-sm">
-                          {isWinner ? 'Won' : isLoser ? 'Lost' : 'Waiting'}
+                          {isWinner ? 'Won' : isLoser ? 'Lost' : isRefunded ? 'Refunded' : 'Waiting'}
                         </div>
                       </div>
                     </div>
