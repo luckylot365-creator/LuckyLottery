@@ -93,9 +93,16 @@ export default function RecentResults() {
                       </td>
                       <td className="py-3 px-4">
                         {bet.isWinner === null ? (
-                          <span className="bg-yellow-500/20 text-yellow-400 px-2 py-1 rounded text-xs">
-                            Pending ({bet.id})
-                          </span>
+                          // Check if this is a refunded bet (actual_win equals original amount)
+                          bet.actualWin && parseFloat(bet.actualWin) === parseFloat(bet.amount) ? (
+                            <span className="bg-blue-500/20 text-blue-400 px-2 py-1 rounded text-xs">
+                              Refunded ({bet.id})
+                            </span>
+                          ) : (
+                            <span className="bg-yellow-500/20 text-yellow-400 px-2 py-1 rounded text-xs">
+                              Pending ({bet.id})
+                            </span>
+                          )
                         ) : bet.isWinner ? (
                           <span className="bg-green-500/20 text-green-400 px-2 py-1 rounded text-xs">
                             Win ({bet.id})
@@ -108,7 +115,12 @@ export default function RecentResults() {
                       </td>
                       <td className="py-3 px-4 text-right">
                         {bet.isWinner === null ? (
-                          <span className="text-gray-400">-₹{parseFloat(bet.amount).toLocaleString()}</span>
+                          // Check if this is a refunded bet
+                          bet.actualWin && parseFloat(bet.actualWin) === parseFloat(bet.amount) ? (
+                            <span className="text-blue-400">₹{parseFloat(bet.amount).toLocaleString()}</span>
+                          ) : (
+                            <span className="text-gray-400">-₹{parseFloat(bet.amount).toLocaleString()}</span>
+                          )
                         ) : bet.isWinner ? (
                           <span className="text-casino-green">+₹{parseFloat(bet.actualWin).toLocaleString()}</span>
                         ) : (
