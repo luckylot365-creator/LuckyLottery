@@ -1956,97 +1956,7 @@ function HistoryComponent({ onEditResult, onBetDetails }: {
                   </table>
                 </div>
 
-                {/* User History Modal Portal */}
-                {selectedUserForHistory && createPortal(
-                  <div 
-                    className="fixed inset-0 bg-black/80 z-[9999] flex items-center justify-center p-4"
-                    style={{ 
-                      position: 'fixed', 
-                      top: 0, 
-                      left: 0, 
-                      right: 0, 
-                      bottom: 0,
-                      margin: 0,
-                      padding: '1rem'
-                    }}
-                    onMouseDown={(e) => {
-                      // Use onMouseDown instead of onClick to prevent interference with Radix UI
-                      if (e.target === e.currentTarget) {
-                        console.log('Closing modal via backdrop click');
-                        setSelectedUserForHistory(null);
-                      }
-                    }}
-                  >
-                    <div 
-                      className="luckylottery-card p-6 w-full max-w-4xl max-h-[90vh] overflow-y-auto relative"
-                    >
-                        <div className="flex justify-between items-center mb-6">
-                        <h3 className="text-white text-xl font-bold">
-                          User History - {allUsers?.find(u => u.id === selectedUserForHistory)?.fullName || allUsers?.find(u => u.id === selectedUserForHistory)?.username}
-                        </h3>
-                        <Button
-                          variant="ghost"
-                          onClick={() => setSelectedUserForHistory(null)}
-                          className="text-white hover:bg-red-500"
-                        >
-                          ✕
-                        </Button>
-                      </div>
 
-                      <Tabs defaultValue="bets" className="w-full">
-                        <TabsList 
-                          className="grid w-full grid-cols-4 bg-black/40 rounded-xl p-1 mb-6"
-                          onMouseDown={(e) => {
-                            // Prevent modal from closing when clicking on tabs
-                            e.stopPropagation();
-                          }}
-                        >
-                          <TabsTrigger 
-                            value="bets" 
-                            className="text-slate-300 data-[state=active]:bg-yellow-500 data-[state=active]:text-black data-[state=active]:font-semibold hover:text-white"
-                          >
-                            Bet History
-                          </TabsTrigger>
-                          <TabsTrigger 
-                            value="deposits" 
-                            className="text-slate-300 data-[state=active]:bg-yellow-500 data-[state=active]:text-black data-[state=active]:font-semibold hover:text-white"
-                          >
-                            Deposits
-                          </TabsTrigger>
-                          <TabsTrigger 
-                            value="withdrawals" 
-                            className="text-slate-300 data-[state=active]:bg-yellow-500 data-[state=active]:text-black data-[state=active]:font-semibold hover:text-white"
-                          >
-                            Withdrawals
-                          </TabsTrigger>
-                          <TabsTrigger 
-                            value="adjustments" 
-                            className="text-slate-300 data-[state=active]:bg-yellow-500 data-[state=active]:text-black data-[state=active]:font-semibold hover:text-white"
-                          >
-                            Wallet Adjustments
-                          </TabsTrigger>
-                        </TabsList>
-
-                        <TabsContent value="bets">
-                          <UserBetHistoryComponent userId={selectedUserForHistory} />
-                        </TabsContent>
-
-                        <TabsContent value="deposits">
-                          <UserTransactionHistoryComponent userId={selectedUserForHistory} type="deposit" />
-                        </TabsContent>
-
-                        <TabsContent value="withdrawals">
-                          <UserTransactionHistoryComponent userId={selectedUserForHistory} type="withdrawal" />
-                        </TabsContent>
-
-                        <TabsContent value="adjustments">
-                          <UserWalletAdjustmentHistoryComponent userId={selectedUserForHistory} />
-                        </TabsContent>
-                      </Tabs>
-                    </div>
-                  </div>,
-                  document.body
-                )}
               </div>
             </TabsContent>
 
@@ -3169,6 +3079,98 @@ function HistoryComponent({ onEditResult, onBetDetails }: {
           </div>
         </DialogContent>
       </Dialog>
+
+      {/* Global User History Modal Portal - Available from any tab */}
+      {selectedUserForHistory && createPortal(
+        <div 
+          className="fixed inset-0 bg-black/80 z-[9999] flex items-center justify-center p-4"
+          style={{ 
+            position: 'fixed', 
+            top: 0, 
+            left: 0, 
+            right: 0, 
+            bottom: 0,
+            margin: 0,
+            padding: '1rem'
+          }}
+          onMouseDown={(e) => {
+            // Use onMouseDown instead of onClick to prevent interference with Radix UI
+            if (e.target === e.currentTarget) {
+              console.log('Closing modal via backdrop click');
+              setSelectedUserForHistory(null);
+            }
+          }}
+        >
+          <div 
+            className="luckylottery-card p-6 w-full max-w-4xl max-h-[90vh] overflow-y-auto relative"
+          >
+              <div className="flex justify-between items-center mb-6">
+              <h3 className="text-white text-xl font-bold">
+                User History - {allUsers?.find(u => u.id === selectedUserForHistory)?.fullName || allUsers?.find(u => u.id === selectedUserForHistory)?.username}
+              </h3>
+              <Button
+                variant="ghost"
+                onClick={() => setSelectedUserForHistory(null)}
+                className="text-white hover:bg-red-500"
+              >
+                ✕
+              </Button>
+            </div>
+
+            <Tabs defaultValue="bets" className="w-full">
+              <TabsList 
+                className="grid w-full grid-cols-4 bg-black/40 rounded-xl p-1 mb-6"
+                onMouseDown={(e) => {
+                  // Prevent modal from closing when clicking on tabs
+                  e.stopPropagation();
+                }}
+              >
+                <TabsTrigger 
+                  value="bets" 
+                  className="text-slate-300 data-[state=active]:bg-yellow-500 data-[state=active]:text-black data-[state=active]:font-semibold hover:text-white"
+                >
+                  Bet History
+                </TabsTrigger>
+                <TabsTrigger 
+                  value="deposits" 
+                  className="text-slate-300 data-[state=active]:bg-yellow-500 data-[state=active]:text-black data-[state=active]:font-semibold hover:text-white"
+                >
+                  Deposits
+                </TabsTrigger>
+                <TabsTrigger 
+                  value="withdrawals" 
+                  className="text-slate-300 data-[state=active]:bg-yellow-500 data-[state=active]:text-black data-[state=active]:font-semibold hover:text-white"
+                >
+                  Withdrawals
+                </TabsTrigger>
+                <TabsTrigger 
+                  value="adjustments" 
+                  className="text-slate-300 data-[state=active]:bg-yellow-500 data-[state=active]:text-black data-[state=active]:font-semibold hover:text-white"
+                >
+                  Wallet Adjustments
+                </TabsTrigger>
+              </TabsList>
+
+              <TabsContent value="bets">
+                <UserBetHistoryComponent userId={selectedUserForHistory} />
+              </TabsContent>
+
+              <TabsContent value="deposits">
+                <UserTransactionHistoryComponent userId={selectedUserForHistory} type="deposit" />
+              </TabsContent>
+
+              <TabsContent value="withdrawals">
+                <UserTransactionHistoryComponent userId={selectedUserForHistory} type="withdrawal" />
+              </TabsContent>
+
+              <TabsContent value="adjustments">
+                <UserWalletAdjustmentHistoryComponent userId={selectedUserForHistory} />
+              </TabsContent>
+            </Tabs>
+          </div>
+        </div>,
+        document.body
+      )}
     </PageWrapper>
   );
 }
