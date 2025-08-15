@@ -1836,6 +1836,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
             deposit.status === 'completed' ? sum + parseFloat(deposit.amount) : sum, 0
           );
           
+          // Get referred user's bets
+          const userBets = await storage.getUserBets(referredUser.id);
+          const processedBets = userBets.filter(bet => bet.isWinner !== null);
+          const wonBets = processedBets.filter(bet => bet.isWinner === true);
+          const lostBets = processedBets.filter(bet => bet.isWinner === false);
+          
+          const totalBetAmount = processedBets.reduce((sum, bet) => sum + parseFloat(bet.amount), 0);
+          const totalWinAmount = wonBets.reduce((sum, bet) => sum + parseFloat(bet.amount), 0);
+          const totalLossAmount = lostBets.reduce((sum, bet) => sum + parseFloat(bet.amount), 0);
+          
           // Get commissions earned from this referral
           const commissions = await storage.getReferralCommissionsByUser(referrer?.id || '', referredUser.id);
           const totalCommissions = commissions.reduce((sum, commission) => 
@@ -1854,6 +1864,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
               username: referredUser.username,
               fullName: referredUser.fullName,
               joinDate: referredUser.createdAt
+            },
+            bets: {
+              totalAmount: totalBetAmount.toFixed(2),
+              totalCount: processedBets.length,
+              wins: {
+                total: totalWinAmount.toFixed(2),
+                count: wonBets.length
+              },
+              losses: {
+                total: totalLossAmount.toFixed(2),
+                count: lostBets.length
+              }
             },
             deposits: {
               total: totalDeposits.toFixed(2),

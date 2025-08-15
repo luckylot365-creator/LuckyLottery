@@ -1947,18 +1947,23 @@ export class DatabaseStorage implements IStorage {
     const result = [];
 
     for (const referredUser of referredUsers) {
-      // Get losses (failed bets) for this referred user
-      const losses = await db
+      // Get all processed bets for this referred user
+      const allBets = await db
         .select()
         .from(bets)
         .where(
           and(
             eq(bets.userId, referredUser.id),
-            eq(bets.isWinner, false),
             isNotNull(bets.isWinner) // Only include processed bets
           )
         )
         .orderBy(desc(bets.createdAt));
+
+      // Get losses (failed bets) for this referred user
+      const losses = allBets.filter(bet => bet.isWinner === false);
+      
+      // Get wins (successful bets) for this referred user
+      const wins = allBets.filter(bet => bet.isWinner === true);
 
       // Get commissions for this referred user
       const commissions = await db
@@ -1972,7 +1977,13 @@ export class DatabaseStorage implements IStorage {
         );
 
       // Calculate totals
+      const totalBetAmount = allBets
+        .reduce((sum, bet) => sum + parseFloat(bet.amount), 0);
+      
       const totalLosses = losses
+        .reduce((sum, bet) => sum + parseFloat(bet.amount), 0);
+      
+      const totalWins = wins
         .reduce((sum, bet) => sum + parseFloat(bet.amount), 0);
       
       const totalCommissions = commissions
@@ -1990,6 +2001,18 @@ export class DatabaseStorage implements IStorage {
           username: referredUser.username,
           fullName: referredUser.fullName,
           joinDate: referredUser.createdAt
+        },
+        bets: {
+          totalAmount: totalBetAmount.toFixed(2),
+          totalCount: allBets.length,
+          wins: {
+            total: totalWins.toFixed(2),
+            count: wins.length
+          },
+          losses: {
+            total: totalLosses.toFixed(2),
+            count: losses.length
+          }
         },
         losses: {
           total: totalLosses.toFixed(2),
