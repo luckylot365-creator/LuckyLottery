@@ -641,9 +641,11 @@ export class DatabaseStorage implements IStorage {
             // Future draws that haven't started
             eq(draws.isCompleted, false),
             // Today's bets that haven't been processed yet (isWinner is still null)
+            // BUT exclude refunded bets (where actualWin equals original amount)
             and(
               sql`DATE(${draws.drawDate}) = ${today}`,
-              isNull(bets.isWinner)
+              isNull(bets.isWinner),
+              sql`${bets.actualWin} != ${bets.amount}` // Exclude refunded bets
             )
           )
         )
