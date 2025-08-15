@@ -2193,7 +2193,7 @@ function HistoryComponent({ onEditResult, onBetDetails }: {
                                           
                                           <Button
                                             size="sm"
-                                            onClick={() => setSelectedUserId(referralData.referredUser.id)}
+                                            onClick={() => setSelectedUserForHistory(referralData.referredUser.id)}
                                             className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 text-xs flex items-center gap-1"
                                           >
                                             <Eye className="w-3 h-3" />
