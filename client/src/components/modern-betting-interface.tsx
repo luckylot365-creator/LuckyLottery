@@ -369,12 +369,12 @@ export default function ModernBettingInterface() {
         if (hasResultsForToday) {
           // Results are already available - show countdown to next day
           targetTime.setDate(targetTime.getDate() + 1);
-          targetTime.setHours(14, 0, 0, 0);
+          targetTime.setHours(14, 50, 0, 0);
           setBettingStatus("open");
           setTimerMessage("Next draw betting closes in");
-        } else if (currentHour < 14) {
-          // Before 2 PM - count down to betting closure (2:00 PM today)
-          targetTime.setHours(14, 0, 0, 0);
+        } else if (currentHour < 14 || (currentHour === 14 && currentMinute < 50)) {
+          // Before 2:50 PM - count down to betting closure (2:50 PM today)
+          targetTime.setHours(14, 50, 0, 0);
           setBettingStatus("open");
           setTimerMessage("Betting closes in");
         } else {
@@ -1104,7 +1104,7 @@ export default function ModernBettingInterface() {
               <div className="grid grid-cols-2 gap-2">
                 <div className="bg-gradient-to-r from-yellow-500/10 to-orange-500/10 p-2 rounded-lg border border-yellow-400/20 text-center">
                   <div className="text-yellow-300 font-semibold text-xs">Drawing Closes</div>
-                  <div className="text-yellow-400 font-bold text-sm">2:30 PM</div>
+                  <div className="text-yellow-400 font-bold text-sm">2:50 PM</div>
                 </div>
                 <div className="bg-gradient-to-r from-yellow-500/10 to-orange-500/10 p-2 rounded-lg border border-yellow-400/20 text-center">
                   <div className="text-yellow-300 font-semibold text-xs">Next Draw After</div>
@@ -1270,9 +1270,9 @@ export default function ModernBettingInterface() {
           {betRegion === "Nagaland" && (
             <div className="grid grid-cols-3 gap-2">
               {[
-                { slot: "13:00", label: "1PM", cutoff: "12:30" },
-                { slot: "18:00", label: "6PM", cutoff: "5:30" },
-                { slot: "20:00", label: "8PM", cutoff: "7:30" }
+                { slot: "13:00", label: "1PM", cutoff: "12:50" },
+                { slot: "18:00", label: "6PM", cutoff: "5:50" },
+                { slot: "20:00", label: "8PM", cutoff: "7:50" }
               ].map((timeSlot) => (
                 <button
                   key={timeSlot.slot}
