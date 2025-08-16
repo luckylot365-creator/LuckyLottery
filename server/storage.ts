@@ -199,8 +199,8 @@ export class DatabaseStorage implements IStorage {
       
       switch (transaction.type) {
         case 'deposit':
-          // SECURITY: Only count APPROVED/COMPLETED deposits
-          if (transaction.status === 'completed' || transaction.status === 'approved') {
+          // SECURITY: Only count APPROVED deposits
+          if (transaction.status === 'approved') {
             balance += amount;
             approvedDeposits += amount;
             console.log(`[BALANCE_CALC] Added approved deposit: ${amount}`);
@@ -208,7 +208,7 @@ export class DatabaseStorage implements IStorage {
           break;
         case 'withdrawal':
           // FIXED: Withdrawals are now stored as NEGATIVE amounts
-          if (transaction.status === 'completed' || transaction.status === 'approved') {
+          if (transaction.status === 'approved') {
             balance += amount; // amount is already negative (e.g., -250.00)
             approvedWithdrawals += Math.abs(amount); // Track absolute amount for stats
             console.log(`[BALANCE_CALC] Added withdrawal amount: ${amount} (reduces balance)`);
