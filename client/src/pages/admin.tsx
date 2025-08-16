@@ -2957,32 +2957,18 @@ function HistoryComponent({ onEditResult, onBetDetails }: {
                             </Badge>
                           </td>
                           <td className="py-3 px-4">
-                            {/* UTR Management for Bank/UPI Withdrawals */}
+                            {/* UTR Display matching deposits style */}
                             {transaction.method && (transaction.method.startsWith('Bank') || transaction.method.startsWith('UPI')) ? (
-                              <div className="flex flex-col gap-2">
+                              <div className="flex items-center gap-2">
                                 {transaction.utrNumber ? (
-                                  <div className="flex items-center gap-2">
-                                    <Badge className="bg-green-500 text-white px-2 py-1 text-xs">
-                                      ✓ Verified
-                                    </Badge>
-                                    <span className="text-green-400 text-sm font-mono">{transaction.utrNumber}</span>
-                                  </div>
+                                  <span className="text-green-400 text-sm font-semibold">
+                                    {transaction.utrNumber}
+                                  </span>
                                 ) : (
-                                  <Badge className="bg-yellow-500 text-black px-2 py-1 text-xs">
-                                    ⚠ Pending UTR
-                                  </Badge>
+                                  <span className="text-gray-500 text-sm">
+                                    No UTR
+                                  </span>
                                 )}
-                                <Button
-                                  size="sm"
-                                  variant="outline"
-                                  onClick={() => {
-                                    setViewingDepositImage(transaction);
-                                    setUtrInput(transaction.utrNumber || '');
-                                  }}
-                                  className="bg-blue-600 hover:bg-blue-700 border-blue-500 text-white px-2 py-1 text-xs w-fit"
-                                >
-                                  {transaction.utrNumber ? 'Edit UTR' : 'Add UTR'}
-                                </Button>
                               </div>
                             ) : (
                               <span className="text-gray-500 text-sm">N/A</span>
@@ -2992,8 +2978,24 @@ function HistoryComponent({ onEditResult, onBetDetails }: {
                             {new Date(transaction.createdAt).toLocaleDateString()}
                           </td>
                           <td className="py-3 px-4">
+                            {/* UTR Management Button - Always Visible for Bank/UPI */}
+                            {transaction.method && (transaction.method.startsWith('Bank') || transaction.method.startsWith('UPI')) && (
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => {
+                                  setViewingDepositImage(transaction);
+                                  setUtrInput(transaction.utrNumber || '');
+                                }}
+                                className="bg-blue-600 hover:bg-blue-700 border-blue-500 text-white px-2 py-1 text-xs w-fit"
+                              >
+                                {transaction.utrNumber ? '✏️ Edit UTR' : '📝 Add UTR'}
+                              </Button>
+                            )}
+                            
+                            {/* Regular Action Buttons */}
                             {transaction.status === 'pending' && (
-                              <div className="flex gap-2">
+                              <div className="flex gap-2 mt-2">
                                 <Button
                                   size="sm"
                                   onClick={() => updateTransactionStatusMutation.mutate({
