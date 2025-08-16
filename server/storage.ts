@@ -608,15 +608,8 @@ export class DatabaseStorage implements IStorage {
         isWinner: bets.isWinner, // Keep as isWinner for frontend compatibility
         actualWin: bets.actualWin,
         createdAt: bets.createdAt,
-        // Include full draw object for frontend compatibility
-        draw: {
-          drawDate: draws.drawDate,
-          isCompleted: draws.isCompleted,
-          keralaNumber: draws.keralaNumber,
-          nagaland1PM: draws.nagaland1PM,
-          nagaland6PM: draws.nagaland6PM,
-          nagaland8PM: draws.nagaland8PM,
-        },
+        drawDate: draws.drawDate,
+        drawCompleted: draws.isCompleted,
       })
       .from(bets)
       .innerJoin(draws, eq(bets.drawId, draws.id))
