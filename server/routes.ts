@@ -712,18 +712,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Payment screenshot is required" });
       }
 
-      // Create pending deposit transaction with payment screenshot
+      // AUTO-APPROVE DEPOSITS - No more manual approval needed!
       await storage.createTransaction(userId, {
         type: "deposit",
         amount: amount,
-        status: "pending",
-        description: `Deposit request via ${method}`,
+        status: "approved", // Changed from "pending" to "approved"
+        description: `Auto-approved deposit via ${method}`,
         method: method,
         paymentScreenshot: req.file.path, // Cloudinary URL
         paymentScreenshotPublicId: req.file.filename // Cloudinary public ID
       });
 
-      res.json({ message: "Deposit request submitted successfully. Please wait for admin approval." });
+      // Automatically update user balance immediately
+      const updatedBalance = await storage.calculateUserBalanceFromTransactions(userId);
+      await storage.updateUserBalance(userId, updatedBalance);
+
+      console.log(`[AUTO_DEPOSIT] User ${userId}: Automatically approved ₹${amount} deposit. New balance: ${updatedBalance}`);
+      
+      res.json({ message: "Deposit approved automatically! Your balance has been updated instantly." });
     } catch (error) {
       console.error("Error creating deposit:", error);
       res.status(500).json({ message: "Failed to create deposit request" });
