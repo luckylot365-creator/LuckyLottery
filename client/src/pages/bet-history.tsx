@@ -22,13 +22,8 @@ interface Bet {
   isWinner: boolean | null;
   actualWin: string;
   createdAt: string;
-  draw: {
-    drawDate: string;
-    keralaNumber?: string;
-    nagaland1PM?: string;
-    nagaland6PM?: string;
-    nagaland8PM?: string;
-  };
+  drawDate: string;
+  drawCompleted: boolean;
 }
 
 export default function BetHistory() {
@@ -92,43 +87,48 @@ export default function BetHistory() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-900 via-purple-900 to-violet-900">
-      <div className="container mx-auto px-4 py-8">
+    <div className="min-h-screen luckylottery-bg">
+      <div className="w-full max-w-6xl mx-auto px-4 py-6">
         {/* Header */}
-        <div className="flex items-center gap-4 mb-8">
-          <Link href="/home">
-            <Button variant="outline" size="sm" className="bg-white/10 border-white/20 text-white hover:bg-white/20">
-              <ArrowLeft className="w-4 h-4 mr-2" />
-              Back to Home
-            </Button>
-          </Link>
-          <div>
-            <h1 className="text-4xl font-bold text-white mb-2">My Bet History</h1>
-            <p className="text-gray-300">View and search all your betting activity</p>
+        <div className="luckylottery-card p-6 mb-6 animate-slide-up">
+          <div className="flex items-center gap-4">
+            <Link href="/">
+              <button className="luckylottery-button-secondary px-4 py-2 rounded-xl text-white hover:scale-105 transition-transform">
+                <ArrowLeft className="w-4 h-4 mr-2" />
+                Back to Home
+              </button>
+            </Link>
+            <div className="flex items-center space-x-3">
+              <div className="w-12 h-12 casino-chip rounded-xl flex items-center justify-center">
+                <svg className="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zm0 4a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1V8zm8 0a1 1 0 011-1h4a1 1 0 011 1v2a1 1 0 01-1 1h-4a1 1 0 01-1-1V8zm0 4a1 1 0 011-1h4a1 1 0 011 1v2a1 1 0 01-1 1h-4a1 1 0 01-1-1v-2z" clipRule="evenodd" />
+                </svg>
+              </div>
+              <div>
+                <h1 className="text-3xl font-bold text-white">My Bet History</h1>
+                <p className="text-yellow-400">LuckyLottery365 - Track Your Wins</p>
+              </div>
+            </div>
           </div>
         </div>
 
         {/* Search and Filters */}
-        <Card className="bg-white/10 border-white/20 backdrop-blur-sm mb-8">
-          <CardHeader>
-            <CardTitle className="text-white flex items-center gap-2">
-              <Search className="w-5 h-5" />
-              Search & Filter
-            </CardTitle>
-            <CardDescription className="text-gray-300">
-              Find specific bets by ID, date, or amount
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
+        <div className="luckylottery-card p-6 mb-6 animate-slide-up">
+          <h3 className="text-xl font-bold text-white mb-2 flex items-center">
+            <Search className="w-5 h-5 mr-2 text-yellow-400" />
+            Search & Filter
+          </h3>
+          <p className="text-yellow-400 text-sm mb-4">Find specific bets by ID, date, or amount</p>
+          <div>
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
               {/* Search By */}
               <div>
-                <label className="text-white text-sm font-medium mb-2 block">Search By</label>
+                <label className="text-yellow-400 text-sm font-medium mb-2 block">Search By</label>
                 <Select value={searchBy} onValueChange={(value: 'betId' | 'date' | 'amount') => setSearchBy(value)}>
-                  <SelectTrigger className="bg-white/10 border-white/20 text-white">
+                  <SelectTrigger className="luckylottery-glass border border-yellow-500/30 text-white">
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent>
+                  <SelectContent className="bg-gray-900 border-yellow-500/30">
                     <SelectItem value="betId">
                       <div className="flex items-center gap-2">
                         <Hash className="w-4 h-4" />
@@ -153,23 +153,24 @@ export default function BetHistory() {
 
               {/* Search Input */}
               <div>
-                <label className="text-white text-sm font-medium mb-2 block">Search Term</label>
-                <Input
+                <label className="text-yellow-400 text-sm font-medium mb-2 block">Search Term</label>
+                <input
+                  type="text"
                   placeholder={`Enter ${searchBy === 'betId' ? 'bet ID' : searchBy === 'date' ? 'date (MM/DD/YYYY)' : 'amount'}`}
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="bg-white/10 border-white/20 text-white placeholder-gray-400"
+                  className="w-full px-4 py-3 bg-black/30 border border-yellow-500/30 rounded-xl text-white placeholder:text-gray-400 focus:border-yellow-500 focus:outline-none transition-colors"
                 />
               </div>
 
               {/* Status Filter */}
               <div>
-                <label className="text-white text-sm font-medium mb-2 block">Status</label>
+                <label className="text-yellow-400 text-sm font-medium mb-2 block">Status</label>
                 <Select value={statusFilter} onValueChange={(value: 'all' | 'pending' | 'won' | 'lost') => setStatusFilter(value)}>
-                  <SelectTrigger className="bg-white/10 border-white/20 text-white">
+                  <SelectTrigger className="luckylottery-glass border border-yellow-500/30 text-white">
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent>
+                  <SelectContent className="bg-gray-900 border-yellow-500/30">
                     <SelectItem value="all">All Bets</SelectItem>
                     <SelectItem value="pending">Pending</SelectItem>
                     <SelectItem value="won">Won</SelectItem>
@@ -180,47 +181,46 @@ export default function BetHistory() {
 
               {/* Clear Filters */}
               <div className="flex items-end">
-                <Button
-                  variant="outline"
+                <button
                   onClick={() => {
                     setSearchTerm('');
                     setStatusFilter('all');
                     setSearchBy('betId');
                   }}
-                  className="bg-white/10 border-white/20 text-white hover:bg-white/20 w-full"
+                  className="luckylottery-button-secondary w-full px-4 py-3 rounded-xl text-white hover:scale-105 transition-transform"
                 >
                   <Filter className="w-4 h-4 mr-2" />
                   Clear
-                </Button>
+                </button>
               </div>
             </div>
-          </CardContent>
-        </Card>
+          </div>
+        </div>
 
         {/* Results Summary */}
         <div className="mb-6">
-          <p className="text-gray-300">
+          <p className="text-yellow-400">
             Showing {filteredBets.length} of {(bets || []).length} bets
           </p>
         </div>
 
         {/* Bets Table */}
-        <Card className="bg-white/10 border-white/20 backdrop-blur-sm">
-          <CardContent className="p-0">
+        <div className="luckylottery-card p-0 animate-slide-up">
+          <div className="p-0">
             <div className="overflow-x-auto">
               <Table>
                 <TableHeader>
-                  <TableRow className="border-white/20">
-                    <TableHead className="text-gray-300">Bet ID</TableHead>
-                    <TableHead className="text-gray-300">Date</TableHead>
-                    <TableHead className="text-gray-300">Draw Date</TableHead>
-                    <TableHead className="text-gray-300">Region</TableHead>
-                    <TableHead className="text-gray-300">My Number</TableHead>
-                    <TableHead className="text-gray-300">Winning Number</TableHead>
-                    <TableHead className="text-gray-300">Bet Type</TableHead>
-                    <TableHead className="text-gray-300">Amount</TableHead>
-                    <TableHead className="text-gray-300">Win Amount</TableHead>
-                    <TableHead className="text-gray-300">Status</TableHead>
+                  <TableRow className="border-yellow-500/30">
+                    <TableHead className="text-yellow-400 font-semibold">Bet ID</TableHead>
+                    <TableHead className="text-yellow-400 font-semibold">Date</TableHead>
+                    <TableHead className="text-yellow-400 font-semibold">Draw Date</TableHead>
+                    <TableHead className="text-yellow-400 font-semibold">Region</TableHead>
+                    <TableHead className="text-yellow-400 font-semibold">My Number</TableHead>
+                    <TableHead className="text-yellow-400 font-semibold">Winning Number</TableHead>
+                    <TableHead className="text-yellow-400 font-semibold">Bet Type</TableHead>
+                    <TableHead className="text-yellow-400 font-semibold">Amount</TableHead>
+                    <TableHead className="text-yellow-400 font-semibold">Win Amount</TableHead>
+                    <TableHead className="text-yellow-400 font-semibold">Status</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -281,8 +281,8 @@ export default function BetHistory() {
                 </TableBody>
               </Table>
             </div>
-          </CardContent>
-        </Card>
+          </div>
+        </div>
       </div>
     </div>
   );
