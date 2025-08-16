@@ -1075,13 +1075,13 @@ export default function Admin() {
     }
   };
 
-  // Cross-tab notification system using localStorage
+  // Cross-tab notification system using localStorage and aggressive polling
   useEffect(() => {
     // Listen for cross-tab notification events
     const handleStorageEvent = (e: StorageEvent) => {
       if (e.key === 'admin_deposit_notification' && e.newValue) {
         const notificationData = JSON.parse(e.newValue);
-        if (Date.now() - notificationData.timestamp < 5000) { // Only trigger if within 5 seconds
+        if (Date.now() - notificationData.timestamp < 10000) { // Only trigger if within 10 seconds
           console.log('🔔 CROSS-TAB NOTIFICATION RECEIVED!');
           playNotificationSound();
           setShowNotification(true);
@@ -1090,8 +1090,52 @@ export default function Admin() {
       }
     };
 
+    // Global deposit count checker that works even when tab is not focused
+    let lastGlobalDepositCount = 0;
+    const checkDepositsAggressively = async () => {
+      try {
+        const response = await fetch('/api/admin/transactions');
+        if (response.ok) {
+          const transactions = await response.json();
+          const pendingDeposits = transactions.filter((t: any) => t.type === 'deposit' && t.status === 'pending');
+          const currentCount = pendingDeposits.length;
+          
+          if (lastGlobalDepositCount > 0 && currentCount > lastGlobalDepositCount) {
+            console.log(`🔔 BACKGROUND CHECK DETECTED NEW DEPOSIT! ${lastGlobalDepositCount} → ${currentCount}`);
+            
+            // Trigger notifications immediately
+            playNotificationSound();
+            setShowNotification(true);
+            setTimeout(() => setShowNotification(false), 8000);
+            
+            // Notify all other admin tabs
+            localStorage.setItem('admin_deposit_notification', JSON.stringify({
+              timestamp: Date.now(),
+              count: currentCount,
+              message: 'New deposit detected by background check'
+            }));
+            
+            setTimeout(() => {
+              localStorage.removeItem('admin_deposit_notification');
+            }, 15000);
+          }
+          
+          lastGlobalDepositCount = currentCount;
+        }
+      } catch (error) {
+        console.log('Background deposit check failed:', error);
+      }
+    };
+
+    // Check every 3 seconds regardless of tab focus
+    const aggressiveInterval = setInterval(checkDepositsAggressively, 3000);
+
     window.addEventListener('storage', handleStorageEvent);
-    return () => window.removeEventListener('storage', handleStorageEvent);
+    
+    return () => {
+      window.removeEventListener('storage', handleStorageEvent);
+      clearInterval(aggressiveInterval);
+    };
   }, []);
 
   // Detect new deposits and trigger notifications across all admin tabs
