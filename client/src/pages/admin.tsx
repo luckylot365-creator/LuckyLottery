@@ -297,15 +297,16 @@ function UserBetHistoryComponent({ userId }: { userId: string }) {
           {userBets.map((bet: any) => (
             <tr key={bet.id} className="border-b border-gray-700/50">
               <td className="py-3 px-4 text-gray-400">
-                {new Date(bet.drawDate || bet.createdAt).toLocaleDateString()}
+                {new Date(bet.drawDate || bet.createdAt).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata' })}
               </td>
               <td className="py-3 px-4 text-yellow-400 text-sm">
-                {new Date(bet.createdAt).toLocaleDateString()}<br/>
+                {new Date(bet.createdAt).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata' })}<br/>
                 <span className="text-gray-500 text-xs">
-                  {new Date(bet.createdAt).toLocaleTimeString('en-US', { 
+                  {new Date(bet.createdAt).toLocaleTimeString('en-IN', { 
                     hour: '2-digit', 
                     minute: '2-digit',
-                    hour12: true 
+                    hour12: true,
+                    timeZone: 'Asia/Kolkata'
                   })}
                 </span>
               </td>
