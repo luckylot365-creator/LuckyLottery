@@ -67,52 +67,28 @@ export default function BetHistory() {
 
   // Helper function to get winning number for a bet
   const getWinningNumber = (bet: Bet) => {
-    if (!draws) {
-      console.log('No draws data available');
-      return '-';
-    }
+    if (!draws) return '-';
     
     // Find the draw by date (matching the bet's draw date)
     const draw = draws.find((d: any) => d.drawDate === bet.drawDate);
-    if (!draw) {
-      console.log('No draw found for date:', bet.drawDate);
-      return '-';
-    }
-    
-    console.log('Processing bet:', { 
-      id: bet.id, 
-      region: bet.betRegion, 
-      timeSlot: bet.betTimeSlot,
-      drawDate: bet.drawDate 
-    });
-    console.log('Found draw:', draw);
+    if (!draw) return '-';
     
     // Get the winning number based on region and time slot
     if (bet.betRegion.toLowerCase() === 'kerala') {
-      const result = draw.keralaNumber || '-';
-      console.log('Kerala result:', result);
-      return result;
+      return draw.keralaNumber || '-';
     } else if (bet.betRegion.toLowerCase() === 'nagaland') {
-      let result = '-';
       switch (bet.betTimeSlot) {
         case '13:00':
-          result = draw.nagaland1pm || '-';
-          break;
+          return draw.nagaland1PM || '-';
         case '18:00':
-          result = draw.nagaland6pm || '-';
-          break;
+          return draw.nagaland6PM || '-';
         case '20:00':
-          result = draw.nagaland8pm || '-';
-          break;
+          return draw.nagaland8PM || '-';
         default:
-          console.log('Unknown Nagaland time slot:', bet.betTimeSlot);
           return '-';
       }
-      console.log('Nagaland result for', bet.betTimeSlot, ':', result);
-      return result;
     }
     
-    console.log('Unknown region:', bet.betRegion);
     return '-';
   };
 
