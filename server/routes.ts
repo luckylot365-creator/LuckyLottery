@@ -1564,7 +1564,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         
         if (transaction.type === 'deposit' && transaction.status === 'approved') {
           totalDeposits += amount;
-        } else if (transaction.type === 'withdrawal') {
+        } else if (transaction.type === 'withdrawal' && transaction.status === 'completed') {
+          // Only count COMPLETED withdrawals, not rejected ones
           totalWithdrawals += amount; // Withdrawal amounts are stored as negative
         } else if (['admin_credit', 'admin_adjustment', 'wallet_adjustment'].includes(transaction.type)) {
           totalAdjustments += amount;
@@ -1595,7 +1596,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         if (transaction.type === 'deposit' && transaction.status === 'approved') {
           type = 'deposit';
           description = `Deposit: ${description}`;
-        } else if (transaction.type === 'withdrawal') {
+        } else if (transaction.type === 'withdrawal' && transaction.status === 'completed') {
+          // Only include COMPLETED withdrawals, not rejected ones
           type = 'withdrawal';
           description = `Withdrawal: ${description}`;
         } else if (['admin_credit', 'admin_adjustment', 'wallet_adjustment'].includes(transaction.type)) {
