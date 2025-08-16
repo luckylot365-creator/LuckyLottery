@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useMemo } from "react";
 import { createPortal } from "react-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
@@ -343,6 +343,12 @@ export default function Admin() {
   const [transactionSearch, setTransactionSearch] = useState("");
   const [showAllTransactions, setShowAllTransactions] = useState(false);
   
+  // Member filtering states
+  const [memberSearch, setMemberSearch] = useState("");
+  const [memberRoleFilter, setMemberRoleFilter] = useState("all");
+  const [memberBalanceFilter, setMemberBalanceFilter] = useState("all");
+  const [memberDateFilter, setMemberDateFilter] = useState("");
+  
   // Bet details popup states
   const [selectedDrawForBets, setSelectedDrawForBets] = useState<number | null>(null);
   const [showBetDetailsDialog, setShowBetDetailsDialog] = useState(false);
@@ -384,6 +390,40 @@ export default function Admin() {
     queryKey: ["/api/admin/users"],
     enabled: !!user?.isAdmin,
   });
+
+  // Filter users based on search and filter criteria
+  const filteredUsers = useMemo(() => {
+    if (!allUsers) return [];
+    
+    return allUsers.filter((user: any) => {
+      // Search filter
+      const searchTerm = memberSearch.toLowerCase();
+      const matchesSearch = !memberSearch || 
+        (user.fullName || '').toLowerCase().includes(searchTerm) ||
+        (user.username || '').toLowerCase().includes(searchTerm) ||
+        (user.email || '').toLowerCase().includes(searchTerm) ||
+        (user.mobileNumber || '').includes(searchTerm) ||
+        (user.id || '').toString().includes(searchTerm);
+      
+      // Role filter
+      const matchesRole = memberRoleFilter === 'all' ||
+        (memberRoleFilter === 'admin' && user.isAdmin) ||
+        (memberRoleFilter === 'user' && !user.isAdmin);
+      
+      // Balance filter
+      const balance = parseFloat(user.balance || 0);
+      const matchesBalance = memberBalanceFilter === 'all' ||
+        (memberBalanceFilter === 'positive' && balance > 0) ||
+        (memberBalanceFilter === 'zero' && balance === 0) ||
+        (memberBalanceFilter === 'negative' && balance < 0);
+      
+      // Date filter
+      const matchesDate = !memberDateFilter || 
+        new Date(user.createdAt).toISOString().split('T')[0] === memberDateFilter;
+      
+      return matchesSearch && matchesRole && matchesBalance && matchesDate;
+    });
+  }, [allUsers, memberSearch, memberRoleFilter, memberBalanceFilter, memberDateFilter]);
 
   // Fetch all transactions with filtering support
   const { data: allTransactions, refetch: refetchTransactions } = useQuery({
@@ -2112,6 +2152,62 @@ function HistoryComponent({ onEditResult, onBetDetails }: {
                   </div>
                 </div>
 
+                {/* Search and Filter Controls */}
+                <div className="mb-6 grid grid-cols-1 md:grid-cols-4 gap-4 p-4 bg-black/20 rounded-lg border border-yellow-500/20">
+                  <div>
+                    <Label className="text-yellow-400 mb-2 block">Search Members</Label>
+                    <div className="relative">
+                      <Search className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+                      <Input
+                        placeholder="Search by name, username, mobile, email..."
+                        value={memberSearch}
+                        onChange={(e) => setMemberSearch(e.target.value)}
+                        className="bg-gray-800 text-white border-gray-600 pl-10"
+                      />
+                    </div>
+                  </div>
+                  <div>
+                    <Label className="text-yellow-400 mb-2 block">Filter by Role</Label>
+                    <select 
+                      value={memberRoleFilter}
+                      onChange={(e) => setMemberRoleFilter(e.target.value)}
+                      className="w-full p-2 rounded-lg bg-gray-800 text-white border border-gray-600"
+                    >
+                      <option value="all">All Roles</option>
+                      <option value="user">Users Only</option>
+                      <option value="admin">Admins Only</option>
+                    </select>
+                  </div>
+                  <div>
+                    <Label className="text-yellow-400 mb-2 block">Filter by Balance</Label>
+                    <select 
+                      value={memberBalanceFilter}
+                      onChange={(e) => setMemberBalanceFilter(e.target.value)}
+                      className="w-full p-2 rounded-lg bg-gray-800 text-white border border-gray-600"
+                    >
+                      <option value="all">All Balances</option>
+                      <option value="positive">Positive Balance</option>
+                      <option value="zero">Zero Balance</option>
+                      <option value="negative">Negative Balance</option>
+                    </select>
+                  </div>
+                  <div>
+                    <Label className="text-yellow-400 mb-2 block">Join Date Filter</Label>
+                    <Input
+                      type="date"
+                      value={memberDateFilter}
+                      onChange={(e) => setMemberDateFilter(e.target.value)}
+                      className="bg-gray-800 text-white border-gray-600"
+                    />
+                  </div>
+                </div>
+
+                {/* Results Summary */}
+                <div className="mb-4 text-sm text-gray-400">
+                  Showing {filteredUsers?.length || 0} of {allUsers?.length || 0} members
+                  {memberSearch && ` matching "${memberSearch}"`}
+                </div>
+
                 {/* Users Table */}
                 <div className="overflow-x-auto">
                   <table className="w-full text-white">
@@ -2128,7 +2224,7 @@ function HistoryComponent({ onEditResult, onBetDetails }: {
                       </tr>
                     </thead>
                     <tbody>
-                      {allUsers?.map(user => (
+                      {filteredUsers?.map(user => (
                         <tr key={user.id} className="border-b border-gray-700/50">
                           <td className="py-3 px-4 text-slate-300 font-mono text-sm">#{user.id.slice(-6)}</td>
                           <td className="py-3 px-4">
