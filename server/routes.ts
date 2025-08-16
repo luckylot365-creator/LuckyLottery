@@ -1820,6 +1820,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(403).json({ message: "Admin access required" });
       }
 
+      // Disable caching for this endpoint since commission data changes frequently
+      res.set({
+        'Cache-Control': 'no-cache, no-store, must-revalidate',
+        'Pragma': 'no-cache',
+        'Expires': '0'
+      });
+
       // Get all users who were referred by others
       const referredUsers = await storage.getAllUsersWithReferrers();
       

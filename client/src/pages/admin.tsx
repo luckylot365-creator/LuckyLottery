@@ -412,11 +412,13 @@ export default function Admin() {
     queryKey: ["/api/admin/whatsapp"],
   });
 
-  // Fetch referral overview
+  // Fetch referral overview (disable caching for real-time commission data)
   const { data: referralOverview } = useQuery({
     queryKey: ["/api/admin/referral-overview"],
     enabled: !!user?.isAdmin,
-    staleTime: 30000,
+    staleTime: 0, // Always fetch fresh data
+    cacheTime: 0, // Don't cache results
+    refetchOnWindowFocus: true, // Refetch when window gains focus
   });
 
   useEffect(() => {
