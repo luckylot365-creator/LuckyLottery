@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import { Transaction } from "@shared/schema";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
@@ -18,85 +18,7 @@ export default function Deposit() {
   const [showAllWithdrawals, setShowAllWithdrawals] = useState(false);
   const [paymentScreenshot, setPaymentScreenshot] = useState<File | null>(null);
   const [screenshotPreview, setScreenshotPreview] = useState<string | null>(null);
-  const previousApprovedDeposits = useRef<number>(0);
-  const [notificationPermission, setNotificationPermission] = useState<NotificationPermission>('default');
 
-  // Request notification permission on component mount
-  useEffect(() => {
-    if ('Notification' in window) {
-      setNotificationPermission(Notification.permission);
-      if (Notification.permission === 'default') {
-        Notification.requestPermission().then(permission => {
-          setNotificationPermission(permission);
-        });
-      }
-    }
-  }, []);
-
-  // Comprehensive notification function
-  const sendDepositNotification = () => {
-    // 1. Browser Notification (works across tabs)
-    if (notificationPermission === 'granted') {
-      const notification = new Notification('💰 Deposit Approved!', {
-        body: 'Your deposit has been approved and added to your balance!',
-        icon: '/favicon.ico',
-        tag: 'deposit-approval',
-        requireInteraction: true
-      });
-      
-      notification.onclick = () => {
-        window.focus();
-        notification.close();
-      };
-      
-      // Auto close after 5 seconds
-      setTimeout(() => notification.close(), 5000);
-    }
-    
-    // 2. Audio notification (multiple approaches for better compatibility)
-    try {
-      // Approach 1: Create audio element (works better in background)
-      const audio = new Audio();
-      audio.volume = 0.3;
-      
-      // Create a simple notification sound using data URI
-      const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
-      const oscillator = audioContext.createOscillator();
-      const gainNode = audioContext.createGain();
-      
-      oscillator.connect(gainNode);
-      gainNode.connect(audioContext.destination);
-      
-      oscillator.frequency.setValueAtTime(800, audioContext.currentTime);
-      oscillator.frequency.setValueAtTime(1000, audioContext.currentTime + 0.1);
-      oscillator.frequency.setValueAtTime(1200, audioContext.currentTime + 0.2);
-      
-      gainNode.gain.setValueAtTime(0.2, audioContext.currentTime);
-      gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.4);
-      
-      oscillator.start(audioContext.currentTime);
-      oscillator.stop(audioContext.currentTime + 0.4);
-      
-      console.log("Multi-channel deposit notification sent!");
-    } catch (error) {
-      console.warn("Audio notification failed:", error);
-      
-      // Fallback: Try simple beep
-      try {
-        const context = new AudioContext();
-        const oscillator = context.createOscillator();
-        const gain = context.createGain();
-        oscillator.connect(gain);
-        gain.connect(context.destination);
-        oscillator.frequency.value = 800;
-        gain.gain.value = 0.1;
-        oscillator.start();
-        oscillator.stop(context.currentTime + 0.2);
-      } catch (fallbackError) {
-        console.warn("All audio notification methods failed");
-      }
-    }
-  };
 
   // Get user deposits specifically  
   const { data: deposits, refetch: refetchDeposits, error: depositsError } = useQuery<Transaction[]>({
@@ -107,30 +29,7 @@ export default function Deposit() {
     refetchInterval: 5000, // Poll every 5 seconds for deposit updates
   });
 
-  // Sound notification effect - detect new approved deposits
-  useEffect(() => {
-    if (deposits) {
-      const currentApprovedCount = deposits.filter(d => d.status === 'approved').length;
-      
-      // If this is not the first load and we have more approved deposits
-      if (previousApprovedDeposits.current > 0 && currentApprovedCount > previousApprovedDeposits.current) {
-        const newApprovals = currentApprovedCount - previousApprovedDeposits.current;
-        console.log(`🎉 Detected ${newApprovals} new deposit approval(s)!`);
-        
-        // Send comprehensive notification
-        sendDepositNotification();
-        
-        // Show toast notification
-        toast({
-          title: "💰 Deposit Approved!",
-          description: `Your deposit has been approved and added to your balance!`,
-          className: "bg-green-900 border-green-700 text-green-100",
-        });
-      }
-      
-      previousApprovedDeposits.current = currentApprovedCount;
-    }
-  }, [deposits, toast]);
+
 
   // Get user transactions for withdrawals
   const { data: allTransactions, refetch: refetchTransactions } = useQuery<Transaction[]>({
@@ -356,33 +255,7 @@ export default function Deposit() {
           </div>
         </div>
 
-        {/* Notification Status Indicator */}
-        <div className="luckylottery-card p-3 mb-4 bg-gradient-to-r from-green-900/20 to-blue-900/20 border-green-500/30">
-          <div className="flex items-center justify-center gap-2 text-sm">
-            {notificationPermission === 'granted' ? (
-              <>
-                <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
-                <span className="text-green-400 font-medium">🔔 Browser notifications enabled</span>
-                <span className="text-slate-400">- Works even when in other tabs</span>
-              </>
-            ) : (
-              <>
-                <div className="w-2 h-2 bg-yellow-400 rounded-full animate-pulse"></div>
-                <span className="text-yellow-400 font-medium">🔔 Notifications available</span>
-                <span className="text-slate-400">- Click allow when prompted for better alerts</span>
-              </>
-            )}
-          </div>
-          {/* Test Notification Button (dev only) */}
-          {import.meta.env.DEV && (
-            <button
-              onClick={sendDepositNotification}
-              className="ml-4 px-3 py-1 bg-blue-600 hover:bg-blue-700 text-white text-xs rounded transition-colors"
-            >
-              Test Sound
-            </button>
-          )}
-        </div>
+
 
         <div className="space-y-4">
           {/* Current Balance */}

@@ -1075,7 +1075,26 @@ export default function Admin() {
     }
   };
 
-  // Detect new deposits and play notification sound
+  // Cross-tab notification system using localStorage
+  useEffect(() => {
+    // Listen for cross-tab notification events
+    const handleStorageEvent = (e: StorageEvent) => {
+      if (e.key === 'admin_deposit_notification' && e.newValue) {
+        const notificationData = JSON.parse(e.newValue);
+        if (Date.now() - notificationData.timestamp < 5000) { // Only trigger if within 5 seconds
+          console.log('🔔 CROSS-TAB NOTIFICATION RECEIVED!');
+          playNotificationSound();
+          setShowNotification(true);
+          setTimeout(() => setShowNotification(false), 8000);
+        }
+      }
+    };
+
+    window.addEventListener('storage', handleStorageEvent);
+    return () => window.removeEventListener('storage', handleStorageEvent);
+  }, []);
+
+  // Detect new deposits and trigger notifications across all admin tabs
   useEffect(() => {
     if (allTransactions && allTransactions.length > 0) {
       const pendingDeposits = allTransactions.filter((t: any) => t.type === 'deposit' && t.status === 'pending');
@@ -1085,10 +1104,22 @@ export default function Admin() {
         // New pending deposit detected - log and trigger all notifications
         console.log(`🔔 NEW DEPOSIT DETECTED! Count: ${lastTransactionCount} → ${currentCount}`);
         
-        // Play sound notification
+        // Trigger notification in current tab
         playNotificationSound();
         setShowNotification(true);
-        setTimeout(() => setShowNotification(false), 8000); // Hide notification after 8 seconds
+        setTimeout(() => setShowNotification(false), 8000);
+        
+        // Trigger notification in all other admin tabs via localStorage
+        localStorage.setItem('admin_deposit_notification', JSON.stringify({
+          timestamp: Date.now(),
+          count: currentCount,
+          message: 'New deposit pending approval'
+        }));
+        
+        // Clean up the localStorage event after a few seconds
+        setTimeout(() => {
+          localStorage.removeItem('admin_deposit_notification');
+        }, 10000);
         
         // Enhanced browser notification for background tabs
         if (Notification.permission === 'granted') {
