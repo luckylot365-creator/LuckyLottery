@@ -1569,7 +1569,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!showAll) {
         const filterDate = date || new Date().toISOString().split('T')[0];
         transactions = transactions.filter(transaction => {
-          const transactionDate = transaction.createdAt.split('T')[0];
+          const transactionDate = new Date(transaction.createdAt).toISOString().split('T')[0];
           return transactionDate === filterDate;
         });
       }
