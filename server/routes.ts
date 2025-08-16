@@ -1572,7 +1572,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       });
 
-      // Process bets
+      // Process bets (only processed bets, not pending ones)
       userBets.forEach((bet: any) => {
         const betAmount = parseFloat(bet.amount || '0');
         
@@ -1582,6 +1582,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         } else if (bet.isWinner === false) {
           totalBetLosses -= betAmount; // Lost bets are negative
         }
+        // Skip pending bets (isWinner === null) - they don't affect balance yet
       });
 
       // Create comprehensive transaction timeline
@@ -1615,7 +1616,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       });
 
-      // Add bet results
+      // Add bet results (only processed bets, not pending ones)
       userBets.forEach((bet: any) => {
         const betAmount = parseFloat(bet.amount || '0');
         
@@ -1636,6 +1637,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             amount: -betAmount
           });
         }
+        // Skip pending bets (isWinner === null) - they don't appear in transaction history until processed
       });
 
       // Sort by date (oldest first) and calculate running balance

@@ -120,17 +120,20 @@ function UserBalanceSummaryComponent({ userId }: { userId: string }) {
           </div>
           <hr className="border-gray-600" />
           <div className="flex justify-between text-orange-400">
-            <span>- Withdrawals:</span>
+            <span>- Withdrawals (completed only):</span>
             <span>₹{Math.abs(totalWithdrawals)}</span>
           </div>
           <div className="flex justify-between text-red-400">
-            <span>- Bet Losses:</span>
+            <span>- Bet Losses (processed only):</span>
             <span>₹{Math.abs(totalBetLosses)}</span>
           </div>
           <hr className="border-gray-600" />
           <div className={`flex justify-between font-bold text-lg ${currentBalance >= 0 ? 'text-green-400' : 'text-red-400'}`}>
-            <span>= Final Balance:</span>
+            <span>= Current DB Balance:</span>
             <span>₹{currentBalance}</span>
+          </div>
+          <div className="text-xs text-gray-400 mt-2">
+            Math: {totalDeposits} + {totalBetWins} + {totalAdjustments} - {Math.abs(totalWithdrawals)} - {Math.abs(totalBetLosses)} = {totalDeposits + totalBetWins + totalAdjustments + totalWithdrawals + totalBetLosses}
           </div>
         </div>
       </div>
