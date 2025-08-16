@@ -1565,8 +1565,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         
         if (transaction.type === 'deposit' && transaction.status === 'approved') {
           totalDeposits += amount;
-        } else if (transaction.type === 'withdrawal' && transaction.status === 'completed') {
-          // Only count COMPLETED withdrawals, not rejected or pending ones
+        } else if (transaction.type === 'withdrawal' && (transaction.status === 'completed' || transaction.status === 'pending')) {
+          // Count COMPLETED and PENDING withdrawals (money is deducted when requested)
           totalWithdrawals += amount; // Withdrawal amounts are stored as negative
         } else if (['admin_credit', 'admin_adjustment', 'wallet_adjustment'].includes(transaction.type)) {
           totalAdjustments += amount;
@@ -1605,10 +1605,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         if (transaction.type === 'deposit' && transaction.status === 'approved') {
           type = 'deposit';
           description = `Deposit: ${description}`;
-        } else if (transaction.type === 'withdrawal' && transaction.status === 'completed') {
-          // Only include COMPLETED withdrawals, not rejected ones
+        } else if (transaction.type === 'withdrawal' && (transaction.status === 'completed' || transaction.status === 'pending')) {
+          // Include COMPLETED and PENDING withdrawals (money is deducted when requested)
           type = 'withdrawal';
-          description = `Withdrawal: ${description}`;
+          description = `Withdrawal ${transaction.status === 'pending' ? '(Pending)' : '(Completed)'}: ${description}`;
         } else if (['admin_credit', 'admin_adjustment', 'wallet_adjustment'].includes(transaction.type)) {
           type = 'adjustment';
           description = `Admin adjustment: ${description}`;
