@@ -283,7 +283,8 @@ function UserBetHistoryComponent({ userId }: { userId: string }) {
       <table className="w-full text-white">
         <thead>
           <tr className="border-b border-gray-600">
-            <th className="text-left py-3 px-4">Date</th>
+            <th className="text-left py-3 px-4">Draw Date</th>
+            <th className="text-left py-3 px-4">Placed On</th>
             <th className="text-left py-3 px-4">Region</th>
             <th className="text-left py-3 px-4">Time</th>
             <th className="text-left py-3 px-4">Number</th>
@@ -297,6 +298,16 @@ function UserBetHistoryComponent({ userId }: { userId: string }) {
             <tr key={bet.id} className="border-b border-gray-700/50">
               <td className="py-3 px-4 text-gray-400">
                 {new Date(bet.drawDate || bet.createdAt).toLocaleDateString()}
+              </td>
+              <td className="py-3 px-4 text-yellow-400 text-sm">
+                {new Date(bet.createdAt).toLocaleDateString()}<br/>
+                <span className="text-gray-500 text-xs">
+                  {new Date(bet.createdAt).toLocaleTimeString('en-US', { 
+                    hour: '2-digit', 
+                    minute: '2-digit',
+                    hour12: true 
+                  })}
+                </span>
               </td>
               <td className="py-3 px-4 text-blue-400">{bet.betRegion || 'N/A'}</td>
               <td className="py-3 px-4 text-purple-400">
