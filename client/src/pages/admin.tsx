@@ -2756,7 +2756,7 @@ function HistoryComponent({ onEditResult, onBetDetails }: {
                           </td>
                           <td className="py-3 px-4">
                             <Badge className={
-                              transaction.status === 'completed' ? 'bg-green-500' :
+                              transaction.status === 'completed' || transaction.status === 'approved' ? 'bg-green-500' :
                               transaction.status === 'pending' ? 'bg-yellow-500' :
                               'bg-red-500'
                             }>
@@ -2802,7 +2802,7 @@ function HistoryComponent({ onEditResult, onBetDetails }: {
                             )}
                             {transaction.status !== 'pending' && (
                               <span className="text-gray-500 text-sm">
-                                {transaction.status === 'completed' ? 'Approved' : 'Rejected'}
+                                {transaction.status === 'completed' || transaction.status === 'approved' ? 'Approved' : 'Rejected'}
                               </span>
                             )}
                           </td>

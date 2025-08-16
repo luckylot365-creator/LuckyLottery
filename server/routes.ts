@@ -994,9 +994,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Update transaction status
       await storage.updateTransactionStatus(transactionId, status);
       
-      // If transaction is approved, recalculate balance from all transactions
-      if (status === 'approved' && userId) {
-        console.log(`[BALANCE_UPDATE] User ${userId}: Transaction approved - recalculating balance`);
+      // If transaction is approved/completed, recalculate balance from all transactions
+      if ((status === 'approved' || status === 'completed') && userId) {
+        console.log(`[BALANCE_UPDATE] User ${userId}: Transaction ${status} - recalculating balance`);
         
         // Recalculate balance from all transactions instead of manual addition/subtraction
         const correctBalance = await storage.calculateUserBalanceFromTransactions(userId);

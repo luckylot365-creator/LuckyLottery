@@ -208,7 +208,7 @@ export class DatabaseStorage implements IStorage {
           break;
         case 'withdrawal':
           // FIXED: Withdrawals are now stored as NEGATIVE amounts
-          if (transaction.status === 'approved') {
+          if (transaction.status === 'approved' || transaction.status === 'completed') {
             balance += amount; // amount is already negative (e.g., -250.00)
             approvedWithdrawals += Math.abs(amount); // Track absolute amount for stats
             console.log(`[BALANCE_CALC] Added withdrawal amount: ${amount} (reduces balance)`);
