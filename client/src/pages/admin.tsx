@@ -1278,10 +1278,11 @@ export default function Admin() {
     },
   });
 
-  // Create loud coin sound notification
+  // Create loud notification sound - multiple methods for reliability
   const playNotificationSound = () => {
-    console.log('🔊 TRIGGERING COIN SOUND NOTIFICATION...');
+    console.log('🔊 TRIGGERING NOTIFICATION SOUND...');
     try {
+      // Method 1: Web Audio API with simpler approach
       const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
       
       // Resume audio context if suspended (required by Chrome)
@@ -1291,61 +1292,32 @@ export default function Admin() {
         });
       }
       
-      // Create realistic coin drop sound effect
-      const createCoinSound = (delay: number = 0) => {
+      // Create loud beep sounds
+      const createLoudBeep = (frequency: number, delay: number = 0) => {
         setTimeout(() => {
-          // Main coin impact sound
           const oscillator = audioContext.createOscillator();
           const gainNode = audioContext.createGain();
-          const filter = audioContext.createBiquadFilter();
           
-          oscillator.connect(filter);
-          filter.connect(gainNode);
+          oscillator.connect(gainNode);
           gainNode.connect(audioContext.destination);
           
-          // Metallic coin sound - starts high and drops quickly
-          oscillator.frequency.setValueAtTime(800, audioContext.currentTime);
-          oscillator.frequency.exponentialRampToValueAtTime(200, audioContext.currentTime + 0.1);
-          oscillator.frequency.exponentialRampToValueAtTime(100, audioContext.currentTime + 0.3);
-          
-          // High-pass filter for metallic sound
-          filter.type = 'highpass';
-          filter.frequency.setValueAtTime(300, audioContext.currentTime);
-          
-          // Loud volume with quick decay
-          gainNode.gain.setValueAtTime(1.0, audioContext.currentTime);
-          gainNode.gain.exponentialRampToValueAtTime(0.3, audioContext.currentTime + 0.1);
-          gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.4);
+          // Set frequency and volume
+          oscillator.frequency.setValueAtTime(frequency, audioContext.currentTime);
+          gainNode.gain.setValueAtTime(1.0, audioContext.currentTime); // Maximum volume
+          gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
           
           oscillator.start(audioContext.currentTime);
-          oscillator.stop(audioContext.currentTime + 0.4);
+          oscillator.stop(audioContext.currentTime + 0.3);
           
-          // Add bounce sound
-          setTimeout(() => {
-            const bounceOsc = audioContext.createOscillator();
-            const bounceGain = audioContext.createGain();
-            
-            bounceOsc.connect(bounceGain);
-            bounceGain.connect(audioContext.destination);
-            
-            bounceOsc.frequency.setValueAtTime(600, audioContext.currentTime);
-            bounceOsc.frequency.exponentialRampToValueAtTime(150, audioContext.currentTime + 0.05);
-            
-            bounceGain.gain.setValueAtTime(0.7, audioContext.currentTime);
-            bounceGain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.1);
-            
-            bounceOsc.start(audioContext.currentTime);
-            bounceOsc.stop(audioContext.currentTime + 0.1);
-          }, 150);
-          
-          console.log('🪙 Coin sound played');
+          console.log(`🔊 Beep at ${frequency}Hz played`);
         }, delay);
       };
       
-      // Play 3 coin drops for attention
-      createCoinSound(0);
-      createCoinSound(500);
-      createCoinSound(1000);
+      // Play loud beeps for attention - multiple frequencies
+      createLoudBeep(1000, 0);    // High pitched first
+      createLoudBeep(800, 300);   // Medium pitch
+      createLoudBeep(1200, 600);  // Higher pitch
+      createLoudBeep(900, 900);   // Final beep
       
       // Method 2: HTML5 Audio fallback
       try {
@@ -1385,6 +1357,8 @@ export default function Admin() {
       // Last resort: try simple beep
       try {
         console.log('\u0007'); // ASCII bell character
+        // Alert for testing
+        alert('🔔 DEPOSIT NOTIFICATION! New deposit received - check admin panel.');
       } catch (e) {
         console.log('🔊 All audio methods failed');
       }
