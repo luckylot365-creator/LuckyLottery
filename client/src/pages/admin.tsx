@@ -1278,13 +1278,10 @@ export default function Admin() {
     },
   });
 
-  // Create notification sound function with multiple beeps
+  // Create loud coin sound notification
   const playNotificationSound = () => {
-    console.log('🔊 TRIGGERING AUDIO NOTIFICATION...');
+    console.log('🔊 TRIGGERING COIN SOUND NOTIFICATION...');
     try {
-      // Multiple audio methods for better compatibility
-      
-      // Method 1: Web Audio API
       const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
       
       // Resume audio context if suspended (required by Chrome)
@@ -1294,30 +1291,61 @@ export default function Admin() {
         });
       }
       
-      // Play 5 loud beeps to make it more noticeable
-      for (let i = 0; i < 5; i++) {
+      // Create realistic coin drop sound effect
+      const createCoinSound = (delay: number = 0) => {
         setTimeout(() => {
+          // Main coin impact sound
           const oscillator = audioContext.createOscillator();
           const gainNode = audioContext.createGain();
+          const filter = audioContext.createBiquadFilter();
           
-          oscillator.connect(gainNode);
+          oscillator.connect(filter);
+          filter.connect(gainNode);
           gainNode.connect(audioContext.destination);
           
-          // Higher frequency for more attention-grabbing sound
-          oscillator.frequency.setValueAtTime(1200, audioContext.currentTime);
-          oscillator.frequency.setValueAtTime(900, audioContext.currentTime + 0.1);
-          oscillator.frequency.setValueAtTime(1200, audioContext.currentTime + 0.2);
+          // Metallic coin sound - starts high and drops quickly
+          oscillator.frequency.setValueAtTime(800, audioContext.currentTime);
+          oscillator.frequency.exponentialRampToValueAtTime(200, audioContext.currentTime + 0.1);
+          oscillator.frequency.exponentialRampToValueAtTime(100, audioContext.currentTime + 0.3);
           
-          // Maximum volume
+          // High-pass filter for metallic sound
+          filter.type = 'highpass';
+          filter.frequency.setValueAtTime(300, audioContext.currentTime);
+          
+          // Loud volume with quick decay
           gainNode.gain.setValueAtTime(1.0, audioContext.currentTime);
+          gainNode.gain.exponentialRampToValueAtTime(0.3, audioContext.currentTime + 0.1);
           gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.4);
           
           oscillator.start(audioContext.currentTime);
           oscillator.stop(audioContext.currentTime + 0.4);
           
-          console.log(`🔊 Beep ${i + 1}/5 played`);
-        }, i * 300); // 300ms between beeps for faster sequence
-      }
+          // Add bounce sound
+          setTimeout(() => {
+            const bounceOsc = audioContext.createOscillator();
+            const bounceGain = audioContext.createGain();
+            
+            bounceOsc.connect(bounceGain);
+            bounceGain.connect(audioContext.destination);
+            
+            bounceOsc.frequency.setValueAtTime(600, audioContext.currentTime);
+            bounceOsc.frequency.exponentialRampToValueAtTime(150, audioContext.currentTime + 0.05);
+            
+            bounceGain.gain.setValueAtTime(0.7, audioContext.currentTime);
+            bounceGain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.1);
+            
+            bounceOsc.start(audioContext.currentTime);
+            bounceOsc.stop(audioContext.currentTime + 0.1);
+          }, 150);
+          
+          console.log('🪙 Coin sound played');
+        }, delay);
+      };
+      
+      // Play 3 coin drops for attention
+      createCoinSound(0);
+      createCoinSound(500);
+      createCoinSound(1000);
       
       // Method 2: HTML5 Audio fallback
       try {
