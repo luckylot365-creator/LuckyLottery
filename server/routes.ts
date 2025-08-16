@@ -527,10 +527,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         potentialWin,
       });
 
-      // Create transaction record
+      // Create transaction record - immediately mark as completed
       await storage.createTransaction(userId, {
         type: "bet",
         amount: `-${drawAmount.toFixed(2)}`,
+        status: "completed",
         description: `Bet placed: ${betType} ${betNumber}`,
       });
 
