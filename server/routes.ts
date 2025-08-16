@@ -1855,9 +1855,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
           
           // Get commissions earned from this referral
           const commissions = await storage.getReferralCommissionsByUser(referrer?.id || '', referredUser.id);
-          const totalCommissions = commissions.reduce((sum, commission) => 
-            sum + parseFloat(commission.commissionAmount), 0
-          );
+          const totalCommissions = commissions
+            .filter(commission => commission.status === 'completed')
+            .reduce((sum, commission) => sum + parseFloat(commission.commissionAmount), 0);
           
           referralDetails.push({
             referrer: {
