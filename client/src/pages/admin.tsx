@@ -1397,6 +1397,34 @@ function HistoryComponent({ onEditResult, onBetDetails }: {
           <div className="text-center mb-8">
             <h1 className="text-4xl font-black text-white mb-2">Admin Panel</h1>
             <p className="text-slate-400">Manage the casino operations</p>
+            
+            {/* Notification Status Indicator */}
+            <div className="mt-4 flex items-center justify-center gap-4">
+              <div className="flex items-center gap-2 bg-gray-800/50 px-4 py-2 rounded-lg">
+                {Notification.permission === 'granted' ? (
+                  <>
+                    <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
+                    <span className="text-green-400 text-sm font-medium">🔔 Desktop notifications enabled</span>
+                  </>
+                ) : (
+                  <>
+                    <div className="w-2 h-2 bg-yellow-400 rounded-full animate-pulse"></div>
+                    <span className="text-yellow-400 text-sm font-medium">🔔 Audio notifications active</span>
+                  </>
+                )}
+                <span className="text-slate-400 text-sm">- Alerts when deposits submitted</span>
+              </div>
+              
+              {/* Test Notification Button (dev only) */}
+              {import.meta.env.DEV && (
+                <button
+                  onClick={playNotificationSound}
+                  className="px-3 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm rounded transition-colors"
+                >
+                  Test Alert
+                </button>
+              )}
+            </div>
           </div>
 
           <Tabs defaultValue="draws" className="w-full">
@@ -1431,6 +1459,31 @@ function HistoryComponent({ onEditResult, onBetDetails }: {
                 Settings
               </TabsTrigger>
             </TabsList>
+
+            {/* In-app notification banner */}
+            {showNotification && (
+              <div className="mb-6 bg-gradient-to-r from-green-600 to-blue-600 p-4 rounded-lg border border-green-400/50 animate-bounce">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="w-6 h-6 bg-white rounded-full flex items-center justify-center">
+                      <span className="text-green-600 text-sm">💰</span>
+                    </div>
+                    <div>
+                      <div className="text-white font-bold">🔔 NEW DEPOSIT SUBMITTED!</div>
+                      <div className="text-green-100 text-sm">A user has submitted a new deposit - check the Deposits tab for approval</div>
+                    </div>
+                  </div>
+                  <Button
+                    onClick={() => setShowNotification(false)}
+                    variant="ghost"
+                    size="sm"
+                    className="text-white hover:bg-white/20"
+                  >
+                    <X className="w-4 h-4" />
+                  </Button>
+                </div>
+              </div>
+            )}
 
             <TabsContent value="draws">
               <div className="max-w-4xl mx-auto">
