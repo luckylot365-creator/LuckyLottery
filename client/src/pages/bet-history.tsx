@@ -30,7 +30,7 @@ export default function BetHistory() {
   const { user } = useAuth();
   const [searchTerm, setSearchTerm] = useState('');
   const [searchBy, setSearchBy] = useState<'betId' | 'date' | 'amount'>('betId');
-  const [statusFilter, setStatusFilter] = useState<'all' | 'pending' | 'won' | 'lost'>('all');
+  const [statusFilter, setStatusFilter] = useState<'all' | 'pending' | 'won' | 'lost' | 'refunded'>('all');
 
   const { data: bets, isLoading } = useQuery({
     queryKey: ['/api/bets'],
@@ -45,7 +45,18 @@ export default function BetHistory() {
 
   const filteredBets = (bets || []).filter((bet: Bet) => {
     // Status filter
-    if (statusFilter === 'pending' && bet.isWinner !== null) return false;
+    if (statusFilter === 'pending') {
+      // Show only truly pending bets (not refunded)
+      const betAmount = parseFloat(bet.amount);
+      const actualWin = parseFloat(bet.actualWin);
+      return bet.isWinner === null && actualWin !== betAmount;
+    }
+    if (statusFilter === 'refunded') {
+      // Show only refunded bets (is_winner null but actual_win equals amount)
+      const betAmount = parseFloat(bet.amount);
+      const actualWin = parseFloat(bet.actualWin);
+      return bet.isWinner === null && actualWin === betAmount;
+    }
     if (statusFilter === 'won' && bet.isWinner !== true) return false;
     if (statusFilter === 'lost' && bet.isWinner !== false) return false;
 
@@ -93,7 +104,15 @@ export default function BetHistory() {
   };
 
   const getBetStatus = (bet: Bet) => {
-    if (bet.isWinner === null) return { text: 'Pending', color: 'bg-yellow-500' };
+    // Check if bet was refunded (is_winner is null but actual_win equals original amount)
+    if (bet.isWinner === null) {
+      const betAmount = parseFloat(bet.amount);
+      const actualWin = parseFloat(bet.actualWin);
+      if (actualWin === betAmount) {
+        return { text: 'Refunded', color: 'bg-blue-500' };
+      }
+      return { text: 'Pending', color: 'bg-yellow-500' };
+    }
     if (bet.isWinner === true) return { text: 'Won', color: 'bg-green-500' };
     return { text: 'Lost', color: 'bg-red-500' };
   };
@@ -196,7 +215,7 @@ export default function BetHistory() {
               {/* Status Filter */}
               <div>
                 <label className="text-yellow-400 text-sm font-medium mb-2 block">Status</label>
-                <Select value={statusFilter} onValueChange={(value: 'all' | 'pending' | 'won' | 'lost') => setStatusFilter(value)}>
+                <Select value={statusFilter} onValueChange={(value: 'all' | 'pending' | 'won' | 'lost' | 'refunded') => setStatusFilter(value)}>
                   <SelectTrigger className="luckylottery-glass border border-yellow-500/30 text-white">
                     <SelectValue />
                   </SelectTrigger>
@@ -205,6 +224,7 @@ export default function BetHistory() {
                     <SelectItem value="pending">Pending</SelectItem>
                     <SelectItem value="won">Won</SelectItem>
                     <SelectItem value="lost">Lost</SelectItem>
+                    <SelectItem value="refunded">Refunded</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
