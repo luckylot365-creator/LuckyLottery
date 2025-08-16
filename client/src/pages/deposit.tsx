@@ -6,12 +6,14 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import PageWrapper from "@/components/page-wrapper";
 import { ImageUpload } from "@/components/ImageUpload";
+import { useLocation } from "wouter";
 
 
 export default function Deposit() {
   const { user } = useAuth();
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const [, setLocation] = useLocation();
   const [amount, setAmount] = useState("");
   const [method, setMethod] = useState<string | null>(null);
   const [showAllDeposits, setShowAllDeposits] = useState(false);
@@ -243,7 +245,7 @@ export default function Deposit() {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <button 
-                onClick={() => window.history.back()}
+                onClick={() => setLocation('/')}
                 className="luckylottery-button-secondary p-2 rounded-lg"
               >
                 <svg className="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20">
