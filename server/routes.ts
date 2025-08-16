@@ -1553,10 +1553,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Calculate totals
       let totalDeposits = 0;
-      let totalWithdrawals = 0;
+      let totalWithdrawalsCompleted = 0;
+      let totalWithdrawalsPending = 0;
       let totalAdjustments = 0;
       let totalBetWins = 0;
-      let totalBetLosses = 0;
+      let totalRefunds = 0;
+      let totalBetLossesCompleted = 0;
       let totalPendingBets = 0;
 
       // Process transactions (including bet and refund transactions)
@@ -1565,17 +1567,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
         
         if (transaction.type === 'deposit' && transaction.status === 'approved') {
           totalDeposits += amount;
-        } else if (transaction.type === 'withdrawal' && (transaction.status === 'completed' || transaction.status === 'pending')) {
-          // Count COMPLETED and PENDING withdrawals (money is deducted when requested)
-          totalWithdrawals += amount; // Withdrawal amounts are stored as negative
+        } else if (transaction.type === 'withdrawal' && transaction.status === 'completed') {
+          totalWithdrawalsCompleted += amount; // Withdrawal amounts are stored as negative
+        } else if (transaction.type === 'withdrawal' && transaction.status === 'pending') {
+          totalWithdrawalsPending += amount; // Withdrawal amounts are stored as negative
         } else if (['admin_credit', 'admin_adjustment', 'wallet_adjustment'].includes(transaction.type)) {
           totalAdjustments += amount;
         } else if (transaction.type === 'bet' && transaction.status === 'completed') {
           // Count ONLY completed bet transactions (not pending ones)
-          totalBetLosses += amount; // Bet amounts are already negative in DB
+          totalBetLossesCompleted += amount; // Bet amounts are already negative in DB
         } else if (transaction.type === 'refund' && transaction.status === 'completed') {
-          // Count refunds (when bets are refunded due to no draws)
-          totalBetWins += amount; // Refunds are positive
+          // Count refunds separately from bet wins
+          totalRefunds += amount; // Refunds are positive
         }
       });
 
@@ -1664,15 +1667,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
 
       // Calculate what the balance SHOULD be based on transactions
-      const calculatedBalance = totalDeposits + totalBetWins + totalAdjustments + totalWithdrawals + totalBetLosses;
+      const calculatedBalance = totalDeposits + totalBetWins + totalRefunds + totalAdjustments + totalWithdrawalsCompleted + totalWithdrawalsPending + totalBetLossesCompleted;
       
       const response = {
         currentBalance: parseFloat(user.balance || '0'),
         calculatedBalance: Math.round(calculatedBalance * 100) / 100,
         totalDeposits: Math.round(totalDeposits * 100) / 100,
-        totalWithdrawals: Math.round(totalWithdrawals * 100) / 100,
+        totalWithdrawalsCompleted: Math.round(totalWithdrawalsCompleted * 100) / 100,
+        totalWithdrawalsPending: Math.round(totalWithdrawalsPending * 100) / 100,
         totalBetWins: Math.round(totalBetWins * 100) / 100,
-        totalBetLosses: Math.round(totalBetLosses * 100) / 100,
+        totalRefunds: Math.round(totalRefunds * 100) / 100,
+        totalBetLossesCompleted: Math.round(totalBetLossesCompleted * 100) / 100,
         totalAdjustments: Math.round(totalAdjustments * 100) / 100,
         totalPendingBets: Math.round(totalPendingBets * 100) / 100,
         allTransactions: allActivityItems.reverse() // Show newest first
