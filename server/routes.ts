@@ -1523,6 +1523,145 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Admin - Get user balance summary (comprehensive view)
+  app.get('/api/admin/user-balance-summary', isAuthenticated, async (req: any, res) => {
+    try {
+      const adminUserId = (req.session as any).userId;
+      const adminUser = await storage.getUser(adminUserId);
+      
+      if (!adminUser?.isAdmin) {
+        return res.status(403).json({ message: "Admin access required" });
+      }
+
+      const userId = req.query.userId as string;
+      if (!userId) {
+        return res.status(400).json({ message: "User ID is required" });
+      }
+
+      // Get user
+      const user = await storage.getUser(userId);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      // Get all transactions for this user
+      const allTransactions = await storage.getAllTransactions();
+      const userTransactions = allTransactions.filter(t => t.userId === userId);
+
+      // Get all bets for this user
+      const userBets = await storage.getUserBets(userId, 1000); // Get all bets
+
+      // Calculate totals
+      let totalDeposits = 0;
+      let totalWithdrawals = 0;
+      let totalAdjustments = 0;
+      let totalBetWins = 0;
+      let totalBetLosses = 0;
+
+      // Process transactions
+      userTransactions.forEach(transaction => {
+        const amount = parseFloat(transaction.amount || '0');
+        
+        if (transaction.type === 'deposit' && transaction.status === 'approved') {
+          totalDeposits += amount;
+        } else if (transaction.type === 'withdrawal') {
+          totalWithdrawals += amount; // Withdrawal amounts are stored as negative
+        } else if (['admin_credit', 'admin_adjustment', 'wallet_adjustment'].includes(transaction.type)) {
+          totalAdjustments += amount;
+        }
+      });
+
+      // Process bets
+      userBets.forEach((bet: any) => {
+        const betAmount = parseFloat(bet.amount || '0');
+        
+        if (bet.isWinner === true) {
+          totalBetWins += parseFloat(bet.actualWin || '0');
+          totalBetLosses -= betAmount; // Subtract the original bet since it was returned
+        } else if (bet.isWinner === false) {
+          totalBetLosses -= betAmount; // Lost bets are negative
+        }
+      });
+
+      // Create comprehensive transaction timeline
+      const allActivityItems: any[] = [];
+
+      // Add transactions
+      userTransactions.forEach(transaction => {
+        const amount = parseFloat(transaction.amount || '0');
+        let type = transaction.type;
+        let description = transaction.description || 'No description';
+        
+        if (transaction.type === 'deposit' && transaction.status === 'approved') {
+          type = 'deposit';
+          description = `Deposit: ${description}`;
+        } else if (transaction.type === 'withdrawal') {
+          type = 'withdrawal';
+          description = `Withdrawal: ${description}`;
+        } else if (['admin_credit', 'admin_adjustment', 'wallet_adjustment'].includes(transaction.type)) {
+          type = 'adjustment';
+          description = `Admin adjustment: ${description}`;
+        } else {
+          return; // Skip other transaction types
+        }
+
+        allActivityItems.push({
+          date: transaction.createdAt,
+          type,
+          description,
+          amount
+        });
+      });
+
+      // Add bet results
+      userBets.forEach((bet: any) => {
+        const betAmount = parseFloat(bet.amount || '0');
+        
+        if (bet.isWinner === true) {
+          // Add winning transaction
+          allActivityItems.push({
+            date: bet.createdAt,
+            type: 'bet_win',
+            description: `Won bet: ${bet.betNumber} (${bet.betType}) - ${bet.betRegion || 'Kerala'}`,
+            amount: parseFloat(bet.actualWin || '0')
+          });
+        } else if (bet.isWinner === false) {
+          // Add losing transaction
+          allActivityItems.push({
+            date: bet.createdAt,
+            type: 'bet_loss',
+            description: `Lost bet: ${bet.betNumber} (${bet.betType}) - ${bet.betRegion || 'Kerala'}`,
+            amount: -betAmount
+          });
+        }
+      });
+
+      // Sort by date (oldest first) and calculate running balance
+      allActivityItems.sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+      
+      let runningBalance = 0;
+      allActivityItems.forEach(item => {
+        runningBalance += item.amount;
+        item.runningBalance = Math.round(runningBalance * 100) / 100; // Round to 2 decimal places
+      });
+
+      const response = {
+        currentBalance: parseFloat(user.balance || '0'),
+        totalDeposits: Math.round(totalDeposits * 100) / 100,
+        totalWithdrawals: Math.round(totalWithdrawals * 100) / 100,
+        totalBetWins: Math.round(totalBetWins * 100) / 100,
+        totalBetLosses: Math.round(totalBetLosses * 100) / 100,
+        totalAdjustments: Math.round(totalAdjustments * 100) / 100,
+        allTransactions: allActivityItems.reverse() // Show newest first
+      };
+
+      res.json(response);
+    } catch (error) {
+      console.error("Error fetching user balance summary:", error);
+      res.status(500).json({ message: "Failed to fetch user balance summary" });
+    }
+  });
+
   // Admin - Get user wallet adjustments (for user history modal)
   app.get('/api/admin/user-wallet-adjustments', isAuthenticated, async (req: any, res) => {
     try {

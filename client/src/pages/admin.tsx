@@ -32,6 +32,177 @@ import { isUnauthorizedError } from "@/lib/authUtils";
 import PageWrapper from "@/components/page-wrapper";
 
 // User History Components
+function UserBalanceSummaryComponent({ userId }: { userId: string }) {
+  const { data: balanceSummary, isLoading, error } = useQuery({
+    queryKey: ["/api/admin/user-balance-summary", userId],
+    queryFn: async () => {
+      const response = await fetch(`/api/admin/user-balance-summary?userId=${userId}`);
+      if (!response.ok) throw new Error('Failed to fetch balance summary');
+      return response.json();
+    },
+    enabled: !!userId,
+    retry: 1,
+  });
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center py-8">
+        <div className="text-white">Loading balance summary...</div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="flex items-center justify-center py-8">
+        <div className="text-red-400">Error loading balance summary</div>
+      </div>
+    );
+  }
+
+  if (!balanceSummary) {
+    return (
+      <div className="flex items-center justify-center py-8">
+        <div className="text-gray-400">No balance data found</div>
+      </div>
+    );
+  }
+
+  const { currentBalance, totalDeposits, totalWithdrawals, totalBetWins, totalBetLosses, totalAdjustments, allTransactions } = balanceSummary;
+
+  return (
+    <div className="space-y-6">
+      {/* Balance Overview Cards */}
+      <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+        <div className={`rounded-xl p-4 border ${currentBalance >= 0 ? 'bg-green-900/20 border-green-500/30' : 'bg-red-900/20 border-red-500/30'}`}>
+          <div className={`text-2xl font-bold ${currentBalance >= 0 ? 'text-green-400' : 'text-red-400'}`}>
+            ₹{currentBalance}
+          </div>
+          <div className="text-slate-400 text-sm">Current Balance</div>
+        </div>
+        <div className="bg-blue-900/20 border border-blue-500/30 rounded-xl p-4">
+          <div className="text-blue-400 text-2xl font-bold">₹{totalDeposits}</div>
+          <div className="text-slate-400 text-sm">Total Deposits</div>
+        </div>
+        <div className="bg-orange-900/20 border border-orange-500/30 rounded-xl p-4">
+          <div className="text-orange-400 text-2xl font-bold">₹{Math.abs(totalWithdrawals)}</div>
+          <div className="text-slate-400 text-sm">Total Withdrawals</div>
+        </div>
+        <div className="bg-green-900/20 border border-green-500/30 rounded-xl p-4">
+          <div className="text-green-400 text-2xl font-bold">₹{totalBetWins}</div>
+          <div className="text-slate-400 text-sm">Bet Winnings</div>
+        </div>
+        <div className="bg-red-900/20 border border-red-500/30 rounded-xl p-4">
+          <div className="text-red-400 text-2xl font-bold">₹{Math.abs(totalBetLosses)}</div>
+          <div className="text-slate-400 text-sm">Bet Losses</div>
+        </div>
+        <div className="bg-purple-900/20 border border-purple-500/30 rounded-xl p-4">
+          <div className="text-purple-400 text-2xl font-bold">₹{totalAdjustments}</div>
+          <div className="text-slate-400 text-sm">Adjustments</div>
+        </div>
+      </div>
+
+      {/* Balance Calculation */}
+      <div className="bg-gray-900/50 rounded-xl p-4 border border-gray-600">
+        <h4 className="text-white font-semibold mb-3">Balance Calculation</h4>
+        <div className="space-y-2 text-sm">
+          <div className="flex justify-between text-blue-400">
+            <span>+ Deposits:</span>
+            <span>₹{totalDeposits}</span>
+          </div>
+          <div className="flex justify-between text-green-400">
+            <span>+ Bet Winnings:</span>
+            <span>₹{totalBetWins}</span>
+          </div>
+          <div className="flex justify-between text-purple-400">
+            <span>+ Adjustments:</span>
+            <span>₹{totalAdjustments}</span>
+          </div>
+          <hr className="border-gray-600" />
+          <div className="flex justify-between text-orange-400">
+            <span>- Withdrawals:</span>
+            <span>₹{Math.abs(totalWithdrawals)}</span>
+          </div>
+          <div className="flex justify-between text-red-400">
+            <span>- Bet Losses:</span>
+            <span>₹{Math.abs(totalBetLosses)}</span>
+          </div>
+          <hr className="border-gray-600" />
+          <div className={`flex justify-between font-bold text-lg ${currentBalance >= 0 ? 'text-green-400' : 'text-red-400'}`}>
+            <span>= Final Balance:</span>
+            <span>₹{currentBalance}</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Complete Transaction Timeline */}
+      <div className="bg-black/30 rounded-xl p-4">
+        <h4 className="text-white font-semibold mb-4 flex items-center">
+          <BarChart3 className="w-4 h-4 mr-2" />
+          Complete Transaction History (Chronological)
+        </h4>
+        
+        {allTransactions && allTransactions.length > 0 ? (
+          <div className="overflow-x-auto">
+            <table className="w-full text-white">
+              <thead>
+                <tr className="border-b border-gray-600">
+                  <th className="text-left py-3 px-4">Date</th>
+                  <th className="text-left py-3 px-4">Type</th>
+                  <th className="text-left py-3 px-4">Description</th>
+                  <th className="text-right py-3 px-4">Amount</th>
+                  <th className="text-right py-3 px-4">Running Balance</th>
+                </tr>
+              </thead>
+              <tbody>
+                {allTransactions.map((transaction: any, index: number) => (
+                  <tr key={index} className="border-b border-gray-700/50">
+                    <td className="py-3 px-4 text-gray-400">
+                      {new Date(transaction.date).toLocaleDateString()} {new Date(transaction.date).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}
+                    </td>
+                    <td className="py-3 px-4">
+                      <Badge className={
+                        transaction.type === 'deposit' ? 'bg-blue-500' :
+                        transaction.type === 'withdrawal' ? 'bg-orange-500' :
+                        transaction.type === 'bet_win' ? 'bg-green-500' :
+                        transaction.type === 'bet_loss' ? 'bg-red-500' :
+                        transaction.type === 'adjustment' ? 'bg-purple-500' :
+                        'bg-gray-500'
+                      }>
+                        {transaction.type === 'deposit' ? 'Deposit' :
+                         transaction.type === 'withdrawal' ? 'Withdrawal' :
+                         transaction.type === 'bet_win' ? 'Bet Win' :
+                         transaction.type === 'bet_loss' ? 'Bet Loss' :
+                         transaction.type === 'adjustment' ? 'Adjustment' :
+                         transaction.type}
+                      </Badge>
+                    </td>
+                    <td className="py-3 px-4 text-gray-300">{transaction.description}</td>
+                    <td className={`py-3 px-4 text-right font-semibold ${
+                      transaction.amount >= 0 ? 'text-green-400' : 'text-red-400'
+                    }`}>
+                      {transaction.amount >= 0 ? '+' : ''}₹{transaction.amount}
+                    </td>
+                    <td className={`py-3 px-4 text-right font-bold ${
+                      transaction.runningBalance >= 0 ? 'text-green-400' : 'text-red-400'
+                    }`}>
+                      ₹{transaction.runningBalance}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <div className="text-center py-8 text-gray-400">
+            No transactions found
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
 function UserBetHistoryComponent({ userId }: { userId: string }) {
   const { data: userBets, isLoading, error } = useQuery({
     queryKey: ["/api/admin/user-bets", userId],
@@ -3644,14 +3815,20 @@ function HistoryComponent({ onEditResult, onBetDetails }: {
               </Button>
             </div>
 
-            <Tabs defaultValue="bets" className="w-full">
+            <Tabs defaultValue="summary" className="w-full">
               <TabsList 
-                className="grid w-full grid-cols-4 bg-black/40 rounded-xl p-1 mb-6"
+                className="grid w-full grid-cols-5 bg-black/40 rounded-xl p-1 mb-6"
                 onMouseDown={(e) => {
                   // Prevent modal from closing when clicking on tabs
                   e.stopPropagation();
                 }}
               >
+                <TabsTrigger 
+                  value="summary" 
+                  className="text-slate-300 data-[state=active]:bg-green-500 data-[state=active]:text-black data-[state=active]:font-semibold hover:text-white"
+                >
+                  Balance Summary
+                </TabsTrigger>
                 <TabsTrigger 
                   value="bets" 
                   className="text-slate-300 data-[state=active]:bg-yellow-500 data-[state=active]:text-black data-[state=active]:font-semibold hover:text-white"
@@ -3677,6 +3854,10 @@ function HistoryComponent({ onEditResult, onBetDetails }: {
                   Wallet Adjustments
                 </TabsTrigger>
               </TabsList>
+
+              <TabsContent value="summary">
+                <UserBalanceSummaryComponent userId={selectedUserForHistory} />
+              </TabsContent>
 
               <TabsContent value="bets">
                 <UserBetHistoryComponent userId={selectedUserForHistory} />
