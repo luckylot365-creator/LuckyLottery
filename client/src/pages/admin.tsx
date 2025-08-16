@@ -126,7 +126,7 @@ function UserBalanceSummaryComponent({ userId }: { userId: string }) {
           </div>
           <hr className="border-gray-600" />
           <div className="flex justify-between text-orange-400">
-            <span>- Withdrawals (completed only):</span>
+            <span>- Withdrawals (completed + pending):</span>
             <span>₹{Math.abs(totalWithdrawals)}</span>
           </div>
           <div className="flex justify-between text-red-400">

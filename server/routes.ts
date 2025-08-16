@@ -1571,7 +1571,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         } else if (['admin_credit', 'admin_adjustment', 'wallet_adjustment'].includes(transaction.type)) {
           totalAdjustments += amount;
         } else if (transaction.type === 'bet' && transaction.status === 'completed') {
-          // Count bet transactions (these are the actual amounts deducted when placing bets)
+          // Count ONLY completed bet transactions (not pending ones)
           totalBetLosses += amount; // Bet amounts are already negative in DB
         } else if (transaction.type === 'refund' && transaction.status === 'completed') {
           // Count refunds (when bets are refunded due to no draws)
