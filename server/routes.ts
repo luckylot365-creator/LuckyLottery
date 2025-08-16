@@ -994,14 +994,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Update transaction status
       await storage.updateTransactionStatus(transactionId, status);
       
-      // If transaction is approved (completed), recalculate balance from all transactions
-      if (status === 'completed' && userId) {
-        console.log(`[BALANCE_UPDATE] User ${userId}: Setting balance to ${amount}.00`);
-        console.log(`[BALANCE_UPDATE] User ${userId}: Previous balance ${await storage.getUser(userId).then(u => u?.balance || '0')} -> New balance ${amount}.00`);
+      // If transaction is approved, recalculate balance from all transactions
+      if ((status === 'approved' || status === 'completed') && userId) {
+        console.log(`[BALANCE_UPDATE] User ${userId}: Transaction ${status} - recalculating balance`);
         
         // Recalculate balance from all transactions instead of manual addition/subtraction
         const correctBalance = await storage.calculateUserBalanceFromTransactions(userId);
         await storage.updateUserBalance(userId, correctBalance);
+        
+        console.log(`[BALANCE_UPDATE] User ${userId}: Balance updated to ${correctBalance}`);
       }
       
       res.json({ message: "Transaction status updated successfully" });

@@ -2637,11 +2637,11 @@ function HistoryComponent({ onEditResult, onBetDetails }: {
                           </td>
                           <td className="py-3 px-4">
                             <Badge className={
-                              transaction.status === 'completed' ? 'bg-green-500' :
+                              transaction.status === 'approved' || transaction.status === 'completed' ? 'bg-green-500' :
                               transaction.status === 'pending' ? 'bg-yellow-500' :
                               'bg-red-500'
                             }>
-                              {transaction.status}
+                              {transaction.status === 'approved' ? 'approved' : transaction.status}
                             </Badge>
                           </td>
                           <td className="py-3 px-4 text-gray-400">
@@ -2665,7 +2665,7 @@ function HistoryComponent({ onEditResult, onBetDetails }: {
                                   size="sm"
                                   onClick={() => updateTransactionStatusMutation.mutate({
                                     transactionId: transaction.id,
-                                    status: 'completed',
+                                    status: 'approved',
                                     userId: transaction.userId,
                                     amount: transaction.amount,
                                     type: transaction.type
@@ -2694,7 +2694,7 @@ function HistoryComponent({ onEditResult, onBetDetails }: {
                             )}
                             {transaction.status !== 'pending' && (
                               <span className="text-gray-500 text-sm">
-                                {transaction.status === 'completed' ? 'Approved' : 'Rejected'}
+                                {transaction.status === 'approved' || transaction.status === 'completed' ? 'Approved' : 'Rejected'}
                               </span>
                             )}
                           </td>
