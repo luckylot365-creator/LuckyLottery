@@ -2842,13 +2842,29 @@ function HistoryComponent({ onEditResult, onBetDetails }: {
                       </tr>
                     </thead>
                     <tbody>
-                      {allTransactions?.filter(t => t.type === 'deposit').map(transaction => (
+                      {allTransactions?.filter(t => t.type === 'deposit' || t.type === 'wallet_adjustment').map(transaction => (
                         <tr key={transaction.id} className="border-b border-gray-700/50">
                           <td className="py-3 px-4 text-white">{transaction.username}</td>
                           <td className="py-3 px-4 text-green-400">₹{transaction.amount}</td>
-                          <td className="py-3 px-4">{transaction.method}</td>
                           <td className="py-3 px-4">
-                            {transaction.paymentScreenshot ? (
+                            {transaction.type === 'wallet_adjustment' ? (
+                              <div className="flex items-center gap-2">
+                                <span className="bg-purple-600 text-white px-2 py-1 rounded-md text-xs font-semibold">
+                                  💰 WALLET ADJUSTMENT
+                                </span>
+                              </div>
+                            ) : (
+                              transaction.method
+                            )}
+                          </td>
+                          <td className="py-3 px-4">
+                            {transaction.type === 'wallet_adjustment' ? (
+                              <div className="flex items-center gap-2">
+                                <span className="text-purple-400 text-xs bg-purple-900/20 border border-purple-500/30 rounded px-2 py-1">
+                                  Admin Adjustment
+                                </span>
+                              </div>
+                            ) : transaction.paymentScreenshot ? (
                               <div className="flex items-center gap-2">
                                 <img 
                                   src={transaction.paymentScreenshot} 
@@ -2867,15 +2883,23 @@ function HistoryComponent({ onEditResult, onBetDetails }: {
                           </td>
                           <td className="py-3 px-4">
                             <Badge className={
+                              transaction.type === 'wallet_adjustment' ? 'bg-purple-500' :
                               transaction.status === 'approved' ? 'bg-green-500' :
                               transaction.status === 'pending' ? 'bg-yellow-500' :
                               'bg-red-500'
                             }>
-                              {transaction.status}
+                              {transaction.type === 'wallet_adjustment' ? 'completed' : transaction.status}
                             </Badge>
                           </td>
                           <td className="py-3 px-4 text-gray-400">
-                            {transaction.utrNumber ? (
+                            {transaction.type === 'wallet_adjustment' ? (
+                              <div className="flex flex-col">
+                                <span className="text-purple-400 text-xs bg-purple-900/20 border border-purple-500/30 rounded px-2 py-1">
+                                  Manual Adjustment
+                                </span>
+                                <span className="text-purple-300 text-xs mt-1">✓ Admin</span>
+                              </div>
+                            ) : transaction.utrNumber ? (
                               <div className="flex flex-col">
                                 <span className="text-green-400 font-mono text-sm bg-green-900/20 border border-green-500/30 rounded px-2 py-1">
                                   {transaction.utrNumber}
@@ -2895,61 +2919,72 @@ function HistoryComponent({ onEditResult, onBetDetails }: {
                             {new Date(transaction.createdAt).toLocaleDateString()}
                           </td>
                           <td className="py-3 px-4">
-                            <div className="flex flex-col gap-2">
-                              {/* UTR Management Button - Always Visible */}
-                              <Button
-                                size="sm"
-                                onClick={() => {
-                                  setViewingDepositImage(transaction);
-                                  setUtrInput(transaction.utrNumber || '');
-                                }}
-                                className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 text-xs"
-                              >
-                                {transaction.utrNumber ? '✏️ Edit UTR' : '📝 Add UTR'}
-                              </Button>
-                              
-                              {/* Approval Buttons - Only for Pending */}
-                              {transaction.status === 'pending' && (
-                                <div className="flex gap-1">
-                                  <Button
-                                    size="sm"
-                                    onClick={() => updateTransactionStatusMutation.mutate({
-                                      transactionId: transaction.id,
-                                      status: 'approved',
-                                      userId: transaction.userId,
-                                      amount: transaction.amount,
-                                      type: transaction.type
-                                    })}
-                                    disabled={updateTransactionStatusMutation.isPending}
-                                    className="bg-green-600 hover:bg-green-700 text-white px-2 py-1 text-xs flex-1"
-                                  >
-                                    ✓ Approve
-                                  </Button>
-                                  <Button
-                                    size="sm"
-                                    variant="destructive"
-                                    onClick={() => updateTransactionStatusMutation.mutate({
-                                      transactionId: transaction.id,
-                                      status: 'rejected',
-                                      userId: transaction.userId,
-                                      amount: transaction.amount,
-                                      type: transaction.type
-                                    })}
-                                    disabled={updateTransactionStatusMutation.isPending}
-                                    className="bg-red-600 hover:bg-red-700 text-white px-2 py-1 text-xs flex-1"
-                                  >
-                                    ✗ Reject
-                                  </Button>
-                                </div>
-                              )}
-                              
-                              {/* Status Display for Non-Pending */}
-                              {transaction.status !== 'pending' && (
-                                <span className="text-gray-500 text-sm text-center">
-                                  {transaction.status === 'approved' ? 'Approved' : 'Rejected'}
+                            {transaction.type === 'wallet_adjustment' ? (
+                              <div className="flex flex-col gap-2">
+                                <span className="text-purple-400 text-sm text-center bg-purple-900/20 border border-purple-500/30 rounded px-2 py-1">
+                                  💰 Admin Balance
                                 </span>
-                              )}
-                            </div>
+                                <span className="text-purple-300 text-xs text-center">
+                                  Manual Adjustment
+                                </span>
+                              </div>
+                            ) : (
+                              <div className="flex flex-col gap-2">
+                                {/* UTR Management Button - Always Visible */}
+                                <Button
+                                  size="sm"
+                                  onClick={() => {
+                                    setViewingDepositImage(transaction);
+                                    setUtrInput(transaction.utrNumber || '');
+                                  }}
+                                  className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 text-xs"
+                                >
+                                  {transaction.utrNumber ? '✏️ Edit UTR' : '📝 Add UTR'}
+                                </Button>
+                                
+                                {/* Approval Buttons - Only for Pending */}
+                                {transaction.status === 'pending' && (
+                                  <div className="flex gap-1">
+                                    <Button
+                                      size="sm"
+                                      onClick={() => updateTransactionStatusMutation.mutate({
+                                        transactionId: transaction.id,
+                                        status: 'approved',
+                                        userId: transaction.userId,
+                                        amount: transaction.amount,
+                                        type: transaction.type
+                                      })}
+                                      disabled={updateTransactionStatusMutation.isPending}
+                                      className="bg-green-600 hover:bg-green-700 text-white px-2 py-1 text-xs flex-1"
+                                    >
+                                      ✓ Approve
+                                    </Button>
+                                    <Button
+                                      size="sm"
+                                      variant="destructive"
+                                      onClick={() => updateTransactionStatusMutation.mutate({
+                                        transactionId: transaction.id,
+                                        status: 'rejected',
+                                        userId: transaction.userId,
+                                        amount: transaction.amount,
+                                        type: transaction.type
+                                      })}
+                                      disabled={updateTransactionStatusMutation.isPending}
+                                      className="bg-red-600 hover:bg-red-700 text-white px-2 py-1 text-xs flex-1"
+                                    >
+                                      ✗ Reject
+                                    </Button>
+                                  </div>
+                                )}
+                                
+                                {/* Status Display for Non-Pending */}
+                                {transaction.status !== 'pending' && (
+                                  <span className="text-gray-500 text-sm text-center">
+                                    {transaction.status === 'approved' ? 'Approved' : 'Rejected'}
+                                  </span>
+                                )}
+                              </div>
+                            )}
                           </td>
                         </tr>
                       ))}
