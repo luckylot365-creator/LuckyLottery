@@ -2844,7 +2844,12 @@ function HistoryComponent({ onEditResult, onBetDetails }: {
                     <tbody>
                       {allTransactions?.filter(t => t.type === 'deposit' || t.type === 'wallet_adjustment' || t.type === 'admin_credit' || t.type === 'admin_adjustment').map(transaction => (
                         <tr key={transaction.id} className="border-b border-gray-700/50">
-                          <td className="py-3 px-4 text-white">{transaction.username}</td>
+                          <td className="py-3 px-4">
+                            <div className="flex flex-col">
+                              <span className="text-white font-semibold">{transaction.fullName || transaction.username}</span>
+                              <span className="text-gray-400 text-xs">@{transaction.username}</span>
+                            </div>
+                          </td>
                           <td className="py-3 px-4 text-green-400">₹{transaction.amount}</td>
                           <td className="py-3 px-4">
                             {(transaction.type === 'wallet_adjustment' || transaction.type === 'admin_credit' || transaction.type === 'admin_adjustment') ? (
@@ -3062,7 +3067,12 @@ function HistoryComponent({ onEditResult, onBetDetails }: {
                     <tbody>
                       {allTransactions?.filter(t => t.type === 'withdrawal').map(transaction => (
                         <tr key={transaction.id} className="border-b border-gray-700/50">
-                          <td className="py-3 px-4 text-white">{transaction.username}</td>
+                          <td className="py-3 px-4">
+                            <div className="flex flex-col">
+                              <span className="text-white font-semibold">{transaction.fullName || transaction.username}</span>
+                              <span className="text-gray-400 text-xs">@{transaction.username}</span>
+                            </div>
+                          </td>
                           <td className="py-3 px-4 text-red-400">₹{transaction.amount}</td>
                           <td className="py-3 px-4">
                             {(() => {
