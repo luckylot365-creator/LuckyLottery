@@ -68,12 +68,12 @@ function UserBalanceSummaryComponent({ userId }: { userId: string }) {
     );
   }
 
-  const { currentBalance, totalDeposits, totalWithdrawals, totalBetWins, totalBetLosses, totalAdjustments, allTransactions } = balanceSummary;
+  const { currentBalance, totalDeposits, totalWithdrawals, totalBetWins, totalBetLosses, totalAdjustments, totalPendingBets, allTransactions } = balanceSummary;
 
   return (
     <div className="space-y-6">
       {/* Balance Overview Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <div className={`rounded-xl p-4 border ${currentBalance >= 0 ? 'bg-green-900/20 border-green-500/30' : 'bg-red-900/20 border-red-500/30'}`}>
           <div className={`text-2xl font-bold ${currentBalance >= 0 ? 'text-green-400' : 'text-red-400'}`}>
             ₹{currentBalance}
@@ -95,6 +95,10 @@ function UserBalanceSummaryComponent({ userId }: { userId: string }) {
         <div className="bg-red-900/20 border border-red-500/30 rounded-xl p-4">
           <div className="text-red-400 text-2xl font-bold">₹{Math.abs(totalBetLosses)}</div>
           <div className="text-slate-400 text-sm">Bet Losses</div>
+        </div>
+        <div className="bg-yellow-900/20 border border-yellow-500/30 rounded-xl p-4">
+          <div className="text-yellow-400 text-2xl font-bold">₹{totalPendingBets || 0}</div>
+          <div className="text-slate-400 text-sm">Pending Bets</div>
         </div>
         <div className="bg-purple-900/20 border border-purple-500/30 rounded-xl p-4">
           <div className="text-purple-400 text-2xl font-bold">₹{totalAdjustments}</div>
@@ -128,6 +132,11 @@ function UserBalanceSummaryComponent({ userId }: { userId: string }) {
             <span>₹{Math.abs(totalBetLosses)}</span>
           </div>
           <hr className="border-gray-600" />
+          <div className="flex justify-between text-yellow-400">
+            <span>⚠ Pending Bets (not counted):</span>
+            <span>₹{totalPendingBets || 0}</span>
+          </div>
+          <hr className="border-gray-600" />
           <div className={`flex justify-between font-bold text-lg ${currentBalance >= 0 ? 'text-green-400' : 'text-red-400'}`}>
             <span>= Current DB Balance:</span>
             <span>₹{currentBalance}</span>
@@ -135,6 +144,11 @@ function UserBalanceSummaryComponent({ userId }: { userId: string }) {
           <div className="text-xs text-gray-400 mt-2">
             Math: {totalDeposits} + {totalBetWins} + {totalAdjustments} - {Math.abs(totalWithdrawals)} - {Math.abs(totalBetLosses)} = {totalDeposits + totalBetWins + totalAdjustments + totalWithdrawals + totalBetLosses}
           </div>
+          {totalPendingBets > 0 && (
+            <div className="text-xs text-yellow-400 mt-1">
+              Note: ₹{totalPendingBets} in pending bets will be deducted when results are announced
+            </div>
+          )}
         </div>
       </div>
 

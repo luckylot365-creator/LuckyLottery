@@ -1557,6 +1557,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       let totalAdjustments = 0;
       let totalBetWins = 0;
       let totalBetLosses = 0;
+      let totalPendingBets = 0;
 
       // Process transactions
       userTransactions.forEach(transaction => {
@@ -1572,7 +1573,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       });
 
-      // Process bets (only processed bets, not pending ones)
+      // Process bets (separate processed and pending)
       userBets.forEach((bet: any) => {
         const betAmount = parseFloat(bet.amount || '0');
         
@@ -1581,8 +1582,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
           totalBetLosses -= betAmount; // Subtract the original bet since it was returned
         } else if (bet.isWinner === false) {
           totalBetLosses -= betAmount; // Lost bets are negative
+        } else if (bet.isWinner === null) {
+          totalPendingBets += betAmount; // Track pending bets separately
         }
-        // Skip pending bets (isWinner === null) - they don't affect balance yet
       });
 
       // Create comprehensive transaction timeline
@@ -1656,6 +1658,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         totalBetWins: Math.round(totalBetWins * 100) / 100,
         totalBetLosses: Math.round(totalBetLosses * 100) / 100,
         totalAdjustments: Math.round(totalAdjustments * 100) / 100,
+        totalPendingBets: Math.round(totalPendingBets * 100) / 100,
         allTransactions: allActivityItems.reverse() // Show newest first
       };
 
