@@ -37,6 +37,12 @@ export default function BetHistory() {
     enabled: !!user,
   });
 
+  // Fetch draw data to get winning numbers
+  const { data: draws } = useQuery({
+    queryKey: ['/api/draws/by-date'],
+    enabled: !!user,
+  });
+
   const filteredBets = (bets || []).filter((bet: Bet) => {
     // Status filter
     if (statusFilter === 'pending' && bet.isWinner !== null) return false;
@@ -59,8 +65,32 @@ export default function BetHistory() {
     }
   }) || [];
 
-  // Winning numbers are not included in basic bet data
-  // They would need to be fetched separately from the draw data
+  // Helper function to get winning number for a bet
+  const getWinningNumber = (bet: Bet) => {
+    if (!draws) return '-';
+    
+    // Find the draw by date (matching the bet's draw date)
+    const draw = draws.find((d: any) => d.drawDate === bet.drawDate);
+    if (!draw) return '-';
+    
+    // Get the winning number based on region and time slot
+    if (bet.betRegion.toLowerCase() === 'kerala') {
+      return draw.keralaNumber || '-';
+    } else if (bet.betRegion.toLowerCase() === 'nagaland') {
+      switch (bet.betTimeSlot) {
+        case '13:00':
+          return draw.nagaland1pm || '-';
+        case '18:00':
+          return draw.nagaland6pm || '-';
+        case '20:00':
+          return draw.nagaland8pm || '-';
+        default:
+          return '-';
+      }
+    }
+    
+    return '-';
+  };
 
   const getBetStatus = (bet: Bet) => {
     if (bet.isWinner === null) return { text: 'Pending', color: 'bg-yellow-500' };
@@ -258,7 +288,7 @@ export default function BetHistory() {
                 <TableBody>
                   {filteredBets.map((bet: Bet) => {
                     const status = getBetStatus(bet);
-                    const winningNumber = 'N/A'; // Winning numbers need to be fetched from draw data
+                    const winningNumber = getWinningNumber(bet);
                     
                     return (
                       <TableRow key={bet.id} className="border-white/20 hover:bg-white/5">
