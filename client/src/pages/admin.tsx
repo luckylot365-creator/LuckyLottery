@@ -1278,11 +1278,13 @@ export default function Admin() {
     },
   });
 
-  // Create loud notification sound - multiple methods for reliability
+  // Create notification sound function with multiple beeps
   const playNotificationSound = () => {
-    console.log('🔊 TRIGGERING NOTIFICATION SOUND...');
+    console.log('🔊 TRIGGERING AUDIO NOTIFICATION...');
     try {
-      // Method 1: Web Audio API with simpler approach
+      // Multiple audio methods for better compatibility
+      
+      // Method 1: Web Audio API
       const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
       
       // Resume audio context if suspended (required by Chrome)
@@ -1292,8 +1294,8 @@ export default function Admin() {
         });
       }
       
-      // Create loud beep sounds
-      const createLoudBeep = (frequency: number, delay: number = 0) => {
+      // Play 5 loud beeps to make it more noticeable
+      for (let i = 0; i < 5; i++) {
         setTimeout(() => {
           const oscillator = audioContext.createOscillator();
           const gainNode = audioContext.createGain();
@@ -1301,23 +1303,21 @@ export default function Admin() {
           oscillator.connect(gainNode);
           gainNode.connect(audioContext.destination);
           
-          // Set frequency and volume
-          oscillator.frequency.setValueAtTime(frequency, audioContext.currentTime);
-          gainNode.gain.setValueAtTime(1.0, audioContext.currentTime); // Maximum volume
-          gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+          // Higher frequency for more attention-grabbing sound
+          oscillator.frequency.setValueAtTime(1200, audioContext.currentTime);
+          oscillator.frequency.setValueAtTime(900, audioContext.currentTime + 0.1);
+          oscillator.frequency.setValueAtTime(1200, audioContext.currentTime + 0.2);
+          
+          // Maximum volume
+          gainNode.gain.setValueAtTime(1.0, audioContext.currentTime);
+          gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.4);
           
           oscillator.start(audioContext.currentTime);
-          oscillator.stop(audioContext.currentTime + 0.3);
+          oscillator.stop(audioContext.currentTime + 0.4);
           
-          console.log(`🔊 Beep at ${frequency}Hz played`);
-        }, delay);
-      };
-      
-      // Play loud beeps for attention - multiple frequencies
-      createLoudBeep(1000, 0);    // High pitched first
-      createLoudBeep(800, 300);   // Medium pitch
-      createLoudBeep(1200, 600);  // Higher pitch
-      createLoudBeep(900, 900);   // Final beep
+          console.log(`🔊 Beep ${i + 1}/5 played`);
+        }, i * 300); // 300ms between beeps for faster sequence
+      }
       
       // Method 2: HTML5 Audio fallback
       try {
@@ -1357,8 +1357,6 @@ export default function Admin() {
       // Last resort: try simple beep
       try {
         console.log('\u0007'); // ASCII bell character
-        // Alert for testing
-        alert('🔔 DEPOSIT NOTIFICATION! New deposit received - check admin panel.');
       } catch (e) {
         console.log('🔊 All audio methods failed');
       }
