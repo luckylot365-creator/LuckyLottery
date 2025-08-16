@@ -1559,32 +1559,38 @@ export async function registerRoutes(app: Express): Promise<Server> {
       let totalBetLosses = 0;
       let totalPendingBets = 0;
 
-      // Process transactions
+      // Process transactions (including bet and refund transactions)
       userTransactions.forEach(transaction => {
         const amount = parseFloat(transaction.amount || '0');
         
         if (transaction.type === 'deposit' && transaction.status === 'approved') {
           totalDeposits += amount;
         } else if (transaction.type === 'withdrawal' && transaction.status === 'completed') {
-          // Only count COMPLETED withdrawals, not rejected ones
+          // Only count COMPLETED withdrawals, not rejected or pending ones
           totalWithdrawals += amount; // Withdrawal amounts are stored as negative
         } else if (['admin_credit', 'admin_adjustment', 'wallet_adjustment'].includes(transaction.type)) {
           totalAdjustments += amount;
+        } else if (transaction.type === 'bet' && transaction.status === 'completed') {
+          // Count bet transactions (these are the actual amounts deducted when placing bets)
+          totalBetLosses += amount; // Bet amounts are already negative in DB
+        } else if (transaction.type === 'refund' && transaction.status === 'completed') {
+          // Count refunds (when bets are refunded due to no draws)
+          totalBetWins += amount; // Refunds are positive
         }
       });
 
-      // Process bets (separate processed and pending)
+      // Process bets (only for pending bets and actual wins)
       userBets.forEach((bet: any) => {
         const betAmount = parseFloat(bet.amount || '0');
         
         if (bet.isWinner === true) {
+          // Add the actual win amount (includes the original bet + profit)
           totalBetWins += parseFloat(bet.actualWin || '0');
-          totalBetLosses -= betAmount; // Subtract the original bet since it was returned
-        } else if (bet.isWinner === false) {
-          totalBetLosses -= betAmount; // Lost bets are negative
         } else if (bet.isWinner === null) {
-          totalPendingBets += betAmount; // Track pending bets separately
+          // Track pending bets separately (they haven't been deducted yet)
+          totalPendingBets += betAmount;
         }
+        // Lost bets are handled via bet transactions, not here
       });
 
       // Create comprehensive transaction timeline
@@ -1606,6 +1612,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         } else if (['admin_credit', 'admin_adjustment', 'wallet_adjustment'].includes(transaction.type)) {
           type = 'adjustment';
           description = `Admin adjustment: ${description}`;
+        } else if (transaction.type === 'bet' && transaction.status === 'completed') {
+          type = 'bet_loss';
+          description = `Bet placed: ${description}`;
+        } else if (transaction.type === 'refund' && transaction.status === 'completed') {
+          type = 'bet_win';
+          description = `Refund: ${description}`;
         } else {
           return; // Skip other transaction types
         }
