@@ -2976,9 +2976,8 @@ function HistoryComponent({ onEditResult, onBetDetails }: {
                                   size="sm"
                                   variant="outline"
                                   onClick={() => {
-                                    setSelectedDeposit(transaction);
+                                    setViewingDepositImage(transaction);
                                     setUtrInput(transaction.utr || '');
-                                    setShowUtrModal(true);
                                   }}
                                   className="bg-blue-600 hover:bg-blue-700 border-blue-500 text-white px-2 py-1 text-xs w-fit"
                                 >
