@@ -318,10 +318,12 @@ function UserBetHistoryComponent({ userId }: { userId: string }) {
                 <Badge className={
                   bet.isWinner === true ? 'bg-green-500' : 
                   bet.isWinner === false ? 'bg-red-500' : 
+                  (bet.isWinner === null && bet.actualWin && parseFloat(bet.actualWin) === parseFloat(bet.amount)) ? 'bg-blue-500' :
                   'bg-yellow-500'
                 }>
                   {bet.isWinner === true ? 'Won' : 
                    bet.isWinner === false ? 'Lost' : 
+                   (bet.isWinner === null && bet.actualWin && parseFloat(bet.actualWin) === parseFloat(bet.amount)) ? 'Refunded' :
                    'Pending'}
                 </Badge>
               </td>
