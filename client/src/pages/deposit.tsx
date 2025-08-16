@@ -540,7 +540,7 @@ export default function Deposit() {
                         </div>
                         <div className="text-right">
                           <div className={`text-sm font-medium ${
-                            deposit.status === 'completed' ? 'text-green-400' :
+                            deposit.status === 'approved' ? 'text-green-400' :
                             deposit.status === 'pending' ? 'text-yellow-400' :
                             'text-red-400'
                           }`}>
@@ -649,7 +649,7 @@ export default function Deposit() {
                         </div>
                         <div className="text-right">
                           <div className={`text-sm font-medium ${
-                            deposit.status === 'completed' ? 'text-green-400' :
+                            deposit.status === 'approved' ? 'text-green-400' :
                             deposit.status === 'pending' ? 'text-yellow-400' :
                             'text-red-400'
                           }`}>
