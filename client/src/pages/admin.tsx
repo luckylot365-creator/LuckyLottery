@@ -1368,12 +1368,15 @@ export default function Admin() {
     // Listen for cross-tab notification events
     const handleStorageEvent = (e: StorageEvent) => {
       if (e.key === 'admin_deposit_notification' && e.newValue) {
+        console.log('🔔 STORAGE EVENT DETECTED:', e.newValue);
         const notificationData = JSON.parse(e.newValue);
         if (Date.now() - notificationData.timestamp < 10000) { // Only trigger if within 10 seconds
-          console.log('🔔 CROSS-TAB NOTIFICATION RECEIVED!');
+          console.log('🔔 CROSS-TAB NOTIFICATION RECEIVED! Playing sound...');
           playNotificationSound();
           setShowNotification(true);
           setTimeout(() => setShowNotification(false), 8000);
+        } else {
+          console.log('🔔 Notification too old, ignoring');
         }
       }
     };
@@ -1397,11 +1400,13 @@ export default function Admin() {
             setTimeout(() => setShowNotification(false), 8000);
             
             // Notify all other admin tabs
-            localStorage.setItem('admin_deposit_notification', JSON.stringify({
+            const backgroundNotificationData = {
               timestamp: Date.now(),
               count: currentCount,
               message: 'New deposit detected by background check'
-            }));
+            };
+            console.log('🔔 Background check setting localStorage notification:', backgroundNotificationData);
+            localStorage.setItem('admin_deposit_notification', JSON.stringify(backgroundNotificationData));
             
             setTimeout(() => {
               localStorage.removeItem('admin_deposit_notification');
@@ -1442,11 +1447,13 @@ export default function Admin() {
         setTimeout(() => setShowNotification(false), 8000);
         
         // Trigger notification in all other admin tabs via localStorage
-        localStorage.setItem('admin_deposit_notification', JSON.stringify({
+        const notificationData = {
           timestamp: Date.now(),
           count: currentCount,
           message: 'New deposit pending approval'
-        }));
+        };
+        console.log('🔔 Setting localStorage notification:', notificationData);
+        localStorage.setItem('admin_deposit_notification', JSON.stringify(notificationData));
         
         // Clean up the localStorage event after a few seconds
         setTimeout(() => {
