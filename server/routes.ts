@@ -1646,28 +1646,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       });
 
-      // Add bet results (only processed bets, not pending ones)
+      // Add bet results (only processed WINS, losses already handled by bet transactions)
       userBets.forEach((bet: any) => {
-        const betAmount = parseFloat(bet.amount || '0');
-        
         if (bet.isWinner === true) {
-          // Add winning transaction
+          // Add winning transaction (only wins, losses already counted from transactions)
           allActivityItems.push({
             date: bet.createdAt,
             type: 'bet_win',
             description: `Won bet: ${bet.betNumber} (${bet.betType}) - ${bet.betRegion || 'Kerala'}`,
             amount: parseFloat(bet.actualWin || '0')
           });
-        } else if (bet.isWinner === false) {
-          // Add losing transaction
-          allActivityItems.push({
-            date: bet.createdAt,
-            type: 'bet_loss',
-            description: `Lost bet: ${bet.betNumber} (${bet.betType}) - ${bet.betRegion || 'Kerala'}`,
-            amount: -betAmount
-          });
         }
-        // Skip pending bets (isWinner === null) - they don't appear in transaction history until processed
+        // Note: bet losses are already handled by bet transactions above
+        // Note: pending bets (isWinner === null) don't appear in transaction history until processed
       });
 
       // Sort by date (oldest first) and calculate running balance
