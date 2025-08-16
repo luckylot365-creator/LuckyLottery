@@ -2917,6 +2917,7 @@ function HistoryComponent({ onEditResult, onBetDetails }: {
                         <th className="text-left py-3 px-4">Amount</th>
                         <th className="text-left py-3 px-4">Method</th>
                         <th className="text-left py-3 px-4">Status</th>
+                        <th className="text-left py-3 px-4">UTR</th>
                         <th className="text-left py-3 px-4">Date</th>
                         <th className="text-left py-3 px-4">Actions</th>
                       </tr>
@@ -2954,6 +2955,39 @@ function HistoryComponent({ onEditResult, onBetDetails }: {
                             }>
                               {transaction.status}
                             </Badge>
+                          </td>
+                          <td className="py-3 px-4">
+                            {/* UTR Management for Bank/UPI Withdrawals */}
+                            {transaction.method && (transaction.method.startsWith('Bank') || transaction.method.startsWith('UPI')) ? (
+                              <div className="flex flex-col gap-2">
+                                {transaction.utr ? (
+                                  <div className="flex items-center gap-2">
+                                    <Badge className="bg-green-500 text-white px-2 py-1 text-xs">
+                                      ✓ Verified
+                                    </Badge>
+                                    <span className="text-green-400 text-sm font-mono">{transaction.utr}</span>
+                                  </div>
+                                ) : (
+                                  <Badge className="bg-yellow-500 text-black px-2 py-1 text-xs">
+                                    ⚠ Pending UTR
+                                  </Badge>
+                                )}
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  onClick={() => {
+                                    setSelectedTransaction(transaction);
+                                    setUtrInput(transaction.utr || '');
+                                    setShowUtrModal(true);
+                                  }}
+                                  className="bg-blue-600 hover:bg-blue-700 border-blue-500 text-white px-2 py-1 text-xs w-fit"
+                                >
+                                  {transaction.utr ? 'Edit UTR' : 'Add UTR'}
+                                </Button>
+                              </div>
+                            ) : (
+                              <span className="text-gray-500 text-sm">N/A</span>
+                            )}
                           </td>
                           <td className="py-3 px-4 text-gray-400">
                             {new Date(transaction.createdAt).toLocaleDateString()}
