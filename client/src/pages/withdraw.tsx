@@ -12,6 +12,7 @@ export default function Withdraw() {
   const [amount, setAmount] = useState("");
   const [method, setMethod] = useState("upi");
   const [upiId, setUpiId] = useState("");
+  const [accountName, setAccountName] = useState("");
   const [accountNumber, setAccountNumber] = useState("");
   const [ifscCode, setIfscCode] = useState("");
 
@@ -23,7 +24,10 @@ export default function Withdraw() {
   // Withdrawal mutation
   const withdrawMutation = useMutation({
     mutationFn: async () => {
-      await apiRequest('POST', '/api/withdraw', { amount, method: method === "upi" ? `UPI (${upiId})` : `Bank (${accountNumber})` });
+      await apiRequest('POST', '/api/withdraw', { 
+        amount, 
+        method: method === "upi" ? `UPI (${upiId})` : `Bank (${accountName} - ${accountNumber} - ${ifscCode})` 
+      });
     },
     onSuccess: () => {
       toast({
@@ -33,6 +37,7 @@ export default function Withdraw() {
       });
       setAmount("");
       setUpiId("");
+      setAccountName("");
       setAccountNumber("");
       setIfscCode("");
       queryClient.invalidateQueries({ queryKey: ['/api/transactions'] });
@@ -78,10 +83,10 @@ export default function Withdraw() {
       return;
     }
 
-    if (method === "bank" && (!accountNumber || !ifscCode)) {
+    if (method === "bank" && (!accountName || !accountNumber || !ifscCode)) {
       toast({
         title: "Bank Details Required",
-        description: "Please enter account number and IFSC code",
+        description: "Please enter account holder name, account number and IFSC code",
         variant: "destructive",
       });
       return;
@@ -204,6 +209,16 @@ export default function Withdraw() {
 
             {method === "bank" && (
               <div className="space-y-3">
+                <div>
+                  <label className="block text-slate-300 text-sm mb-2">Account Holder Name</label>
+                  <input
+                    type="text"
+                    placeholder="Enter account holder name"
+                    value={accountName}
+                    onChange={(e) => setAccountName(e.target.value)}
+                    className="luckylottery-input w-full h-12 text-white placeholder-slate-400 rounded-lg"
+                  />
+                </div>
                 <div>
                   <label className="block text-slate-300 text-sm mb-2">Account Number</label>
                   <input

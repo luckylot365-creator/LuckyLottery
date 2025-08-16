@@ -251,7 +251,26 @@ function UserTransactionHistoryComponent({ userId, type }: { userId: string; typ
                 {new Date(transaction.createdAt).toLocaleDateString()}
               </td>
               <td className="py-3 px-4 text-green-400">₹{transaction.amount}</td>
-              <td className="py-3 px-4">{transaction.method}</td>
+              <td className="py-3 px-4">
+                {(() => {
+                  const method = transaction.method;
+                  if (method?.startsWith('Bank (')) {
+                    // Parse bank details from "Bank (Name - Account - IFSC)" format
+                    const bankDetails = method.match(/Bank \((.+) - (.+) - (.+)\)/);
+                    if (bankDetails) {
+                      return (
+                        <div className="text-sm">
+                          <div className="text-blue-400 font-semibold">Bank Transfer</div>
+                          <div className="text-white">Name: {bankDetails[1]}</div>
+                          <div className="text-white">A/c: {bankDetails[2]}</div>
+                          <div className="text-gray-400">IFSC: {bankDetails[3]}</div>
+                        </div>
+                      );
+                    }
+                  }
+                  return method; // UPI or other methods
+                })()}
+              </td>
               <td className="py-3 px-4">
                 <Badge className={
                   transaction.status === 'completed' ? 'bg-green-500' :
@@ -2725,7 +2744,26 @@ function HistoryComponent({ onEditResult, onBetDetails }: {
                         <tr key={transaction.id} className="border-b border-gray-700/50">
                           <td className="py-3 px-4 text-white">{transaction.username}</td>
                           <td className="py-3 px-4 text-red-400">₹{transaction.amount}</td>
-                          <td className="py-3 px-4">{transaction.method}</td>
+                          <td className="py-3 px-4">
+                            {(() => {
+                              const method = transaction.method;
+                              if (method?.startsWith('Bank (')) {
+                                // Parse bank details from "Bank (Name - Account - IFSC)" format
+                                const bankDetails = method.match(/Bank \((.+) - (.+) - (.+)\)/);
+                                if (bankDetails) {
+                                  return (
+                                    <div className="text-sm">
+                                      <div className="text-blue-400 font-semibold">Bank Transfer</div>
+                                      <div className="text-white">Name: {bankDetails[1]}</div>
+                                      <div className="text-white">A/c: {bankDetails[2]}</div>
+                                      <div className="text-gray-400">IFSC: {bankDetails[3]}</div>
+                                    </div>
+                                  );
+                                }
+                              }
+                              return method; // UPI or other methods
+                            })()}
+                          </td>
                           <td className="py-3 px-4">
                             <Badge className={
                               transaction.status === 'completed' ? 'bg-green-500' :
