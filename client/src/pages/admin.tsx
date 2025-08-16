@@ -300,15 +300,26 @@ function UserBetHistoryComponent({ userId }: { userId: string }) {
                 {new Date(bet.drawDate || bet.createdAt).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata' })}
               </td>
               <td className="py-3 px-4 text-yellow-400 text-sm">
-                {new Date(bet.createdAt).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata' })}<br/>
-                <span className="text-gray-500 text-xs">
-                  {new Date(bet.createdAt).toLocaleTimeString('en-IN', { 
-                    hour: '2-digit', 
-                    minute: '2-digit',
-                    hour12: true,
-                    timeZone: 'Asia/Kolkata'
-                  })}
-                </span>
+                {(() => {
+                  const date = new Date(bet.createdAt);
+                  // Parse the UTC date and keep it as UTC (no timezone conversion)
+                  const year = date.getUTCFullYear();
+                  const month = String(date.getUTCMonth() + 1).padStart(2, '0');
+                  const day = String(date.getUTCDate()).padStart(2, '0');
+                  const hour = date.getUTCHours();
+                  const minute = String(date.getUTCMinutes()).padStart(2, '0');
+                  const ampm = hour >= 12 ? 'PM' : 'AM';
+                  const hour12 = hour % 12 || 12;
+                  
+                  return (
+                    <>
+                      {day}/{month}/{year}<br/>
+                      <span className="text-gray-500 text-xs">
+                        {hour12}:{minute} {ampm}
+                      </span>
+                    </>
+                  );
+                })()}
               </td>
               <td className="py-3 px-4 text-blue-400">{bet.betRegion || 'N/A'}</td>
               <td className="py-3 px-4 text-purple-400">
