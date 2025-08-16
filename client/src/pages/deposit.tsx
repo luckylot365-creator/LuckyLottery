@@ -19,37 +19,82 @@ export default function Deposit() {
   const [paymentScreenshot, setPaymentScreenshot] = useState<File | null>(null);
   const [screenshotPreview, setScreenshotPreview] = useState<string | null>(null);
   const previousApprovedDeposits = useRef<number>(0);
+  const [notificationPermission, setNotificationPermission] = useState<NotificationPermission>('default');
 
-  // Sound notification function
-  const playNotificationSound = () => {
-    try {
-      const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
+  // Request notification permission on component mount
+  useEffect(() => {
+    if ('Notification' in window) {
+      setNotificationPermission(Notification.permission);
+      if (Notification.permission === 'default') {
+        Notification.requestPermission().then(permission => {
+          setNotificationPermission(permission);
+        });
+      }
+    }
+  }, []);
+
+  // Comprehensive notification function
+  const sendDepositNotification = () => {
+    // 1. Browser Notification (works across tabs)
+    if (notificationPermission === 'granted') {
+      const notification = new Notification('💰 Deposit Approved!', {
+        body: 'Your deposit has been approved and added to your balance!',
+        icon: '/favicon.ico',
+        tag: 'deposit-approval',
+        requireInteraction: true
+      });
       
-      // Create multiple tones for a pleasant chime sound
-      const playTone = (frequency: number, startTime: number, duration: number) => {
-        const oscillator = audioContext.createOscillator();
-        const gainNode = audioContext.createGain();
-        
-        oscillator.connect(gainNode);
-        gainNode.connect(audioContext.destination);
-        
-        oscillator.frequency.setValueAtTime(frequency, audioContext.currentTime + startTime);
-        gainNode.gain.setValueAtTime(0, audioContext.currentTime + startTime);
-        gainNode.gain.linearRampToValueAtTime(0.15, audioContext.currentTime + startTime + 0.01);
-        gainNode.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + startTime + duration);
-        
-        oscillator.start(audioContext.currentTime + startTime);
-        oscillator.stop(audioContext.currentTime + startTime + duration);
+      notification.onclick = () => {
+        window.focus();
+        notification.close();
       };
       
-      // Play a pleasant ascending chime
-      playTone(523.25, 0, 0.3);     // C5
-      playTone(659.25, 0.1, 0.4);   // E5
-      playTone(783.99, 0.2, 0.5);   // G5
+      // Auto close after 5 seconds
+      setTimeout(() => notification.close(), 5000);
+    }
+    
+    // 2. Audio notification (multiple approaches for better compatibility)
+    try {
+      // Approach 1: Create audio element (works better in background)
+      const audio = new Audio();
+      audio.volume = 0.3;
       
-      console.log("Deposit approval notification sound played!");
+      // Create a simple notification sound using data URI
+      const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
+      const oscillator = audioContext.createOscillator();
+      const gainNode = audioContext.createGain();
+      
+      oscillator.connect(gainNode);
+      gainNode.connect(audioContext.destination);
+      
+      oscillator.frequency.setValueAtTime(800, audioContext.currentTime);
+      oscillator.frequency.setValueAtTime(1000, audioContext.currentTime + 0.1);
+      oscillator.frequency.setValueAtTime(1200, audioContext.currentTime + 0.2);
+      
+      gainNode.gain.setValueAtTime(0.2, audioContext.currentTime);
+      gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.4);
+      
+      oscillator.start(audioContext.currentTime);
+      oscillator.stop(audioContext.currentTime + 0.4);
+      
+      console.log("Multi-channel deposit notification sent!");
     } catch (error) {
-      console.warn("Could not play notification sound:", error);
+      console.warn("Audio notification failed:", error);
+      
+      // Fallback: Try simple beep
+      try {
+        const context = new AudioContext();
+        const oscillator = context.createOscillator();
+        const gain = context.createGain();
+        oscillator.connect(gain);
+        gain.connect(context.destination);
+        oscillator.frequency.value = 800;
+        gain.gain.value = 0.1;
+        oscillator.start();
+        oscillator.stop(context.currentTime + 0.2);
+      } catch (fallbackError) {
+        console.warn("All audio notification methods failed");
+      }
     }
   };
 
@@ -72,8 +117,8 @@ export default function Deposit() {
         const newApprovals = currentApprovedCount - previousApprovedDeposits.current;
         console.log(`🎉 Detected ${newApprovals} new deposit approval(s)!`);
         
-        // Play notification sound
-        playNotificationSound();
+        // Send comprehensive notification
+        sendDepositNotification();
         
         // Show toast notification
         toast({
@@ -314,10 +359,29 @@ export default function Deposit() {
         {/* Notification Status Indicator */}
         <div className="luckylottery-card p-3 mb-4 bg-gradient-to-r from-green-900/20 to-blue-900/20 border-green-500/30">
           <div className="flex items-center justify-center gap-2 text-sm">
-            <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
-            <span className="text-green-400 font-medium">🔔 Notification sounds active</span>
-            <span className="text-slate-400">- You'll hear a chime when deposits are approved</span>
+            {notificationPermission === 'granted' ? (
+              <>
+                <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
+                <span className="text-green-400 font-medium">🔔 Browser notifications enabled</span>
+                <span className="text-slate-400">- Works even when in other tabs</span>
+              </>
+            ) : (
+              <>
+                <div className="w-2 h-2 bg-yellow-400 rounded-full animate-pulse"></div>
+                <span className="text-yellow-400 font-medium">🔔 Notifications available</span>
+                <span className="text-slate-400">- Click allow when prompted for better alerts</span>
+              </>
+            )}
           </div>
+          {/* Test Notification Button (dev only) */}
+          {import.meta.env.DEV && (
+            <button
+              onClick={sendDepositNotification}
+              className="ml-4 px-3 py-1 bg-blue-600 hover:bg-blue-700 text-white text-xs rounded transition-colors"
+            >
+              Test Sound
+            </button>
+          )}
         </div>
 
         <div className="space-y-4">
