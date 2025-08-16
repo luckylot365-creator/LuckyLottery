@@ -2095,30 +2095,18 @@ function HistoryComponent({ onEditResult, onBetDetails }: {
 
                                         {/* Stats & Actions */}
                                         <div className="flex items-center gap-4">
-                                          <div className="grid grid-cols-4 gap-2 text-center">
-                                            <div className="bg-blue-900/30 border border-blue-600/30 rounded p-2">
-                                              <div className="text-blue-400 font-bold text-sm">
-                                                ₹{referralData.bets?.totalAmount || "0.00"}
-                                              </div>
-                                              <div className="text-slate-400 text-xs">Total Bets</div>
-                                            </div>
-                                            <div className="bg-green-900/30 border border-green-600/30 rounded p-2">
-                                              <div className="text-green-400 font-bold text-sm">
-                                                ₹{referralData.bets?.wins?.total || "0.00"}
-                                              </div>
-                                              <div className="text-slate-400 text-xs">Wins</div>
-                                            </div>
-                                            <div className="bg-red-900/30 border border-red-600/30 rounded p-2">
-                                              <div className="text-red-400 font-bold text-sm">
+                                          <div className="grid grid-cols-2 gap-3 text-center">
+                                            <div className="bg-red-900/30 border border-red-600/30 rounded p-3">
+                                              <div className="text-red-400 font-bold text-lg">
                                                 ₹{referralData.bets?.losses?.total || "0.00"}
                                               </div>
-                                              <div className="text-slate-400 text-xs">Losses</div>
+                                              <div className="text-slate-400 text-xs">Total Losses</div>
                                             </div>
-                                            <div className="bg-yellow-900/30 border border-yellow-600/30 rounded p-2">
-                                              <div className="text-yellow-400 font-bold text-sm">
+                                            <div className="bg-yellow-900/30 border border-yellow-600/30 rounded p-3">
+                                              <div className="text-yellow-400 font-bold text-lg">
                                                 ₹{referralData.commissions.total}
                                               </div>
-                                              <div className="text-slate-400 text-xs">Commission</div>
+                                              <div className="text-slate-400 text-xs">Total Commission</div>
                                             </div>
                                           </div>
                                           
