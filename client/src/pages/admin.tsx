@@ -2960,12 +2960,12 @@ function HistoryComponent({ onEditResult, onBetDetails }: {
                             {/* UTR Management for Bank/UPI Withdrawals */}
                             {transaction.method && (transaction.method.startsWith('Bank') || transaction.method.startsWith('UPI')) ? (
                               <div className="flex flex-col gap-2">
-                                {transaction.utr ? (
+                                {transaction.utrNumber ? (
                                   <div className="flex items-center gap-2">
                                     <Badge className="bg-green-500 text-white px-2 py-1 text-xs">
                                       ✓ Verified
                                     </Badge>
-                                    <span className="text-green-400 text-sm font-mono">{transaction.utr}</span>
+                                    <span className="text-green-400 text-sm font-mono">{transaction.utrNumber}</span>
                                   </div>
                                 ) : (
                                   <Badge className="bg-yellow-500 text-black px-2 py-1 text-xs">
@@ -2977,11 +2977,11 @@ function HistoryComponent({ onEditResult, onBetDetails }: {
                                   variant="outline"
                                   onClick={() => {
                                     setViewingDepositImage(transaction);
-                                    setUtrInput(transaction.utr || '');
+                                    setUtrInput(transaction.utrNumber || '');
                                   }}
                                   className="bg-blue-600 hover:bg-blue-700 border-blue-500 text-white px-2 py-1 text-xs w-fit"
                                 >
-                                  {transaction.utr ? 'Edit UTR' : 'Add UTR'}
+                                  {transaction.utrNumber ? 'Edit UTR' : 'Add UTR'}
                                 </Button>
                               </div>
                             ) : (
