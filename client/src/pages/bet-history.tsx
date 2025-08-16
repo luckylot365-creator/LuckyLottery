@@ -56,7 +56,7 @@ export default function BetHistory() {
         return bet.id.toString().includes(searchTerm);
       case 'date':
         return new Date(bet.createdAt).toLocaleDateString().includes(searchTerm) ||
-               bet.draw.drawDate.includes(searchTerm);
+               bet.drawDate.includes(searchTerm);
       case 'amount':
         return bet.amount.includes(searchTerm) || bet.actualWin.includes(searchTerm);
       default:
@@ -64,16 +64,8 @@ export default function BetHistory() {
     }
   }) || [];
 
-  const getWinningNumber = (bet: Bet) => {
-    if (bet.betRegion === 'kerala') {
-      return bet.draw.keralaNumber;
-    } else if (bet.betRegion === 'nagaland') {
-      if (bet.betTimeSlot === '13:00') return bet.draw.nagaland1PM;
-      if (bet.betTimeSlot === '18:00') return bet.draw.nagaland6PM;
-      if (bet.betTimeSlot === '20:00') return bet.draw.nagaland8PM;
-    }
-    return null;
-  };
+  // Winning numbers are not included in basic bet data
+  // They would need to be fetched separately from the draw data
 
   const getBetStatus = (bet: Bet) => {
     if (bet.isWinner === null) return { text: 'Pending', color: 'bg-yellow-500' };
@@ -234,7 +226,7 @@ export default function BetHistory() {
                 <TableBody>
                   {filteredBets.map((bet: Bet) => {
                     const status = getBetStatus(bet);
-                    const winningNumber = getWinningNumber(bet);
+                    const winningNumber = 'N/A'; // Winning numbers need to be fetched from draw data
                     
                     return (
                       <TableRow key={bet.id} className="border-white/20 hover:bg-white/5">
@@ -243,7 +235,7 @@ export default function BetHistory() {
                           {new Date(bet.createdAt).toLocaleDateString()}
                         </TableCell>
                         <TableCell className="text-gray-300">
-                          {new Date(bet.draw.drawDate).toLocaleDateString()}
+                          {new Date(bet.drawDate).toLocaleDateString()}
                         </TableCell>
                         <TableCell>
                           <Badge className="bg-blue-600 text-white">
