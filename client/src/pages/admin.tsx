@@ -2119,7 +2119,8 @@ function HistoryComponent({ onEditResult, onBetDetails }: {
                       <tr className="border-b border-gray-600">
                         <th className="text-left py-3 px-4">User ID</th>
                         <th className="text-left py-3 px-4">Name</th>
-                        <th className="text-left py-3 px-4">Email</th>
+                        <th className="text-left py-3 px-4">Mobile</th>
+                        <th className="text-left py-3 px-4">Date of Birth</th>
                         <th className="text-left py-3 px-4">Balance</th>
                         <th className="text-left py-3 px-4">Role</th>
                         <th className="text-left py-3 px-4">Joined</th>
@@ -2130,10 +2131,23 @@ function HistoryComponent({ onEditResult, onBetDetails }: {
                       {allUsers?.map(user => (
                         <tr key={user.id} className="border-b border-gray-700/50">
                           <td className="py-3 px-4 text-slate-300 font-mono text-sm">#{user.id.slice(-6)}</td>
-                          <td className="py-3 px-4 text-white">
-                            {user.fullName || user.username || 'No Name'}
+                          <td className="py-3 px-4">
+                            <div className="flex flex-col">
+                              <span className="text-white font-semibold">{user.fullName || user.username || 'No Name'}</span>
+                              <span className="text-gray-400 text-xs">@{user.username}</span>
+                            </div>
                           </td>
-                          <td className="py-3 px-4 text-slate-300">{user.email}</td>
+                          <td className="py-3 px-4">
+                            <div className="flex flex-col">
+                              <span className="text-white font-semibold">{user.mobileNumber || 'Not provided'}</span>
+                              <span className="text-gray-400 text-xs">{user.email}</span>
+                            </div>
+                          </td>
+                          <td className="py-3 px-4">
+                            <span className="text-white">
+                              {user.dateOfBirth ? new Date(user.dateOfBirth).toLocaleDateString() : 'Not provided'}
+                            </span>
+                          </td>
                           <td className="py-3 px-4 text-green-400 font-semibold">₹{user.balance || '0.00'}</td>
                           <td className="py-3 px-4">
                             {user.isAdmin ? (
