@@ -750,14 +750,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Insufficient balance" });
       }
 
-      // FIXED: Properly calculate new balance after withdrawal
+      // CORRECT WITHDRAWAL LOGIC: Immediately deduct from balance and create negative transaction
       const newBalance = (parseFloat(currentBalance) - parseFloat(amount)).toFixed(2);
       await storage.updateUserBalance(userId, newBalance);
       
+      // Store withdrawal as NEGATIVE amount (money leaving account)
       await storage.createTransaction(userId, {
         type: "withdrawal",
-        amount: amount,
-        status: "pending",
+        amount: (-parseFloat(amount)).toString(), // Store as negative!
+        status: "pending", // Will be approved/rejected by admin
         description: `Withdrawal request via ${method}`,
         method: method
       });
@@ -1682,20 +1683,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Update transaction status
       await storage.updateTransactionStatus(transactionId, status);
 
-      // CRITICAL SAFETY: Use safe approval method to prevent balance calculation bugs
-      if ((status === 'completed' || status === 'rejected') && targetUserId) {
+      // CORRECT WITHDRAWAL LOGIC: Handle rejected withdrawals properly
+      if ((status === 'completed' || status === 'rejected') && targetUserId && type && amount) {
         console.log(`[ADMIN_APPROVAL] Admin ${userId} ${status} transaction ${transactionId} for user ${targetUserId}`);
+        
+        // Special handling for REJECTED WITHDRAWALS - money must be returned
+        if (status === 'rejected' && type === 'withdrawal') {
+          console.log(`[WITHDRAWAL_REJECTED] Returning ₹${amount} to user ${targetUserId}`);
+          
+          // Create a refund transaction to return the money
+          await storage.createTransaction(targetUserId, {
+            type: "credit",
+            amount: Math.abs(parseFloat(amount)).toString(), // Return as positive amount
+            status: "completed",
+            description: `Withdrawal rejection refund - ₹${amount}`,
+            method: "admin_refund"
+          });
+          
+          console.log(`[WITHDRAWAL_REFUND] Created refund transaction for rejected withdrawal`);
+        }
         
         // Commission system changed to loss-based only (August 15, 2025)
         // No more deposit-based commissions - only 20% commission on losing bets
         console.log(`[COMMISSION_DISABLED] Deposit-based commissions are disabled. Only loss-based commissions are active.`);
         
-        // PRODUCTION SAFETY: Always recalculate balance from transactions - NEVER add/subtract amounts
+        // PRODUCTION SAFETY: Always recalculate balance from transactions after any changes
         const correctBalance = await storage.calculateUserBalanceFromTransactions(targetUserId);
         await storage.updateUserBalance(targetUserId, correctBalance);
         
         // AUDIT LOG: Critical transaction approval for production monitoring
-        console.log(`[AUDIT] Admin ${userId} approved transaction ${transactionId} - User ${targetUserId} balance: ${correctBalance}`);
+        console.log(`[AUDIT] Admin ${userId} ${status} transaction ${transactionId} - User ${targetUserId} final balance: ${correctBalance}`);
       }
 
       res.json({ message: "Transaction status updated successfully" });
