@@ -17,6 +17,7 @@ import NotFound from "@/pages/not-found";
 import ForgotPassword from "@/pages/forgot-password";
 import ResetPassword from "@/pages/reset-password";
 import Referrals from "@/pages/referrals";
+import BetHistory from "@/pages/bet-history";
 
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -44,6 +45,7 @@ function Router() {
           <Route path="/deposit" component={Deposit} />
           <Route path="/withdraw" component={Withdraw} />
           <Route path="/referrals" component={Referrals} />
+          <Route path="/bet-history" component={BetHistory} />
           <Route path="/settings" component={Settings} />
         </>
       )}

@@ -1012,6 +1012,15 @@ export default function ModernBettingInterface() {
                 </DropdownMenuItem>
                 <DropdownMenuItem 
                   className="text-white hover:bg-white/10 cursor-pointer p-3 transition-colors"
+                  onClick={() => setLocation('/bet-history')}
+                >
+                  <svg className="w-4 h-4 mr-3" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zm0 4a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1V8zm8 0a1 1 0 011-1h4a1 1 0 011 1v2a1 1 0 01-1 1h-4a1 1 0 01-1-1V8zm0 4a1 1 0 011-1h4a1 1 0 011 1v2a1 1 0 01-1 1h-4a1 1 0 01-1-1v-2z" clipRule="evenodd" />
+                  </svg>
+                  Bet History
+                </DropdownMenuItem>
+                <DropdownMenuItem 
+                  className="text-white hover:bg-white/10 cursor-pointer p-3 transition-colors"
                   onClick={() => setLocation('/settings')}
                 >
                   <svg className="w-4 h-4 mr-3" fill="currentColor" viewBox="0 0 20 20">
