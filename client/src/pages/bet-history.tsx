@@ -177,20 +177,20 @@ export default function BetHistory() {
                   <SelectTrigger className="luckylottery-glass border border-yellow-500/30 text-white">
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent className="bg-gray-900 border-yellow-500/30">
-                    <SelectItem value="betId">
+                  <SelectContent className="bg-gray-800 border-yellow-500/30 text-white">
+                    <SelectItem value="betId" className="text-white hover:bg-gray-700 focus:bg-gray-700">
                       <div className="flex items-center gap-2">
                         <Hash className="w-4 h-4" />
                         Bet ID
                       </div>
                     </SelectItem>
-                    <SelectItem value="date">
+                    <SelectItem value="date" className="text-white hover:bg-gray-700 focus:bg-gray-700">
                       <div className="flex items-center gap-2">
                         <Calendar className="w-4 h-4" />
                         Date
                       </div>
                     </SelectItem>
-                    <SelectItem value="amount">
+                    <SelectItem value="amount" className="text-white hover:bg-gray-700 focus:bg-gray-700">
                       <div className="flex items-center gap-2">
                         <DollarSign className="w-4 h-4" />
                         Amount
@@ -219,12 +219,12 @@ export default function BetHistory() {
                   <SelectTrigger className="luckylottery-glass border border-yellow-500/30 text-white">
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent className="bg-gray-900 border-yellow-500/30">
-                    <SelectItem value="all">All Bets</SelectItem>
-                    <SelectItem value="pending">Pending</SelectItem>
-                    <SelectItem value="won">Won</SelectItem>
-                    <SelectItem value="lost">Lost</SelectItem>
-                    <SelectItem value="refunded">Refunded</SelectItem>
+                  <SelectContent className="bg-gray-800 border-yellow-500/30 text-white">
+                    <SelectItem value="all" className="text-white hover:bg-gray-700 focus:bg-gray-700">All Bets</SelectItem>
+                    <SelectItem value="pending" className="text-white hover:bg-gray-700 focus:bg-gray-700">Pending</SelectItem>
+                    <SelectItem value="won" className="text-white hover:bg-gray-700 focus:bg-gray-700">Won</SelectItem>
+                    <SelectItem value="lost" className="text-white hover:bg-gray-700 focus:bg-gray-700">Lost</SelectItem>
+                    <SelectItem value="refunded" className="text-white hover:bg-gray-700 focus:bg-gray-700">Refunded</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
