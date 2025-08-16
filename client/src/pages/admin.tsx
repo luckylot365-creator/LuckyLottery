@@ -163,14 +163,7 @@ function UserBalanceSummaryComponent({ userId }: { userId: string }) {
             <span>= Current DB Balance:</span>
             <span>₹{currentBalance}</span>
           </div>
-          <div className="text-xs text-gray-400 mt-2">
-            Math: {totalDeposits} + {totalBetWins} + {totalRefunds} + ({totalAdjustments}) + ({totalWithdrawalsCompleted}) + ({totalWithdrawalsPending}) + ({totalBetLossesCompleted}) = {calculatedBalance || 'calculating...'}
-          </div>
-          {Math.abs((calculatedBalance || 0) - currentBalance) > 0.01 && (
-            <div className="text-xs text-red-400 mt-1">
-              ⚠️ MISMATCH: Calculated={calculatedBalance}, DB={currentBalance}, Difference={Math.round(((calculatedBalance || 0) - currentBalance) * 100) / 100}
-            </div>
-          )}
+
         </div>
       </div>
 
