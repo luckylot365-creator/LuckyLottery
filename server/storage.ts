@@ -593,8 +593,8 @@ export class DatabaseStorage implements IStorage {
     return bet;
   }
 
-  async getUserBets(userId: string, limit = 10): Promise<any[]> {
-    return await db
+  async getUserBets(userId: string, limit?: number): Promise<any[]> {
+    const query = db
       .select({
         id: bets.id,
         userId: bets.userId,
@@ -614,8 +614,14 @@ export class DatabaseStorage implements IStorage {
       .from(bets)
       .innerJoin(draws, eq(bets.drawId, draws.id))
       .where(eq(bets.userId, userId))
-      .orderBy(desc(bets.createdAt))
-      .limit(limit);
+      .orderBy(desc(bets.createdAt));
+
+    // Only apply limit if specified
+    if (limit) {
+      return await query.limit(limit);
+    }
+    
+    return await query;
   }
 
   async getActiveBets(userId: string): Promise<any[]> {

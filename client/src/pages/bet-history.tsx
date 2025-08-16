@@ -197,6 +197,38 @@ export default function BetHistory() {
           </div>
         </div>
 
+        {/* Statistics Summary */}
+        <div className="grid grid-cols-1 md:grid-cols-5 gap-4 mb-6">
+          <div className="luckylottery-card p-4 text-center">
+            <div className="text-2xl font-bold text-white">{(bets || []).length}</div>
+            <div className="text-yellow-400 text-sm">Total Bets</div>
+          </div>
+          <div className="luckylottery-card p-4 text-center">
+            <div className="text-2xl font-bold text-white">
+              ₹{(bets || []).reduce((sum, bet) => sum + parseFloat(bet.amount), 0).toLocaleString()}
+            </div>
+            <div className="text-yellow-400 text-sm">Total Amount</div>
+          </div>
+          <div className="luckylottery-card p-4 text-center">
+            <div className="text-2xl font-bold text-green-400">
+              {(bets || []).filter(bet => bet.isWinner === true).length}
+            </div>
+            <div className="text-yellow-400 text-sm">Wins</div>
+          </div>
+          <div className="luckylottery-card p-4 text-center">
+            <div className="text-2xl font-bold text-red-400">
+              {(bets || []).filter(bet => bet.isWinner === false).length}
+            </div>
+            <div className="text-yellow-400 text-sm">Losses</div>
+          </div>
+          <div className="luckylottery-card p-4 text-center">
+            <div className="text-2xl font-bold text-yellow-400">
+              {(bets || []).filter(bet => bet.isWinner === null).length}
+            </div>
+            <div className="text-yellow-400 text-sm">Pending</div>
+          </div>
+        </div>
+
         {/* Results Summary */}
         <div className="mb-6">
           <p className="text-yellow-400">
