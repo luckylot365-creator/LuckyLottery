@@ -5,11 +5,14 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Search, Calendar, DollarSign, Hash, Filter } from 'lucide-react';
+import { Search, Calendar, DollarSign, Hash, Filter, CalendarIcon } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Calendar as CalendarComponent } from '@/components/ui/calendar';
 import { useAuth } from '@/hooks/useAuth';
 import { Link } from 'wouter';
 import { ArrowLeft } from 'lucide-react';
+import { format } from 'date-fns';
 
 interface Bet {
   id: number;
@@ -31,6 +34,7 @@ export default function BetHistory() {
   const [searchTerm, setSearchTerm] = useState('');
   const [searchBy, setSearchBy] = useState<'betId' | 'date' | 'amount'>('betId');
   const [statusFilter, setStatusFilter] = useState<'all' | 'pending' | 'won' | 'lost' | 'refunded'>('all');
+  const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined);
 
   const { data: bets, isLoading } = useQuery({
     queryKey: ['/api/bets'],
@@ -61,12 +65,17 @@ export default function BetHistory() {
     if (statusFilter === 'lost' && bet.isWinner !== false) return false;
 
     // Search filter
-    if (!searchTerm) return true;
+    if (!searchTerm && !selectedDate) return true;
     
     switch (searchBy) {
       case 'betId':
         return bet.id.toString().includes(searchTerm);
       case 'date':
+        if (selectedDate) {
+          const selectedDateStr = format(selectedDate, 'yyyy-MM-dd');
+          return bet.drawDate === selectedDateStr || 
+                 format(new Date(bet.createdAt), 'yyyy-MM-dd') === selectedDateStr;
+        }
         return new Date(bet.createdAt).toLocaleDateString().includes(searchTerm) ||
                bet.drawDate.includes(searchTerm);
       case 'amount':
@@ -203,13 +212,37 @@ export default function BetHistory() {
               {/* Search Input */}
               <div>
                 <label className="text-yellow-400 text-sm font-medium mb-2 block">Search Term</label>
-                <input
-                  type="text"
-                  placeholder={`Enter ${searchBy === 'betId' ? 'bet ID' : searchBy === 'date' ? 'date (MM/DD/YYYY)' : 'amount'}`}
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full px-4 py-3 bg-black/30 border border-yellow-500/30 rounded-xl text-white placeholder:text-gray-400 focus:border-yellow-500 focus:outline-none transition-colors"
-                />
+                {searchBy === 'date' ? (
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <Button
+                        variant="outline"
+                        className="w-full justify-start text-left font-normal bg-black/30 border border-yellow-500/30 text-white hover:bg-black/40 hover:border-yellow-500 px-4 py-3 h-12 rounded-xl"
+                      >
+                        <CalendarIcon className="mr-2 h-4 w-4" />
+                        {selectedDate ? format(selectedDate, "MMM dd, yyyy") : "Pick a date"}
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0 bg-gray-800 border-yellow-500/30" align="start">
+                      <CalendarComponent
+                        mode="single"
+                        selected={selectedDate}
+                        onSelect={setSelectedDate}
+                        disabled={(date) => date > new Date() || date < new Date("2024-01-01")}
+                        initialFocus
+                        className="bg-gray-800 text-white"
+                      />
+                    </PopoverContent>
+                  </Popover>
+                ) : (
+                  <input
+                    type="text"
+                    placeholder={`Enter ${searchBy === 'betId' ? 'bet ID' : 'amount'}`}
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    className="w-full px-4 py-3 bg-black/30 border border-yellow-500/30 rounded-xl text-white placeholder:text-gray-400 focus:border-yellow-500 focus:outline-none transition-colors"
+                  />
+                )}
               </div>
 
               {/* Status Filter */}
@@ -234,6 +267,7 @@ export default function BetHistory() {
                 <button
                   onClick={() => {
                     setSearchTerm('');
+                    setSelectedDate(undefined);
                     setStatusFilter('all');
                     setSearchBy('betId');
                   }}
