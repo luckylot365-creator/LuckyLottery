@@ -1166,42 +1166,44 @@ export default function Admin() {
         }, 10000);
         
         // Enhanced browser notification for background tabs
-        if (Notification.permission === 'granted') {
-          const notification = new Notification('🔔 NEW DEPOSIT RECEIVED!', {
-            body: `💰 A new deposit is waiting for approval in admin panel`,
-            icon: '/favicon.ico',
-            tag: 'deposit-notification', // Prevents duplicate notifications
-            requireInteraction: true, // Keeps notification visible until clicked
-            actions: [
-              { action: 'approve', title: 'Open Admin Panel' }
-            ]
-          });
-          
-          // Close notification after 30 seconds
-          setTimeout(() => notification.close(), 30000);
-          
-          // Focus admin panel when notification clicked
-          notification.onclick = () => {
-            window.focus();
-            notification.close();
-          };
-        } else if (Notification.permission !== 'denied') {
-          Notification.requestPermission().then(permission => {
-            if (permission === 'granted') {
-              const notification = new Notification('🔔 NEW DEPOSIT RECEIVED!', {
-                body: `💰 A new deposit is waiting for approval in admin panel`,
-                icon: '/favicon.ico',
-                tag: 'deposit-notification',
-                requireInteraction: true
-              });
-              
-              setTimeout(() => notification.close(), 30000);
-              notification.onclick = () => {
-                window.focus();
-                notification.close();
-              };
-            }
-          });
+        if (typeof Notification !== 'undefined') {
+          if (Notification.permission === 'granted') {
+            const notification = new Notification('🔔 NEW DEPOSIT RECEIVED!', {
+              body: `💰 A new deposit is waiting for approval in admin panel`,
+              icon: '/favicon.ico',
+              tag: 'deposit-notification', // Prevents duplicate notifications
+              requireInteraction: true, // Keeps notification visible until clicked
+              actions: [
+                { action: 'approve', title: 'Open Admin Panel' }
+              ]
+            });
+            
+            // Close notification after 30 seconds
+            setTimeout(() => notification.close(), 30000);
+            
+            // Focus admin panel when notification clicked
+            notification.onclick = () => {
+              window.focus();
+              notification.close();
+            };
+          } else if (Notification.permission !== 'denied') {
+            Notification.requestPermission().then(permission => {
+              if (permission === 'granted') {
+                const notification = new Notification('🔔 NEW DEPOSIT RECEIVED!', {
+                  body: `💰 A new deposit is waiting for approval in admin panel`,
+                  icon: '/favicon.ico',
+                  tag: 'deposit-notification',
+                  requireInteraction: true
+                });
+                
+                setTimeout(() => notification.close(), 30000);
+                notification.onclick = () => {
+                  window.focus();
+                  notification.close();
+                };
+              }
+            });
+          }
         }
       }
       
@@ -1515,7 +1517,7 @@ function HistoryComponent({ onEditResult, onBetDetails }: {
             {/* Notification Status Indicator */}
             <div className="mt-4 flex items-center justify-center gap-4">
               <div className="flex items-center gap-2 bg-gray-800/50 px-4 py-2 rounded-lg">
-                {Notification.permission === 'granted' ? (
+                {typeof Notification !== 'undefined' && Notification.permission === 'granted' ? (
                   <>
                     <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
                     <span className="text-green-400 text-sm font-medium">🔔 Desktop notifications enabled</span>
