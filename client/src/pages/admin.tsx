@@ -2813,57 +2813,80 @@ function HistoryComponent({ onEditResult, onBetDetails }: {
                           </td>
                           <td className="py-3 px-4 text-gray-400">
                             {transaction.utrNumber ? (
-                              <span className="text-green-400 font-mono text-sm">
-                                {transaction.utrNumber}
-                              </span>
+                              <div className="flex flex-col">
+                                <span className="text-green-400 font-mono text-sm bg-green-900/20 border border-green-500/30 rounded px-2 py-1">
+                                  {transaction.utrNumber}
+                                </span>
+                                <span className="text-green-300 text-xs mt-1">✓ Verified</span>
+                              </div>
                             ) : (
-                              <span className="text-gray-500 text-xs">
-                                -
-                              </span>
+                              <div className="flex flex-col">
+                                <span className="text-yellow-500 text-xs bg-yellow-900/20 border border-yellow-500/30 rounded px-2 py-1">
+                                  No UTR
+                                </span>
+                                <span className="text-yellow-400 text-xs mt-1">⚠️ Pending</span>
+                              </div>
                             )}
                           </td>
                           <td className="py-3 px-4 text-gray-400">
                             {new Date(transaction.createdAt).toLocaleDateString()}
                           </td>
                           <td className="py-3 px-4">
-                            {transaction.status === 'pending' && (
-                              <div className="flex gap-2">
-                                <Button
-                                  size="sm"
-                                  onClick={() => updateTransactionStatusMutation.mutate({
-                                    transactionId: transaction.id,
-                                    status: 'approved',
-                                    userId: transaction.userId,
-                                    amount: transaction.amount,
-                                    type: transaction.type
-                                  })}
-                                  disabled={updateTransactionStatusMutation.isPending}
-                                  className="bg-green-600 hover:bg-green-700 text-white px-3 py-1 text-xs"
-                                >
-                                  ✓ Approve
-                                </Button>
-                                <Button
-                                  size="sm"
-                                  variant="destructive"
-                                  onClick={() => updateTransactionStatusMutation.mutate({
-                                    transactionId: transaction.id,
-                                    status: 'rejected',
-                                    userId: transaction.userId,
-                                    amount: transaction.amount,
-                                    type: transaction.type
-                                  })}
-                                  disabled={updateTransactionStatusMutation.isPending}
-                                  className="bg-red-600 hover:bg-red-700 text-white px-3 py-1 text-xs"
-                                >
-                                  ✗ Reject
-                                </Button>
-                              </div>
-                            )}
-                            {transaction.status !== 'pending' && (
-                              <span className="text-gray-500 text-sm">
-                                {transaction.status === 'approved' ? 'Approved' : 'Rejected'}
-                              </span>
-                            )}
+                            <div className="flex flex-col gap-2">
+                              {/* UTR Management Button - Always Visible */}
+                              <Button
+                                size="sm"
+                                onClick={() => {
+                                  setViewingDepositImage(transaction);
+                                  setUtrInput(transaction.utrNumber || '');
+                                }}
+                                className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 text-xs"
+                              >
+                                {transaction.utrNumber ? '✏️ Edit UTR' : '📝 Add UTR'}
+                              </Button>
+                              
+                              {/* Approval Buttons - Only for Pending */}
+                              {transaction.status === 'pending' && (
+                                <div className="flex gap-1">
+                                  <Button
+                                    size="sm"
+                                    onClick={() => updateTransactionStatusMutation.mutate({
+                                      transactionId: transaction.id,
+                                      status: 'approved',
+                                      userId: transaction.userId,
+                                      amount: transaction.amount,
+                                      type: transaction.type
+                                    })}
+                                    disabled={updateTransactionStatusMutation.isPending}
+                                    className="bg-green-600 hover:bg-green-700 text-white px-2 py-1 text-xs flex-1"
+                                  >
+                                    ✓ Approve
+                                  </Button>
+                                  <Button
+                                    size="sm"
+                                    variant="destructive"
+                                    onClick={() => updateTransactionStatusMutation.mutate({
+                                      transactionId: transaction.id,
+                                      status: 'rejected',
+                                      userId: transaction.userId,
+                                      amount: transaction.amount,
+                                      type: transaction.type
+                                    })}
+                                    disabled={updateTransactionStatusMutation.isPending}
+                                    className="bg-red-600 hover:bg-red-700 text-white px-2 py-1 text-xs flex-1"
+                                  >
+                                    ✗ Reject
+                                  </Button>
+                                </div>
+                              )}
+                              
+                              {/* Status Display for Non-Pending */}
+                              {transaction.status !== 'pending' && (
+                                <span className="text-gray-500 text-sm text-center">
+                                  {transaction.status === 'approved' ? 'Approved' : 'Rejected'}
+                                </span>
+                              )}
+                            </div>
                           </td>
                         </tr>
                       ))}
@@ -3007,12 +3030,17 @@ function HistoryComponent({ onEditResult, onBetDetails }: {
         </div>
       </div>
 
-      {/* UTR Modal for viewing deposit image and adding UTR number */}
+      {/* Enhanced UTR Modal for Bank/UPI deposits */}
       {viewingDepositImage && (
-        <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50">
-          <div className="bg-gray-900 rounded-lg p-6 w-full max-w-2xl mx-4">
-            <div className="flex justify-between items-center mb-4">
-              <h3 className="text-white text-xl font-bold">Deposit Details</h3>
+        <div className="fixed inset-0 bg-black/90 flex items-center justify-center z-50">
+          <div className="bg-gray-900 rounded-xl p-6 w-full max-w-3xl mx-4 border border-blue-500/30">
+            <div className="flex justify-between items-center mb-6">
+              <div>
+                <h3 className="text-white text-2xl font-bold flex items-center">
+                  🏦 Bank/UPI Transaction Details
+                </h3>
+                <p className="text-blue-400 text-sm mt-1">Manage UTR number for verification</p>
+              </div>
               <Button
                 onClick={() => {
                   setViewingDepositImage(null);
@@ -3064,18 +3092,26 @@ function HistoryComponent({ onEditResult, onBetDetails }: {
                 </div>
               </div>
               
-              {/* UTR Input */}
-              <div>
-                <label className="block text-white text-sm font-medium mb-2">
-                  UTR Number
+              {/* UTR Input Section - Enhanced */}
+              <div className="bg-blue-900/20 border border-blue-500/30 rounded-xl p-4">
+                <label className="block text-white text-lg font-semibold mb-3 flex items-center">
+                  🔢 UTR Number (Bank/UPI Reference)
                 </label>
+                <p className="text-blue-300 text-sm mb-3">
+                  Enter the Unique Transaction Reference number from the bank statement or UPI app
+                </p>
                 <input
                   type="text"
                   value={utrInput}
                   onChange={(e) => setUtrInput(e.target.value)}
-                  placeholder="Enter UTR number"
-                  className="w-full bg-gray-800 border border-gray-600 rounded-lg px-3 py-2 text-white placeholder-gray-400 focus:outline-none focus:border-yellow-500"
+                  placeholder="e.g., 432112345678 or AXIS12345678"
+                  className="w-full bg-gray-800 border border-blue-500 rounded-lg px-4 py-3 text-white placeholder-gray-400 focus:outline-none focus:border-yellow-500 text-lg font-mono"
                 />
+                {utrInput && (
+                  <p className="text-green-400 text-sm mt-2 flex items-center">
+                    ✓ UTR entered: <span className="font-mono ml-1">{utrInput}</span>
+                  </p>
+                )}
               </div>
               
               {/* Action Buttons */}
