@@ -1533,46 +1533,7 @@ export default function Admin() {
           localStorage.removeItem('admin_deposit_notification');
         }, 10000);
         
-        // Enhanced browser notification for background tabs
-        if (typeof Notification !== 'undefined') {
-          if (Notification.permission === 'granted') {
-            const notification = new Notification('🔔 NEW DEPOSIT RECEIVED!', {
-              body: `💰 A new deposit is waiting for approval in admin panel`,
-              icon: '/favicon.ico',
-              tag: 'deposit-notification', // Prevents duplicate notifications
-              requireInteraction: true, // Keeps notification visible until clicked
-              actions: [
-                { action: 'approve', title: 'Open Admin Panel' }
-              ]
-            });
-            
-            // Close notification after 30 seconds
-            setTimeout(() => notification.close(), 30000);
-            
-            // Focus admin panel when notification clicked
-            notification.onclick = () => {
-              window.focus();
-              notification.close();
-            };
-          } else if (Notification.permission !== 'denied') {
-            Notification.requestPermission().then(permission => {
-              if (permission === 'granted') {
-                const notification = new Notification('🔔 NEW DEPOSIT RECEIVED!', {
-                  body: `💰 A new deposit is waiting for approval in admin panel`,
-                  icon: '/favicon.ico',
-                  tag: 'deposit-notification',
-                  requireInteraction: true
-                });
-                
-                setTimeout(() => notification.close(), 30000);
-                notification.onclick = () => {
-                  window.focus();
-                  notification.close();
-                };
-              }
-            });
-          }
-        }
+        // Skip browser notifications - focus on audio alerts and visual indicators
       }
       
       setLastTransactionCount(currentCount);
