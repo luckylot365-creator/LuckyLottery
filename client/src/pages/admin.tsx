@@ -2842,12 +2842,12 @@ function HistoryComponent({ onEditResult, onBetDetails }: {
                       </tr>
                     </thead>
                     <tbody>
-                      {allTransactions?.filter(t => t.type === 'deposit' || t.type === 'wallet_adjustment').map(transaction => (
+                      {allTransactions?.filter(t => t.type === 'deposit' || t.type === 'wallet_adjustment' || t.type === 'admin_credit' || t.type === 'admin_adjustment').map(transaction => (
                         <tr key={transaction.id} className="border-b border-gray-700/50">
                           <td className="py-3 px-4 text-white">{transaction.username}</td>
                           <td className="py-3 px-4 text-green-400">₹{transaction.amount}</td>
                           <td className="py-3 px-4">
-                            {transaction.type === 'wallet_adjustment' ? (
+                            {(transaction.type === 'wallet_adjustment' || transaction.type === 'admin_credit' || transaction.type === 'admin_adjustment') ? (
                               <div className="flex items-center gap-2">
                                 <span className="bg-purple-600 text-white px-2 py-1 rounded-md text-xs font-semibold">
                                   💰 WALLET ADJUSTMENT
@@ -2858,7 +2858,7 @@ function HistoryComponent({ onEditResult, onBetDetails }: {
                             )}
                           </td>
                           <td className="py-3 px-4">
-                            {transaction.type === 'wallet_adjustment' ? (
+                            {(transaction.type === 'wallet_adjustment' || transaction.type === 'admin_credit' || transaction.type === 'admin_adjustment') ? (
                               <div className="flex items-center gap-2">
                                 <span className="text-purple-400 text-xs bg-purple-900/20 border border-purple-500/30 rounded px-2 py-1">
                                   Admin Adjustment
@@ -2883,16 +2883,16 @@ function HistoryComponent({ onEditResult, onBetDetails }: {
                           </td>
                           <td className="py-3 px-4">
                             <Badge className={
-                              transaction.type === 'wallet_adjustment' ? 'bg-purple-500' :
+                              (transaction.type === 'wallet_adjustment' || transaction.type === 'admin_credit' || transaction.type === 'admin_adjustment') ? 'bg-purple-500' :
                               transaction.status === 'approved' ? 'bg-green-500' :
                               transaction.status === 'pending' ? 'bg-yellow-500' :
                               'bg-red-500'
                             }>
-                              {transaction.type === 'wallet_adjustment' ? 'completed' : transaction.status}
+                              {(transaction.type === 'wallet_adjustment' || transaction.type === 'admin_credit' || transaction.type === 'admin_adjustment') ? 'completed' : transaction.status}
                             </Badge>
                           </td>
                           <td className="py-3 px-4 text-gray-400">
-                            {transaction.type === 'wallet_adjustment' ? (
+                            {(transaction.type === 'wallet_adjustment' || transaction.type === 'admin_credit' || transaction.type === 'admin_adjustment') ? (
                               <div className="flex flex-col">
                                 <span className="text-purple-400 text-xs bg-purple-900/20 border border-purple-500/30 rounded px-2 py-1">
                                   Manual Adjustment
@@ -2919,7 +2919,7 @@ function HistoryComponent({ onEditResult, onBetDetails }: {
                             {new Date(transaction.createdAt).toLocaleDateString()}
                           </td>
                           <td className="py-3 px-4">
-                            {transaction.type === 'wallet_adjustment' ? (
+                            {(transaction.type === 'wallet_adjustment' || transaction.type === 'admin_credit' || transaction.type === 'admin_adjustment') ? (
                               <div className="flex flex-col gap-2">
                                 <span className="text-purple-400 text-sm text-center bg-purple-900/20 border border-purple-500/30 rounded px-2 py-1">
                                   💰 Admin Balance
