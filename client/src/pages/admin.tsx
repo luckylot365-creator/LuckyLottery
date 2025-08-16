@@ -68,7 +68,7 @@ function UserBalanceSummaryComponent({ userId }: { userId: string }) {
     );
   }
 
-  const { currentBalance, totalDeposits, totalWithdrawals, totalBetWins, totalBetLosses, totalAdjustments, totalPendingBets, allTransactions } = balanceSummary;
+  const { currentBalance, calculatedBalance, totalDeposits, totalWithdrawals, totalBetWins, totalBetLosses, totalAdjustments, totalPendingBets, allTransactions } = balanceSummary;
 
   return (
     <div className="space-y-6">
@@ -101,7 +101,9 @@ function UserBalanceSummaryComponent({ userId }: { userId: string }) {
           <div className="text-slate-400 text-sm">Pending Bets</div>
         </div>
         <div className="bg-purple-900/20 border border-purple-500/30 rounded-xl p-4">
-          <div className="text-purple-400 text-2xl font-bold">₹{totalAdjustments}</div>
+          <div className={`text-2xl font-bold ${totalAdjustments >= 0 ? 'text-green-400' : 'text-red-400'}`}>
+            {totalAdjustments >= 0 ? '+' : ''}₹{totalAdjustments}
+          </div>
           <div className="text-slate-400 text-sm">Adjustments</div>
         </div>
       </div>
@@ -118,9 +120,9 @@ function UserBalanceSummaryComponent({ userId }: { userId: string }) {
             <span>+ Bet Winnings:</span>
             <span>₹{totalBetWins}</span>
           </div>
-          <div className="flex justify-between text-purple-400">
-            <span>+ Adjustments:</span>
-            <span>₹{totalAdjustments}</span>
+          <div className={`flex justify-between ${totalAdjustments >= 0 ? 'text-green-400' : 'text-red-400'}`}>
+            <span>{totalAdjustments >= 0 ? '+' : ''} Adjustments:</span>
+            <span>{totalAdjustments >= 0 ? '+' : ''}₹{totalAdjustments}</span>
           </div>
           <hr className="border-gray-600" />
           <div className="flex justify-between text-orange-400">
@@ -142,8 +144,13 @@ function UserBalanceSummaryComponent({ userId }: { userId: string }) {
             <span>₹{currentBalance}</span>
           </div>
           <div className="text-xs text-gray-400 mt-2">
-            Math: {totalDeposits} + {totalBetWins} + {totalAdjustments} - {Math.abs(totalWithdrawals)} - {Math.abs(totalBetLosses)} = {totalDeposits + totalBetWins + totalAdjustments + totalWithdrawals + totalBetLosses}
+            Math: {totalDeposits} + {totalBetWins} + ({totalAdjustments}) + ({totalWithdrawals}) + ({totalBetLosses}) = {calculatedBalance || 'calculating...'}
           </div>
+          {Math.abs((calculatedBalance || 0) - currentBalance) > 0.01 && (
+            <div className="text-xs text-red-400 mt-1">
+              ⚠️ MISMATCH: Calculated={calculatedBalance}, DB={currentBalance}, Difference={Math.round(((calculatedBalance || 0) - currentBalance) * 100) / 100}
+            </div>
+          )}
           {totalPendingBets > 0 && (
             <div className="text-xs text-yellow-400 mt-1">
               Note: ₹{totalPendingBets} in pending bets will be deducted when results are announced

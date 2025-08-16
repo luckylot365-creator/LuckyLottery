@@ -1651,8 +1651,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         item.runningBalance = Math.round(runningBalance * 100) / 100; // Round to 2 decimal places
       });
 
+      // Calculate what the balance SHOULD be based on transactions
+      const calculatedBalance = totalDeposits + totalBetWins + totalAdjustments + totalWithdrawals + totalBetLosses;
+      
       const response = {
         currentBalance: parseFloat(user.balance || '0'),
+        calculatedBalance: Math.round(calculatedBalance * 100) / 100,
         totalDeposits: Math.round(totalDeposits * 100) / 100,
         totalWithdrawals: Math.round(totalWithdrawals * 100) / 100,
         totalBetWins: Math.round(totalBetWins * 100) / 100,
