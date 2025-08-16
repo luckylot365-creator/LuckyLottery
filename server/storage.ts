@@ -207,11 +207,11 @@ export class DatabaseStorage implements IStorage {
           }
           break;
         case 'withdrawal':
-          // SECURITY: Only count APPROVED/COMPLETED withdrawals
+          // FIXED: Withdrawals are now stored as NEGATIVE amounts
           if (transaction.status === 'completed' || transaction.status === 'approved') {
-            balance -= amount; // Withdrawal amounts are stored as positive, but reduce balance
-            approvedWithdrawals += amount;
-            console.log(`[BALANCE_CALC] Subtracted approved withdrawal: ${amount}`);
+            balance += amount; // amount is already negative (e.g., -250.00)
+            approvedWithdrawals += Math.abs(amount); // Track absolute amount for stats
+            console.log(`[BALANCE_CALC] Added withdrawal amount: ${amount} (reduces balance)`);
           }
           break;
         case 'bet':
