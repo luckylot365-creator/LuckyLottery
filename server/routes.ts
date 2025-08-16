@@ -1856,6 +1856,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             referrer: {
               id: referrer?.id,
               username: referrer?.username,
+              fullName: referrer?.fullName,
               referralCode: referrer?.referralCode,
               totalReferrals: referrer?.totalReferrals || 0
             },
