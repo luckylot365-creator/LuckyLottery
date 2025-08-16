@@ -1885,29 +1885,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Update transaction status
       await storage.updateTransactionStatus(transactionId, status);
 
-      // CORRECT WITHDRAWAL LOGIC: Handle rejected withdrawals properly
-      if ((status === 'completed' || status === 'rejected') && targetUserId && type && amount) {
+      // SIMPLIFIED WITHDRAWAL LOGIC: No extra transactions needed
+      if ((status === 'completed' || status === 'rejected') && targetUserId) {
         console.log(`[ADMIN_APPROVAL] Admin ${userId} ${status} transaction ${transactionId} for user ${targetUserId}`);
-        
-        // Special handling for REJECTED WITHDRAWALS - money must be returned
-        if (status === 'rejected' && type === 'withdrawal') {
-          console.log(`[WITHDRAWAL_REJECTED] Returning ₹${amount} to user ${targetUserId}`);
-          
-          // Create a refund transaction to return the money
-          await storage.createTransaction(targetUserId, {
-            type: "credit",
-            amount: Math.abs(parseFloat(amount)).toString(), // Return as positive amount
-            status: "completed",
-            description: `Withdrawal rejection refund - ₹${amount}`,
-            method: "admin_refund"
-          });
-          
-          console.log(`[WITHDRAWAL_REFUND] Created refund transaction for rejected withdrawal`);
-        }
-        
-        // Commission system changed to loss-based only (August 15, 2025)
-        // No more deposit-based commissions - only 20% commission on losing bets
-        console.log(`[COMMISSION_DISABLED] Deposit-based commissions are disabled. Only loss-based commissions are active.`);
         
         // PRODUCTION SAFETY: Always recalculate balance from transactions after any changes
         const correctBalance = await storage.calculateUserBalanceFromTransactions(targetUserId);
