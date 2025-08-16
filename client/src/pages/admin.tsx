@@ -296,7 +296,7 @@ function UserBetHistoryComponent({ userId }: { userId: string }) {
           {userBets.map((bet: any) => (
             <tr key={bet.id} className="border-b border-gray-700/50">
               <td className="py-3 px-4 text-gray-400">
-                {new Date(bet.createdAt).toLocaleDateString()}
+                {new Date(bet.drawDate || bet.createdAt).toLocaleDateString()}
               </td>
               <td className="py-3 px-4 text-blue-400">{bet.betRegion || 'N/A'}</td>
               <td className="py-3 px-4 text-purple-400">

@@ -1487,7 +1487,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       const bets = await storage.getUserBets(userId, 50); // Get last 50 bets
-      res.json(bets);
+      
+      // Enhance bets with draw date information
+      const betsWithDrawInfo = await Promise.all(
+        bets.map(async (bet) => {
+          const draw = await storage.getDrawById(bet.drawId);
+          return {
+            ...bet,
+            drawDate: draw?.drawDate || bet.createdAt, // Use draw date if available, fallback to bet creation date
+            drawTime: draw?.drawTime || "N/A"
+          };
+        })
+      );
+      
+      res.json(betsWithDrawInfo);
     } catch (error) {
       console.error("Error fetching user bets:", error);
       res.status(500).json({ message: "Failed to fetch user bets" });
