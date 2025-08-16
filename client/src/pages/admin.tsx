@@ -1363,9 +1363,9 @@ export default function Admin() {
     }
   };
 
-  // Cross-tab notification system using localStorage and aggressive polling
+  // Cross-tab notification system using multiple methods
   useEffect(() => {
-    // Listen for cross-tab notification events
+    // Method 1: localStorage events  
     const handleStorageEvent = (e: StorageEvent) => {
       if (e.key === 'admin_deposit_notification' && e.newValue) {
         console.log('🔔 STORAGE EVENT DETECTED:', e.newValue);
@@ -1381,6 +1381,24 @@ export default function Admin() {
       }
     };
 
+    // Method 2: BroadcastChannel API for better cross-tab communication
+    let broadcastChannel: BroadcastChannel | null = null;
+    try {
+      broadcastChannel = new BroadcastChannel('admin_notifications');
+      broadcastChannel.addEventListener('message', (event) => {
+        console.log('🔔 BROADCAST CHANNEL MESSAGE:', event.data);
+        if (event.data.type === 'new_deposit' && Date.now() - event.data.timestamp < 10000) {
+          console.log('🔔 BROADCAST NOTIFICATION RECEIVED! Playing sound...');
+          playNotificationSound();
+          setShowNotification(true);
+          setTimeout(() => setShowNotification(false), 8000);
+        }
+      });
+      console.log('🔔 BroadcastChannel initialized');
+    } catch (error) {
+      console.log('🔔 BroadcastChannel not supported:', error);
+    }
+
     // Global deposit count checker that works even when tab is not focused
     let lastGlobalDepositCount = 0;
     const checkDepositsAggressively = async () => {
@@ -1391,6 +1409,8 @@ export default function Admin() {
           const pendingDeposits = transactions.filter((t: any) => t.type === 'deposit' && t.status === 'pending');
           const currentCount = pendingDeposits.length;
           
+          console.log(`🔔 Background check: ${lastGlobalDepositCount} → ${currentCount} pending deposits`);
+          
           if (lastGlobalDepositCount > 0 && currentCount > lastGlobalDepositCount) {
             console.log(`🔔 BACKGROUND CHECK DETECTED NEW DEPOSIT! ${lastGlobalDepositCount} → ${currentCount}`);
             
@@ -1399,35 +1419,66 @@ export default function Admin() {
             setShowNotification(true);
             setTimeout(() => setShowNotification(false), 8000);
             
-            // Notify all other admin tabs
+            // Notify all other admin tabs using multiple methods
             const backgroundNotificationData = {
               timestamp: Date.now(),
               count: currentCount,
-              message: 'New deposit detected by background check'
+              message: 'New deposit detected by background check',
+              tabId: Math.random().toString(36) // Unique tab identifier
             };
-            console.log('🔔 Background check setting localStorage notification:', backgroundNotificationData);
-            localStorage.setItem('admin_deposit_notification', JSON.stringify(backgroundNotificationData));
+            console.log('🔔 Background check setting notifications:', backgroundNotificationData);
+            
+            // Method 1: localStorage 
+            localStorage.removeItem('admin_deposit_notification');
+            setTimeout(() => {
+              localStorage.setItem('admin_deposit_notification', JSON.stringify(backgroundNotificationData));
+            }, 100);
+
+            // Method 2: BroadcastChannel
+            try {
+              const bc = new BroadcastChannel('admin_notifications');
+              bc.postMessage({
+                type: 'new_deposit',
+                timestamp: Date.now(),
+                count: currentCount,
+                source: 'background_check'
+              });
+              console.log('🔔 BroadcastChannel message sent');
+              bc.close();
+            } catch (error) {
+              console.log('🔔 BroadcastChannel send failed:', error);
+            }
             
             setTimeout(() => {
               localStorage.removeItem('admin_deposit_notification');
             }, 15000);
           }
           
-          lastGlobalDepositCount = currentCount;
+          // Initialize on first run
+          if (lastGlobalDepositCount === 0) {
+            lastGlobalDepositCount = currentCount;
+            console.log(`🔔 Initialized deposit count: ${currentCount}`);
+          } else {
+            lastGlobalDepositCount = currentCount;
+          }
         }
       } catch (error) {
         console.log('Background deposit check failed:', error);
       }
     };
 
-    // Check every 3 seconds regardless of tab focus
-    const aggressiveInterval = setInterval(checkDepositsAggressively, 3000);
+    // Initialize immediately and check every 2 seconds regardless of tab focus
+    checkDepositsAggressively();
+    const aggressiveInterval = setInterval(checkDepositsAggressively, 2000);
 
     window.addEventListener('storage', handleStorageEvent);
     
     return () => {
       window.removeEventListener('storage', handleStorageEvent);
       clearInterval(aggressiveInterval);
+      if (broadcastChannel) {
+        broadcastChannel.close();
+      }
     };
   }, []);
 
@@ -1450,10 +1501,32 @@ export default function Admin() {
         const notificationData = {
           timestamp: Date.now(),
           count: currentCount,
-          message: 'New deposit pending approval'
+          message: 'New deposit pending approval',
+          tabId: Math.random().toString(36) // Unique tab identifier
         };
         console.log('🔔 Setting localStorage notification:', notificationData);
-        localStorage.setItem('admin_deposit_notification', JSON.stringify(notificationData));
+        
+        // Notify other tabs using multiple methods
+        localStorage.removeItem('admin_deposit_notification');
+        setTimeout(() => {
+          localStorage.setItem('admin_deposit_notification', JSON.stringify(notificationData));
+          console.log('🔔 localStorage set after delay');
+        }, 100);
+
+        // Also use BroadcastChannel
+        try {
+          const bc = new BroadcastChannel('admin_notifications');
+          bc.postMessage({
+            type: 'new_deposit',
+            timestamp: Date.now(),
+            count: currentCount,
+            source: 'transaction_detection'
+          });
+          console.log('🔔 BroadcastChannel message sent from transaction detection');
+          bc.close();
+        } catch (error) {
+          console.log('🔔 BroadcastChannel send failed:', error);
+        }
         
         // Clean up the localStorage event after a few seconds
         setTimeout(() => {
