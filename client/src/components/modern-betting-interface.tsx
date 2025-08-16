@@ -50,6 +50,9 @@ function AllBetsModal({ recentBets }: { recentBets: any[] }) {
             const isWinner = draw.isWinner === true;
             const isLoser = draw.isWinner === false;
             
+            // Special handling for August 15th refunded bets (Draw ID 51)
+            const isAugust15Refund = draw.drawId === 51 && draw.drawDate === '2025-08-15';
+            
             return (
               <div key={index} className={`luckylottery-glass p-3 rounded-lg border-2 ${
                 draw.drawId === 41 ? 'border-blue-500 bg-blue-900/20' : 'border-green-500 bg-green-900/20'
@@ -80,7 +83,9 @@ function AllBetsModal({ recentBets }: { recentBets: any[] }) {
                     </div>
                   </div>
                   <div className="text-right">
-                    {isWinner ? (
+                    {isAugust15Refund ? (
+                      <div className="text-blue-400 font-bold">₹{draw.amount}</div>
+                    ) : isWinner ? (
                       <div className="text-green-400 font-bold">+₹{draw.actualWin}</div>
                     ) : isLoser ? (
                       <div className="text-red-400 font-bold">-₹{draw.amount}</div>
@@ -88,7 +93,7 @@ function AllBetsModal({ recentBets }: { recentBets: any[] }) {
                       <div className="text-slate-400">Pending</div>
                     )}
                     <div className="text-slate-400 text-sm">
-                      {isWinner ? 'Won' : isLoser ? 'Lost' : 'Waiting'}
+                      {isAugust15Refund ? 'Refunded' : isWinner ? 'Won' : isLoser ? 'Lost' : 'Waiting'}
                     </div>
                   </div>
                 </div>
