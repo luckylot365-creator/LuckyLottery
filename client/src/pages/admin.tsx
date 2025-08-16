@@ -97,8 +97,8 @@ function UserBalanceSummaryComponent({ userId }: { userId: string }) {
           <div className="text-slate-400 text-sm">Total Deposits</div>
         </div>
         <div className="bg-orange-900/20 border border-orange-500/30 rounded-xl p-4">
-          <div className="text-orange-400 text-2xl font-bold">₹{Math.abs(totalWithdrawalsCompleted + totalWithdrawalsPending)}</div>
-          <div className="text-slate-400 text-sm">Total Withdrawals</div>
+          <div className="text-orange-400 text-2xl font-bold">₹{Math.abs(totalWithdrawalsCompleted)}</div>
+          <div className="text-slate-400 text-sm">Total Withdrawals (Approved)</div>
         </div>
         <div className="bg-green-900/20 border border-green-500/30 rounded-xl p-4">
           <div className="text-green-400 text-2xl font-bold">₹{totalBetWins}</div>
