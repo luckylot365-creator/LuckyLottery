@@ -2976,7 +2976,7 @@ function HistoryComponent({ onEditResult, onBetDetails }: {
                                   size="sm"
                                   variant="outline"
                                   onClick={() => {
-                                    setSelectedTransaction(transaction);
+                                    setSelectedDeposit(transaction);
                                     setUtrInput(transaction.utr || '');
                                     setShowUtrModal(true);
                                   }}
@@ -3073,7 +3073,7 @@ function HistoryComponent({ onEditResult, onBetDetails }: {
             <div className="flex justify-between items-center mb-6">
               <div>
                 <h3 className="text-white text-2xl font-bold flex items-center">
-                  🏦 Bank/UPI Transaction Details
+                  🏦 Bank/UPI {viewingDepositImage.type === 'withdrawal' ? 'Withdrawal' : 'Deposit'} Details
                 </h3>
                 <p className="text-blue-400 text-sm mt-1">Manage UTR number for verification</p>
               </div>
@@ -3091,14 +3091,16 @@ function HistoryComponent({ onEditResult, onBetDetails }: {
             </div>
             
             <div className="space-y-4">
-              {/* Deposit Image */}
-              <div className="text-center">
-                <img 
-                  src={viewingDepositImage.paymentScreenshot} 
-                  alt="Payment Screenshot" 
-                  className="max-w-full max-h-96 mx-auto rounded-lg border border-gray-600"
-                />
-              </div>
+              {/* Transaction Image (for deposits) */}
+              {viewingDepositImage.paymentScreenshot && (
+                <div className="text-center">
+                  <img 
+                    src={viewingDepositImage.paymentScreenshot} 
+                    alt="Payment Screenshot" 
+                    className="max-w-full max-h-96 mx-auto rounded-lg border border-gray-600"
+                  />
+                </div>
+              )}
               
               {/* Transaction Details */}
               <div className="grid grid-cols-2 gap-4 text-sm">
