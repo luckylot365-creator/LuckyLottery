@@ -992,9 +992,19 @@ export default function Admin() {
 
   // Create notification sound function with multiple beeps
   const playNotificationSound = () => {
+    console.log('🔊 TRIGGERING AUDIO NOTIFICATION...');
     try {
-      // Create audio context for notification sound
+      // Multiple audio methods for better compatibility
+      
+      // Method 1: Web Audio API
       const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
+      
+      // Resume audio context if suspended (required by Chrome)
+      if (audioContext.state === 'suspended') {
+        audioContext.resume().then(() => {
+          console.log('Audio context resumed');
+        });
+      }
       
       // Play 5 loud beeps to make it more noticeable
       for (let i = 0; i < 5; i++) {
@@ -1010,13 +1020,30 @@ export default function Admin() {
           oscillator.frequency.setValueAtTime(900, audioContext.currentTime + 0.1);
           oscillator.frequency.setValueAtTime(1200, audioContext.currentTime + 0.2);
           
-          // Increased volume significantly (0.8 instead of 0.4)
-          gainNode.gain.setValueAtTime(0.8, audioContext.currentTime);
+          // Maximum volume
+          gainNode.gain.setValueAtTime(1.0, audioContext.currentTime);
           gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.4);
           
           oscillator.start(audioContext.currentTime);
           oscillator.stop(audioContext.currentTime + 0.4);
+          
+          console.log(`🔊 Beep ${i + 1}/5 played`);
         }, i * 300); // 300ms between beeps for faster sequence
+      }
+      
+      // Method 2: HTML5 Audio fallback
+      try {
+        // Create audio from data URL (simple beep)
+        const audioUrl = "data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmEbBSuBzvLZcSUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjWa2/LDciUFJHfH8N2QQAoUXrTp66hVFApGn+DyvmEbBSuR1/LNeSsFJHfH8N2QQAoUXrTp66hVFApGn+DyvmEbBSuF1/LPeywFL4XJ8NuOPwkWXLPq5aVSEQtNn97wqV8YDjuR1/LNeSsFJHfH8N2QQAoUXrTp66hVFApGn+DyvmEbBTGQ1/LMeSkFEzvE7tiMOQgXYbPm6qlbFw1EnOH1t2EbBSJ/yvLVeSMAJHfH8N2QQAoUXrTp66hVFApGn+DyvmEbBSuF1/LPeywFJGfE7tiNOQgXXrTp66hVFApGn+DyvmEbBSuR1/LNeSsFJHfH8N2QQAoUXrTp66hVFApGn+DyvmEbBSuF1/LPeywFJHfH8N2QQAoUXrTp66hVFApGn+DyvmEbBSuR1/LNeSsFJHfH8N2QQAoUXrTp66hVFApGn+DyvmEbBSuF1/LPeywFJHfH8N2QQAoUXrTp66hVFApGn+DyvmEbBSuR1/LNeSsFJHfH8N2QQAoUXrTp66hVFApGn+DyvmEbBSuF1/LPeywFJHfH8N2QQAoUXrTp66hVFApGn+DyvmEbBSuR1/LNeSsFJHfH8N2QQAoUXrTp66hVFApGn+DyvmEbBSuF1/LPeywFJHfH8N2QQAoUXrTp66hVFApGn+DyvmEbBSuR1/LNeSsFJHfH8N2QQAoUXrTp66hVFApGn+DyvmEbBSuF1/LPeywFJHfH8N2QQAoUXrTp66hVFApGn+DyvmEbBSuR1/LNeSsFJHfH8N2QQAoUXrTp66hVFApGn+DyvmEbBSuF1/LPeywFJHfH8N2QQAoUXrTp66hVFApGn+DyvmEbBSuR1/LNeSsFJHfH8N2QQAoUXrTp66hVFApGn+DyvmEbBSuF1/LPeywFJHfH8N2QQAoUXrTp66hVFApGn+DyvmEbBSuR1/LNeSsFK4XJ8NuOPwkWXL";
+        const audio = new Audio(audioUrl);
+        audio.volume = 1.0;
+        audio.play().then(() => {
+          console.log('🔊 Fallback audio played successfully');
+        }).catch(err => {
+          console.log('🔊 Fallback audio failed:', err);
+        });
+      } catch (audioError) {
+        console.log('🔊 HTML5 Audio fallback failed:', audioError);
       }
       
       // Change page title to alert admin
@@ -1034,8 +1061,17 @@ export default function Admin() {
         }
       }, 500);
       
+      console.log('🔊 Audio notification sequence initiated');
+      
     } catch (error) {
-      console.log('Sound notification not available:', error);
+      console.error('🔊 Sound notification failed:', error);
+      
+      // Last resort: try simple beep
+      try {
+        console.log('\u0007'); // ASCII bell character
+      } catch (e) {
+        console.log('🔊 All audio methods failed');
+      }
     }
   };
 
@@ -1046,7 +1082,10 @@ export default function Admin() {
       const currentCount = pendingDeposits.length;
       
       if (lastTransactionCount > 0 && currentCount > lastTransactionCount) {
-        // New pending deposit detected - play sound and show notification
+        // New pending deposit detected - log and trigger all notifications
+        console.log(`🔔 NEW DEPOSIT DETECTED! Count: ${lastTransactionCount} → ${currentCount}`);
+        
+        // Play sound notification
         playNotificationSound();
         setShowNotification(true);
         setTimeout(() => setShowNotification(false), 8000); // Hide notification after 8 seconds
