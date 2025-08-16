@@ -242,6 +242,13 @@ export class DatabaseStorage implements IStorage {
             console.log(`[BALANCE_CALC] Added system credit: ${amount}`);
           }
           break;
+        case 'refund':
+          // Refund for cancelled/refunded bets - always count if completed
+          if (transaction.status === 'completed') {
+            balance += amount;
+            console.log(`[BALANCE_CALC] Added refund: ${amount}`);
+          }
+          break;
       }
     }
     
