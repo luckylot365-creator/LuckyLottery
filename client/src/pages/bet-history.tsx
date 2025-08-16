@@ -183,7 +183,7 @@ export default function BetHistory() {
               <div>
                 <label className="text-yellow-400 text-sm font-medium mb-2 block">Search By</label>
                 <Select value={searchBy} onValueChange={(value: 'betId' | 'date' | 'amount') => setSearchBy(value)}>
-                  <SelectTrigger className="luckylottery-glass border border-yellow-500/30 text-white">
+                  <SelectTrigger className="luckylottery-glass border border-yellow-500/30 text-white h-[50px]">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent className="bg-gray-800 border-yellow-500/30 text-white">
@@ -217,7 +217,7 @@ export default function BetHistory() {
                     <PopoverTrigger asChild>
                       <Button
                         variant="outline"
-                        className="w-full justify-start text-left font-normal bg-black/30 border border-yellow-500/30 text-white hover:bg-black/40 hover:border-yellow-500 px-4 py-3 h-12 rounded-xl"
+                        className="w-full justify-start text-left font-normal bg-black/30 border border-yellow-500/30 text-white hover:bg-black/40 hover:border-yellow-500 px-4 py-3 h-[50px] rounded-xl"
                       >
                         <CalendarIcon className="mr-2 h-4 w-4" />
                         {selectedDate ? format(selectedDate, "MMM dd, yyyy") : "Pick a date"}
@@ -240,7 +240,7 @@ export default function BetHistory() {
                     placeholder={`Enter ${searchBy === 'betId' ? 'bet ID' : 'amount'}`}
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
-                    className="w-full px-4 py-3 bg-black/30 border border-yellow-500/30 rounded-xl text-white placeholder:text-gray-400 focus:border-yellow-500 focus:outline-none transition-colors"
+                    className="w-full px-4 py-3 h-[50px] bg-black/30 border border-yellow-500/30 rounded-xl text-white placeholder:text-gray-400 focus:border-yellow-500 focus:outline-none transition-colors"
                   />
                 )}
               </div>
@@ -249,7 +249,7 @@ export default function BetHistory() {
               <div>
                 <label className="text-yellow-400 text-sm font-medium mb-2 block">Status</label>
                 <Select value={statusFilter} onValueChange={(value: 'all' | 'pending' | 'won' | 'lost' | 'refunded') => setStatusFilter(value)}>
-                  <SelectTrigger className="luckylottery-glass border border-yellow-500/30 text-white">
+                  <SelectTrigger className="luckylottery-glass border border-yellow-500/30 text-white h-[50px]">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent className="bg-gray-800 border-yellow-500/30 text-white">
@@ -271,7 +271,7 @@ export default function BetHistory() {
                     setStatusFilter('all');
                     setSearchBy('betId');
                   }}
-                  className="luckylottery-button-secondary w-full px-4 py-3 rounded-xl text-white hover:scale-105 transition-transform"
+                  className="luckylottery-button-secondary w-full px-4 py-3 h-[50px] rounded-xl text-white hover:scale-105 transition-transform"
                 >
                   <Filter className="w-4 h-4 mr-2" />
                   Clear
