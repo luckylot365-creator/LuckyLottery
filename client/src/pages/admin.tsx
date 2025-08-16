@@ -338,6 +338,11 @@ export default function Admin() {
   const [showBankTransfer, setShowBankTransfer] = useState(true);
   const [whatsappNumber, setWhatsappNumber] = useState('');
   
+  // Transaction filtering states
+  const [transactionDate, setTransactionDate] = useState(new Date().toISOString().split('T')[0]);
+  const [transactionSearch, setTransactionSearch] = useState("");
+  const [showAllTransactions, setShowAllTransactions] = useState(false);
+  
   // Bet details popup states
   const [selectedDrawForBets, setSelectedDrawForBets] = useState<number | null>(null);
   const [showBetDetailsDialog, setShowBetDetailsDialog] = useState(false);
@@ -380,12 +385,27 @@ export default function Admin() {
     enabled: !!user?.isAdmin,
   });
 
-  // Fetch all transactions with refetch interval for real-time updates
+  // Fetch all transactions with filtering support
   const { data: allTransactions, refetch: refetchTransactions } = useQuery({
-    queryKey: ["/api/admin/transactions"],
+    queryKey: ["/api/admin/transactions", transactionDate, transactionSearch, showAllTransactions],
     enabled: !!user?.isAdmin,
     refetchInterval: 5000, // Refetch every 5 seconds
     refetchIntervalInBackground: true,
+    queryFn: async () => {
+      const params = new URLSearchParams();
+      if (!showAllTransactions) {
+        params.append('date', transactionDate);
+      } else {
+        params.append('showAll', 'true');
+      }
+      if (transactionSearch) {
+        params.append('search', transactionSearch);
+      }
+      
+      const response = await fetch(`/api/admin/transactions?${params.toString()}`);
+      if (!response.ok) throw new Error('Failed to fetch transactions');
+      return response.json();
+    },
   });
 
   // Fetch payment methods
@@ -2766,6 +2786,47 @@ function HistoryComponent({ onEditResult, onBetDetails }: {
                   </h2>
                 </div>
                 
+                {/* Filter Controls */}
+                <div className="mb-6 grid grid-cols-1 md:grid-cols-3 gap-4 p-4 bg-black/20 rounded-lg border border-yellow-500/20">
+                  <div>
+                    <Label className="text-yellow-400 mb-2 block">Date Filter</Label>
+                    <Input
+                      type="date"
+                      value={transactionDate}
+                      onChange={(e) => setTransactionDate(e.target.value)}
+                      className="bg-gray-800 text-white border-gray-600"
+                      disabled={showAllTransactions}
+                    />
+                  </div>
+                  <div>
+                    <Label className="text-yellow-400 mb-2 block">Search User</Label>
+                    <div className="relative">
+                      <Search className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+                      <Input
+                        placeholder="Search by username or name..."
+                        value={transactionSearch}
+                        onChange={(e) => setTransactionSearch(e.target.value)}
+                        className="bg-gray-800 text-white border-gray-600 pl-10"
+                      />
+                    </div>
+                  </div>
+                  <div className="flex flex-col justify-end">
+                    <div className="flex items-center space-x-2 mb-2">
+                      <Switch
+                        checked={showAllTransactions}
+                        onCheckedChange={setShowAllTransactions}
+                        id="show-all-deposits"
+                      />
+                      <Label htmlFor="show-all-deposits" className="text-yellow-400">
+                        Show All Transactions
+                      </Label>
+                    </div>
+                    <div className="text-sm text-gray-400">
+                      {showAllTransactions ? 'Showing all deposits' : `Showing deposits for ${transactionDate}`}
+                    </div>
+                  </div>
+                </div>
+                
                 <div className="overflow-x-auto">
                   <table className="w-full text-white">
                     <thead>
@@ -2907,6 +2968,47 @@ function HistoryComponent({ onEditResult, onBetDetails }: {
                     </div>
                     Withdrawal Management
                   </h2>
+                </div>
+                
+                {/* Filter Controls */}
+                <div className="mb-6 grid grid-cols-1 md:grid-cols-3 gap-4 p-4 bg-black/20 rounded-lg border border-yellow-500/20">
+                  <div>
+                    <Label className="text-yellow-400 mb-2 block">Date Filter</Label>
+                    <Input
+                      type="date"
+                      value={transactionDate}
+                      onChange={(e) => setTransactionDate(e.target.value)}
+                      className="bg-gray-800 text-white border-gray-600"
+                      disabled={showAllTransactions}
+                    />
+                  </div>
+                  <div>
+                    <Label className="text-yellow-400 mb-2 block">Search User</Label>
+                    <div className="relative">
+                      <Search className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+                      <Input
+                        placeholder="Search by username or name..."
+                        value={transactionSearch}
+                        onChange={(e) => setTransactionSearch(e.target.value)}
+                        className="bg-gray-800 text-white border-gray-600 pl-10"
+                      />
+                    </div>
+                  </div>
+                  <div className="flex flex-col justify-end">
+                    <div className="flex items-center space-x-2 mb-2">
+                      <Switch
+                        checked={showAllTransactions}
+                        onCheckedChange={setShowAllTransactions}
+                        id="show-all-withdrawals"
+                      />
+                      <Label htmlFor="show-all-withdrawals" className="text-yellow-400">
+                        Show All Transactions
+                      </Label>
+                    </div>
+                    <div className="text-sm text-gray-400">
+                      {showAllTransactions ? 'Showing all withdrawals' : `Showing withdrawals for ${transactionDate}`}
+                    </div>
+                  </div>
                 </div>
                 
                 <div className="overflow-x-auto">

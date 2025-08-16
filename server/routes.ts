@@ -1562,7 +1562,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(403).json({ message: "Admin access required" });
       }
 
-      const transactions = await storage.getAllTransactions();
+      const { date, type, search, showAll } = req.query;
+      let transactions = await storage.getAllTransactions();
+      
+      // Filter by date (default to today if not specified and showAll is not true)
+      if (!showAll) {
+        const filterDate = date || new Date().toISOString().split('T')[0];
+        transactions = transactions.filter(transaction => {
+          const transactionDate = transaction.createdAt.split('T')[0];
+          return transactionDate === filterDate;
+        });
+      }
+      
+      // Filter by type (deposit, withdrawal, etc.)
+      if (type && type !== 'all') {
+        transactions = transactions.filter(transaction => transaction.type === type);
+      }
       
       // Add user information to each transaction
       const transactionsWithUsers = await Promise.all(
@@ -1577,7 +1592,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
         })
       );
       
-      res.json(transactionsWithUsers);
+      // Filter by search term (username, fullName, or userId)
+      let filteredTransactions = transactionsWithUsers;
+      if (search) {
+        const searchTerm = search.toLowerCase();
+        filteredTransactions = transactionsWithUsers.filter(transaction => 
+          transaction.username.toLowerCase().includes(searchTerm) ||
+          transaction.fullName.toLowerCase().includes(searchTerm) ||
+          transaction.userId.includes(searchTerm)
+        );
+      }
+      
+      res.json(filteredTransactions);
     } catch (error) {
       console.error("Error fetching transactions:", error);
       res.status(500).json({ message: "Failed to fetch transactions" });
