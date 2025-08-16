@@ -646,11 +646,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Get user's bets
+  // Get user's bets (all for bet history page)
   app.get('/api/bets', isAuthenticated, async (req: any, res) => {
     try {
       const userId = (req.session as any).userId;
-      const bets = await storage.getUserBets(userId);
+      const bets = await storage.getUserBets(userId, 1000); // Get all bets with high limit
       res.json(bets);
     } catch (error) {
       console.error("Error fetching bets:", error);

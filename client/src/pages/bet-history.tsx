@@ -56,7 +56,7 @@ export default function BetHistory() {
         return bet.id.toString().includes(searchTerm);
       case 'date':
         return new Date(bet.createdAt).toLocaleDateString().includes(searchTerm) ||
-               bet.draw.drawDate.includes(searchTerm);
+               (bet.draw?.drawDate && bet.draw.drawDate.includes(searchTerm));
       case 'amount':
         return bet.amount.includes(searchTerm) || bet.actualWin.includes(searchTerm);
       default:
@@ -65,6 +65,8 @@ export default function BetHistory() {
   }) || [];
 
   const getWinningNumber = (bet: Bet) => {
+    if (!bet.draw) return null;
+    
     if (bet.betRegion === 'kerala') {
       return bet.draw.keralaNumber;
     } else if (bet.betRegion === 'nagaland') {
@@ -243,7 +245,7 @@ export default function BetHistory() {
                           {new Date(bet.createdAt).toLocaleDateString()}
                         </TableCell>
                         <TableCell className="text-gray-300">
-                          {new Date(bet.draw.drawDate).toLocaleDateString()}
+                          {bet.draw?.drawDate ? new Date(bet.draw.drawDate).toLocaleDateString() : '-'}
                         </TableCell>
                         <TableCell>
                           <Badge className="bg-blue-600 text-white">
