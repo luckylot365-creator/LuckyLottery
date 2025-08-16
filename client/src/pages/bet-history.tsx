@@ -271,7 +271,7 @@ export default function BetHistory() {
                     setStatusFilter('all');
                     setSearchBy('betId');
                   }}
-                  className="luckylottery-button-secondary w-full px-4 py-3 h-[50px] rounded-xl text-white hover:scale-105 transition-transform"
+                  className="luckylottery-button-secondary w-full px-4 py-3 h-[50px] rounded-xl text-white hover:scale-105 transition-transform flex items-center justify-center"
                 >
                   <Filter className="w-4 h-4 mr-2" />
                   Clear
