@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Transaction } from "@shared/schema";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
@@ -18,14 +18,74 @@ export default function Deposit() {
   const [showAllWithdrawals, setShowAllWithdrawals] = useState(false);
   const [paymentScreenshot, setPaymentScreenshot] = useState<File | null>(null);
   const [screenshotPreview, setScreenshotPreview] = useState<string | null>(null);
+  const previousApprovedDeposits = useRef<number>(0);
 
-  // Get user deposits specifically
+  // Sound notification function
+  const playNotificationSound = () => {
+    try {
+      const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
+      
+      // Create multiple tones for a pleasant chime sound
+      const playTone = (frequency: number, startTime: number, duration: number) => {
+        const oscillator = audioContext.createOscillator();
+        const gainNode = audioContext.createGain();
+        
+        oscillator.connect(gainNode);
+        gainNode.connect(audioContext.destination);
+        
+        oscillator.frequency.setValueAtTime(frequency, audioContext.currentTime + startTime);
+        gainNode.gain.setValueAtTime(0, audioContext.currentTime + startTime);
+        gainNode.gain.linearRampToValueAtTime(0.15, audioContext.currentTime + startTime + 0.01);
+        gainNode.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + startTime + duration);
+        
+        oscillator.start(audioContext.currentTime + startTime);
+        oscillator.stop(audioContext.currentTime + startTime + duration);
+      };
+      
+      // Play a pleasant ascending chime
+      playTone(523.25, 0, 0.3);     // C5
+      playTone(659.25, 0.1, 0.4);   // E5
+      playTone(783.99, 0.2, 0.5);   // G5
+      
+      console.log("Deposit approval notification sound played!");
+    } catch (error) {
+      console.warn("Could not play notification sound:", error);
+    }
+  };
+
+  // Get user deposits specifically  
   const { data: deposits, refetch: refetchDeposits, error: depositsError } = useQuery<Transaction[]>({
     queryKey: ['/api/deposits'],
     staleTime: 0,
     gcTime: 0,
     retry: false,
+    refetchInterval: 5000, // Poll every 5 seconds for deposit updates
   });
+
+  // Sound notification effect - detect new approved deposits
+  useEffect(() => {
+    if (deposits) {
+      const currentApprovedCount = deposits.filter(d => d.status === 'approved').length;
+      
+      // If this is not the first load and we have more approved deposits
+      if (previousApprovedDeposits.current > 0 && currentApprovedCount > previousApprovedDeposits.current) {
+        const newApprovals = currentApprovedCount - previousApprovedDeposits.current;
+        console.log(`🎉 Detected ${newApprovals} new deposit approval(s)!`);
+        
+        // Play notification sound
+        playNotificationSound();
+        
+        // Show toast notification
+        toast({
+          title: "💰 Deposit Approved!",
+          description: `Your deposit has been approved and added to your balance!`,
+          className: "bg-green-900 border-green-700 text-green-100",
+        });
+      }
+      
+      previousApprovedDeposits.current = currentApprovedCount;
+    }
+  }, [deposits, toast]);
 
   // Get user transactions for withdrawals
   const { data: allTransactions, refetch: refetchTransactions } = useQuery<Transaction[]>({
@@ -248,6 +308,15 @@ export default function Deposit() {
               </button>
               <h1 className="text-white font-bold text-xl">Deposit Funds</h1>
             </div>
+          </div>
+        </div>
+
+        {/* Notification Status Indicator */}
+        <div className="luckylottery-card p-3 mb-4 bg-gradient-to-r from-green-900/20 to-blue-900/20 border-green-500/30">
+          <div className="flex items-center justify-center gap-2 text-sm">
+            <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
+            <span className="text-green-400 font-medium">🔔 Notification sounds active</span>
+            <span className="text-slate-400">- You'll hear a chime when deposits are approved</span>
           </div>
         </div>
 
