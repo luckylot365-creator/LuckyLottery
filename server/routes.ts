@@ -1642,13 +1642,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       });
 
-      // Process bets for wins and pending
+      // Process bets for pending only (wins are already counted from win transactions to avoid double-counting)
       userBets.forEach((bet: any) => {
         const betAmount = parseFloat(bet.amount || '0');
         
-        if (bet.isWinner === true) {
-          totalBetWins += parseFloat(bet.actualWin || '0');
-        } else if (bet.isWinner === null) {
+        // Don't double-count wins here - they're already counted from win transactions above
+        if (bet.isWinner === null) {
           totalPendingBets += betAmount;
         }
       });
@@ -1679,6 +1678,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         } else if (transaction.type === 'refund' && transaction.status === 'completed') {
           type = 'refund';
           description = `Refund: ${description}`;
+        } else if (transaction.type === 'win' && transaction.status === 'completed') {
+          type = 'bet_win';
+          description = `Bet win: ${description}`;
         } else {
           return; // Skip other transaction types
         }
@@ -1692,19 +1694,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       });
 
-      // Add bet wins
-      userBets.forEach((bet: any) => {
-        if (bet.isWinner === true) {
-          const winAmount = parseFloat(bet.actualWin || '0');
-          allActivityItems.push({
-            date: bet.createdAt,
-            type: 'bet_win',
-            description: `Won bet: ${bet.betNumber} (${bet.betType}) - ${bet.betRegion || 'Kerala'}`,
-            amount: winAmount,
-            balanceImpact: winAmount
-          });
-        }
-      });
+      // Don't add bet wins here - they're already included as 'win' transactions above
+      // This prevents double-counting wins in the transaction timeline
 
       // Sort by date and calculate running balance
       allActivityItems.sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
