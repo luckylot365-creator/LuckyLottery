@@ -3275,7 +3275,7 @@ function HistoryComponent({ onEditResult, onBetDetails }: {
                           <td className="py-3 px-4">
                             <Badge className={
                               (transaction.type === 'wallet_adjustment' || transaction.type === 'admin_credit' || transaction.type === 'admin_adjustment') ? 'bg-purple-500' :
-                              transaction.status === 'approved' ? 'bg-green-500' :
+                              transaction.status === 'approved' || transaction.status === 'completed' ? 'bg-green-500' :
                               transaction.status === 'pending' ? 'bg-yellow-500' :
                               'bg-red-500'
                             }>
@@ -3371,7 +3371,7 @@ function HistoryComponent({ onEditResult, onBetDetails }: {
                                 {/* Status Display for Non-Pending */}
                                 {transaction.status !== 'pending' && (
                                   <span className="text-gray-500 text-sm text-center">
-                                    {transaction.status === 'approved' ? 'Approved' : 'Rejected'}
+                                    {transaction.status === 'approved' || transaction.status === 'completed' ? 'Approved' : 'Rejected'}
                                   </span>
                                 )}
                               </div>
