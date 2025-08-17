@@ -1664,11 +1664,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         if (transaction.type === 'deposit' && (transaction.status === 'approved' || transaction.status === 'completed')) {
           type = 'deposit';
           description = `Deposit: ${description}`;
-        } else if (transaction.type === 'withdrawal' && (transaction.status === 'completed' || transaction.status === 'pending' || transaction.status === 'rejected')) {
+        } else if (transaction.type === 'withdrawal' && (transaction.status === 'completed' || transaction.status === 'approved')) {
+          // Only show completed/approved withdrawals in chronological timeline
           type = 'withdrawal';
-          const statusText = transaction.status === 'pending' ? '(Pending)' : 
-                           transaction.status === 'rejected' ? '(Rejected)' : '(Completed)';
-          description = `Withdrawal ${statusText}: ${description}`;
+          description = `Withdrawal (Completed): ${description}`;
         } else if (['admin_credit', 'admin_adjustment', 'wallet_adjustment'].includes(transaction.type) && transaction.status === 'completed') {
           type = 'adjustment';
           description = transaction.type === 'admin_credit' ? `Admin credit: ${description}` : `Admin adjustment: ${description}`;
@@ -1676,33 +1675,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
           type = 'bet_loss';
           description = `Bet placed: ${description}`;
         } else if (transaction.type === 'refund' && transaction.status === 'completed') {
+          // Skip automatic refunds for rejected withdrawals to avoid confusion
+          if (description && description.includes('Automated refund for rejected withdrawal')) {
+            return; // Skip automatic refunds for rejected withdrawals
+          }
           type = 'refund';
           description = `Refund: ${description}`;
         } else if (transaction.type === 'win' && transaction.status === 'completed') {
           type = 'bet_win';
           description = `Bet win: ${description}`;
         } else {
-          return; // Skip other transaction types
-        }
-
-        // Calculate balance impact based on transaction type and status
-        let balanceImpact = amount;
-        if (transaction.type === 'withdrawal') {
-          if (transaction.status === 'rejected') {
-            balanceImpact = 0; // Rejected withdrawals have no balance impact
-          } else if (transaction.status === 'pending') {
-            balanceImpact = 0; // Pending withdrawals don't affect running balance until approved
-          } else if (transaction.status === 'completed' || transaction.status === 'approved') {
-            balanceImpact = amount; // Only completed/approved withdrawals affect balance
-          }
+          return; // Skip other transaction types (including pending/rejected withdrawals)
         }
 
         allActivityItems.push({
           date: transaction.createdAt,
           type,
           description,
-          amount: (transaction.type === 'withdrawal' && transaction.status === 'rejected') ? 0 : amount, // Show 0 for rejected withdrawals
-          balanceImpact: balanceImpact, // Use calculated balance impact
+          amount: amount, // Show actual amount since we only include approved transactions
+          balanceImpact: amount, // All included transactions affect balance
           originalAmount: amount // Keep original amount for display purposes
         });
       });
