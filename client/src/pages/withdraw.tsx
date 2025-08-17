@@ -104,7 +104,7 @@ export default function Withdraw() {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <button 
-                onClick={() => window.history.back()}
+                onClick={() => window.location.href = '/'}
                 className="luckylottery-button-secondary p-2 rounded-lg"
               >
                 <svg className="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20">
