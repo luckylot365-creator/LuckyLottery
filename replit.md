@@ -5,6 +5,7 @@ Royal Casino is a premium Satta Matka (number betting) web application designed 
 
 ## User Preferences
 Preferred communication style: Simple, everyday language.
+**CRITICAL: Referral commissions go to SEPARATE referral wallet (totalCommission field), NEVER to main balance. Main balance and referral commission balance must remain completely separate at all times.**
 
 ## System Architecture
 

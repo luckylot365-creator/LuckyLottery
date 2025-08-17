@@ -250,11 +250,9 @@ export class DatabaseStorage implements IStorage {
           }
           break;
         case 'referral_commission':
-          // Referral commissions from user's referred losses - always count if completed
-          if (transaction.status === 'completed') {
-            balance += amount;
-            console.log(`[BALANCE_CALC] Added referral commission: ${amount}`);
-          }
+          // Referral commissions go to SEPARATE referral wallet (totalCommission), NOT main balance
+          // DO NOT ADD TO MAIN BALANCE - commissions are tracked separately
+          console.log(`[BALANCE_CALC] Skipping referral commission: ${amount} (goes to separate referral wallet)`);
           break;
         case 'wallet_adjustment':
           // Admin wallet adjustments - always count if completed
