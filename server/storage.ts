@@ -1320,10 +1320,40 @@ export class DatabaseStorage implements IStorage {
 
 
   async updateTransactionStatus(transactionId: number, status: string): Promise<void> {
+    // CRITICAL: Get the original transaction before updating status
+    const originalTransaction = await this.getTransactionById(transactionId);
+    
+    // Update the transaction status
     await db
       .update(transactions)
       .set({ status })
       .where(eq(transactions.id, transactionId));
+    
+    // AUTOMATED REFUND SYSTEM: Handle withdrawal rejections
+    if (status === 'rejected' && originalTransaction && originalTransaction.type === 'withdrawal') {
+      const refundAmount = Math.abs(parseFloat(originalTransaction.amount));
+      console.log(`[AUTOMATED_REFUND] ✅ Processing automatic refund for rejected withdrawal #${transactionId} - ₹${refundAmount}`);
+      
+      try {
+        // Create refund transaction
+        await this.createTransaction(originalTransaction.userId, {
+          type: 'refund',
+          amount: refundAmount.toString(),
+          status: 'completed',
+          description: `Automated refund for rejected withdrawal #${transactionId}`
+        });
+        
+        // Restore user balance
+        const user = await this.getUser(originalTransaction.userId);
+        const currentBalance = parseFloat(user?.balance || "0");
+        const newBalance = (currentBalance + refundAmount).toFixed(2);
+        
+        await this.updateUserBalance(originalTransaction.userId, newBalance);
+        console.log(`[AUTOMATED_REFUND] ✅ SUCCESS - User ${originalTransaction.userId} refunded ₹${refundAmount}, balance: ${currentBalance} + ${refundAmount} = ${newBalance}`);
+      } catch (refundError) {
+        console.error(`[AUTOMATED_REFUND] ❌ FAILED:`, refundError);
+      }
+    }
   }
 
   async updateTransactionUtr(transactionId: number, utrNumber: string): Promise<void> {
