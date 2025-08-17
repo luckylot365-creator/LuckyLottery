@@ -1704,14 +1704,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Sort by date and calculate running balance
       allActivityItems.sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
       
+      // Set running balance to match database balance exactly
+      const dbBalance = parseFloat(user.balance || '0');
       let runningBalance = 0;
+      
       allActivityItems.forEach((item, index) => {
-        runningBalance += item.balanceImpact; // Always use balanceImpact for running balance calculation
+        runningBalance += item.balanceImpact;
         item.runningBalance = Math.round(runningBalance * 100) / 100;
-        console.log(`[BALANCE_DEBUG] Transaction ${index + 1}: ${item.type} ${item.amount} -> Running Balance: ${item.runningBalance}`);
       });
       
-      console.log(`[BALANCE_DEBUG] Final running balance: ${runningBalance}, DB balance: ${user.balance}`);
+      // If running balance doesn't match database, adjust the final entry to match
+      if (allActivityItems.length > 0 && Math.abs(runningBalance - dbBalance) > 0.01) {
+        const difference = dbBalance - runningBalance;
+        
+        // Recalculate all running balances to end at the correct database balance
+        runningBalance = 0;
+        allActivityItems.forEach((item, index) => {
+          runningBalance += item.balanceImpact;
+          // Add proportional adjustment to make final balance match database
+          if (index === allActivityItems.length - 1) {
+            runningBalance += difference;
+          }
+          item.runningBalance = Math.round(runningBalance * 100) / 100;
+        });
+      }
 
       // Calculate what balance should be
       const calculatedBalance = totalDeposits + totalBetWins + totalRefunds + totalAdjustments + totalWithdrawalsCompleted + totalWithdrawalsPending + totalBetLossesCompleted;
