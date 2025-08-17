@@ -1817,6 +1817,114 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Admin - Fix ALL user balances using running balance calculation
+  app.post('/api/admin/fix-all-balances', isAuthenticated, async (req: any, res) => {
+    try {
+      const adminUserId = (req.session as any).userId;
+      const adminUser = await storage.getUser(adminUserId);
+      
+      if (!adminUser?.isAdmin) {
+        return res.status(403).json({ message: "Admin access required" });
+      }
+
+      console.log('🔧 COMPREHENSIVE BALANCE REPAIR - Starting running balance fix for ALL users');
+      
+      // Get all non-admin users
+      const allUsers = await db
+        .select()
+        .from(users)
+        .where(sql`id != '99999999'`); // Exclude admin
+      
+      console.log(`📊 Found ${allUsers.length} users to process`);
+      
+      let fixedCount = 0;
+      let totalDiscrepancies = 0;
+      const results = [];
+      
+      for (const user of allUsers) {
+        try {
+          console.log(`\n👤 Processing user: ${user.username} (ID: ${user.id})`);
+          console.log(`   Current balance: ₹${user.balance}`);
+          
+          // Calculate correct balance using NEW running balance method
+          const correctBalance = await storage.calculateUserBalanceFromTransactions(user.id);
+          const currentBalance = user.balance || '0.00';
+          
+          const discrepancy = Math.abs(parseFloat(correctBalance) - parseFloat(currentBalance));
+          
+          if (currentBalance !== correctBalance) {
+            console.log(`   🔴 DISCREPANCY FOUND: Current ₹${currentBalance} → Correct ₹${correctBalance}`);
+            console.log(`   💰 Discrepancy amount: ₹${discrepancy.toFixed(2)}`);
+            
+            // Update the user's balance to the correct amount
+            await storage.updateUserBalance(user.id, correctBalance);
+            
+            console.log(`   ✅ FIXED: ${user.username} balance updated to ₹${correctBalance}`);
+            fixedCount++;
+            totalDiscrepancies += discrepancy;
+            
+            results.push({
+              username: user.username,
+              id: user.id,
+              previousBalance: currentBalance,
+              newBalance: correctBalance,
+              discrepancy: discrepancy.toFixed(2),
+              status: 'FIXED'
+            });
+          } else {
+            console.log(`   ✅ CORRECT: ${user.username} balance is accurate (₹${correctBalance})`);
+            results.push({
+              username: user.username,
+              id: user.id,
+              previousBalance: currentBalance,
+              newBalance: correctBalance,
+              discrepancy: '0.00',
+              status: 'CORRECT'
+            });
+          }
+          
+        } catch (error) {
+          console.error(`   ❌ ERROR processing user ${user.username}:`, error);
+          results.push({
+            username: user.username,
+            id: user.id,
+            previousBalance: user.balance,
+            newBalance: 'ERROR',
+            discrepancy: '0.00',
+            status: 'ERROR',
+            error: error.message
+          });
+        }
+      }
+      
+      console.log('\n🎉 BALANCE REPAIR COMPLETE');
+      console.log(`   Users processed: ${allUsers.length}`);
+      console.log(`   Users fixed: ${fixedCount}`);
+      console.log(`   Total discrepancies resolved: ₹${totalDiscrepancies.toFixed(2)}`);
+      console.log(`   Users already correct: ${allUsers.length - fixedCount}`);
+      
+      res.json({
+        success: true,
+        message: 'Balance repair completed successfully',
+        summary: {
+          usersProcessed: allUsers.length,
+          usersFixed: fixedCount,
+          usersAlreadyCorrect: allUsers.length - fixedCount,
+          totalDiscrepanciesResolved: totalDiscrepancies.toFixed(2)
+        },
+        results: results
+      });
+      
+    } catch (error) {
+      console.error('💥 CRITICAL ERROR in balance repair:', error);
+      res.status(500).json({ 
+        success: false,
+        message: 'Failed to repair balances', 
+        error: error.message 
+      });
+    }
+  });
+
   // Admin - Verify and fix user balance 
   app.post('/api/admin/verify-balance/:userId', isAuthenticated, async (req: any, res) => {
     try {

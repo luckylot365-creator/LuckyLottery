@@ -177,117 +177,111 @@ export class DatabaseStorage implements IStorage {
       .where(eq(users.id, userId));
   }
 
-  // NEW: Calculate user balance from all transactions (SAFE METHOD)
+  // RUNNING BALANCE CALCULATION (like admin panel) - sorts by date and calculates step by step
   async calculateUserBalanceFromTransactions(userId: string): Promise<string> {
-    console.log(`[BALANCE_CALC] Starting balance calculation for user ${userId}`);
+    console.log(`[RUNNING_BALANCE] Starting CHRONOLOGICAL balance calculation for user ${userId}`);
     
     const userTransactions = await db
       .select()
       .from(transactions)
-      .where(eq(transactions.userId, userId));
+      .where(eq(transactions.userId, userId))
+      .orderBy(sql`created_at ASC`); // Sort by date - oldest first
 
-    console.log(`[BALANCE_CALC] Found ${userTransactions.length} transactions for user ${userId}`);
+    console.log(`[RUNNING_BALANCE] Found ${userTransactions.length} transactions for user ${userId}`);
 
-    let balance = 0;
-    let approvedDeposits = 0;
-    let approvedWithdrawals = 0;
-    let totalBets = 0;
-    let totalWins = 0;
+    // Create activity items like admin panel does
+    const allActivityItems: any[] = [];
     
     for (const transaction of userTransactions) {
       const amount = parseFloat(transaction.amount);
+      let shouldInclude = false;
+      let description = '';
       
       switch (transaction.type) {
         case 'deposit':
-          // SECURITY: Only count APPROVED deposits
           if (transaction.status === 'approved') {
-            balance += amount;
-            approvedDeposits += amount;
-            console.log(`[BALANCE_CALC] Added approved deposit: ${amount}`);
+            shouldInclude = true;
+            description = `Deposit: ${transaction.description || 'No description'}`;
           }
           break;
         case 'withdrawal':
-          // FIXED: Withdrawals are now stored as NEGATIVE amounts
-          if (transaction.status === 'approved' || transaction.status === 'completed') {
-            balance += amount; // amount is already negative (e.g., -250.00)
-            approvedWithdrawals += Math.abs(amount); // Track absolute amount for stats
-            console.log(`[BALANCE_CALC] Added withdrawal amount: ${amount} (reduces balance)`);
+          if (transaction.status === 'completed' || transaction.status === 'approved') {
+            shouldInclude = true;
+            description = `Withdrawal ${transaction.status === 'pending' ? '(Pending)' : '(Completed)'}: ${transaction.description || 'No description'}`;
           }
           break;
         case 'bet':
-          // Bet amounts are stored as negative, so add them directly to balance
-          balance += amount; // amount is already negative (e.g., -100.00)
-          totalBets += Math.abs(amount); // Track absolute amount for stats
-          console.log(`[BALANCE_CALC] Added bet amount: ${amount} (reduces balance)`);
+          if (transaction.status === 'completed') {
+            shouldInclude = true;
+            description = `Bet placed: ${transaction.description || 'No description'}`;
+          }
           break;
         case 'win':
-          // SECURITY: Only count wins from valid bets (this will be corrected separately)
-          balance += amount;
-          totalWins += amount;
-          console.log(`[BALANCE_CALC] Added win: ${amount}`);
+          if (transaction.status === 'completed') {
+            shouldInclude = true;
+            description = `Bet win: ${transaction.description || 'No description'}`;
+          }
           break;
         case 'admin_credit':
-          // Admin manually added credit - always count if completed
+        case 'admin_adjustment':
+        case 'wallet_adjustment':
           if (transaction.status === 'completed') {
-            balance += amount;
-            approvedDeposits += amount; // Count as deposits for tracking
-            console.log(`[BALANCE_CALC] Added admin credit: ${amount}`);
+            shouldInclude = true;
+            description = `Admin adjustment: ${transaction.description || 'No description'}`;
           }
           break;
         case 'credit':
-          // System credit (referral bonus, etc.) - always count if completed
           if (transaction.status === 'completed') {
-            balance += amount;
-            approvedDeposits += amount; // Count as deposits for tracking
-            console.log(`[BALANCE_CALC] Added system credit: ${amount}`);
+            shouldInclude = true;
+            description = `System credit: ${transaction.description || 'No description'}`;
           }
           break;
         case 'refund':
-          // Refund for cancelled/refunded bets - always count if completed
           if (transaction.status === 'completed') {
-            balance += amount;
-            console.log(`[BALANCE_CALC] Added refund: ${amount}`);
+            shouldInclude = true;
+            description = `Refund: ${transaction.description || 'No description'}`;
           }
           break;
         case 'referral_commission':
-          // Referral commissions go to SEPARATE referral wallet (totalCommission), NOT main balance
-          // DO NOT ADD TO MAIN BALANCE - commissions are tracked separately
-          console.log(`[BALANCE_CALC] Skipping referral commission: ${amount} (goes to separate referral wallet)`);
-          break;
-        case 'wallet_adjustment':
-          // Admin wallet adjustments - always count if completed
-          if (transaction.status === 'completed') {
-            balance += amount;
-            console.log(`[BALANCE_CALC] Added wallet adjustment: ${amount}`);
-          }
-          break;
-        case 'admin_adjustment':
-          // Admin balance adjustments - always count if completed
-          if (transaction.status === 'completed') {
-            balance += amount;
-            console.log(`[BALANCE_CALC] Added admin adjustment: ${amount}`);
-          }
+          // NEVER include in main balance - goes to separate referral wallet
+          description = `Referral commission (separate wallet): ${transaction.description || 'No description'}`;
+          console.log(`[RUNNING_BALANCE] Skipping: ${description} (amount: ${amount})`);
           break;
         case 'commission_withdrawal':
-          // Commission withdrawals affect ONLY referral wallet, NEVER main balance
-          // DO NOT ADD TO MAIN BALANCE - commission withdrawals are separate from main wallet
-          console.log(`[BALANCE_CALC] Skipping commission withdrawal: ${amount} (affects only referral wallet, not main balance)`);
+          // NEVER include in main balance - affects only referral wallet
+          description = `Commission withdrawal (separate wallet): ${transaction.description || 'No description'}`;
+          console.log(`[RUNNING_BALANCE] Skipping: ${description} (amount: ${amount})`);
           break;
         default:
-          // Log any unhandled transaction types for debugging
-          console.log(`[BALANCE_CALC] WARNING: Unhandled transaction type: ${transaction.type} with amount ${amount}`);
+          description = `Unhandled transaction type: ${transaction.type}`;
+          console.log(`[RUNNING_BALANCE] WARNING: ${description} with amount ${amount}`);
           break;
       }
+      
+      if (shouldInclude) {
+        allActivityItems.push({
+          date: transaction.createdAt,
+          type: transaction.type,
+          description,
+          amount
+        });
+      }
     }
+
+    // Sort by date (oldest first) and calculate running balance - EXACT SAME AS ADMIN PANEL
+    allActivityItems.sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
     
-    console.log(`[BALANCE_CALC] Final calculation for user ${userId}:`);
-    console.log(`  - Approved deposits: ${approvedDeposits}`);
-    console.log(`  - Approved withdrawals: ${approvedWithdrawals}`);
-    console.log(`  - Total bets: ${totalBets}`);
-    console.log(`  - Total wins: ${totalWins}`);
-    console.log(`  - Final balance: ${balance.toFixed(2)}`);
+    let runningBalance = 0;
+    allActivityItems.forEach((item, index) => {
+      runningBalance += item.amount;
+      const rounded = Math.round(runningBalance * 100) / 100; // Round to 2 decimal places
+      console.log(`[RUNNING_BALANCE] Step ${index + 1}: ${item.description} (${item.amount}) → Running balance: ${rounded}`);
+    });
+
+    const finalBalance = Math.round(runningBalance * 100) / 100; // Round to 2 decimal places
+    console.log(`[RUNNING_BALANCE] Final balance for user ${userId}: ${finalBalance}`);
     
-    return balance.toFixed(2);
+    return finalBalance.toFixed(2);
   }
 
   // NEW: Verify and fix user balance if needed
