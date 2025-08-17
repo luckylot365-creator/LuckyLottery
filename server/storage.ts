@@ -240,8 +240,15 @@ export class DatabaseStorage implements IStorage {
           break;
         case 'refund':
           if (transaction.status === 'completed') {
-            shouldInclude = true;
-            description = `Refund: ${transaction.description || 'No description'}`;
+            // Skip automatic refunds for rejected withdrawals since we also skip the rejected withdrawals
+            if (transaction.description && transaction.description.includes('Automated refund for rejected withdrawal')) {
+              shouldInclude = false;
+              description = `Refund: ${transaction.description || 'No description'} (excluded from balance - corresponds to excluded rejected withdrawal)`;
+              console.log(`[RUNNING_BALANCE] Skipping: ${description} (amount: ${amount})`);
+            } else {
+              shouldInclude = true;
+              description = `Refund: ${transaction.description || 'No description'}`;
+            }
           }
           break;
         case 'referral_commission':
