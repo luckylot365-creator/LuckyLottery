@@ -1563,20 +1563,127 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "User not found" });
       }
 
-      // Return simplified response for now
-      console.log('[BALANCE_SUMMARY] Sending response');
+      // Get transactions for this specific user (optimized)
+      console.log('[BALANCE_SUMMARY] Getting user transactions...');
+      const userTransactions = await storage.getUserTransactions(userId, 500); // Limit to recent 500
+      
+      // Get bets for this user (optimized)
+      console.log('[BALANCE_SUMMARY] Getting user bets...');
+      const userBets = await storage.getUserBets(userId, 200); // Limit to recent 200
+
+      // Calculate totals
+      let totalDeposits = 0;
+      let totalWithdrawalsCompleted = 0;
+      let totalWithdrawalsPending = 0;
+      let totalAdjustments = 0;
+      let totalBetWins = 0;
+      let totalRefunds = 0;
+      let totalBetLossesCompleted = 0;
+      let totalPendingBets = 0;
+
+      // Process transactions
+      userTransactions.forEach(transaction => {
+        const amount = parseFloat(transaction.amount || '0');
+        
+        if (transaction.type === 'deposit' && transaction.status === 'approved') {
+          totalDeposits += amount;
+        } else if (transaction.type === 'withdrawal' && transaction.status === 'completed') {
+          totalWithdrawalsCompleted += amount; // Already negative
+        } else if (transaction.type === 'withdrawal' && transaction.status === 'pending') {
+          totalWithdrawalsPending += amount; // Already negative
+        } else if (['admin_credit', 'admin_adjustment', 'wallet_adjustment'].includes(transaction.type)) {
+          totalAdjustments += amount;
+        } else if (transaction.type === 'bet' && transaction.status === 'completed') {
+          totalBetLossesCompleted += amount; // Already negative
+        } else if (transaction.type === 'refund' && transaction.status === 'completed') {
+          totalRefunds += amount;
+        }
+      });
+
+      // Process bets for wins and pending
+      userBets.forEach((bet: any) => {
+        const betAmount = parseFloat(bet.amount || '0');
+        
+        if (bet.isWinner === true) {
+          totalBetWins += parseFloat(bet.actualWin || '0');
+        } else if (bet.isWinner === null) {
+          totalPendingBets += betAmount;
+        }
+      });
+
+      // Create transaction timeline
+      const allActivityItems: any[] = [];
+
+      // Add transactions
+      userTransactions.forEach(transaction => {
+        const amount = parseFloat(transaction.amount || '0');
+        let type = transaction.type;
+        let description = transaction.description || 'No description';
+        
+        if (transaction.type === 'deposit' && transaction.status === 'approved') {
+          type = 'deposit';
+          description = `Deposit: ${description}`;
+        } else if (transaction.type === 'withdrawal' && (transaction.status === 'completed' || transaction.status === 'pending')) {
+          type = 'withdrawal';
+          description = `Withdrawal ${transaction.status === 'pending' ? '(Pending)' : '(Completed)'}: ${description}`;
+        } else if (['admin_credit', 'admin_adjustment', 'wallet_adjustment'].includes(transaction.type)) {
+          type = 'adjustment';
+          description = `Admin adjustment: ${description}`;
+        } else if (transaction.type === 'bet' && transaction.status === 'completed') {
+          type = 'bet_loss';
+          description = `Bet placed: ${description}`;
+        } else if (transaction.type === 'refund' && transaction.status === 'completed') {
+          type = 'refund';
+          description = `Refund: ${description}`;
+        } else {
+          return; // Skip other transaction types
+        }
+
+        allActivityItems.push({
+          date: transaction.createdAt,
+          type,
+          description,
+          amount
+        });
+      });
+
+      // Add bet wins
+      userBets.forEach((bet: any) => {
+        if (bet.isWinner === true) {
+          allActivityItems.push({
+            date: bet.createdAt,
+            type: 'bet_win',
+            description: `Won bet: ${bet.betNumber} (${bet.betType}) - ${bet.betRegion || 'Kerala'}`,
+            amount: parseFloat(bet.actualWin || '0')
+          });
+        }
+      });
+
+      // Sort by date and calculate running balance
+      allActivityItems.sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+      
+      let runningBalance = 0;
+      allActivityItems.forEach(item => {
+        runningBalance += item.amount;
+        item.runningBalance = Math.round(runningBalance * 100) / 100;
+      });
+
+      // Calculate what balance should be
+      const calculatedBalance = totalDeposits + totalBetWins + totalRefunds + totalAdjustments + totalWithdrawalsCompleted + totalWithdrawalsPending + totalBetLossesCompleted;
+      
+      console.log('[BALANCE_SUMMARY] Sending response with transaction data');
       res.json({
-        currentBalance: user.balance,
-        calculatedBalance: user.balance,
-        totalDeposits: 0,
-        totalWithdrawalsCompleted: 0,
-        totalWithdrawalsPending: 0,
-        totalBetWins: 0,
-        totalRefunds: 0,
-        totalBetLossesCompleted: 0,
-        totalAdjustments: 0,
-        totalPendingBets: 0,
-        allTransactions: []
+        currentBalance: parseFloat(user.balance || '0'),
+        calculatedBalance: Math.round(calculatedBalance * 100) / 100,
+        totalDeposits: Math.round(totalDeposits * 100) / 100,
+        totalWithdrawalsCompleted: Math.round(totalWithdrawalsCompleted * 100) / 100,
+        totalWithdrawalsPending: Math.round(totalWithdrawalsPending * 100) / 100,
+        totalBetWins: Math.round(totalBetWins * 100) / 100,
+        totalRefunds: Math.round(totalRefunds * 100) / 100,
+        totalBetLossesCompleted: Math.round(totalBetLossesCompleted * 100) / 100,
+        totalAdjustments: Math.round(totalAdjustments * 100) / 100,
+        totalPendingBets: Math.round(totalPendingBets * 100) / 100,
+        allTransactions: allActivityItems.reverse() // Show newest first
       });
     } catch (error) {
       console.error('[BALANCE_SUMMARY] Error:', error);
