@@ -1613,7 +1613,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           totalWithdrawalsPending += amount; // Already negative
         } else if (transaction.type === 'withdrawal' && transaction.status === 'rejected') {
           // Rejected withdrawals: ignore for balance calculation since they were refunded
-        } else if (['admin_credit', 'admin_adjustment', 'wallet_adjustment'].includes(transaction.type)) {
+        } else if (['admin_credit', 'admin_adjustment', 'wallet_adjustment'].includes(transaction.type) && transaction.status === 'completed') {
           totalAdjustments += amount;
         } else if (transaction.type === 'bet' && transaction.status === 'completed') {
           totalBetLossesCompleted += amount; // Already negative
@@ -1650,7 +1650,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           const statusText = transaction.status === 'pending' ? '(Pending)' : 
                            transaction.status === 'rejected' ? '(Rejected)' : '(Completed)';
           description = `Withdrawal ${statusText}: ${description}`;
-        } else if (['admin_credit', 'admin_adjustment', 'wallet_adjustment'].includes(transaction.type)) {
+        } else if (['admin_credit', 'admin_adjustment', 'wallet_adjustment'].includes(transaction.type) && transaction.status === 'completed') {
           type = 'adjustment';
           description = `Admin adjustment: ${description}`;
         } else if (transaction.type === 'bet' && transaction.status === 'completed') {
