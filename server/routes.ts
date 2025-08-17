@@ -1668,7 +1668,34 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Sort by date (oldest first) and calculate running balance
       allActivityItems.sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
       
+      // IMPORTANT: Calculate starting balance by finding balance before first transaction in the list
+      // This gives us the actual wallet balance progression, not cumulative transaction amounts
       let runningBalance = 0;
+      if (allActivityItems.length > 0) {
+        // Find the earliest transaction date in our list
+        const earliestDate = allActivityItems[0].date;
+        
+        // Calculate balance up to that point from all historical transactions
+        const priorTransactions = await storage.query(`
+          SELECT COALESCE(SUM(
+            CASE 
+              WHEN type = 'deposit' AND status = 'approved' THEN amount::decimal
+              WHEN type = 'withdrawal' AND status = 'completed' THEN amount::decimal
+              WHEN type = 'withdrawal' AND status = 'pending' THEN amount::decimal
+              WHEN type = 'bet' AND status = 'completed' THEN amount::decimal
+              WHEN type = 'win' AND status = 'completed' THEN amount::decimal
+              WHEN type = 'refund' AND status = 'completed' THEN amount::decimal
+              WHEN type IN ('admin_credit', 'admin_adjustment', 'wallet_adjustment') AND status = 'completed' THEN amount::decimal
+              ELSE 0
+            END
+          ), 0) as prior_balance
+          FROM transactions 
+          WHERE user_id = $1 AND created_at < $2
+        `, [userId, earliestDate]);
+        
+        runningBalance = parseFloat(priorTransactions[0]?.prior_balance || "0");
+      }
+      
       allActivityItems.forEach(item => {
         runningBalance += item.amount;
         item.runningBalance = Math.round(runningBalance * 100) / 100; // Round to 2 decimal places
