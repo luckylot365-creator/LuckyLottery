@@ -2027,12 +2027,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // CRITICAL: Handle withdrawal rejections - MUST refund the money immediately
       console.log(`[WITHDRAWAL_DEBUG] Checking refund conditions: status=${status}, type=${type}, targetUserId=${targetUserId}, amount=${amount}`);
+      console.log(`[WITHDRAWAL_DEBUG] Checking if status === 'rejected': ${status === 'rejected'}`);
+      console.log(`[WITHDRAWAL_DEBUG] Checking if type === 'withdrawal': ${type === 'withdrawal'}`);
+      
       if (status === 'rejected' && type === 'withdrawal') {
+        console.log(`[WITHDRAWAL_DEBUG] ✅ REFUND CONDITIONS MET - Processing automated refund for transaction ${transactionId}`);
+        
         // Get the original transaction to ensure we have the correct user and amount
         const originalTransaction = await storage.getTransactionById(transactionId);
+        console.log(`[WITHDRAWAL_DEBUG] Original transaction:`, originalTransaction);
+        
         if (originalTransaction && originalTransaction.type === 'withdrawal') {
           const refundAmount = Math.abs(parseFloat(originalTransaction.amount));
-          console.log(`[WITHDRAWAL_REFUND] Creating ₹${refundAmount} refund for rejected withdrawal ${transactionId}`);
+          console.log(`[WITHDRAWAL_REFUND] ✅ CREATING ₹${refundAmount} AUTOMATED REFUND for rejected withdrawal ${transactionId}`);
         
           try {
             // Create refund transaction to return the money
@@ -2040,7 +2047,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
               type: 'refund',
               amount: refundAmount.toString(),
               status: 'completed',
-              description: `Refund for rejected withdrawal #${transactionId}`
+              description: `Automated refund for rejected withdrawal #${transactionId}`
             });
             
             // Immediately restore the user's balance
@@ -2049,11 +2056,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
             const newBalance = (currentBalance + refundAmount).toFixed(2);
             
             await storage.updateUserBalance(originalTransaction.userId, newBalance);
-            console.log(`[WITHDRAWAL_REFUND] ✅ REFUND COMPLETE - User ${originalTransaction.userId} refunded ₹${refundAmount}, balance: ${currentBalance} + ${refundAmount} = ${newBalance}`);
+            console.log(`[WITHDRAWAL_REFUND] ✅ AUTOMATED REFUND COMPLETE - User ${originalTransaction.userId} refunded ₹${refundAmount}, balance: ${currentBalance} + ${refundAmount} = ${newBalance}`);
           } catch (refundError) {
-            console.error(`[WITHDRAWAL_REFUND] ❌ REFUND FAILED:`, refundError);
+            console.error(`[WITHDRAWAL_REFUND] ❌ AUTOMATED REFUND FAILED:`, refundError);
           }
+        } else {
+          console.log(`[WITHDRAWAL_DEBUG] ❌ Transaction not found or not a withdrawal: ${originalTransaction?.type}`);
         }
+      } else {
+        console.log(`[WITHDRAWAL_DEBUG] ❌ Refund conditions NOT met - no automated refund will be created`);
       }
 
       // Update balance for deposit approvals only (withdrawals handle their own balance)
