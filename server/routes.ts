@@ -1643,26 +1643,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
           return; // Skip other transaction types
         }
 
-        // Special handling for rejected withdrawals - they should show as 0 amount 
-        // since the money was refunded via a separate refund transaction
-        const displayAmount = (transaction.type === 'withdrawal' && transaction.status === 'rejected') ? 0 : amount;
-        
         allActivityItems.push({
           date: transaction.createdAt,
           type,
           description,
-          amount: displayAmount
+          amount: amount, // Show actual amount (negative for withdrawals)
+          balanceImpact: (transaction.type === 'withdrawal' && transaction.status === 'rejected') ? 0 : amount // Use 0 impact for rejected withdrawals in running balance
         });
       });
 
       // Add bet wins
       userBets.forEach((bet: any) => {
         if (bet.isWinner === true) {
+          const winAmount = parseFloat(bet.actualWin || '0');
           allActivityItems.push({
             date: bet.createdAt,
             type: 'bet_win',
             description: `Won bet: ${bet.betNumber} (${bet.betType}) - ${bet.betRegion || 'Kerala'}`,
-            amount: parseFloat(bet.actualWin || '0')
+            amount: winAmount,
+            balanceImpact: winAmount
           });
         }
       });
@@ -1672,7 +1671,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       let runningBalance = 0;
       allActivityItems.forEach(item => {
-        runningBalance += item.amount;
+        runningBalance += item.balanceImpact || item.amount; // Use balanceImpact if available, otherwise amount
         item.runningBalance = Math.round(runningBalance * 100) / 100;
       });
 
