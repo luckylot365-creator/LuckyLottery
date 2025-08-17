@@ -1990,7 +1990,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Update transaction status
       await storage.updateTransactionStatus(transactionId, status);
 
-      // SIMPLIFIED WITHDRAWAL LOGIC: No extra transactions needed
+      // Handle withdrawal rejections - need to refund the money
+      if (status === 'rejected' && type === 'withdrawal' && targetUserId && amount) {
+        console.log(`[WITHDRAWAL_REJECTION] Creating refund for rejected withdrawal ${transactionId} - User ${targetUserId} gets ₹${Math.abs(amount)} back`);
+        
+        // Create refund transaction to return the money (withdrawal amounts are negative, so we add positive refund)
+        await storage.createTransaction({
+          userId: targetUserId,
+          type: 'refund',
+          amount: Math.abs(amount).toString(), // Convert negative withdrawal to positive refund
+          status: 'completed',
+          description: `Refund for rejected withdrawal #${transactionId}`
+        });
+      }
+
+      // Recalculate balance for any status changes
       if ((status === 'completed' || status === 'rejected') && targetUserId) {
         console.log(`[ADMIN_APPROVAL] Admin ${userId} ${status} transaction ${transactionId} for user ${targetUserId}`);
         
