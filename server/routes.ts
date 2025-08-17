@@ -489,9 +489,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Maximum draw amount is ₹2000" });
       }
       
-      // FIXED: Check user balance using accurate calculation from transactions
-      const currentBalance = await storage.calculateUserBalanceFromTransactions(userId);
-      if (parseFloat(currentBalance) < drawAmount) {
+      // Get current balance from database (avoid recalculation during betting)
+      const userAccount = await storage.getUser(userId);
+      const currentBalance = parseFloat(userAccount?.balance || "0");
+      
+      if (currentBalance < drawAmount) {
         return res.status(400).json({ message: "Insufficient balance" });
       }
 
@@ -535,8 +537,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         description: `Bet placed: ${betType} ${betNumber}`,
       });
 
-      // Update user balance from transactions to reflect the bet
-      const updatedBalance = await storage.calculateUserBalanceFromTransactions(userId);
+      // Update user balance by deducting the bet amount
+      const updatedBalance = (currentBalance - drawAmount).toFixed(2);
       await storage.updateUserBalance(userId, updatedBalance);
 
       // Create referral commission if user was referred by someone
@@ -744,14 +746,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Amount must be greater than 0" });
       }
 
-      // FIXED: Get accurate balance from transactions before checking
-      const currentBalance = await storage.calculateUserBalanceFromTransactions(userId);
-      if (parseFloat(currentBalance) < parseFloat(amount)) {
+      // Get current balance from database (DON'T recalculate during withdrawal!)
+      const user = await storage.getUser(userId);
+      const currentBalance = parseFloat(user?.balance || "0");
+      
+      if (currentBalance < parseFloat(amount)) {
         return res.status(400).json({ message: "Insufficient balance" });
       }
 
       // CORRECT WITHDRAWAL LOGIC: Immediately deduct from balance and create negative transaction
-      const newBalance = (parseFloat(currentBalance) - parseFloat(amount)).toFixed(2);
+      const newBalance = (currentBalance - parseFloat(amount)).toFixed(2);
       await storage.updateUserBalance(userId, newBalance);
       
       // Store withdrawal as NEGATIVE amount (money leaving account)
