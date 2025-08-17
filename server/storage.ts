@@ -200,17 +200,17 @@ export class DatabaseStorage implements IStorage {
       
       switch (transaction.type) {
         case 'deposit':
-          if (transaction.status === 'approved') {
+          if (transaction.status === 'approved' || transaction.status === 'completed') {
             shouldInclude = true;
             description = `Deposit: ${transaction.description || 'No description'}`;
           }
           break;
         case 'withdrawal':
-          if (transaction.status === 'completed' || transaction.status === 'approved' || transaction.status === 'pending') {
+          if (transaction.status === 'approved') {
             shouldInclude = true;
-            description = `Withdrawal ${transaction.status === 'pending' ? '(Pending)' : '(Completed)'}: ${transaction.description || 'No description'}`;
+            description = `Withdrawal: ${transaction.description || 'No description'}`;
           }
-          // Note: rejected withdrawals are excluded since they're offset by refund transactions
+          // Note: rejected withdrawals and pending withdrawals are excluded since they don't affect balance yet
           break;
         case 'bet':
           if (transaction.status === 'completed') {
