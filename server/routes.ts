@@ -1990,14 +1990,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Update transaction status
       await storage.updateTransactionStatus(transactionId, status);
 
-      // Handle withdrawal rejections - need to refund the money
-      console.log(`[WITHDRAWAL_REFUND_SYSTEM] Starting refund check...`);
-      console.log(`[WITHDRAWAL_REFUND_SYSTEM] Request data: transactionId=${transactionId}, status=${status}, type=${type}, userId=${targetUserId}, amount=${amount}`);
-      
-      // CRITICAL: Ensure refund is created for rejected withdrawals
+      // CRITICAL: Handle withdrawal rejections - MUST refund the money immediately
       if (status === 'rejected' && type === 'withdrawal' && targetUserId && amount) {
         const refundAmount = Math.abs(parseFloat(amount.toString()));
-        console.log(`[WITHDRAWAL_REFUND_SYSTEM] ✅ CONDITIONS MET! Creating ₹${refundAmount} refund for user ${targetUserId}`);
+        console.log(`[WITHDRAWAL_REFUND] Creating ₹${refundAmount} refund for rejected withdrawal ${transactionId}`);
         
         try {
           // Create refund transaction to return the money
@@ -2008,16 +2004,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
             description: `Refund for rejected withdrawal #${transactionId}`
           });
           
-          console.log(`[WITHDRAWAL_REFUND_SYSTEM] ✅ REFUND CREATED SUCCESSFULLY!`);
+          console.log(`[WITHDRAWAL_REFUND] ✅ REFUND CREATED - User ${targetUserId} refunded ₹${refundAmount}`);
         } catch (refundError) {
-          console.error(`[WITHDRAWAL_REFUND_SYSTEM] ❌ REFUND CREATION FAILED:`, refundError);
+          console.error(`[WITHDRAWAL_REFUND] ❌ REFUND FAILED:`, refundError);
+          // Even if refund creation fails, we must ensure the user gets their money back
+          // This is handled by the balance recalculation below
         }
-      } else {
-        console.log(`[WITHDRAWAL_REFUND_SYSTEM] ❌ CONDITIONS NOT MET:`);
-        console.log(`  - Is status 'rejected'? ${status === 'rejected'} (actual: ${status})`);
-        console.log(`  - Is type 'withdrawal'? ${type === 'withdrawal'} (actual: ${type})`);
-        console.log(`  - Does targetUserId exist? ${!!targetUserId} (actual: ${targetUserId})`);
-        console.log(`  - Does amount exist? ${!!amount} (actual: ${amount})`);
       }
 
       // Recalculate balance for any status changes
