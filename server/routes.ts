@@ -1991,22 +1991,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
       await storage.updateTransactionStatus(transactionId, status);
 
       // Handle withdrawal rejections - need to refund the money
-      console.log(`[DEBUG] Rejection check: status=${status}, type=${type}, targetUserId=${targetUserId}, amount=${amount}`);
+      console.log(`[WITHDRAWAL_REFUND_SYSTEM] Starting refund check...`);
+      console.log(`[WITHDRAWAL_REFUND_SYSTEM] Request data: transactionId=${transactionId}, status=${status}, type=${type}, userId=${targetUserId}, amount=${amount}`);
       
+      // CRITICAL: Ensure refund is created for rejected withdrawals
       if (status === 'rejected' && type === 'withdrawal' && targetUserId && amount) {
-        console.log(`[WITHDRAWAL_REJECTION] Creating refund for rejected withdrawal ${transactionId} - User ${targetUserId} gets ₹${Math.abs(amount)} back`);
+        const refundAmount = Math.abs(parseFloat(amount.toString()));
+        console.log(`[WITHDRAWAL_REFUND_SYSTEM] ✅ CONDITIONS MET! Creating ₹${refundAmount} refund for user ${targetUserId}`);
         
-        // Create refund transaction to return the money (withdrawal amounts are negative, so we add positive refund)
-        await storage.createTransaction(targetUserId, {
-          type: 'refund',
-          amount: Math.abs(amount).toString(), // Convert negative withdrawal to positive refund
-          status: 'completed',
-          description: `Refund for rejected withdrawal #${transactionId}`
-        });
-        
-        console.log(`[WITHDRAWAL_REJECTION] Refund transaction created successfully for user ${targetUserId}`);
+        try {
+          // Create refund transaction to return the money
+          await storage.createTransaction(targetUserId, {
+            type: 'refund',
+            amount: refundAmount.toString(),
+            status: 'completed',
+            description: `Refund for rejected withdrawal #${transactionId}`
+          });
+          
+          console.log(`[WITHDRAWAL_REFUND_SYSTEM] ✅ REFUND CREATED SUCCESSFULLY!`);
+        } catch (refundError) {
+          console.error(`[WITHDRAWAL_REFUND_SYSTEM] ❌ REFUND CREATION FAILED:`, refundError);
+        }
       } else {
-        console.log(`[DEBUG] Refund not triggered - conditions not met`);
+        console.log(`[WITHDRAWAL_REFUND_SYSTEM] ❌ CONDITIONS NOT MET:`);
+        console.log(`  - Is status 'rejected'? ${status === 'rejected'} (actual: ${status})`);
+        console.log(`  - Is type 'withdrawal'? ${type === 'withdrawal'} (actual: ${type})`);
+        console.log(`  - Does targetUserId exist? ${!!targetUserId} (actual: ${targetUserId})`);
+        console.log(`  - Does amount exist? ${!!amount} (actual: ${amount})`);
       }
 
       // Recalculate balance for any status changes
