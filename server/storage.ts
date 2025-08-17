@@ -269,13 +269,9 @@ export class DatabaseStorage implements IStorage {
           }
           break;
         case 'commission_withdrawal':
-          // Commission withdrawals - ONLY count if completed/approved, SKIP if pending
-          if (transaction.status === 'completed' || transaction.status === 'approved') {
-            balance += amount; // Should be negative amount
-            console.log(`[BALANCE_CALC] Added commission withdrawal: ${amount}`);
-          } else {
-            console.log(`[BALANCE_CALC] Skipping PENDING commission withdrawal: ${amount}`);
-          }
+          // Commission withdrawals affect ONLY referral wallet, NEVER main balance
+          // DO NOT ADD TO MAIN BALANCE - commission withdrawals are separate from main wallet
+          console.log(`[BALANCE_CALC] Skipping commission withdrawal: ${amount} (affects only referral wallet, not main balance)`);
           break;
         default:
           // Log any unhandled transaction types for debugging
