@@ -1435,7 +1435,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Admin - Get all users (members)
+  // Admin - Get all users (members) with calculated running balances
   app.get('/api/admin/users', isAuthenticated, async (req: any, res) => {
     try {
       const userId = (req.session as any).userId;
@@ -1446,7 +1446,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       const users = await storage.getAllUsers();
-      res.json(users);
+      
+      // Calculate running balance for each user (replace database balance)
+      const usersWithRunningBalance = await Promise.all(
+        users.map(async (user) => {
+          const calculatedBalance = await storage.calculateUserBalanceFromTransactions(user.id);
+          return {
+            ...user,
+            balance: calculatedBalance // Replace database balance with calculated running balance
+          };
+        })
+      );
+      
+      res.json(usersWithRunningBalance);
     } catch (error) {
       console.error("Error fetching users:", error);
       res.status(500).json({ message: "Failed to fetch users" });
@@ -1707,10 +1719,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Calculate what balance should be
       const calculatedBalance = totalDeposits + totalBetWins + totalRefunds + totalAdjustments + totalWithdrawalsCompleted + totalWithdrawalsPending + totalBetLossesCompleted;
       
+      // Use running balance calculation as the current balance
+      const userRunningBalance = await storage.calculateUserBalanceFromTransactions(userId);
+      
       console.log('[BALANCE_SUMMARY] Sending response with transaction data');
       res.json({
-        currentBalance: parseFloat(user.balance || '0'),
-        calculatedBalance: Math.round(calculatedBalance * 100) / 100,
+        currentBalance: parseFloat(userRunningBalance), // Use running balance calculation
+        calculatedBalance: parseFloat(userRunningBalance), // Same as current balance
         totalDeposits: Math.round(totalDeposits * 100) / 100,
         totalWithdrawalsCompleted: Math.round(totalWithdrawalsCompleted * 100) / 100,
         totalWithdrawalsPending: Math.round(totalWithdrawalsPending * 100) / 100,
