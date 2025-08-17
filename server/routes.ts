@@ -1601,24 +1601,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
       let totalBetLossesCompleted = 0;
       let totalPendingBets = 0;
 
-      // Process transactions
+      // Process transactions - MATCH EXACT DATABASE CALCULATION LOGIC
       userTransactions.forEach(transaction => {
         const amount = parseFloat(transaction.amount || '0');
         
         if (transaction.type === 'deposit' && (transaction.status === 'approved' || transaction.status === 'completed')) {
           totalDeposits += amount;
-        } else if (transaction.type === 'withdrawal' && transaction.status === 'completed') {
+        } else if (transaction.type === 'withdrawal' && transaction.status === 'approved') {
           totalWithdrawalsCompleted += amount; // Already negative
         } else if (transaction.type === 'withdrawal' && transaction.status === 'pending') {
           totalWithdrawalsPending += amount; // Already negative
         } else if (transaction.type === 'withdrawal' && transaction.status === 'rejected') {
           // Rejected withdrawals: ignore for balance calculation since they were refunded
-        } else if (['admin_credit', 'admin_adjustment', 'wallet_adjustment'].includes(transaction.type) && transaction.status === 'completed') {
+        } else if (transaction.type === 'admin_credit' && transaction.status === 'completed') {
+          totalAdjustments += amount;
+        } else if (['admin_adjustment', 'wallet_adjustment'].includes(transaction.type) && transaction.status === 'completed') {
           totalAdjustments += amount;
         } else if (transaction.type === 'bet' && transaction.status === 'completed') {
           totalBetLossesCompleted += amount; // Already negative
         } else if (transaction.type === 'refund' && transaction.status === 'completed') {
           totalRefunds += amount;
+        } else if (transaction.type === 'win' && transaction.status === 'completed') {
+          totalBetWins += amount;
         }
       });
 
