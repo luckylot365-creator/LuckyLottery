@@ -57,6 +57,7 @@ export interface IStorage {
   
   // Transaction operations
   createTransaction(userId: string, transaction: InsertTransaction): Promise<Transaction>;
+  getTransactionById(transactionId: number): Promise<Transaction | undefined>;
   getUserTransactions(userId: string, limit?: number): Promise<Transaction[]>;
   getUserDeposits(userId: string, limit?: number): Promise<Transaction[]>;
   
@@ -1109,6 +1110,14 @@ export class DatabaseStorage implements IStorage {
       ...transactionData,
       userId,
     }).returning();
+    return transaction;
+  }
+
+  async getTransactionById(transactionId: number): Promise<Transaction | undefined> {
+    const [transaction] = await db
+      .select()
+      .from(transactions)
+      .where(eq(transactions.id, transactionId));
     return transaction;
   }
 

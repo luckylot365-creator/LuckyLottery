@@ -2026,25 +2026,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
       await storage.updateTransactionStatus(transactionId, status);
 
       // CRITICAL: Handle withdrawal rejections - MUST refund the money immediately
-      if (status === 'rejected' && type === 'withdrawal' && targetUserId && amount) {
-        const refundAmount = Math.abs(parseFloat(amount.toString()));
-        console.log(`[WITHDRAWAL_REFUND] Creating ₹${refundAmount} refund for rejected withdrawal ${transactionId}`);
+      console.log(`[WITHDRAWAL_DEBUG] Checking refund conditions: status=${status}, type=${type}, targetUserId=${targetUserId}, amount=${amount}`);
+      if (status === 'rejected' && type === 'withdrawal') {
+        // Get the original transaction to ensure we have the correct user and amount
+        const originalTransaction = await storage.getTransactionById(transactionId);
+        if (originalTransaction && originalTransaction.type === 'withdrawal') {
+          const refundAmount = Math.abs(parseFloat(originalTransaction.amount));
+          console.log(`[WITHDRAWAL_REFUND] Creating ₹${refundAmount} refund for rejected withdrawal ${transactionId}`);
         
-        try {
-          // Create refund transaction to return the money
-          await storage.createTransaction(targetUserId, {
-            type: 'refund',
-            amount: refundAmount.toString(),
-            status: 'completed',
-            description: `Refund for rejected withdrawal #${transactionId}`
-          });
-          
-          // Note: Balance restoration is handled by the system automatically
-          console.log(`[WITHDRAWAL_REFUND] ✅ REFUND TRANSACTION CREATED - User ${targetUserId} refunded ₹${refundAmount}`);
-        } catch (refundError) {
-          console.error(`[WITHDRAWAL_REFUND] ❌ REFUND FAILED:`, refundError);
-          // Even if refund creation fails, we must ensure the user gets their money back
-          // This is handled by the balance recalculation below
+          try {
+            // Create refund transaction to return the money
+            await storage.createTransaction(originalTransaction.userId, {
+              type: 'refund',
+              amount: refundAmount.toString(),
+              status: 'completed',
+              description: `Refund for rejected withdrawal #${transactionId}`
+            });
+            
+            // Immediately restore the user's balance
+            const user = await storage.getUser(originalTransaction.userId);
+            const currentBalance = parseFloat(user?.balance || "0");
+            const newBalance = (currentBalance + refundAmount).toFixed(2);
+            
+            await storage.updateUserBalance(originalTransaction.userId, newBalance);
+            console.log(`[WITHDRAWAL_REFUND] ✅ REFUND COMPLETE - User ${originalTransaction.userId} refunded ₹${refundAmount}, balance: ${currentBalance} + ${refundAmount} = ${newBalance}`);
+          } catch (refundError) {
+            console.error(`[WITHDRAWAL_REFUND] ❌ REFUND FAILED:`, refundError);
+          }
         }
       }
 
