@@ -2008,7 +2008,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
             description: `Refund for rejected withdrawal #${transactionId}`
           });
           
-          console.log(`[WITHDRAWAL_REFUND] ✅ REFUND CREATED - User ${targetUserId} refunded ₹${refundAmount}`);
+          // Immediately restore the balance
+          const user = await storage.getUser(targetUserId);
+          const currentBalance = parseFloat(user?.balance || "0");
+          const newBalance = (currentBalance + refundAmount).toFixed(2);
+          await storage.updateUserBalance(targetUserId, newBalance);
+          
+          console.log(`[WITHDRAWAL_REFUND] ✅ REFUND COMPLETED - User ${targetUserId} balance: ${currentBalance} + ${refundAmount} = ${newBalance}`);
         } catch (refundError) {
           console.error(`[WITHDRAWAL_REFUND] ❌ REFUND FAILED:`, refundError);
           // Even if refund creation fails, we must ensure the user gets their money back
@@ -2016,16 +2022,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       }
 
-      // Recalculate balance for any status changes
-      if ((status === 'completed' || status === 'rejected') && targetUserId) {
-        console.log(`[ADMIN_APPROVAL] Admin ${userId} ${status} transaction ${transactionId} for user ${targetUserId}`);
+      // Update balance for deposit approvals only (withdrawals handle their own balance)
+      if (status === 'completed' && type === 'deposit' && targetUserId && amount) {
+        console.log(`[ADMIN_APPROVAL] Admin ${userId} approved deposit ${transactionId} for user ${targetUserId}`);
         
-        // PRODUCTION SAFETY: Always recalculate balance from transactions after any changes
-        const correctBalance = await storage.calculateUserBalanceFromTransactions(targetUserId);
-        await storage.updateUserBalance(targetUserId, correctBalance);
+        // Add the deposit amount to user balance
+        const user = await storage.getUser(targetUserId);
+        const currentBalance = parseFloat(user?.balance || "0");
+        const depositAmount = parseFloat(amount.toString());
+        const newBalance = (currentBalance + depositAmount).toFixed(2);
         
-        // AUDIT LOG: Critical transaction approval for production monitoring
-        console.log(`[AUDIT] Admin ${userId} ${status} transaction ${transactionId} - User ${targetUserId} final balance: ${correctBalance}`);
+        await storage.updateUserBalance(targetUserId, newBalance);
+        console.log(`[AUDIT] Admin ${userId} approved deposit ${transactionId} - User ${targetUserId} balance: ${currentBalance} + ${depositAmount} = ${newBalance}`);
       }
 
       res.json({ message: "Transaction status updated successfully" });
