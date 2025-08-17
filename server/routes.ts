@@ -1676,7 +1676,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const earliestDate = allActivityItems[0].date;
         
         // Calculate balance up to that point from all historical transactions
-        const priorTransactions = await storage.query(`
+        const priorTransactions = await storage.db.execute(`
           SELECT COALESCE(SUM(
             CASE 
               WHEN type = 'deposit' AND status = 'approved' THEN amount::decimal
@@ -1693,7 +1693,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           WHERE user_id = $1 AND created_at < $2
         `, [userId, earliestDate]);
         
-        runningBalance = parseFloat(priorTransactions[0]?.prior_balance || "0");
+        runningBalance = parseFloat(priorTransactions.rows?.[0]?.prior_balance || priorTransactions[0]?.prior_balance || "0");
       }
       
       allActivityItems.forEach(item => {
