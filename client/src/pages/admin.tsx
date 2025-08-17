@@ -1290,33 +1290,37 @@ export default function Admin() {
       // Resume audio context if suspended (required by Chrome)
       if (audioContext.state === 'suspended') {
         audioContext.resume().then(() => {
-          console.log('Audio context resumed');
+          console.log('🔊 Audio context resumed');
         });
       }
       
-      // Play 5 loud beeps to make it more noticeable
-      for (let i = 0; i < 5; i++) {
+      // Play 3 loud beeps to make it more noticeable
+      for (let i = 0; i < 3; i++) {
         setTimeout(() => {
-          const oscillator = audioContext.createOscillator();
-          const gainNode = audioContext.createGain();
-          
-          oscillator.connect(gainNode);
-          gainNode.connect(audioContext.destination);
-          
-          // Higher frequency for more attention-grabbing sound
-          oscillator.frequency.setValueAtTime(1200, audioContext.currentTime);
-          oscillator.frequency.setValueAtTime(900, audioContext.currentTime + 0.1);
-          oscillator.frequency.setValueAtTime(1200, audioContext.currentTime + 0.2);
-          
-          // Maximum volume
-          gainNode.gain.setValueAtTime(1.0, audioContext.currentTime);
-          gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.4);
-          
-          oscillator.start(audioContext.currentTime);
-          oscillator.stop(audioContext.currentTime + 0.4);
-          
-          console.log(`🔊 Beep ${i + 1}/5 played`);
-        }, i * 300); // 300ms between beeps for faster sequence
+          try {
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            // Higher frequency for more attention-grabbing sound
+            oscillator.frequency.setValueAtTime(1200, audioContext.currentTime);
+            oscillator.frequency.setValueAtTime(900, audioContext.currentTime + 0.1);
+            oscillator.frequency.setValueAtTime(1200, audioContext.currentTime + 0.2);
+            
+            // Maximum volume
+            gainNode.gain.setValueAtTime(1.0, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.4);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.4);
+            
+            console.log(`🔊 Beep ${i + 1}/3 played successfully`);
+          } catch (beepError) {
+            console.log(`🔊 Beep ${i + 1} failed:`, beepError);
+          }
+        }, i * 400); // 400ms between beeps
       }
       
       // Method 2: HTML5 Audio fallback
@@ -1413,6 +1417,7 @@ export default function Admin() {
           
           if (lastGlobalDepositCount > 0 && currentCount > lastGlobalDepositCount) {
             console.log(`🔔 BACKGROUND CHECK DETECTED NEW DEPOSIT! ${lastGlobalDepositCount} → ${currentCount}`);
+            console.log('🔊 CALLING playNotificationSound() from background check...');
             
             // Trigger notifications immediately
             playNotificationSound();
