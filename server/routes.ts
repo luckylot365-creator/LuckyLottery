@@ -1689,8 +1689,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
           date: transaction.createdAt,
           type,
           description,
-          amount: (transaction.type === 'withdrawal' && transaction.status === 'rejected') ? 0 : amount, // Show 0 for rejected withdrawals since they don't affect balance
-          balanceImpact: (transaction.type === 'withdrawal' && transaction.status === 'rejected') ? 0 : amount // Use 0 impact for rejected withdrawals in running balance
+          amount: (transaction.type === 'withdrawal' && transaction.status === 'rejected') ? -0 : amount, // Show -0 for rejected withdrawals to preserve negative sign in display
+          balanceImpact: (transaction.type === 'withdrawal' && transaction.status === 'rejected') ? 0 : amount, // Use 0 impact for rejected withdrawals in running balance
+          originalAmount: amount // Keep original amount for display purposes
         });
       });
 
