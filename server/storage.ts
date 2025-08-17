@@ -1320,28 +1320,34 @@ export class DatabaseStorage implements IStorage {
 
 
   async updateTransactionStatus(transactionId: number, status: string): Promise<void> {
+    console.log(`[STORAGE_DEBUG] updateTransactionStatus called with ID: ${transactionId}, status: ${status}`);
+    
     // CRITICAL: Get the original transaction before updating status
     const originalTransaction = await this.getTransactionById(transactionId);
+    console.log(`[STORAGE_DEBUG] Original transaction:`, originalTransaction);
     
     // Update the transaction status
     await db
       .update(transactions)
       .set({ status })
       .where(eq(transactions.id, transactionId));
+    console.log(`[STORAGE_DEBUG] Transaction ${transactionId} status updated to: ${status}`);
     
     // AUTOMATED REFUND SYSTEM: Handle withdrawal rejections
+    console.log(`[STORAGE_DEBUG] Checking refund conditions: status=${status}, type=${originalTransaction?.type}`);
     if (status === 'rejected' && originalTransaction && originalTransaction.type === 'withdrawal') {
       const refundAmount = Math.abs(parseFloat(originalTransaction.amount));
-      console.log(`[AUTOMATED_REFUND] ✅ Processing automatic refund for rejected withdrawal #${transactionId} - ₹${refundAmount}`);
+      console.log(`[AUTOMATED_REFUND] ✅ PROCESSING AUTOMATIC REFUND for rejected withdrawal #${transactionId} - ₹${refundAmount}`);
       
       try {
         // Create refund transaction
-        await this.createTransaction(originalTransaction.userId, {
+        const refund = await this.createTransaction(originalTransaction.userId, {
           type: 'refund',
           amount: refundAmount.toString(),
           status: 'completed',
           description: `Automated refund for rejected withdrawal #${transactionId}`
         });
+        console.log(`[AUTOMATED_REFUND] Refund transaction created:`, refund);
         
         // Restore user balance
         const user = await this.getUser(originalTransaction.userId);
@@ -1353,6 +1359,8 @@ export class DatabaseStorage implements IStorage {
       } catch (refundError) {
         console.error(`[AUTOMATED_REFUND] ❌ FAILED:`, refundError);
       }
+    } else {
+      console.log(`[STORAGE_DEBUG] No refund needed - conditions not met`);
     }
   }
 

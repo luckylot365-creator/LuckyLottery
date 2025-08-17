@@ -2024,6 +2024,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Update transaction status
       await storage.updateTransactionStatus(transactionId, status);
+      
+      // GUARANTEED REFUND SYSTEM: Process refund after status update
+      if (status === 'rejected' && type === 'withdrawal') {
+        console.log(`[GUARANTEED_REFUND] Processing automatic refund for rejected withdrawal #${transactionId}`);
+        const { refundService } = await import('./refund-service');
+        const refunded = await refundService.processWithdrawalRefund(transactionId);
+        console.log(`[GUARANTEED_REFUND] Refund ${refunded ? 'SUCCESS' : 'SKIPPED'} for transaction #${transactionId}`);
+      }
 
       // CRITICAL: Handle withdrawal rejections - MUST refund the money immediately
       console.log(`[WITHDRAWAL_DEBUG] Checking refund conditions: status=${status}, type=${type}, targetUserId=${targetUserId}, amount=${amount}`);
