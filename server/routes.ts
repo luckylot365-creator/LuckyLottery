@@ -1450,10 +1450,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Calculate running balance for each user (replace database balance)
       const usersWithRunningBalance = await Promise.all(
         users.map(async (user) => {
-          const calculatedBalance = await storage.calculateUserBalanceFromTransactions(user.id);
           return {
             ...user,
-            balance: calculatedBalance // Replace database balance with calculated running balance
+            balance: user.balance // Use database balance (already corrected)
           };
         })
       );
@@ -1719,13 +1718,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Calculate what balance should be
       const calculatedBalance = totalDeposits + totalBetWins + totalRefunds + totalAdjustments + totalWithdrawalsCompleted + totalWithdrawalsPending + totalBetLossesCompleted;
       
-      // Use running balance calculation as the current balance
-      const userRunningBalance = await storage.calculateUserBalanceFromTransactions(userId);
-      
+      // Use database balance as the source of truth (it's already been corrected)
       console.log('[BALANCE_SUMMARY] Sending response with transaction data');
       res.json({
-        currentBalance: parseFloat(userRunningBalance), // Use running balance calculation
-        calculatedBalance: parseFloat(userRunningBalance), // Same as current balance
+        currentBalance: parseFloat(user.balance || '0'), // Use database balance (already corrected)
+        calculatedBalance: parseFloat(user.balance || '0'), // Same as current balance
         totalDeposits: Math.round(totalDeposits * 100) / 100,
         totalWithdrawalsCompleted: Math.round(totalWithdrawalsCompleted * 100) / 100,
         totalWithdrawalsPending: Math.round(totalWithdrawalsPending * 100) / 100,
