@@ -199,6 +199,7 @@ function UserBalanceSummaryComponent({ userId }: { userId: string }) {
                         transaction.type === 'bet_win' ? 'bg-green-500' :
                         transaction.type === 'bet_loss' ? 'bg-red-500' :
                         transaction.type === 'adjustment' ? 'bg-purple-500' :
+                        transaction.type === 'refund' ? 'bg-cyan-500' :
                         'bg-gray-500'
                       }>
                         {transaction.type === 'deposit' ? 'Deposit' :
@@ -206,6 +207,7 @@ function UserBalanceSummaryComponent({ userId }: { userId: string }) {
                          transaction.type === 'bet_win' ? 'Bet Win' :
                          transaction.type === 'bet_loss' ? 'Bet Loss' :
                          transaction.type === 'adjustment' ? 'Adjustment' :
+                         transaction.type === 'refund' ? 'Refund' :
                          transaction.type}
                       </Badge>
                     </td>

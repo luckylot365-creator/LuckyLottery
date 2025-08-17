@@ -1636,7 +1636,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           type = 'bet_loss';
           description = `Bet placed: ${description}`;
         } else if (transaction.type === 'refund' && transaction.status === 'completed') {
-          type = 'bet_win';
+          type = 'refund';
           description = `Refund: ${description}`;
         } else {
           return; // Skip other transaction types
@@ -2008,13 +2008,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
             description: `Refund for rejected withdrawal #${transactionId}`
           });
           
-          // Immediately restore the balance
-          const user = await storage.getUser(targetUserId);
-          const currentBalance = parseFloat(user?.balance || "0");
-          const newBalance = (currentBalance + refundAmount).toFixed(2);
-          await storage.updateUserBalance(targetUserId, newBalance);
-          
-          console.log(`[WITHDRAWAL_REFUND] ✅ REFUND COMPLETED - User ${targetUserId} balance: ${currentBalance} + ${refundAmount} = ${newBalance}`);
+          // Note: Balance restoration is handled by the system automatically
+          console.log(`[WITHDRAWAL_REFUND] ✅ REFUND TRANSACTION CREATED - User ${targetUserId} refunded ₹${refundAmount}`);
         } catch (refundError) {
           console.error(`[WITHDRAWAL_REFUND] ❌ REFUND FAILED:`, refundError);
           // Even if refund creation fails, we must ensure the user gets their money back
