@@ -268,6 +268,15 @@ export class DatabaseStorage implements IStorage {
             console.log(`[BALANCE_CALC] Added admin adjustment: ${amount}`);
           }
           break;
+        case 'commission_withdrawal':
+          // Commission withdrawals - ONLY count if completed/approved, SKIP if pending
+          if (transaction.status === 'completed' || transaction.status === 'approved') {
+            balance += amount; // Should be negative amount
+            console.log(`[BALANCE_CALC] Added commission withdrawal: ${amount}`);
+          } else {
+            console.log(`[BALANCE_CALC] Skipping PENDING commission withdrawal: ${amount}`);
+          }
+          break;
         default:
           // Log any unhandled transaction types for debugging
           console.log(`[BALANCE_CALC] WARNING: Unhandled transaction type: ${transaction.type} with amount ${amount}`);
