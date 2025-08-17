@@ -1675,7 +1675,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           type = 'bet_loss';
           description = `Bet placed: ${description}`;
         } else if (transaction.type === 'refund' && transaction.status === 'completed') {
-          // Skip automatic refunds for rejected withdrawals to avoid confusion
+          // Skip automatic refunds for rejected withdrawals since we also skip the rejected withdrawals
           if (description && description.includes('Automated refund for rejected withdrawal')) {
             return; // Skip automatic refunds for rejected withdrawals
           }
@@ -1705,10 +1705,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       allActivityItems.sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
       
       let runningBalance = 0;
-      allActivityItems.forEach(item => {
+      allActivityItems.forEach((item, index) => {
         runningBalance += item.balanceImpact; // Always use balanceImpact for running balance calculation
         item.runningBalance = Math.round(runningBalance * 100) / 100;
+        console.log(`[BALANCE_DEBUG] Transaction ${index + 1}: ${item.type} ${item.amount} -> Running Balance: ${item.runningBalance}`);
       });
+      
+      console.log(`[BALANCE_DEBUG] Final running balance: ${runningBalance}, DB balance: ${user.balance}`);
 
       // Calculate what balance should be
       const calculatedBalance = totalDeposits + totalBetWins + totalRefunds + totalAdjustments + totalWithdrawalsCompleted + totalWithdrawalsPending + totalBetLossesCompleted;
