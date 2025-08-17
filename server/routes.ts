@@ -2014,6 +2014,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const { transactionId, status, userId: targetUserId, amount, type } = req.body;
       
+      console.log(`[WITHDRAWAL_DEBUG] Received transaction status update:`, {
+        transactionId, status, targetUserId, amount, type
+      });
+      
       if (!transactionId || !status) {
         return res.status(400).json({ message: "Transaction ID and status are required" });
       }
