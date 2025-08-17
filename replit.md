@@ -5,7 +5,7 @@ Royal Casino is a premium Satta Matka (number betting) web application designed 
 
 ## User Preferences
 Preferred communication style: Simple, everyday language.
-CRITICAL: Referral commissions go to SEPARATE referral wallet (totalCommission field), NEVER to main balance. Main balance and referral commission balance must remain completely separate at all times.
+CRITICAL: Referral commissions go to SEPARATE referral wallet (totalCommission field), NEVER to main balance. Main balance and referral commission balance must remain completely separate at all times. Transaction limits: users can only request 1 pending deposit and 1 pending withdrawal at a time.
 
 ## System Architecture
 
@@ -19,7 +19,7 @@ The frontend is built with React 18 and TypeScript, using Vite, Tailwind CSS, Wo
 - **Betting System**: Supports Exact Match (600x payout), Box Match (100x payout), OC Sequence (100x payout), and Last Digit (8x payout) with server-side validation and real-time updates. Betting cycle logic ensures correct assignment to current/next day's draw and closes during draw processing.
 - **User Management**: Comprehensive user registration with validation, profile tracking, and role-based access control.
 - **Admin Dashboard**: Manages daily draws, winning numbers, user accounts, and system statistics. Non-admin users are redirected to a 404 page for security.
-- **Financial System**: Robust deposit and withdrawal system with admin approval workflows, a comprehensive balance safety system, and detailed logging. Supports QR code uploads for UPI payments via Cloudinary.
+- **Financial System**: Robust deposit and withdrawal system with admin approval workflows, a comprehensive balance safety system, and detailed logging. Supports QR code uploads for UPI payments via Cloudinary. Transaction limits enforce users can only have 1 pending deposit and 1 pending withdrawal at a time.
 - **Draw Management**: Supports "Kerala" (one daily draw) and "Nagaland" (three daily draws) regions with separate tracking and results. Includes specific betting cutoff times for each draw.
 - **Historical Data**: "Previous Winners" section displays all historical draw results.
 - **Smart Countdown Timer**: Dynamically displays draw status and countdowns to betting cutoffs, linking to official government lottery websites for result verification.

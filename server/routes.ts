@@ -714,6 +714,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Payment screenshot is required" });
       }
 
+      // Check for existing pending deposits - user can only have 1 pending deposit at a time
+      const userTransactions = await storage.getUserTransactions(userId, 50);
+      const pendingDeposits = userTransactions.filter(t => t.type === 'deposit' && t.status === 'pending');
+      
+      if (pendingDeposits.length > 0) {
+        return res.status(400).json({ 
+          message: "You already have a pending deposit request. Please wait for it to be processed before submitting another." 
+        });
+      }
+
       // Create pending deposit transaction with payment screenshot
       await storage.createTransaction(userId, {
         type: "deposit",
@@ -744,6 +754,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       if (parseFloat(amount) <= 0) {
         return res.status(400).json({ message: "Amount must be greater than 0" });
+      }
+
+      // Check for existing pending withdrawals - user can only have 1 pending withdrawal at a time
+      const userTransactions = await storage.getUserTransactions(userId, 50);
+      const pendingWithdrawals = userTransactions.filter(t => t.type === 'withdrawal' && t.status === 'pending');
+      
+      if (pendingWithdrawals.length > 0) {
+        return res.status(400).json({ 
+          message: "You already have a pending withdrawal request. Please wait for it to be processed before submitting another." 
+        });
       }
 
       // Get current balance from database (DON'T recalculate during withdrawal!)
