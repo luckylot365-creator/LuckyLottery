@@ -1605,7 +1605,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       userTransactions.forEach(transaction => {
         const amount = parseFloat(transaction.amount || '0');
         
-        if (transaction.type === 'deposit' && transaction.status === 'approved') {
+        if (transaction.type === 'deposit' && (transaction.status === 'approved' || transaction.status === 'completed')) {
           totalDeposits += amount;
         } else if (transaction.type === 'withdrawal' && transaction.status === 'completed') {
           totalWithdrawalsCompleted += amount; // Already negative
@@ -1642,7 +1642,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         let type = transaction.type;
         let description = transaction.description || 'No description';
         
-        if (transaction.type === 'deposit' && transaction.status === 'approved') {
+        if (transaction.type === 'deposit' && (transaction.status === 'approved' || transaction.status === 'completed')) {
           type = 'deposit';
           description = `Deposit: ${description}`;
         } else if (transaction.type === 'withdrawal' && (transaction.status === 'completed' || transaction.status === 'pending' || transaction.status === 'rejected')) {
