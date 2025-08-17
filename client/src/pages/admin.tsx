@@ -1281,7 +1281,7 @@ export default function Admin() {
   });
 
   // Create notification sound function with multiple beeps
-  const playNotificationSound = async () => {
+  const playNotificationSound = () => {
     console.log('🔊 TRIGGERING AUDIO NOTIFICATION...');
     try {
       // Multiple audio methods for better compatibility
@@ -1291,8 +1291,9 @@ export default function Admin() {
       
       // Resume audio context if suspended (required by Chrome)
       if (audioContext.state === 'suspended') {
-        await audioContext.resume();
-        console.log('🔊 Audio context resumed');
+        audioContext.resume().then(() => {
+          console.log('🔊 Audio context resumed');
+        });
       }
       
       // Play 3 loud beeps to make it more noticeable
@@ -3587,46 +3588,10 @@ function HistoryComponent({ onEditResult, onBetDetails }: {
                 </div>
 
                 <div className="space-y-6">
-                  {/* Notification Settings */}
+                  {/* Settings placeholder */}
                   <div className="bg-black/30 rounded-xl p-6">
-                    <h3 className="text-white font-semibold mb-4">🔊 Sound Notifications</h3>
-                    <p className="text-slate-400 mb-4">Test audio notifications for new deposits</p>
-                    
-                    <div className="flex items-center gap-4">
-                      <Button
-                        onClick={async () => {
-                          console.log('🔊 MANUAL SOUND TEST TRIGGERED');
-                          await playNotificationSound();
-                          toast({
-                            title: "Sound Test",
-                            description: "Sound notification triggered! Check your browser's audio settings if you don't hear anything.",
-                          });
-                        }}
-                        className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center gap-2"
-                      >
-                        🔊 Test Sound
-                      </Button>
-                      <div className="text-slate-400 text-sm">
-                        Click to test audio notifications for new deposits
-                      </div>
-                    </div>
-                    
-                    <div className="mt-4 p-3 bg-yellow-900/20 border border-yellow-500/30 rounded-lg">
-                      <p className="text-yellow-400 text-sm">
-                        <strong>Note:</strong> If you don't hear any sound, make sure:
-                      </p>
-                      <ul className="text-yellow-300 text-xs mt-2 space-y-1 ml-4">
-                        <li>• Your browser allows audio playback</li>
-                        <li>• Your computer volume is turned up</li>
-                        <li>• You've interacted with the page (clicked something) first</li>
-                      </ul>
-                    </div>
-                  </div>
-
-                  {/* Other Settings */}
-                  <div className="bg-black/30 rounded-xl p-6">
-                    <h3 className="text-white font-semibold mb-4">System Settings</h3>
-                    <p className="text-slate-400">Configure general system preferences</p>
+                    <h3 className="text-white font-semibold mb-4">Admin Settings</h3>
+                    <p className="text-slate-400">Configure system settings and preferences</p>
                   </div>
                 </div>
               </div>
