@@ -206,10 +206,11 @@ export class DatabaseStorage implements IStorage {
           }
           break;
         case 'withdrawal':
-          if (transaction.status === 'completed' || transaction.status === 'approved') {
+          if (transaction.status === 'completed' || transaction.status === 'approved' || transaction.status === 'pending') {
             shouldInclude = true;
             description = `Withdrawal ${transaction.status === 'pending' ? '(Pending)' : '(Completed)'}: ${transaction.description || 'No description'}`;
           }
+          // Note: rejected withdrawals are excluded since they're offset by refund transactions
           break;
         case 'bet':
           if (transaction.status === 'completed') {
