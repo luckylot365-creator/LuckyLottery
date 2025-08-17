@@ -5,7 +5,7 @@ import { setupAuth, isAuthenticated, hashPassword, comparePassword } from "./aut
 import { insertUserSchema, loginSchema, type User, forgotPasswordSchema, resetPasswordSchema } from "@shared/schema";
 import crypto from "crypto";
 import { ZodError } from "zod";
-import { insertBetSchema, insertDrawSchema, insertSystemSettingsSchema, draws } from "@shared/schema";
+import { insertBetSchema, insertDrawSchema, insertSystemSettingsSchema, draws, users, transactions } from "@shared/schema";
 import { uploadPaymentScreenshot, cloudinary } from './cloudinary';
 import multer from 'multer';
 import { db } from "./db";
@@ -1829,11 +1829,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       console.log('🔧 COMPREHENSIVE BALANCE REPAIR - Starting running balance fix for ALL users');
       
-      // Get all non-admin users
-      const allUsers = await db
-        .select()
-        .from(users)
-        .where(sql`id != '99999999'`); // Exclude admin
+      // Get all non-admin users  
+      const allUsers = await storage.getAllUsers();
       
       console.log(`📊 Found ${allUsers.length} users to process`);
       
