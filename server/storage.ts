@@ -249,6 +249,31 @@ export class DatabaseStorage implements IStorage {
             console.log(`[BALANCE_CALC] Added refund: ${amount}`);
           }
           break;
+        case 'referral_commission':
+          // Referral commissions from user's referred losses - always count if completed
+          if (transaction.status === 'completed') {
+            balance += amount;
+            console.log(`[BALANCE_CALC] Added referral commission: ${amount}`);
+          }
+          break;
+        case 'wallet_adjustment':
+          // Admin wallet adjustments - always count if completed
+          if (transaction.status === 'completed') {
+            balance += amount;
+            console.log(`[BALANCE_CALC] Added wallet adjustment: ${amount}`);
+          }
+          break;
+        case 'admin_adjustment':
+          // Admin balance adjustments - always count if completed
+          if (transaction.status === 'completed') {
+            balance += amount;
+            console.log(`[BALANCE_CALC] Added admin adjustment: ${amount}`);
+          }
+          break;
+        default:
+          // Log any unhandled transaction types for debugging
+          console.log(`[BALANCE_CALC] WARNING: Unhandled transaction type: ${transaction.type} with amount ${amount}`);
+          break;
       }
     }
     
