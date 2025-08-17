@@ -1417,7 +1417,7 @@ export default function Admin() {
           
           console.log(`🔔 Background check: ${lastGlobalDepositCount} → ${currentCount} pending deposits`);
           
-          if (lastGlobalDepositCount > 0 && currentCount > lastGlobalDepositCount) {
+          if (lastGlobalDepositCount >= 0 && currentCount > lastGlobalDepositCount) {
             console.log(`🔔 BACKGROUND CHECK DETECTED NEW DEPOSIT! ${lastGlobalDepositCount} → ${currentCount}`);
             console.log('🔊 CALLING playNotificationSound() from background check...');
             
@@ -1461,13 +1461,8 @@ export default function Admin() {
             }, 15000);
           }
           
-          // Initialize on first run
-          if (lastGlobalDepositCount === 0) {
-            lastGlobalDepositCount = currentCount;
-            console.log(`🔔 Initialized deposit count: ${currentCount}`);
-          } else {
-            lastGlobalDepositCount = currentCount;
-          }
+          // Update count for next check
+          lastGlobalDepositCount = currentCount;
         }
       } catch (error) {
         console.log('Background deposit check failed:', error);
@@ -1495,7 +1490,7 @@ export default function Admin() {
       const pendingDeposits = allTransactions.filter((t: any) => t.type === 'deposit' && t.status === 'pending');
       const currentCount = pendingDeposits.length;
       
-      if (lastTransactionCount > 0 && currentCount > lastTransactionCount) {
+      if (lastTransactionCount >= 0 && currentCount > lastTransactionCount) {
         // New pending deposit detected - log and trigger all notifications
         console.log(`🔔 NEW DEPOSIT DETECTED! Count: ${lastTransactionCount} → ${currentCount}`);
         
