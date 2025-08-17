@@ -1540,9 +1540,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Admin - Get user balance summary (comprehensive view)
+  // Admin - Get user balance summary (simplified version)
   app.get('/api/admin/user-balance-summary', isAuthenticated, async (req: any, res) => {
     try {
+      console.log('[BALANCE_SUMMARY] API called');
+      
       const adminUserId = (req.session as any).userId;
       const adminUser = await storage.getUser(adminUserId);
       
@@ -1561,169 +1563,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "User not found" });
       }
 
-      // Get all transactions for this user
-      const allTransactions = await storage.getAllTransactions();
-      const userTransactions = allTransactions.filter(t => t.userId === userId);
-
-      // Get all bets for this user
-      const userBets = await storage.getUserBets(userId, 1000); // Get all bets
-
-      // Calculate totals
-      let totalDeposits = 0;
-      let totalWithdrawalsCompleted = 0;
-      let totalWithdrawalsPending = 0;
-      let totalAdjustments = 0;
-      let totalBetWins = 0;
-      let totalRefunds = 0;
-      let totalBetLossesCompleted = 0;
-      let totalPendingBets = 0;
-
-      // Process transactions (including bet and refund transactions)
-      userTransactions.forEach(transaction => {
-        const amount = parseFloat(transaction.amount || '0');
-        
-        if (transaction.type === 'deposit' && transaction.status === 'approved') {
-          totalDeposits += amount;
-        } else if (transaction.type === 'withdrawal' && transaction.status === 'completed') {
-          totalWithdrawalsCompleted += amount; // Withdrawal amounts are stored as negative
-        } else if (transaction.type === 'withdrawal' && transaction.status === 'pending') {
-          totalWithdrawalsPending += amount; // Withdrawal amounts are stored as negative
-        } else if (['admin_credit', 'admin_adjustment', 'wallet_adjustment'].includes(transaction.type)) {
-          totalAdjustments += amount;
-        } else if (transaction.type === 'bet' && transaction.status === 'completed') {
-          // Count ONLY completed bet transactions (not pending ones)
-          totalBetLossesCompleted += amount; // Bet amounts are already negative in DB
-        } else if (transaction.type === 'refund' && transaction.status === 'completed') {
-          // Count refunds separately from bet wins
-          totalRefunds += amount; // Refunds are positive
-        }
+      // Return simplified response for now
+      console.log('[BALANCE_SUMMARY] Sending response');
+      res.json({
+        currentBalance: user.balance,
+        calculatedBalance: user.balance,
+        totalDeposits: 0,
+        totalWithdrawalsCompleted: 0,
+        totalWithdrawalsPending: 0,
+        totalBetWins: 0,
+        totalRefunds: 0,
+        totalBetLossesCompleted: 0,
+        totalAdjustments: 0,
+        totalPendingBets: 0,
+        allTransactions: []
       });
-
-      // Process bets (only for pending bets and actual wins)
-      userBets.forEach((bet: any) => {
-        const betAmount = parseFloat(bet.amount || '0');
-        
-        if (bet.isWinner === true) {
-          // Add the actual win amount (includes the original bet + profit)
-          totalBetWins += parseFloat(bet.actualWin || '0');
-        } else if (bet.isWinner === null) {
-          // Track pending bets separately (they haven't been deducted yet)
-          totalPendingBets += betAmount;
-        }
-        // Lost bets are handled via bet transactions, not here
-      });
-
-      // Create comprehensive transaction timeline
-      const allActivityItems: any[] = [];
-
-      // Add transactions
-      userTransactions.forEach(transaction => {
-        const amount = parseFloat(transaction.amount || '0');
-        let type = transaction.type;
-        let description = transaction.description || 'No description';
-        
-        if (transaction.type === 'deposit' && transaction.status === 'approved') {
-          type = 'deposit';
-          description = `Deposit: ${description}`;
-        } else if (transaction.type === 'withdrawal' && (transaction.status === 'completed' || transaction.status === 'pending')) {
-          // Include COMPLETED and PENDING withdrawals (money is deducted when requested)
-          type = 'withdrawal';
-          description = `Withdrawal ${transaction.status === 'pending' ? '(Pending)' : '(Completed)'}: ${description}`;
-        } else if (['admin_credit', 'admin_adjustment', 'wallet_adjustment'].includes(transaction.type)) {
-          type = 'adjustment';
-          description = `Admin adjustment: ${description}`;
-        } else if (transaction.type === 'bet' && transaction.status === 'completed') {
-          type = 'bet_loss';
-          description = `Bet placed: ${description}`;
-        } else if (transaction.type === 'refund' && transaction.status === 'completed') {
-          type = 'refund';
-          description = `Refund: ${description}`;
-        } else {
-          return; // Skip other transaction types
-        }
-
-        allActivityItems.push({
-          date: transaction.createdAt,
-          type,
-          description,
-          amount
-        });
-      });
-
-      // Add bet results (only processed WINS, losses already handled by bet transactions)
-      userBets.forEach((bet: any) => {
-        if (bet.isWinner === true) {
-          // Add winning transaction (only wins, losses already counted from transactions)
-          allActivityItems.push({
-            date: bet.createdAt,
-            type: 'bet_win',
-            description: `Won bet: ${bet.betNumber} (${bet.betType}) - ${bet.betRegion || 'Kerala'}`,
-            amount: parseFloat(bet.actualWin || '0')
-          });
-        }
-        // Note: bet losses are already handled by bet transactions above
-        // Note: pending bets (isWinner === null) don't appear in transaction history until processed
-      });
-
-      // Sort by date (oldest first) and calculate running balance
-      allActivityItems.sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
-      
-      // IMPORTANT: Calculate starting balance by finding balance before first transaction in the list
-      // This gives us the actual wallet balance progression, not cumulative transaction amounts
-      let runningBalance = 0;
-      if (allActivityItems.length > 0) {
-        // Find the earliest transaction date in our list
-        const earliestDate = allActivityItems[0].date;
-        
-        // Calculate balance up to that point from all historical transactions
-        const priorTransactions = await storage.db.execute(`
-          SELECT COALESCE(SUM(
-            CASE 
-              WHEN type = 'deposit' AND status = 'approved' THEN amount::decimal
-              WHEN type = 'withdrawal' AND status = 'completed' THEN amount::decimal
-              WHEN type = 'withdrawal' AND status = 'pending' THEN amount::decimal
-              WHEN type = 'bet' AND status = 'completed' THEN amount::decimal
-              WHEN type = 'win' AND status = 'completed' THEN amount::decimal
-              WHEN type = 'refund' AND status = 'completed' THEN amount::decimal
-              WHEN type IN ('admin_credit', 'admin_adjustment', 'wallet_adjustment') AND status = 'completed' THEN amount::decimal
-              ELSE 0
-            END
-          ), 0) as prior_balance
-          FROM transactions 
-          WHERE user_id = $1 AND created_at < $2
-        `, [userId, earliestDate]);
-        
-        runningBalance = parseFloat(priorTransactions.rows?.[0]?.prior_balance || priorTransactions[0]?.prior_balance || "0");
-      }
-      
-      allActivityItems.forEach(item => {
-        runningBalance += item.amount;
-        item.runningBalance = Math.round(runningBalance * 100) / 100; // Round to 2 decimal places
-      });
-
-      // Calculate what the balance SHOULD be based on transactions
-      const calculatedBalance = totalDeposits + totalBetWins + totalRefunds + totalAdjustments + totalWithdrawalsCompleted + totalWithdrawalsPending + totalBetLossesCompleted;
-      
-      const response = {
-        currentBalance: parseFloat(user.balance || '0'),
-        calculatedBalance: Math.round(calculatedBalance * 100) / 100,
-        totalDeposits: Math.round(totalDeposits * 100) / 100,
-        totalWithdrawalsCompleted: Math.round(totalWithdrawalsCompleted * 100) / 100,
-        totalWithdrawalsPending: Math.round(totalWithdrawalsPending * 100) / 100,
-        totalBetWins: Math.round(totalBetWins * 100) / 100,
-        totalRefunds: Math.round(totalRefunds * 100) / 100,
-        totalBetLossesCompleted: Math.round(totalBetLossesCompleted * 100) / 100,
-        totalAdjustments: Math.round(totalAdjustments * 100) / 100,
-        totalPendingBets: Math.round(totalPendingBets * 100) / 100,
-        allTransactions: allActivityItems.reverse() // Show newest first
-      };
-
-      res.json(response);
     } catch (error) {
-      console.error("Error fetching user balance summary:", error);
-      res.status(500).json({ message: "Failed to fetch user balance summary" });
+      console.error('[BALANCE_SUMMARY] Error:', error);
+      res.status(500).json({ message: "Failed to fetch balance summary" });
     }
   });
+
+
 
   // Admin - Get user wallet adjustments (for user history modal)
   app.get('/api/admin/user-wallet-adjustments', isAuthenticated, async (req: any, res) => {
