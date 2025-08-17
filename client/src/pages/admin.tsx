@@ -3279,7 +3279,8 @@ function HistoryComponent({ onEditResult, onBetDetails }: {
                               transaction.status === 'pending' ? 'bg-yellow-500' :
                               'bg-red-500'
                             }>
-                              {(transaction.type === 'wallet_adjustment' || transaction.type === 'admin_credit' || transaction.type === 'admin_adjustment') ? 'completed' : transaction.status}
+                              {(transaction.type === 'wallet_adjustment' || transaction.type === 'admin_credit' || transaction.type === 'admin_adjustment') ? 'completed' : 
+                               transaction.status === 'completed' ? 'approved' : transaction.status}
                             </Badge>
                           </td>
                           <td className="py-3 px-4 text-gray-400">
