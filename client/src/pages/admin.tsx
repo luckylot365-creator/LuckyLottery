@@ -213,9 +213,11 @@ function UserBalanceSummaryComponent({ userId }: { userId: string }) {
                     </td>
                     <td className="py-3 px-4 text-gray-300">{transaction.description}</td>
                     <td className={`py-3 px-4 text-right font-semibold ${
+                      (transaction.type === 'withdrawal' && transaction.description.includes('(Rejected)')) ? 'text-red-400' :
                       transaction.amount >= 0 ? 'text-green-400' : 'text-red-400'
                     }`}>
-                      {transaction.amount >= 0 ? '+' : ''}₹{transaction.amount}
+                      {(transaction.type === 'withdrawal' && transaction.description.includes('(Rejected)')) ? '-₹0' :
+                       transaction.amount >= 0 ? `+₹${transaction.amount}` : `₹${transaction.amount}`}
                     </td>
                     <td className={`py-3 px-4 text-right font-bold ${
                       transaction.runningBalance >= 0 ? 'text-green-400' : 'text-red-400'
