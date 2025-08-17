@@ -1685,12 +1685,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
           return; // Skip other transaction types
         }
 
+        // Calculate balance impact based on transaction type and status
+        let balanceImpact = amount;
+        if (transaction.type === 'withdrawal') {
+          if (transaction.status === 'rejected') {
+            balanceImpact = 0; // Rejected withdrawals have no balance impact
+          } else if (transaction.status === 'pending') {
+            balanceImpact = 0; // Pending withdrawals don't affect running balance until approved
+          } else if (transaction.status === 'completed' || transaction.status === 'approved') {
+            balanceImpact = amount; // Only completed/approved withdrawals affect balance
+          }
+        }
+
         allActivityItems.push({
           date: transaction.createdAt,
           type,
           description,
           amount: (transaction.type === 'withdrawal' && transaction.status === 'rejected') ? 0 : amount, // Show 0 for rejected withdrawals
-          balanceImpact: (transaction.type === 'withdrawal' && transaction.status === 'rejected') ? 0 : amount, // Use 0 impact for rejected withdrawals in running balance
+          balanceImpact: balanceImpact, // Use calculated balance impact
           originalAmount: amount // Keep original amount for display purposes
         });
       });
@@ -1703,7 +1715,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       let runningBalance = 0;
       allActivityItems.forEach(item => {
-        runningBalance += item.balanceImpact || item.amount; // Use balanceImpact if available, otherwise amount
+        runningBalance += item.balanceImpact; // Always use balanceImpact for running balance calculation
         item.runningBalance = Math.round(runningBalance * 100) / 100;
       });
 
