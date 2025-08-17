@@ -1577,6 +1577,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "User ID is required" });
       }
 
+      // Disable caching to ensure fresh balance calculations
+      res.set({
+        'Cache-Control': 'no-cache, no-store, must-revalidate',
+        'Pragma': 'no-cache',
+        'Expires': '0'
+      });
+
       // Get user
       const user = await storage.getUser(userId);
       if (!user) {
@@ -1613,9 +1620,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           totalWithdrawalsPending += amount; // Already negative
         } else if (transaction.type === 'withdrawal' && transaction.status === 'rejected') {
           // Rejected withdrawals: ignore for balance calculation since they were refunded
-        } else if (transaction.type === 'admin_credit' && transaction.status === 'completed') {
-          totalAdjustments += amount;
-        } else if (['admin_adjustment', 'wallet_adjustment'].includes(transaction.type) && transaction.status === 'completed') {
+        } else if (['admin_credit', 'admin_adjustment', 'wallet_adjustment'].includes(transaction.type) && transaction.status === 'completed') {
           totalAdjustments += amount;
         } else if (transaction.type === 'bet' && transaction.status === 'completed') {
           totalBetLossesCompleted += amount; // Already negative
@@ -1656,7 +1661,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           description = `Withdrawal ${statusText}: ${description}`;
         } else if (['admin_credit', 'admin_adjustment', 'wallet_adjustment'].includes(transaction.type) && transaction.status === 'completed') {
           type = 'adjustment';
-          description = `Admin adjustment: ${description}`;
+          description = transaction.type === 'admin_credit' ? `Admin credit: ${description}` : `Admin adjustment: ${description}`;
         } else if (transaction.type === 'bet' && transaction.status === 'completed') {
           type = 'bet_loss';
           description = `Bet placed: ${description}`;
