@@ -1591,6 +1591,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
           totalWithdrawalsCompleted += amount; // Already negative
         } else if (transaction.type === 'withdrawal' && transaction.status === 'pending') {
           totalWithdrawalsPending += amount; // Already negative
+        } else if (transaction.type === 'withdrawal' && transaction.status === 'rejected') {
+          // Rejected withdrawals: ignore for balance calculation since they were refunded
         } else if (['admin_credit', 'admin_adjustment', 'wallet_adjustment'].includes(transaction.type)) {
           totalAdjustments += amount;
         } else if (transaction.type === 'bet' && transaction.status === 'completed') {
@@ -1623,9 +1625,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         if (transaction.type === 'deposit' && transaction.status === 'approved') {
           type = 'deposit';
           description = `Deposit: ${description}`;
-        } else if (transaction.type === 'withdrawal' && (transaction.status === 'completed' || transaction.status === 'pending')) {
+        } else if (transaction.type === 'withdrawal' && (transaction.status === 'completed' || transaction.status === 'pending' || transaction.status === 'rejected')) {
           type = 'withdrawal';
-          description = `Withdrawal ${transaction.status === 'pending' ? '(Pending)' : '(Completed)'}: ${description}`;
+          const statusText = transaction.status === 'pending' ? '(Pending)' : 
+                           transaction.status === 'rejected' ? '(Rejected)' : '(Completed)';
+          description = `Withdrawal ${statusText}: ${description}`;
         } else if (['admin_credit', 'admin_adjustment', 'wallet_adjustment'].includes(transaction.type)) {
           type = 'adjustment';
           description = `Admin adjustment: ${description}`;
@@ -1639,11 +1643,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
           return; // Skip other transaction types
         }
 
+        // Special handling for rejected withdrawals - they should show as 0 amount 
+        // since the money was refunded via a separate refund transaction
+        const displayAmount = (transaction.type === 'withdrawal' && transaction.status === 'rejected') ? 0 : amount;
+        
         allActivityItems.push({
           date: transaction.createdAt,
           type,
           description,
-          amount
+          amount: displayAmount
         });
       });
 
