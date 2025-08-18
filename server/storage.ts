@@ -800,6 +800,7 @@ export class DatabaseStorage implements IStorage {
           await this.createTransaction(bet.userId, {
             type: "win",
             amount: actualWin,
+            status: "completed",
             description: `Win from bet #${bet.id} - ${bet.betType} ${bet.betNumber}`,
           });
         }
@@ -884,6 +885,7 @@ export class DatabaseStorage implements IStorage {
           await this.createTransaction(bet.userId, {
             type: "win",
             amount: actualWin,
+            status: "completed",
             description: `Win from bet #${bet.id} - ${bet.betType} ${bet.betNumber} (${bet.betRegion} ${bet.betTimeSlot || ''})`,
           });
         }
@@ -1026,6 +1028,7 @@ export class DatabaseStorage implements IStorage {
           await this.createTransaction(bet.userId, {
             type: "win",
             amount: actualWin,
+            status: "completed",
             description: `Win from bet #${bet.id} - ${bet.betType} ${bet.betNumber} (${drawType})`,
           });
         }
