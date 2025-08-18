@@ -1672,8 +1672,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
           type = 'adjustment';
           description = transaction.type === 'admin_credit' ? `Admin credit: ${description}` : `Admin adjustment: ${description}`;
         } else if (transaction.type === 'bet' && transaction.status === 'completed') {
-          type = 'bet_loss';
-          description = `Bet placed: ${description}`;
+          // Find the corresponding bet to determine if it was won, lost, or is still pending
+          const betId = description.match(/bet #(\d+)/)?.[1];
+          const correspondingBet = betId ? userBets.find(bet => bet.id.toString() === betId) : null;
+          
+          if (correspondingBet) {
+            if (correspondingBet.isWinner === false) {
+              // Only show as bet_loss if the bet actually lost
+              type = 'bet_loss';
+              description = `Bet placed (Lost): ${description}`;
+            } else if (correspondingBet.isWinner === null) {
+              // Skip pending bets from chronological display
+              return;
+            } else {
+              // For wins, skip here as they're already shown as 'win' transactions
+              return;
+            }
+          } else {
+            // If we can't find the bet, assume it's a loss for backwards compatibility
+            type = 'bet_loss';
+            description = `Bet placed: ${description}`;
+          }
         } else if (transaction.type === 'refund' && transaction.status === 'completed') {
           // Skip automatic refunds for rejected withdrawals since we also skip the rejected withdrawals
           if (description && description.includes('Automated refund for rejected withdrawal')) {
