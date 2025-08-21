@@ -113,6 +113,7 @@ export interface IStorage {
   // Duplicate detection operations
   createUserFingerprint(userId: string, fingerprint: any): Promise<void>;
   getUserFingerprints(userId: string): Promise<any[]>;
+  getUserDeviceFingerprints(userId: string): Promise<any[]>;
   findSimilarFingerprints(fingerprint: any): Promise<{userId: string, similarity: number}[]>;
   createDuplicateAnalysis(primaryUserId: string, suspectedUserId: string, analysisData: any): Promise<void>;
   getDuplicateAnalysis(userId: string): Promise<any[]>;
@@ -2259,6 +2260,10 @@ export class DatabaseStorage implements IStorage {
     return await db.select().from(userFingerprints).where(eq(userFingerprints.userId, userId));
   }
 
+  async getUserDeviceFingerprints(userId: string): Promise<any[]> {
+    return await db.select().from(userFingerprints).where(eq(userFingerprints.userId, userId)).orderBy(desc(userFingerprints.createdAt));
+  }
+
   async findSimilarFingerprints(fingerprintData: any): Promise<{userId: string, similarity: number}[]> {
     // Get all fingerprints from database
     const allFingerprints = await db.select().from(userFingerprints);
@@ -2379,25 +2384,25 @@ export class DatabaseStorage implements IStorage {
   }
 
   async findSimilarUsers(userId: string, threshold: number = 0.7): Promise<{ userId: string; similarity: number }[]> {
-    const userFingerprints = await this.getUserDeviceFingerprints(userId);
-    if (!userFingerprints || userFingerprints.length === 0) {
+    const userFingerprintsData = await this.getUserDeviceFingerprints(userId);
+    if (!userFingerprintsData || userFingerprintsData.length === 0) {
       return [];
     }
 
-    const targetFingerprint = userFingerprints[0];
-    const allFingerprints = await db.select().from(deviceFingerprints);
+    const targetFingerprint = userFingerprintsData[0];
+    const allFingerprints = await db.select().from(userFingerprints);
     
     const similarities: { userId: string; similarity: number }[] = [];
     
     for (const fp of allFingerprints) {
       if (fp.userId === userId) continue;
       
-      const similarity = this.calculateDeviceSimilarity(targetFingerprint, fp) / 100;
+      const similarity = this.calculateFingerprintSimilarity(targetFingerprint, fp);
       
-      if (similarity >= threshold) {
+      if (similarity >= threshold * 100) {
         similarities.push({
           userId: fp.userId,
-          similarity: similarity * 100
+          similarity: similarity
         });
       }
     }
