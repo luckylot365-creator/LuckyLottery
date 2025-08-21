@@ -11,6 +11,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem } from "@/components/ui/command";
 import { ImageUpload } from "@/components/ImageUpload";
 import { 
   Users, 
@@ -26,10 +28,13 @@ import {
   X,
   Settings,
   Crown,
-  Eye
+  Eye,
+  ChevronDown,
+  Check
 } from "lucide-react";
 import { isUnauthorizedError } from "@/lib/authUtils";
 import PageWrapper from "@/components/page-wrapper";
+import { cn } from "@/lib/utils";
 
 // Permission helpers
 const isFullAdmin = (user: any) => user?.role === 'admin';
@@ -560,6 +565,7 @@ export default function Admin() {
   const [balanceType, setBalanceType] = useState("add");
   const [walletDescription, setWalletDescription] = useState("");
   const [selectedUserForHistory, setSelectedUserForHistory] = useState<string | null>(null);
+  const [userSelectOpen, setUserSelectOpen] = useState(false);
   
   // Image viewing and UTR states
   const [viewingDepositImage, setViewingDepositImage] = useState<any>(null);
@@ -2536,18 +2542,70 @@ function HistoryComponent({ onEditResult, onBetDetails, user }: {
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                       <div>
                         <Label className="text-white text-sm">Select User</Label>
-                        <select 
-                          value={selectedUserId} 
-                          onChange={(e) => setSelectedUserId(e.target.value)}
-                          className="w-full p-2 rounded-lg bg-black/40 text-white border border-gray-600"
-                        >
-                          <option value="">Select user...</option>
-                          {allUsers?.map(user => (
-                            <option key={user.id} value={user.id}>
-                              {user.fullName || user.username || 'No name'} - ₹{user.balance || '0.00'}
-                            </option>
-                          ))}
-                        </select>
+                        <Popover open={userSelectOpen} onOpenChange={setUserSelectOpen}>
+                          <PopoverTrigger asChild>
+                            <Button
+                              variant="outline"
+                              role="combobox"
+                              aria-expanded={userSelectOpen}
+                              className="w-full justify-between bg-black/40 text-white border-gray-600 hover:bg-black/60"
+                            >
+                              {selectedUserId
+                                ? (() => {
+                                    const user = allUsers?.find(u => u.id === selectedUserId);
+                                    return user ? `${user.fullName || user.username || 'No name'} - ₹${user.balance || '0.00'}` : "Select user...";
+                                  })()
+                                : "Select user..."}
+                              <ChevronDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                            </Button>
+                          </PopoverTrigger>
+                          <PopoverContent className="w-full p-0 bg-gray-900 border-gray-600">
+                            <Command className="bg-gray-900">
+                              <CommandInput 
+                                placeholder="Search users..." 
+                                className="h-9 bg-gray-800 text-white border-gray-600"
+                              />
+                              <CommandEmpty className="text-gray-400 py-6 text-center text-sm">
+                                No users found.
+                              </CommandEmpty>
+                              <CommandGroup className="max-h-64 overflow-auto">
+                                {allUsers?.map((user) => (
+                                  <CommandItem
+                                    key={user.id}
+                                    value={`${user.fullName || user.username || 'No name'} ${user.username} ${user.id}`}
+                                    onSelect={() => {
+                                      setSelectedUserId(user.id === selectedUserId ? "" : user.id);
+                                      setUserSelectOpen(false);
+                                    }}
+                                    className="text-white hover:bg-gray-700 cursor-pointer"
+                                  >
+                                    <div className="flex items-center justify-between w-full">
+                                      <div className="flex flex-col">
+                                        <span className="font-medium">
+                                          {user.fullName || user.username || 'No name'}
+                                        </span>
+                                        <span className="text-xs text-gray-400">
+                                          @{user.username} • #{user.id.slice(-6)}
+                                        </span>
+                                      </div>
+                                      <div className="text-right">
+                                        <span className="text-green-400 font-semibold">
+                                          ₹{user.balance || '0.00'}
+                                        </span>
+                                      </div>
+                                    </div>
+                                    <Check
+                                      className={cn(
+                                        "ml-auto h-4 w-4",
+                                        selectedUserId === user.id ? "opacity-100" : "opacity-0"
+                                      )}
+                                    />
+                                  </CommandItem>
+                                ))}
+                              </CommandGroup>
+                            </Command>
+                          </PopoverContent>
+                        </Popover>
                       </div>
                       <div>
                         <Label className="text-white text-sm">Type</Label>
