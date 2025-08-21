@@ -1088,12 +1088,22 @@ export default function Admin() {
       return response;
     },
     onSuccess: (data: any) => {
-      setResetCode(data.resetCode);
-      setCodeExpiration(data.expiresAt);
-      toast({
-        title: "Reset Code Generated",
-        description: `Reset code generated for ${selectedUserForPasswordReset?.username}. Code expires in 15 minutes.`,
-      });
+      console.log("Reset code response:", data);
+      if (data && data.resetCode) {
+        setResetCode(data.resetCode);
+        setCodeExpiration(data.expiresAt);
+        toast({
+          title: "Reset Code Generated",
+          description: `Reset code generated for ${selectedUserForPasswordReset?.username}. Code expires in 15 minutes.`,
+        });
+      } else {
+        console.error("Invalid response structure:", data);
+        toast({
+          title: "Error",
+          description: "Invalid response from server",
+          variant: "destructive",
+        });
+      }
     },
     onError: (error: Error) => {
       toast({
