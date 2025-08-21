@@ -3,6 +3,7 @@ import { useLocation } from "wouter";
 import { useToast } from "@/hooks/use-toast";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
+import { collectAndSubmitFingerprint } from "@/lib/fingerprint";
 
 export default function Login() {
   const [, setLocation] = useLocation();
@@ -102,6 +103,10 @@ export default function Login() {
         variant: "default",
       });
       queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
+      
+      // Collect and submit device fingerprint for duplicate detection
+      collectAndSubmitFingerprint();
+      
       setLocation("/");
     },
     onError: (error: Error) => {

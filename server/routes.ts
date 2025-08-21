@@ -2982,6 +2982,142 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // === DUPLICATE DETECTION SYSTEM ===
+  
+  // Store device fingerprint when user logs in or registers
+  app.post('/api/fingerprint', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = (req.session as any).userId;
+      const fingerprintData = req.body;
+
+      // Add IP address from request
+      fingerprintData.ipAddress = req.ip || req.connection.remoteAddress || 'unknown';
+
+      await storage.createUserFingerprint(userId, fingerprintData);
+      
+      res.json({ message: "Fingerprint stored successfully" });
+    } catch (error) {
+      console.error("Error storing fingerprint:", error);
+      res.status(500).json({ message: "Failed to store fingerprint" });
+    }
+  });
+
+  // Get user fingerprints (admin only)
+  app.get('/api/admin/fingerprints/:userId', isAuthenticated, async (req: any, res) => {
+    try {
+      const user = req.user;
+      requireAnyAdmin(user);
+
+      const { userId } = req.params;
+      const fingerprints = await storage.getUserFingerprints(userId);
+      
+      res.json(fingerprints);
+    } catch (error) {
+      console.error("Error getting fingerprints:", error);
+      res.status(500).json({ message: "Failed to get fingerprints" });
+    }
+  });
+
+  // Get duplicate analysis for a user (admin only)
+  app.get('/api/admin/duplicates/:userId', isAuthenticated, async (req: any, res) => {
+    try {
+      const user = req.user;
+      requireAnyAdmin(user);
+
+      const { userId } = req.params;
+      const analysis = await storage.getDuplicateAnalysis(userId);
+      
+      res.json(analysis);
+    } catch (error) {
+      console.error("Error getting duplicate analysis:", error);
+      res.status(500).json({ message: "Failed to get duplicate analysis" });
+    }
+  });
+
+  // Analyze user for duplicates (admin only)
+  app.post('/api/admin/analyze-duplicates/:userId', isAuthenticated, async (req: any, res) => {
+    try {
+      const user = req.user;
+      requireFullAdmin(user);
+
+      const { userId } = req.params;
+      
+      // Get user's fingerprints
+      const userFingerprints = await storage.getUserFingerprints(userId);
+      if (!userFingerprints.length) {
+        return res.status(400).json({ message: "No fingerprints found for this user" });
+      }
+
+      const latestFingerprint = userFingerprints[0]; // Most recent fingerprint
+      
+      // Find similar fingerprints
+      const similarFingerprints = await storage.findSimilarFingerprints(latestFingerprint);
+      
+      // Create analysis records for high similarity matches
+      const analyses = [];
+      for (const similar of similarFingerprints) {
+        if (similar.userId !== userId && similar.similarity > 50) {
+          // Get the detailed fingerprint data for comparison
+          const similarUserFingerprints = await storage.getUserFingerprints(similar.userId);
+          const similarFingerprint = similarUserFingerprints[0]; // Most recent
+
+          const analysisData = {
+            ipSimilarity: latestFingerprint.ipAddress === (similarFingerprint?.ipAddress) ? 100 : 0,
+            deviceSimilarity: similar.similarity,
+            behaviorSimilarity: 0, // Can be enhanced later
+            passwordSimilarity: 0, // Can be enhanced later
+            overallScore: similar.similarity,
+            matchedFields: {
+              ipAddress: latestFingerprint.ipAddress === (similarFingerprint?.ipAddress),
+              userAgent: latestFingerprint.userAgent === (similarFingerprint?.userAgent),
+              canvasFingerprint: latestFingerprint.canvasFingerprint === (similarFingerprint?.canvasFingerprint),
+              webglFingerprint: latestFingerprint.webglFingerprint === (similarFingerprint?.webglFingerprint),
+              screenResolution: latestFingerprint.screenResolution === (similarFingerprint?.screenResolution)
+            }
+          };
+
+          await storage.createDuplicateAnalysis(userId, similar.userId, analysisData);
+          analyses.push({
+            suspectedUserId: similar.userId,
+            similarity: similar.similarity,
+            analysisData
+          });
+        }
+      }
+      
+      res.json({ 
+        message: `Analysis complete. Found ${analyses.length} potential duplicates.`,
+        analyses: analyses
+      });
+    } catch (error) {
+      console.error("Error analyzing duplicates:", error);
+      res.status(500).json({ message: "Failed to analyze duplicates" });
+    }
+  });
+
+  // Update duplicate analysis review (admin only)
+  app.post('/api/admin/duplicates/:analysisId/review', isAuthenticated, async (req: any, res) => {
+    try {
+      const user = req.user;
+      requireFullAdmin(user);
+
+      const { analysisId } = req.params;
+      const { actionTaken, notes } = req.body;
+
+      await storage.updateDuplicateAnalysisReview(
+        parseInt(analysisId),
+        user.username,
+        actionTaken,
+        notes
+      );
+      
+      res.json({ message: "Review updated successfully" });
+    } catch (error) {
+      console.error("Error updating duplicate analysis review:", error);
+      res.status(500).json({ message: "Failed to update review" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

@@ -49,6 +49,87 @@ export const users = pgTable("users", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+// User fingerprints for duplicate detection
+export const userFingerprints = pgTable("user_fingerprints", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  
+  // Network & Location data
+  ipAddress: varchar("ip_address").notNull(),
+  userAgent: text("user_agent"),
+  acceptLanguage: varchar("accept_language"),
+  timezone: varchar("timezone"),
+  
+  // Device fingerprinting
+  screenResolution: varchar("screen_resolution"),
+  colorDepth: integer("color_depth"),
+  pixelRatio: decimal("pixel_ratio", { precision: 3, scale: 2 }),
+  platform: varchar("platform"),
+  cookiesEnabled: boolean("cookies_enabled"),
+  doNotTrack: boolean("do_not_track"),
+  
+  // Browser fingerprinting
+  canvasFingerprint: text("canvas_fingerprint"),
+  webglFingerprint: text("webgl_fingerprint"),
+  audioFingerprint: text("audio_fingerprint"),
+  fontsAvailable: text("fonts_available"),
+  pluginsInstalled: text("plugins_installed"),
+  
+  // Network & Connection
+  connectionType: varchar("connection_type"),
+  downlink: decimal("downlink", { precision: 5, scale: 2 }),
+  effectiveType: varchar("effective_type"),
+  
+  // Behavioral patterns
+  typingPattern: jsonb("typing_pattern"), // Keystroke dynamics
+  mouseMovement: jsonb("mouse_movement"), // Mouse behavior patterns
+  sessionDuration: integer("session_duration"), // Time spent on site
+  
+  // Registration context
+  registrationHour: integer("registration_hour"), // Hour of day registered
+  referrerSource: varchar("referrer_source"),
+  
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+}, (table) => [
+  index("idx_fingerprints_ip").on(table.ipAddress),
+  index("idx_fingerprints_user_agent").on(table.userAgent),
+  index("idx_fingerprints_canvas").on(table.canvasFingerprint),
+]);
+
+// Duplicate user analysis results
+export const duplicateAnalysis = pgTable("duplicate_analysis", {
+  id: serial("id").primaryKey(),
+  primaryUserId: varchar("primary_user_id").notNull().references(() => users.id),
+  suspectedUserId: varchar("suspected_user_id").notNull().references(() => users.id),
+  
+  // Similarity scores (0-100)
+  ipSimilarity: integer("ip_similarity").default(0),
+  deviceSimilarity: integer("device_similarity").default(0),
+  behaviorSimilarity: integer("behavior_similarity").default(0),
+  passwordSimilarity: integer("password_similarity").default(0),
+  overallScore: integer("overall_score").default(0),
+  
+  // Specific matches found
+  matchedFields: jsonb("matched_fields"),
+  riskLevel: varchar("risk_level", { length: 10 }).default("low"), // low, medium, high, critical
+  
+  // Analysis metadata
+  autoDetected: boolean("auto_detected").default(true),
+  reviewed: boolean("reviewed").default(false),
+  reviewedBy: varchar("reviewed_by").references(() => users.id),
+  actionTaken: varchar("action_taken"),
+  notes: text("notes"),
+  
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+}, (table) => [
+  index("idx_duplicate_primary").on(table.primaryUserId),
+  index("idx_duplicate_suspected").on(table.suspectedUserId),
+  index("idx_duplicate_score").on(table.overallScore),
+  index("idx_duplicate_risk").on(table.riskLevel),
+]);
+
 // System settings table
 export const systemSettings = pgTable("system_settings", {
   id: serial("id").primaryKey(),
@@ -258,6 +339,19 @@ export const insertTransactionSchema = createInsertSchema(transactions).pick({
   status: true,
   description: true,
   method: true,
+});
+
+// Fingerprint and duplicate detection schemas
+export const insertUserFingerprintSchema = createInsertSchema(userFingerprints).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertDuplicateAnalysisSchema = createInsertSchema(duplicateAnalysis).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
 });
 
 export const insertReferralCommissionSchema = createInsertSchema(referralCommissions).omit({

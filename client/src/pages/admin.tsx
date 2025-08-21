@@ -598,6 +598,12 @@ export default function Admin() {
 
   // Password reset states
   const [showPasswordResetDialog, setShowPasswordResetDialog] = useState(false);
+
+  // Duplicate detection states
+  const [duplicateSearchTerm, setDuplicateSearchTerm] = useState("");
+  const [selectedUserForDuplicates, setSelectedUserForDuplicates] = useState<any>(null);
+  const [duplicateAnalysisResults, setDuplicateAnalysisResults] = useState<any>(null);
+  const [duplicateAnalysisLoading, setDuplicateAnalysisLoading] = useState(false);
   const [selectedUserForPasswordReset, setSelectedUserForPasswordReset] = useState<any>(null);
   const [resetCode, setResetCode] = useState("");
   const [codeExpiration, setCodeExpiration] = useState<string>("");
@@ -2050,7 +2056,7 @@ function HistoryComponent({ onEditResult, onBetDetails, user }: {
           </div>
 
           <Tabs defaultValue="draws" className="w-full">
-            <TabsList className="grid w-full grid-cols-8 bg-black/40 rounded-xl p-1 mb-8">
+            <TabsList className="grid w-full grid-cols-9 bg-black/40 rounded-xl p-1 mb-8">
               <TabsTrigger value="draws" className="text-slate-300 data-[state=active]:bg-yellow-500 data-[state=active]:text-black data-[state=active]:font-semibold hover:text-white font-medium">
                 Results
               </TabsTrigger>
@@ -2062,6 +2068,9 @@ function HistoryComponent({ onEditResult, onBetDetails, user }: {
               </TabsTrigger>
               <TabsTrigger value="referrals" className="text-slate-300 data-[state=active]:bg-yellow-500 data-[state=active]:text-black data-[state=active]:font-semibold hover:text-white font-medium">
                 Referrals
+              </TabsTrigger>
+              <TabsTrigger value="duplicates" className="text-slate-300 data-[state=active]:bg-yellow-500 data-[state=active]:text-black data-[state=active]:font-semibold hover:text-white font-medium">
+                Duplicates
               </TabsTrigger>
               <TabsTrigger value="payments" className="text-slate-300 data-[state=active]:bg-yellow-500 data-[state=active]:text-black data-[state=active]:font-semibold hover:text-white font-medium">
                 Payments
@@ -3018,6 +3027,282 @@ function HistoryComponent({ onEditResult, onBetDetails, user }: {
                     </p>
                   </div>
                 )}
+              </div>
+            </TabsContent>
+
+            <TabsContent value="duplicates">
+              <div className="max-w-6xl mx-auto space-y-6">
+                <div className="luckylottery-card p-6">
+                  <div className="mb-6">
+                    <h2 className="text-white text-2xl font-bold flex items-center">
+                      <div className="w-8 h-8 casino-chip rounded-lg flex items-center justify-center mr-3">
+                        <Users className="w-4 h-4 text-white" />
+                      </div>
+                      Duplicate User Detection System
+                    </h2>
+                    <p className="text-slate-400 text-sm mt-2">
+                      Detect potential duplicate accounts using device fingerprinting and behavioral analysis
+                    </p>
+                  </div>
+
+                  {/* User Analysis Section */}
+                  <div className="bg-black/30 rounded-xl p-6 mb-6">
+                    <h3 className="text-white font-semibold mb-4 flex items-center">
+                      <Search className="w-4 h-4 mr-2" />
+                      Analyze User for Duplicates
+                    </h3>
+                    
+                    <div className="flex gap-4 items-end">
+                      <div className="flex-1">
+                        <Label className="text-yellow-400 mb-2 block">Select User to Analyze</Label>
+                        <Popover>
+                          <PopoverTrigger asChild>
+                            <Button
+                              variant="outline"
+                              role="combobox"
+                              className="w-full justify-between bg-gray-800 text-white border-gray-600 hover:bg-gray-700"
+                            >
+                              {selectedUserForDuplicates?.fullName || "Search and select user..."}
+                              <ChevronDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                            </Button>
+                          </PopoverTrigger>
+                          <PopoverContent className="w-full p-0 bg-gray-900 border-gray-700">
+                            <Command className="bg-gray-900">
+                              <CommandInput 
+                                placeholder="Search users..." 
+                                value={duplicateSearchTerm}
+                                onValueChange={setDuplicateSearchTerm}
+                                className="bg-gray-800 text-white border-gray-600"
+                              />
+                              <CommandEmpty>No users found.</CommandEmpty>
+                              <CommandGroup className="max-h-48 overflow-y-auto">
+                                {allUsers && allUsers
+                                  .filter((user: any) => 
+                                    (user.fullName || '').toLowerCase().includes(duplicateSearchTerm.toLowerCase()) ||
+                                    (user.username || '').toLowerCase().includes(duplicateSearchTerm.toLowerCase())
+                                  )
+                                  .map((user: any) => (
+                                    <CommandItem
+                                      key={user.id}
+                                      onSelect={() => {
+                                        setSelectedUserForDuplicates(user);
+                                        setDuplicateSearchTerm("");
+                                        setDuplicateAnalysisResults(null);
+                                      }}
+                                      className="text-white hover:bg-gray-700 cursor-pointer"
+                                    >
+                                      <div className="flex items-center gap-2">
+                                        <Check
+                                          className={cn(
+                                            "mr-2 h-4 w-4",
+                                            selectedUserForDuplicates?.id === user.id ? "opacity-100" : "opacity-0"
+                                          )}
+                                        />
+                                        <div>
+                                          <div className="font-semibold">{user.fullName}</div>
+                                          <div className="text-sm text-gray-400">@{user.username}</div>
+                                        </div>
+                                      </div>
+                                    </CommandItem>
+                                  ))}
+                              </CommandGroup>
+                            </Command>
+                          </PopoverContent>
+                        </Popover>
+                      </div>
+                      
+                      <Button
+                        className="bg-yellow-500 hover:bg-yellow-600 text-black font-semibold px-6"
+                        onClick={async () => {
+                          if (!selectedUserForDuplicates) {
+                            toast({
+                              title: "Select User",
+                              description: "Please select a user to analyze for duplicates",
+                              variant: "destructive",
+                            });
+                            return;
+                          }
+                          
+                          setDuplicateAnalysisLoading(true);
+                          try {
+                            const response = await fetch(`/api/duplicates/analyze/${selectedUserForDuplicates.id}`, {
+                              credentials: 'include',
+                            });
+                            
+                            if (!response.ok) {
+                              throw new Error('Failed to analyze user for duplicates');
+                            }
+                            
+                            const results = await response.json();
+                            setDuplicateAnalysisResults(results);
+                            
+                            toast({
+                              title: "Analysis Complete",
+                              description: `Found ${results.length} potential duplicate accounts`,
+                              variant: "default",
+                            });
+                          } catch (error) {
+                            console.error('Error analyzing user:', error);
+                            toast({
+                              title: "Analysis Failed",
+                              description: "Failed to analyze user for duplicates. Please try again.",
+                              variant: "destructive",
+                            });
+                          } finally {
+                            setDuplicateAnalysisLoading(false);
+                          }
+                        }}
+                        disabled={!selectedUserForDuplicates || duplicateAnalysisLoading}
+                      >
+                        {duplicateAnalysisLoading ? "Analyzing..." : "Analyze for Duplicates"}
+                      </Button>
+                    </div>
+                  </div>
+
+                  {/* Results Section */}
+                  <div className="bg-black/30 rounded-xl p-6">
+                    <h3 className="text-white font-semibold mb-4 flex items-center">
+                      <BarChart3 className="w-4 h-4 mr-2" />
+                      Analysis Results
+                    </h3>
+                    
+                    {duplicateAnalysisLoading ? (
+                      <div className="text-center py-8">
+                        <div className="w-16 h-16 bg-yellow-500 rounded-full flex items-center justify-center mx-auto mb-4 animate-spin">
+                          <Search className="w-8 h-8 text-black" />
+                        </div>
+                        <h4 className="text-white text-lg font-semibold mb-2">Analyzing User...</h4>
+                        <p className="text-slate-400 text-sm">
+                          Scanning device fingerprints and behavioral patterns for duplicate accounts
+                        </p>
+                      </div>
+                    ) : duplicateAnalysisResults ? (
+                      <div className="space-y-4">
+                        {duplicateAnalysisResults.length === 0 ? (
+                          <div className="text-center py-8">
+                            <div className="w-16 h-16 bg-green-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                              <CheckCircle className="w-8 h-8 text-white" />
+                            </div>
+                            <h4 className="text-white text-lg font-semibold mb-2">No Duplicates Found</h4>
+                            <p className="text-slate-400 text-sm">
+                              {selectedUserForDuplicates?.fullName} appears to be a unique account with no suspicious duplicate patterns
+                            </p>
+                          </div>
+                        ) : (
+                          <div>
+                            <div className="mb-4 p-4 bg-red-900/20 border border-red-500/30 rounded-lg">
+                              <div className="text-red-400 font-bold text-lg mb-2">⚠️ {duplicateAnalysisResults.length} Potential Duplicate(s) Found</div>
+                              <div className="text-red-300 text-sm">
+                                Found suspicious similarities between {selectedUserForDuplicates?.fullName} and the following accounts:
+                              </div>
+                            </div>
+                            
+                            {duplicateAnalysisResults.map((match: any, index: number) => (
+                              <div key={index} className="bg-gray-800/50 border border-red-500/20 rounded-lg p-4 mb-4">
+                                <div className="flex items-center justify-between mb-3">
+                                  <div className="flex items-center gap-3">
+                                    <div className="text-white font-bold">{match.suspiciousUser.fullName}</div>
+                                    <Badge className="bg-red-600 text-white">@{match.suspiciousUser.username}</Badge>
+                                    <Badge className={`text-white ${
+                                      match.analysis.overallScore > 80 ? 'bg-red-600' :
+                                      match.analysis.overallScore > 60 ? 'bg-orange-500' : 'bg-yellow-500'
+                                    }`}>
+                                      {Math.round(match.analysis.overallScore)}% Match
+                                    </Badge>
+                                  </div>
+                                </div>
+                                
+                                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
+                                  <div className="bg-black/30 p-3 rounded">
+                                    <div className="text-yellow-400 text-sm font-semibold">Device Similarity</div>
+                                    <div className="text-white text-lg">{Math.round(match.analysis.deviceSimilarity)}%</div>
+                                  </div>
+                                  <div className="bg-black/30 p-3 rounded">
+                                    <div className="text-blue-400 text-sm font-semibold">IP Similarity</div>
+                                    <div className="text-white text-lg">{Math.round(match.analysis.ipSimilarity)}%</div>
+                                  </div>
+                                  <div className="bg-black/30 p-3 rounded">
+                                    <div className="text-green-400 text-sm font-semibold">Behavior Score</div>
+                                    <div className="text-white text-lg">{Math.round(match.analysis.behaviorSimilarity)}%</div>
+                                  </div>
+                                  <div className="bg-black/30 p-3 rounded">
+                                    <div className="text-purple-400 text-sm font-semibold">Overall Risk</div>
+                                    <div className={`text-lg font-bold ${
+                                      match.analysis.overallScore > 80 ? 'text-red-400' :
+                                      match.analysis.overallScore > 60 ? 'text-orange-400' : 'text-yellow-400'
+                                    }`}>
+                                      {match.analysis.overallScore > 80 ? 'HIGH' :
+                                       match.analysis.overallScore > 60 ? 'MEDIUM' : 'LOW'}
+                                    </div>
+                                  </div>
+                                </div>
+                                
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                  <div>
+                                    <div className="text-slate-400 text-sm mb-2">Matched Attributes:</div>
+                                    <div className="space-y-1">
+                                      {Object.entries(match.analysis.matchedFields).map(([field, isMatch]) => (
+                                        <div key={field} className={`text-xs px-2 py-1 rounded ${
+                                          isMatch ? 'bg-red-900/30 text-red-300' : 'bg-gray-700/30 text-gray-400'
+                                        }`}>
+                                          {field.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase())}: {isMatch ? '✓ Match' : '✗ Different'}
+                                        </div>
+                                      ))}
+                                    </div>
+                                  </div>
+                                  
+                                  <div>
+                                    <div className="text-slate-400 text-sm mb-2">User Details:</div>
+                                    <div className="text-xs space-y-1">
+                                      <div className="text-gray-300">Balance: ₹{match.suspiciousUser.balance || '0'}</div>
+                                      <div className="text-gray-300">Mobile: {match.suspiciousUser.mobileNumber}</div>
+                                      <div className="text-gray-300">Joined: {new Date(match.suspiciousUser.createdAt).toLocaleDateString()}</div>
+                                      <div className={`font-bold ${match.suspiciousUser.isAdmin ? 'text-red-400' : 'text-gray-300'}`}>
+                                        {match.suspiciousUser.isAdmin ? '⚠️ Admin Account' : '👤 Regular User'}
+                                      </div>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    ) : (
+                      <div className="text-center py-8">
+                        <div className="w-16 h-16 bg-gray-700 rounded-full flex items-center justify-center mx-auto mb-4">
+                          <Search className="w-8 h-8 text-gray-400" />
+                        </div>
+                        <h4 className="text-white text-lg font-semibold mb-2">No Analysis Yet</h4>
+                        <p className="text-slate-400 text-sm">
+                          Select a user and click "Analyze for Duplicates" to detect potential duplicate accounts
+                        </p>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Detection Methods Info */}
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
+                    <div className="bg-blue-900/20 border border-blue-500/30 rounded-xl p-4">
+                      <div className="text-blue-400 font-bold text-lg mb-2">Device Fingerprinting</div>
+                      <div className="text-slate-400 text-sm">
+                        Tracks browser, screen resolution, timezone, and device characteristics
+                      </div>
+                    </div>
+                    <div className="bg-green-900/20 border border-green-500/30 rounded-xl p-4">
+                      <div className="text-green-400 font-bold text-lg mb-2">IP Address Tracking</div>
+                      <div className="text-slate-400 text-sm">
+                        Monitors registration and login IP addresses for patterns
+                      </div>
+                    </div>
+                    <div className="bg-purple-900/20 border border-purple-500/30 rounded-xl p-4">
+                      <div className="text-purple-400 font-bold text-lg mb-2">Behavioral Analysis</div>
+                      <div className="text-slate-400 text-sm">
+                        Analyzes betting patterns, timing, and user behavior
+                      </div>
+                    </div>
+                  </div>
+                </div>
               </div>
             </TabsContent>
 

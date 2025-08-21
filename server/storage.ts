@@ -5,6 +5,8 @@ import {
   transactions,
   systemSettings,
   referralCommissions,
+  userFingerprints,
+  duplicateAnalysis,
   type User,
   type UpsertUser,
   type Draw,
@@ -107,6 +109,14 @@ export interface IStorage {
   }>;
   getReferralCommissions(userId: string, limit?: number): Promise<ReferralCommission[]>;
   processReferralCommission(commissionId: number): Promise<void>;
+  
+  // Duplicate detection operations
+  createUserFingerprint(userId: string, fingerprint: any): Promise<void>;
+  getUserFingerprints(userId: string): Promise<any[]>;
+  findSimilarFingerprints(fingerprint: any): Promise<{userId: string, similarity: number}[]>;
+  createDuplicateAnalysis(primaryUserId: string, suspectedUserId: string, analysisData: any): Promise<void>;
+  getDuplicateAnalysis(userId: string): Promise<any[]>;
+  updateDuplicateAnalysisReview(analysisId: number, reviewedBy: string, actionTaken: string, notes?: string): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -2211,6 +2221,161 @@ export class DatabaseStorage implements IStorage {
         method: 'commission_wallet'
       });
     });
+  }
+
+  // Duplicate detection operations
+  async createUserFingerprint(userId: string, fingerprintData: any): Promise<void> {
+    const fingerprint = {
+      userId,
+      ipAddress: fingerprintData.ipAddress || 'unknown',
+      userAgent: fingerprintData.userAgent,
+      acceptLanguage: fingerprintData.acceptLanguage,
+      timezone: fingerprintData.timezone,
+      screenResolution: fingerprintData.screenResolution,
+      colorDepth: fingerprintData.colorDepth,
+      pixelRatio: fingerprintData.pixelRatio?.toString(),
+      platform: fingerprintData.platform,
+      cookiesEnabled: fingerprintData.cookiesEnabled,
+      doNotTrack: fingerprintData.doNotTrack,
+      canvasFingerprint: fingerprintData.canvasFingerprint,
+      webglFingerprint: fingerprintData.webglFingerprint,
+      audioFingerprint: fingerprintData.audioFingerprint,
+      fontsAvailable: fingerprintData.fontsAvailable ? fingerprintData.fontsAvailable.join(',') : null,
+      pluginsInstalled: fingerprintData.pluginsInstalled ? fingerprintData.pluginsInstalled.join(',') : null,
+      connectionType: fingerprintData.connectionType,
+      downlink: fingerprintData.downlink?.toString(),
+      effectiveType: fingerprintData.effectiveType,
+      typingPattern: fingerprintData.typingPattern,
+      mouseMovement: fingerprintData.mouseMovement,
+      sessionDuration: fingerprintData.sessionDuration,
+      registrationHour: fingerprintData.registrationHour,
+      referrerSource: fingerprintData.referrerSource || 'direct'
+    };
+
+    await db.insert(userFingerprints).values(fingerprint);
+  }
+
+  async getUserFingerprints(userId: string): Promise<any[]> {
+    return await db.select().from(userFingerprints).where(eq(userFingerprints.userId, userId));
+  }
+
+  async findSimilarFingerprints(fingerprintData: any): Promise<{userId: string, similarity: number}[]> {
+    // Get all fingerprints from database
+    const allFingerprints = await db.select().from(userFingerprints);
+    const similarities: {userId: string, similarity: number}[] = [];
+
+    for (const existingFingerprint of allFingerprints) {
+      const similarity = this.calculateFingerprintSimilarity(fingerprintData, existingFingerprint);
+      if (similarity > 30) { // Only include significant similarities
+        similarities.push({
+          userId: existingFingerprint.userId,
+          similarity: Math.round(similarity)
+        });
+      }
+    }
+
+    return similarities.sort((a, b) => b.similarity - a.similarity);
+  }
+
+  private calculateFingerprintSimilarity(fp1: any, fp2: any): number {
+    let totalScore = 0;
+    let factors = 0;
+
+    // IP Address (high weight)
+    if (fp1.ipAddress === fp2.ipAddress) {
+      totalScore += 25;
+    }
+    factors++;
+
+    // User Agent (medium-high weight)
+    if (fp1.userAgent === fp2.userAgent) {
+      totalScore += 20;
+    }
+    factors++;
+
+    // Canvas fingerprint (high weight - very unique)
+    if (fp1.canvasFingerprint === fp2.canvasFingerprint) {
+      totalScore += 30;
+    }
+    factors++;
+
+    // Screen resolution (medium weight)
+    if (fp1.screenResolution === fp2.screenResolution) {
+      totalScore += 15;
+    }
+    factors++;
+
+    // WebGL fingerprint (high weight)
+    if (fp1.webglFingerprint === fp2.webglFingerprint) {
+      totalScore += 25;
+    }
+    factors++;
+
+    // Platform (medium weight)
+    if (fp1.platform === fp2.platform) {
+      totalScore += 10;
+    }
+    factors++;
+
+    // Timezone (medium weight)
+    if (fp1.timezone === fp2.timezone) {
+      totalScore += 10;
+    }
+    factors++;
+
+    // Audio fingerprint (medium-high weight)
+    if (fp1.audioFingerprint === fp2.audioFingerprint) {
+      totalScore += 20;
+    }
+    factors++;
+
+    return totalScore;
+  }
+
+  async createDuplicateAnalysis(primaryUserId: string, suspectedUserId: string, analysisData: any): Promise<void> {
+    const analysis = {
+      primaryUserId,
+      suspectedUserId,
+      ipSimilarity: analysisData.ipSimilarity || 0,
+      deviceSimilarity: analysisData.deviceSimilarity || 0,
+      behaviorSimilarity: analysisData.behaviorSimilarity || 0,
+      passwordSimilarity: analysisData.passwordSimilarity || 0,
+      overallScore: analysisData.overallScore || 0,
+      matchedFields: analysisData.matchedFields || {},
+      riskLevel: this.calculateRiskLevel(analysisData.overallScore || 0),
+      autoDetected: true
+    };
+
+    await db.insert(duplicateAnalysis).values(analysis);
+  }
+
+  private calculateRiskLevel(score: number): string {
+    if (score >= 80) return 'critical';
+    if (score >= 60) return 'high';
+    if (score >= 40) return 'medium';
+    return 'low';
+  }
+
+  async getDuplicateAnalysis(userId: string): Promise<any[]> {
+    return await db.select().from(duplicateAnalysis).where(
+      or(
+        eq(duplicateAnalysis.primaryUserId, userId),
+        eq(duplicateAnalysis.suspectedUserId, userId)
+      )
+    );
+  }
+
+  async updateDuplicateAnalysisReview(analysisId: number, reviewedBy: string, actionTaken: string, notes?: string): Promise<void> {
+    await db
+      .update(duplicateAnalysis)
+      .set({
+        reviewed: true,
+        reviewedBy,
+        actionTaken,
+        notes,
+        updatedAt: new Date()
+      })
+      .where(eq(duplicateAnalysis.id, analysisId));
   }
 }
 
