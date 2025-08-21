@@ -1791,9 +1791,10 @@ function EditModalContent({ draw, onEditResult, onClearResult, user }: { draw: a
   );
 }
 
-function HistoryComponent({ onEditResult, onBetDetails }: { 
+function HistoryComponent({ onEditResult, onBetDetails, user }: { 
   onEditResult: (drawId: number, drawType: string, number: string) => void;
   onBetDetails: (drawId: number) => void;
+  user: any;
 }) {
   const { data: historicalDraws } = useQuery({
     queryKey: ["/api/admin/draws/history"],
@@ -1851,25 +1852,32 @@ function HistoryComponent({ onEditResult, onBetDetails }: {
             </div>
           </div>
 
-          {/* Edit Results Button */}
+          {/* Edit Results Button - Role Protected */}
           <div className="text-center mb-4">
-            <Dialog>
-              <DialogTrigger asChild>
-                <Button className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 text-sm">
-                  Edit Results
-                </Button>
-              </DialogTrigger>
-              <DialogContent className="bg-black border-gray-700 text-white max-w-2xl">
-                <DialogHeader>
-                  <DialogTitle className="text-white">Edit Results for {new Date(draw.drawDate).toLocaleDateString()}</DialogTitle>
-                  <DialogDescription className="text-slate-400">
-                    Update the winning numbers for this draw
-                  </DialogDescription>
-                </DialogHeader>
-                
-                <EditModalContent draw={draw} onEditResult={handleEditResult} onClearResult={handleClearResult} user={user} />
-              </DialogContent>
-            </Dialog>
+            {isFullAdmin(user) ? (
+              <Dialog>
+                <DialogTrigger asChild>
+                  <Button className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 text-sm">
+                    Edit Results
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="bg-black border-gray-700 text-white max-w-2xl">
+                  <DialogHeader>
+                    <DialogTitle className="text-white">Edit Results for {new Date(draw.drawDate).toLocaleDateString()}</DialogTitle>
+                    <DialogDescription className="text-slate-400">
+                      Update the winning numbers for this draw
+                    </DialogDescription>
+                  </DialogHeader>
+                  
+                  <EditModalContent draw={draw} onEditResult={handleEditResult} onClearResult={handleClearResult} user={user} />
+                </DialogContent>
+              </Dialog>
+            ) : (
+              <div className="bg-blue-500/20 border border-blue-500/40 text-blue-300 text-center py-2 px-6 rounded text-sm">
+                <Eye className="w-4 h-4 mx-auto mb-1" />
+                View Only - Contact Full Admin to Edit Results
+              </div>
+            )}
           </div>
 
 
@@ -2232,23 +2240,35 @@ function HistoryComponent({ onEditResult, onBetDetails }: {
                                   ref={nagaland1PMInputRef}
                                   type="text"
                                   value={nagaland1PM}
-                                  onChange={(e) => {
+                                  onChange={isFullAdmin(user) ? (e) => {
                                     const value = e.target.value.replace(/\D/g, '').slice(0, 3);
                                     setNagaland1PM(value);
-                                  }}
-                                  className="w-full bg-gradient-to-r from-green-500 to-teal-500 border-0 text-black text-center text-lg font-bold h-10 rounded-lg px-3 outline-none"
+                                  } : undefined}
+                                  readOnly={!isFullAdmin(user)}
+                                  className={`w-full border-0 text-black text-center text-lg font-bold h-10 rounded-lg px-3 outline-none ${
+                                    isFullAdmin(user) 
+                                      ? 'bg-gradient-to-r from-green-500 to-teal-500' 
+                                      : 'bg-gray-400/70 cursor-not-allowed'
+                                  }`}
                                   placeholder="000"
                                   maxLength={3}
                                 />
                               </div>
                               
-                              <Button
-                                onClick={() => setNagaland1PMMutation.mutate()}
-                                disabled={nagaland1PM.length !== 3 || setNagaland1PMMutation.isPending}
-                                className="w-full bg-gradient-to-r from-green-500 to-teal-500 hover:from-green-600 hover:to-teal-600 text-black h-9 text-xs font-bold"
-                              >
-                                {setNagaland1PMMutation.isPending ? "Setting..." : "Set Result"}
-                              </Button>
+                              {isFullAdmin(user) ? (
+                                <Button
+                                  onClick={() => setNagaland1PMMutation.mutate()}
+                                  disabled={nagaland1PM.length !== 3 || setNagaland1PMMutation.isPending}
+                                  className="w-full bg-gradient-to-r from-green-500 to-teal-500 hover:from-green-600 hover:to-teal-600 text-black h-9 text-xs font-bold"
+                                >
+                                  {setNagaland1PMMutation.isPending ? "Setting..." : "Set Result"}
+                                </Button>
+                              ) : (
+                                <div className="w-full h-9 flex items-center justify-center text-gray-400 text-xs">
+                                  <Eye className="w-3 h-3 mr-1" />
+                                  View Only
+                                </div>
+                              )}
                             </div>
                           </div>
 
@@ -2268,23 +2288,35 @@ function HistoryComponent({ onEditResult, onBetDetails }: {
                                   ref={nagaland6PMInputRef}
                                   type="text"
                                   value={nagaland6PM}
-                                  onChange={(e) => {
+                                  onChange={isFullAdmin(user) ? (e) => {
                                     const value = e.target.value.replace(/\D/g, '').slice(0, 3);
                                     setNagaland6PM(value);
-                                  }}
-                                  className="w-full bg-gradient-to-r from-green-500 to-teal-500 border-0 text-black text-center text-lg font-bold h-10 rounded-lg px-3 outline-none"
+                                  } : undefined}
+                                  readOnly={!isFullAdmin(user)}
+                                  className={`w-full border-0 text-black text-center text-lg font-bold h-10 rounded-lg px-3 outline-none ${
+                                    isFullAdmin(user) 
+                                      ? 'bg-gradient-to-r from-green-500 to-teal-500' 
+                                      : 'bg-gray-400/70 cursor-not-allowed'
+                                  }`}
                                   placeholder="000"
                                   maxLength={3}
                                 />
                               </div>
                               
-                              <Button
-                                onClick={() => setNagaland6PMMutation.mutate()}
-                                disabled={nagaland6PM.length !== 3 || setNagaland6PMMutation.isPending}
-                                className="w-full bg-gradient-to-r from-green-500 to-teal-500 hover:from-green-600 hover:to-teal-600 text-black h-9 text-xs font-bold"
-                              >
-                                {setNagaland6PMMutation.isPending ? "Setting..." : "Set Result"}
-                              </Button>
+                              {isFullAdmin(user) ? (
+                                <Button
+                                  onClick={() => setNagaland6PMMutation.mutate()}
+                                  disabled={nagaland6PM.length !== 3 || setNagaland6PMMutation.isPending}
+                                  className="w-full bg-gradient-to-r from-green-500 to-teal-500 hover:from-green-600 hover:to-teal-600 text-black h-9 text-xs font-bold"
+                                >
+                                  {setNagaland6PMMutation.isPending ? "Setting..." : "Set Result"}
+                                </Button>
+                              ) : (
+                                <div className="w-full h-9 flex items-center justify-center text-gray-400 text-xs">
+                                  <Eye className="w-3 h-3 mr-1" />
+                                  View Only
+                                </div>
+                              )}
                             </div>
                           </div>
 
@@ -2304,23 +2336,35 @@ function HistoryComponent({ onEditResult, onBetDetails }: {
                                   ref={nagaland8PMInputRef}
                                   type="text"
                                   value={nagaland8PM}
-                                  onChange={(e) => {
+                                  onChange={isFullAdmin(user) ? (e) => {
                                     const value = e.target.value.replace(/\D/g, '').slice(0, 3);
                                     setNagaland8PM(value);
-                                  }}
-                                  className="w-full bg-gradient-to-r from-green-500 to-teal-500 border-0 text-black text-center text-lg font-bold h-10 rounded-lg px-3 outline-none"
+                                  } : undefined}
+                                  readOnly={!isFullAdmin(user)}
+                                  className={`w-full border-0 text-black text-center text-lg font-bold h-10 rounded-lg px-3 outline-none ${
+                                    isFullAdmin(user) 
+                                      ? 'bg-gradient-to-r from-green-500 to-teal-500' 
+                                      : 'bg-gray-400/70 cursor-not-allowed'
+                                  }`}
                                   placeholder="000"
                                   maxLength={3}
                                 />
                               </div>
                               
-                              <Button
-                                onClick={() => setNagaland8PMMutation.mutate()}
-                                disabled={nagaland8PM.length !== 3 || setNagaland8PMMutation.isPending}
-                                className="w-full bg-gradient-to-r from-green-500 to-teal-500 hover:from-green-600 hover:to-teal-600 text-black h-9 text-xs font-bold"
-                              >
-                                {setNagaland8PMMutation.isPending ? "Setting..." : "Set Result"}
-                              </Button>
+                              {isFullAdmin(user) ? (
+                                <Button
+                                  onClick={() => setNagaland8PMMutation.mutate()}
+                                  disabled={nagaland8PM.length !== 3 || setNagaland8PMMutation.isPending}
+                                  className="w-full bg-gradient-to-r from-green-500 to-teal-500 hover:from-green-600 hover:to-teal-600 text-black h-9 text-xs font-bold"
+                                >
+                                  {setNagaland8PMMutation.isPending ? "Setting..." : "Set Result"}
+                                </Button>
+                              ) : (
+                                <div className="w-full h-9 flex items-center justify-center text-gray-400 text-xs">
+                                  <Eye className="w-3 h-3 mr-1" />
+                                  View Only
+                                </div>
+                              )}
                             </div>
                           </div>
                         </div>
@@ -2339,7 +2383,7 @@ function HistoryComponent({ onEditResult, onBetDetails }: {
                               Previous Results
                             </h3>
                           </div>
-                          <HistoryComponent onEditResult={handleEditResult} onBetDetails={openBetDetails} />
+                          <HistoryComponent onEditResult={handleEditResult} onBetDetails={openBetDetails} user={user} />
                         </div>
                       </div>
                     </div>
