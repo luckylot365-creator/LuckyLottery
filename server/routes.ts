@@ -1645,7 +1645,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           totalWithdrawalsPending += amount; // Already negative
         } else if (transaction.type === 'withdrawal' && transaction.status === 'rejected') {
           // Rejected withdrawals: ignore for balance calculation since they were refunded
-        } else if (['admin_credit', 'admin_adjustment', 'wallet_adjustment'].includes(transaction.type) && transaction.status === 'completed') {
+        } else if (['admin_credit', 'admin_debit', 'admin_adjustment', 'wallet_adjustment'].includes(transaction.type) && transaction.status === 'completed') {
           totalAdjustments += amount;
         } else if (transaction.type === 'bet' && transaction.status === 'completed') {
           totalBetLossesCompleted += amount; // Already negative
@@ -1661,8 +1661,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const betAmount = parseFloat(bet.amount || '0');
         
         // Don't double-count wins here - they're already counted from win transactions above
+        // Also exclude refunded bets (where actualWin equals bet amount)
         if (bet.isWinner === null) {
-          totalPendingBets += betAmount;
+          const actualWin = parseFloat(bet.actualWin || '0');
+          const isRefunded = actualWin === betAmount; // Refunded bets have actualWin = bet amount
+          
+          if (!isRefunded) {
+            totalPendingBets += betAmount;
+          }
         }
       });
 
@@ -1682,9 +1688,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
           // Only show completed/approved withdrawals in chronological timeline
           type = 'withdrawal';
           description = `Withdrawal (Completed): ${description}`;
-        } else if (['admin_credit', 'admin_adjustment', 'wallet_adjustment'].includes(transaction.type) && transaction.status === 'completed') {
+        } else if (['admin_credit', 'admin_debit', 'admin_adjustment', 'wallet_adjustment'].includes(transaction.type) && transaction.status === 'completed') {
           type = 'adjustment';
-          description = transaction.type === 'admin_credit' ? `Admin credit: ${description}` : `Admin adjustment: ${description}`;
+          description = transaction.type === 'admin_credit' ? `Admin credit: ${description}` : 
+                       transaction.type === 'admin_debit' ? `Admin debit: ${description}` : 
+                       `Admin adjustment: ${description}`;
         } else if (transaction.type === 'bet' && transaction.status === 'completed') {
           // Find the corresponding bet to determine if it was won, lost, or is still pending
           const betId = description.match(/bet #(\d+)/)?.[1];
