@@ -1693,11 +1693,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
           description = transaction.type === 'admin_credit' ? `Admin credit: ${description}` : 
                        transaction.type === 'admin_debit' ? `Admin debit: ${description}` : 
                        `Admin adjustment: ${description}`;
-          
-          // Fix admin_debit display: stored as positive in DB but should display as negative
-          if (transaction.type === 'admin_debit') {
-            amount = -Math.abs(amount); // Ensure it shows as negative
-          }
         } else if (transaction.type === 'bet' && transaction.status === 'completed') {
           // Find the corresponding bet to determine if it was won, lost, or is still pending
           const betId = description.match(/bet #(\d+)/)?.[1];
@@ -1734,12 +1729,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
           return; // Skip other transaction types (including pending/rejected withdrawals)
         }
 
+        // Calculate display amount - admin_debit should show as negative
+        let displayAmount = amount;
+        let balanceImpact = amount;
+        
+        if (transaction.type === 'admin_debit') {
+          displayAmount = -Math.abs(amount); // Ensure admin debits show as negative
+          balanceImpact = -Math.abs(amount); // Admin debits should also reduce the running balance
+        }
+
         allActivityItems.push({
           date: transaction.createdAt,
           type,
           description,
-          amount: amount, // Show actual amount since we only include approved transactions
-          balanceImpact: amount, // All included transactions affect balance
+          amount: displayAmount, // Show correct sign for display
+          balanceImpact: balanceImpact, // Use correct amount for balance calculation
           originalAmount: amount // Keep original amount for display purposes
         });
       });
