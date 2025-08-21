@@ -216,6 +216,44 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Admin: Reset user password
+  app.post('/api/admin/reset-user-password', isAuthenticated, async (req, res) => {
+    try {
+      const adminUserId = (req.session as any).userId;
+      const adminUser = await storage.getUser(adminUserId);
+      
+      if (!adminUser?.isAdmin) {
+        return res.status(403).json({ message: "Admin access required" });
+      }
+
+      const { userId, newPassword } = req.body;
+      
+      if (!userId || !newPassword) {
+        return res.status(400).json({ message: "User ID and new password are required" });
+      }
+
+      if (newPassword.length < 6) {
+        return res.status(400).json({ message: "Password must be at least 6 characters" });
+      }
+
+      // Check if target user exists
+      const targetUser = await storage.getUser(userId);
+      if (!targetUser) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      // Hash new password and update user
+      const hashedPassword = await hashPassword(newPassword);
+      await storage.updateUserPassword(userId, hashedPassword);
+      
+      console.log(`Admin ${adminUser.username} reset password for user ${targetUser.username} (${userId})`);
+      res.json({ message: "User password reset successful" });
+    } catch (error) {
+      console.error("Admin reset password error:", error);
+      res.status(500).json({ message: "Failed to reset user password" });
+    }
+  });
+
   // Get current draws - SMART rotation based on region and time
   app.get('/api/draws/current', async (req, res) => {
     try {

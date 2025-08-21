@@ -596,6 +596,12 @@ export default function Admin() {
   const [selectedDrawForBets, setSelectedDrawForBets] = useState<number | null>(null);
   const [showBetDetailsDialog, setShowBetDetailsDialog] = useState(false);
 
+  // Password reset states
+  const [showPasswordResetDialog, setShowPasswordResetDialog] = useState(false);
+  const [selectedUserForPasswordReset, setSelectedUserForPasswordReset] = useState<any>(null);
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+
   // Focus preservation refs
   const keralaInputRef = useRef<HTMLInputElement>(null);
   const nagaland1PMInputRef = useRef<HTMLInputElement>(null);
@@ -1064,6 +1070,43 @@ export default function Admin() {
       toast({
         title: "Error",
         description: error.message || "Failed to update transaction status",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Password reset mutation
+  const resetPasswordMutation = useMutation({
+    mutationFn: async () => {
+      if (!selectedUserForPasswordReset || !newPassword) {
+        throw new Error("User and new password are required");
+      }
+      if (newPassword.length < 6) {
+        throw new Error("Password must be at least 6 characters");
+      }
+      if (newPassword !== confirmPassword) {
+        throw new Error("Passwords do not match");
+      }
+      
+      await apiRequest("POST", "/api/admin/reset-user-password", {
+        userId: selectedUserForPasswordReset.id,
+        newPassword: newPassword,
+      });
+    },
+    onSuccess: () => {
+      toast({
+        title: "Success",
+        description: `Password reset successfully for ${selectedUserForPasswordReset?.username}!`,
+      });
+      setShowPasswordResetDialog(false);
+      setSelectedUserForPasswordReset(null);
+      setNewPassword("");
+      setConfirmPassword("");
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to reset password",
         variant: "destructive",
       });
     },
@@ -2787,6 +2830,17 @@ function HistoryComponent({ onEditResult, onBetDetails, user }: {
                               >
                                 View History
                               </Button>
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => {
+                                  setSelectedUserForPasswordReset(user);
+                                  setShowPasswordResetDialog(true);
+                                }}
+                                className="border-red-500 text-red-500 hover:bg-red-500 hover:text-white"
+                              >
+                                Reset Password
+                              </Button>
                             </div>
                           </td>
                         </tr>
@@ -4360,6 +4414,98 @@ function HistoryComponent({ onEditResult, onBetDetails, user }: {
                 <UserWalletAdjustmentHistoryComponent userId={selectedUserForHistory} />
               </TabsContent>
             </Tabs>
+          </div>
+        </div>,
+        document.body
+      )}
+
+      {/* Password Reset Modal */}
+      {showPasswordResetDialog && selectedUserForPasswordReset && createPortal(
+        <div 
+          className="fixed inset-0 bg-black/80 z-[9999] flex items-center justify-center p-4"
+          onMouseDown={(e) => {
+            if (e.target === e.currentTarget) {
+              setShowPasswordResetDialog(false);
+              setSelectedUserForPasswordReset(null);
+              setNewPassword("");
+              setConfirmPassword("");
+            }
+          }}
+        >
+          <div className="luckylottery-card p-6 w-full max-w-md">
+            <div className="flex justify-between items-center mb-6">
+              <h3 className="text-white text-xl font-bold">
+                Reset Password
+              </h3>
+              <Button
+                variant="ghost"
+                onClick={() => {
+                  setShowPasswordResetDialog(false);
+                  setSelectedUserForPasswordReset(null);
+                  setNewPassword("");
+                  setConfirmPassword("");
+                }}
+                className="text-white hover:bg-red-500"
+              >
+                ✕
+              </Button>
+            </div>
+
+            <div className="space-y-4">
+              <div>
+                <label className="text-slate-300 text-sm block mb-2">
+                  User: <span className="text-yellow-400 font-semibold">{selectedUserForPasswordReset.username}</span>
+                </label>
+                <label className="text-slate-300 text-sm block mb-2">
+                  Full Name: <span className="text-green-400">{selectedUserForPasswordReset.fullName || 'N/A'}</span>
+                </label>
+              </div>
+
+              <div>
+                <label className="text-slate-300 text-sm block mb-2">New Password</label>
+                <input
+                  type="password"
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  className="w-full p-3 bg-black/40 border border-gray-600 rounded-lg text-white placeholder-gray-400"
+                  placeholder="Enter new password (min 6 characters)"
+                  minLength={6}
+                />
+              </div>
+
+              <div>
+                <label className="text-slate-300 text-sm block mb-2">Confirm Password</label>
+                <input
+                  type="password"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  className="w-full p-3 bg-black/40 border border-gray-600 rounded-lg text-white placeholder-gray-400"
+                  placeholder="Confirm new password"
+                />
+              </div>
+
+              <div className="flex gap-3 mt-6">
+                <Button
+                  onClick={() => {
+                    setShowPasswordResetDialog(false);
+                    setSelectedUserForPasswordReset(null);
+                    setNewPassword("");
+                    setConfirmPassword("");
+                  }}
+                  variant="outline"
+                  className="flex-1 border-gray-500 text-gray-300 hover:bg-gray-500"
+                >
+                  Cancel
+                </Button>
+                <Button
+                  onClick={() => resetPasswordMutation.mutate()}
+                  disabled={resetPasswordMutation.isPending || !newPassword || !confirmPassword}
+                  className="flex-1 bg-red-500 hover:bg-red-600 text-white"
+                >
+                  {resetPasswordMutation.isPending ? "Resetting..." : "Reset Password"}
+                </Button>
+              </div>
+            </div>
           </div>
         </div>,
         document.body
