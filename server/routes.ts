@@ -218,30 +218,47 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Reset password with token
+  // Reset password with username and reset code
   app.post('/api/auth/reset-password', async (req, res) => {
     try {
-      const { token, password } = resetPasswordSchema.parse(req.body);
+      const { username, resetCode, password } = req.body;
       
-      const user = await storage.getUserByResetToken(token);
-      if (!user || !user.resetTokenExpiry) {
-        return res.status(400).json({ message: "Invalid or expired reset token" });
+      if (!username || !resetCode || !password) {
+        return res.status(400).json({ message: "Username, reset code, and password are required" });
+      }
+
+      if (password.length < 6) {
+        return res.status(400).json({ message: "Password must be at least 6 characters" });
+      }
+      
+      // Find user by username
+      const user = await storage.getUserByUsername(username);
+      if (!user) {
+        return res.status(400).json({ message: "Invalid username or reset code" });
+      }
+
+      // Check if user has a valid reset token that matches the code
+      if (!user.resetToken || !user.resetTokenExpiry) {
+        return res.status(400).json({ message: "No active reset code found for this user" });
+      }
+
+      if (user.resetToken !== resetCode) {
+        return res.status(400).json({ message: "Invalid reset code" });
       }
       
       // Check if token has expired
       if (new Date() > user.resetTokenExpiry) {
-        return res.status(400).json({ message: "Reset token has expired" });
+        return res.status(400).json({ message: "Reset code has expired" });
       }
       
       // Hash new password and update user
       const hashedPassword = await hashPassword(password);
       await storage.updateUserPassword(user.id, hashedPassword);
+
+      console.log(`User ${username} (${user.id}) successfully reset their password using code: ${resetCode}`);
       
       res.json({ message: "Password reset successful" });
     } catch (error) {
-      if (error instanceof ZodError) {
-        return res.status(400).json({ message: error.errors[0].message });
-      }
       console.error("Reset password error:", error);
       res.status(500).json({ message: "Password reset failed" });
     }

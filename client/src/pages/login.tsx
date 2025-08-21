@@ -328,13 +328,20 @@ export default function Login() {
               )}
               
               {!isRegister && (
-                <div className="text-center mt-4">
+                <div className="text-center mt-4 space-y-2">
                   <button
                     type="button"
                     onClick={() => setLocation("/forgot-password")}
-                    className="text-yellow-400 hover:text-yellow-300 text-sm font-medium"
+                    className="block w-full text-yellow-400 hover:text-yellow-300 text-sm font-medium"
                   >
                     Forgot Password?
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setLocation("/reset-password")}
+                    className="block w-full text-green-400 hover:text-green-300 text-sm font-medium"
+                  >
+                    Have a Reset Code?
                   </button>
                 </div>
               )}

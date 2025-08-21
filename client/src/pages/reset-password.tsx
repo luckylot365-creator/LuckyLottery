@@ -7,36 +7,32 @@ import { apiRequest } from "@/lib/queryClient";
 export default function ResetPassword() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
-  const [token, setToken] = useState("");
+  const [username, setUsername] = useState("");
+  const [resetCode, setResetCode] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [isSuccess, setIsSuccess] = useState(false);
 
-  // Extract token from URL params
-  useEffect(() => {
-    const urlParams = new URLSearchParams(window.location.search);
-    const tokenParam = urlParams.get("token");
-    if (tokenParam) {
-      setToken(tokenParam);
-    } else {
-      toast({
-        title: "Invalid Reset Link",
-        description: "The reset link is invalid or missing token",
-        variant: "destructive",
-      });
-      setLocation("/");
-    }
-  }, [setLocation, toast]);
-
   const resetPasswordMutation = useMutation({
     mutationFn: async () => {
+      if (!username.trim()) {
+        throw new Error("Username is required");
+      }
+      if (!resetCode.trim()) {
+        throw new Error("Reset code is required");
+      }
       if (!password.trim() || password.length < 6) {
         throw new Error("Password must be at least 6 characters");
       }
       if (password !== confirmPassword) {
         throw new Error("Passwords do not match");
       }
-      return await apiRequest("POST", "/api/auth/reset-password", { token, password });
+      const response = await apiRequest("POST", "/api/auth/reset-password", { 
+        username, 
+        resetCode, 
+        password 
+      });
+      return response.json();
     },
     onSuccess: () => {
       setIsSuccess(true);
@@ -100,14 +96,39 @@ export default function ResetPassword() {
               </div>
               <h1 className="text-3xl font-bold text-white mb-2">Reset Password</h1>
               <p className="text-slate-400">
-                Enter your new password below
+                Enter your username, reset code, and new password below
               </p>
             </div>
           </div>
 
-          {/* Password Inputs */}
+          {/* User Inputs */}
           <div className="luckylottery-card p-6 mb-6">
             <div className="space-y-4">
+              <div>
+                <label className="block text-white font-medium mb-2">Username</label>
+                <input
+                  type="text"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  placeholder="Enter your username"
+                  required
+                  className="luckylottery-input w-full h-12 px-4 text-white placeholder-slate-400 rounded-lg"
+                />
+              </div>
+              
+              <div>
+                <label className="block text-white font-medium mb-2">Reset Code</label>
+                <input
+                  type="text"
+                  value={resetCode}
+                  onChange={(e) => setResetCode(e.target.value)}
+                  placeholder="Enter your 6-digit reset code"
+                  required
+                  maxLength={6}
+                  className="luckylottery-input w-full h-12 px-4 text-white placeholder-slate-400 rounded-lg text-center text-xl tracking-wider"
+                />
+              </div>
+              
               <div>
                 <label className="block text-white font-medium mb-2">New Password</label>
                 <input
