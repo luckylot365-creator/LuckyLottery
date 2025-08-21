@@ -1085,7 +1085,7 @@ export default function Admin() {
       const response = await apiRequest("POST", "/api/admin/generate-reset-code", {
         userId: selectedUserForPasswordReset.id,
       });
-      return response;
+      return response.json();
     },
     onSuccess: (data: any) => {
       console.log("Reset code response:", data);
