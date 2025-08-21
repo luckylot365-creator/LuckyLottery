@@ -3281,9 +3281,15 @@ function HistoryComponent({ onEditResult, onBetDetails }: {
                           <td className="py-3 px-4 text-gray-400">
                             {(transaction.type === 'wallet_adjustment' || transaction.type === 'admin_credit' || transaction.type === 'admin_adjustment') ? (
                               <div className="flex flex-col">
-                                <span className="text-purple-400 text-xs bg-purple-900/20 border border-purple-500/30 rounded px-2 py-1">
-                                  Manual Adjustment
-                                </span>
+                                {transaction.utrNumber ? (
+                                  <span className="text-green-400 font-mono text-sm bg-green-900/20 border border-green-500/30 rounded px-2 py-1">
+                                    {transaction.utrNumber}
+                                  </span>
+                                ) : (
+                                  <span className="text-purple-400 text-xs bg-purple-900/20 border border-purple-500/30 rounded px-2 py-1">
+                                    Manual Adjustment
+                                  </span>
+                                )}
                                 <span className="text-purple-300 text-xs mt-1">✓ Admin</span>
                               </div>
                             ) : transaction.utrNumber ? (
@@ -3312,7 +3318,7 @@ function HistoryComponent({ onEditResult, onBetDetails }: {
                                   💰 Admin Balance
                                 </span>
                                 <span className="text-purple-300 text-xs text-center">
-                                  Manual Adjustment
+                                  {transaction.utrNumber ? 'UTR Added' : 'Manual Adjustment'}
                                 </span>
                               </div>
                             ) : (
