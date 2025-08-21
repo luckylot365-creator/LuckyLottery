@@ -3281,26 +3281,9 @@ function HistoryComponent({ onEditResult, onBetDetails }: {
                           <td className="py-3 px-4 text-gray-400">
                             {(transaction.type === 'wallet_adjustment' || transaction.type === 'admin_credit' || transaction.type === 'admin_adjustment') ? (
                               <div className="flex flex-col">
-                                {(() => {
-                                  // Check for UTR in utrNumber field first, then in description
-                                  const utrFromField = transaction.utrNumber;
-                                  const utrFromDesc = transaction.description?.match(/UTR[:\s]*([A-Z0-9]{10,})/i)?.[1];
-                                  const displayUtr = utrFromField || utrFromDesc;
-                                  
-                                  if (displayUtr) {
-                                    return (
-                                      <span className="text-green-400 font-mono text-sm bg-green-900/20 border border-green-500/30 rounded px-2 py-1">
-                                        {displayUtr}
-                                      </span>
-                                    );
-                                  } else {
-                                    return (
-                                      <span className="text-purple-400 text-xs bg-purple-900/20 border border-purple-500/30 rounded px-2 py-1">
-                                        Manual Adjustment
-                                      </span>
-                                    );
-                                  }
-                                })()}
+                                <span className="text-purple-400 text-xs bg-purple-900/20 border border-purple-500/30 rounded px-2 py-1">
+                                  {transaction.description || 'Manual Adjustment'}
+                                </span>
                                 <span className="text-purple-300 text-xs mt-1">✓ Admin</span>
                               </div>
                             ) : transaction.utrNumber ? (
@@ -3329,11 +3312,7 @@ function HistoryComponent({ onEditResult, onBetDetails }: {
                                   💰 Admin Balance
                                 </span>
                                 <span className="text-purple-300 text-xs text-center">
-                                  {(() => {
-                                    const utrFromField = transaction.utrNumber;
-                                    const utrFromDesc = transaction.description?.match(/UTR[:\s]*([A-Z0-9]{10,})/i)?.[1];
-                                    return (utrFromField || utrFromDesc) ? 'UTR Added' : 'Manual Adjustment';
-                                  })()}
+                                  {transaction.description || 'Manual Adjustment'}
                                 </span>
                               </div>
                             ) : (
