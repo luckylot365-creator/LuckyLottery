@@ -2993,12 +2993,56 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Add IP address from request
       fingerprintData.ipAddress = req.ip || req.connection.remoteAddress || 'unknown';
 
+      console.log(`[FINGERPRINT] Storing fingerprint for user ${userId}:`, {
+        ipAddress: fingerprintData.ipAddress,
+        userAgent: fingerprintData.userAgent?.substring(0, 50) + '...',
+        canvasFingerprint: fingerprintData.canvasFingerprint?.substring(0, 20) + '...'
+      });
+
       await storage.createUserFingerprint(userId, fingerprintData);
       
       res.json({ message: "Fingerprint stored successfully" });
     } catch (error) {
       console.error("Error storing fingerprint:", error);
       res.status(500).json({ message: "Failed to store fingerprint" });
+    }
+  });
+
+  // Test endpoint to manually trigger fingerprint collection for current user
+  app.post('/api/test-fingerprint', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = (req.session as any).userId;
+      
+      // Create a test fingerprint entry to simulate fingerprint collection
+      const testFingerprint = {
+        ipAddress: req.ip || req.connection.remoteAddress || 'test-ip',
+        userAgent: req.get('User-Agent') || 'test-agent',
+        acceptLanguage: req.get('Accept-Language') || 'en-US',
+        timezone: 'Asia/Kolkata',
+        screenResolution: '1920x1080',
+        colorDepth: 24,
+        pixelRatio: 1.0,
+        platform: 'test-platform',
+        cookiesEnabled: true,
+        doNotTrack: false,
+        canvasFingerprint: 'test-canvas-' + Math.random().toString(36).substring(7),
+        webglFingerprint: 'test-webgl-' + Math.random().toString(36).substring(7),
+        audioFingerprint: 'test-audio-' + Math.random().toString(36).substring(7),
+        fontsAvailable: ['Arial', 'Helvetica', 'Times New Roman'],
+        pluginsInstalled: ['PDF Viewer', 'Chrome PDF Viewer'],
+        connectionType: 'wifi',
+        downlink: 10,
+        effectiveType: '4g'
+      };
+
+      await storage.createUserFingerprint(userId, testFingerprint);
+      
+      console.log(`[TEST_FINGERPRINT] Created test fingerprint for user ${userId}`);
+      
+      res.json({ message: "Test fingerprint created successfully", userId });
+    } catch (error) {
+      console.error("Error creating test fingerprint:", error);
+      res.status(500).json({ message: "Failed to create test fingerprint" });
     }
   });
 
