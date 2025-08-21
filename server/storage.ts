@@ -1385,6 +1385,16 @@ export class DatabaseStorage implements IStorage {
       .where(eq(transactions.id, transactionId));
   }
 
+  async updateTransactionDescription(transactionId: number, description: string): Promise<void> {
+    await db
+      .update(transactions)
+      .set({ 
+        description: description,
+        updatedAt: new Date()
+      })
+      .where(eq(transactions.id, transactionId));
+  }
+
   async getHistoricalDraws(): Promise<any[]> {
     // Get all unique draws (latest draw per date) regardless of completion status
     // This ensures we show all dates, even those without results

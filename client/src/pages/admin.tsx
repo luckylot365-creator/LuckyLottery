@@ -559,6 +559,8 @@ export default function Admin() {
   // Image viewing and UTR states
   const [viewingDepositImage, setViewingDepositImage] = useState<any>(null);
   const [utrInput, setUtrInput] = useState<string>('');
+  const [editingDescription, setEditingDescription] = useState<any>(null);
+  const [descriptionInput, setDescriptionInput] = useState<string>('');
   
   // Real-time notification states
   const [lastTransactionCount, setLastTransactionCount] = useState(0);
@@ -1275,6 +1277,38 @@ export default function Admin() {
       toast({
         title: "Error",
         description: error instanceof Error ? error.message : "Failed to update UTR",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const updateDescriptionMutation = useMutation({
+    mutationFn: async ({ transactionId, description }: { transactionId: number; description: string }) => {
+      const response = await fetch(`/api/admin/transactions/${transactionId}/description`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ description }),
+      });
+      if (!response.ok) {
+        throw new Error('Failed to update description');
+      }
+      return response.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: "Description Updated",
+        description: "Transaction description updated successfully",
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/transactions"] });
+      setEditingDescription(null);
+      setDescriptionInput('');
+    },
+    onError: (error) => {
+      toast({
+        title: "Error",
+        description: error instanceof Error ? error.message : "Failed to update description",
         variant: "destructive",
       });
     },
@@ -3308,9 +3342,16 @@ function HistoryComponent({ onEditResult, onBetDetails }: {
                           <td className="py-3 px-4">
                             {(transaction.type === 'wallet_adjustment' || transaction.type === 'admin_credit' || transaction.type === 'admin_adjustment') ? (
                               <div className="flex flex-col gap-2">
-                                <span className="text-purple-400 text-sm text-center bg-purple-900/20 border border-purple-500/30 rounded px-2 py-1">
-                                  💰 Admin Balance
-                                </span>
+                                <Button
+                                  size="sm"
+                                  onClick={() => {
+                                    setEditingDescription(transaction);
+                                    setDescriptionInput(transaction.description || '');
+                                  }}
+                                  className="bg-purple-600 hover:bg-purple-700 text-white px-3 py-1 text-xs"
+                                >
+                                  {transaction.description ? '✏️ Edit Description' : '📝 Add Description'}
+                                </Button>
                                 <span className="text-purple-300 text-xs text-center">
                                   {transaction.description || 'Manual Adjustment'}
                                 </span>
@@ -3698,6 +3739,105 @@ function HistoryComponent({ onEditResult, onBetDetails }: {
                   onClick={() => {
                     setViewingDepositImage(null);
                     setUtrInput('');
+                  }}
+                  variant="outline"
+                  className="flex-1"
+                >
+                  Cancel
+                </Button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Description Editing Modal */}
+      {editingDescription && (
+        <div className="fixed inset-0 bg-black/90 flex items-center justify-center z-50">
+          <div className="bg-gray-900 rounded-xl p-6 w-full max-w-2xl mx-4 border border-purple-500/30">
+            <div className="flex justify-between items-center mb-6">
+              <div>
+                <h3 className="text-white text-2xl font-bold flex items-center">
+                  ✏️ Edit Transaction Description
+                </h3>
+                <p className="text-purple-400 text-sm mt-1">Update the description for this manual balance adjustment</p>
+              </div>
+              <Button
+                onClick={() => {
+                  setEditingDescription(null);
+                  setDescriptionInput('');
+                }}
+                variant="outline"
+                size="sm"
+                className="text-gray-400 hover:text-white"
+              >
+                ✕
+              </Button>
+            </div>
+            
+            <div className="space-y-4">
+              {/* Transaction Details */}
+              <div className="grid grid-cols-2 gap-4 text-sm">
+                <div>
+                  <span className="text-gray-400">User:</span>
+                  <span className="text-white ml-2">{editingDescription.username}</span>
+                </div>
+                <div>
+                  <span className="text-gray-400">Amount:</span>
+                  <span className={`ml-2 ${editingDescription.amount >= 0 ? 'text-green-400' : 'text-red-400'}`}>
+                    ₹{editingDescription.amount}
+                  </span>
+                </div>
+                <div>
+                  <span className="text-gray-400">Type:</span>
+                  <span className="text-purple-400 ml-2">Manual Adjustment</span>
+                </div>
+                <div>
+                  <span className="text-gray-400">Date:</span>
+                  <span className="text-white ml-2">
+                    {new Date(editingDescription.createdAt).toLocaleDateString()}
+                  </span>
+                </div>
+              </div>
+              
+              {/* Description Input Section */}
+              <div className="bg-purple-900/20 border border-purple-500/30 rounded-xl p-4">
+                <label className="block text-white text-lg font-semibold mb-3 flex items-center">
+                  📝 Transaction Description
+                </label>
+                <p className="text-purple-300 text-sm mb-3">
+                  Add a clear description explaining the reason for this balance adjustment
+                </p>
+                <input
+                  type="text"
+                  value={descriptionInput}
+                  onChange={(e) => setDescriptionInput(e.target.value)}
+                  placeholder="e.g., Compensation for technical issue, Bonus credit for user loyalty, etc."
+                  className="w-full bg-gray-800 border border-purple-500 rounded-lg px-4 py-3 text-white placeholder-gray-400 focus:outline-none focus:border-yellow-500 text-lg"
+                />
+                {descriptionInput && (
+                  <p className="text-green-400 text-sm mt-2 flex items-center">
+                    ✓ Description: <span className="ml-1">{descriptionInput}</span>
+                  </p>
+                )}
+              </div>
+              
+              {/* Action Buttons */}
+              <div className="flex gap-3">
+                <Button
+                  onClick={() => updateDescriptionMutation.mutate({
+                    transactionId: editingDescription.id,
+                    description: descriptionInput
+                  })}
+                  disabled={updateDescriptionMutation.isPending}
+                  className="bg-purple-600 hover:bg-purple-700 text-white flex-1"
+                >
+                  {updateDescriptionMutation.isPending ? 'Updating...' : 'Update Description'}
+                </Button>
+                <Button
+                  onClick={() => {
+                    setEditingDescription(null);
+                    setDescriptionInput('');
                   }}
                   variant="outline"
                   className="flex-1"

@@ -2640,6 +2640,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.put('/api/admin/transactions/:id/description', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = (req.session as any).userId;
+      const user = await storage.getUser(userId);
+      
+      if (!user?.isAdmin) {
+        return res.status(403).json({ message: "Admin access required" });
+      }
+
+      const transactionId = parseInt(req.params.id);
+      const { description } = req.body;
+
+      if (!transactionId) {
+        return res.status(400).json({ error: 'Transaction ID is required' });
+      }
+
+      await storage.updateTransactionDescription(transactionId, description || '');
+      
+      res.json({ message: 'Transaction description updated successfully' });
+    } catch (error) {
+      console.error('Error updating transaction description:', error);
+      res.status(500).json({ error: 'Failed to update transaction description' });
+    }
+  });
+
   // WhatsApp settings routes
   app.get('/api/admin/whatsapp', isAuthenticated, async (req: any, res) => {
     try {
