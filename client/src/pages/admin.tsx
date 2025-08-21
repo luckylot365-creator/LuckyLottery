@@ -41,6 +41,100 @@ const isFullAdmin = (user: any) => user?.role === 'admin';
 const isViewAdmin = (user: any) => user?.role === 'view_admin';
 const hasAnyAdminAccess = (user: any) => user?.isAdmin && (user?.role === 'admin' || user?.role === 'view_admin');
 
+// Date filter options
+const DATE_FILTER_OPTIONS = [
+  { value: "today", label: "Today" },
+  { value: "yesterday", label: "Yesterday" },
+  { value: "this_week", label: "This Week" },
+  { value: "last_week", label: "Last Week" },
+  { value: "this_month", label: "This Month" },
+  { value: "last_month", label: "Last Month" },
+  { value: "this_year", label: "This Year" },
+  { value: "last_year", label: "Last Year" },
+  { value: "maximum", label: "All Time" },
+  { value: "custom", label: "Custom Date" },
+];
+
+// Date filter utility functions
+const getDateRangeForFilter = (filterOption: string): { startDate?: string; endDate?: string; showAll?: boolean } => {
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  
+  switch (filterOption) {
+    case "today":
+      return { 
+        startDate: today.toISOString().split('T')[0],
+        endDate: today.toISOString().split('T')[0] 
+      };
+      
+    case "yesterday":
+      const yesterday = new Date(today);
+      yesterday.setDate(yesterday.getDate() - 1);
+      return { 
+        startDate: yesterday.toISOString().split('T')[0],
+        endDate: yesterday.toISOString().split('T')[0] 
+      };
+      
+    case "this_week":
+      const startOfWeek = new Date(today);
+      startOfWeek.setDate(today.getDate() - today.getDay());
+      const endOfWeek = new Date(startOfWeek);
+      endOfWeek.setDate(startOfWeek.getDate() + 6);
+      return { 
+        startDate: startOfWeek.toISOString().split('T')[0],
+        endDate: endOfWeek.toISOString().split('T')[0] 
+      };
+      
+    case "last_week":
+      const lastWeekStart = new Date(today);
+      lastWeekStart.setDate(today.getDate() - today.getDay() - 7);
+      const lastWeekEnd = new Date(lastWeekStart);
+      lastWeekEnd.setDate(lastWeekStart.getDate() + 6);
+      return { 
+        startDate: lastWeekStart.toISOString().split('T')[0],
+        endDate: lastWeekEnd.toISOString().split('T')[0] 
+      };
+      
+    case "this_month":
+      const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+      const endOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+      return { 
+        startDate: startOfMonth.toISOString().split('T')[0],
+        endDate: endOfMonth.toISOString().split('T')[0] 
+      };
+      
+    case "last_month":
+      const lastMonthStart = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+      const lastMonthEnd = new Date(now.getFullYear(), now.getMonth(), 0);
+      return { 
+        startDate: lastMonthStart.toISOString().split('T')[0],
+        endDate: lastMonthEnd.toISOString().split('T')[0] 
+      };
+      
+    case "this_year":
+      const startOfYear = new Date(now.getFullYear(), 0, 1);
+      const endOfYear = new Date(now.getFullYear(), 11, 31);
+      return { 
+        startDate: startOfYear.toISOString().split('T')[0],
+        endDate: endOfYear.toISOString().split('T')[0] 
+      };
+      
+    case "last_year":
+      const lastYearStart = new Date(now.getFullYear() - 1, 0, 1);
+      const lastYearEnd = new Date(now.getFullYear() - 1, 11, 31);
+      return { 
+        startDate: lastYearStart.toISOString().split('T')[0],
+        endDate: lastYearEnd.toISOString().split('T')[0] 
+      };
+      
+    case "maximum":
+      return { showAll: true };
+      
+    default: // custom
+      return {};
+  }
+};
+
 // User History Components
 function UserBalanceSummaryComponent({ userId }: { userId: string }) {
   const { data: balanceSummary, isLoading, error } = useQuery({
@@ -585,12 +679,16 @@ export default function Admin() {
   const [transactionDate, setTransactionDate] = useState(new Date().toISOString().split('T')[0]);
   const [transactionSearch, setTransactionSearch] = useState("");
   const [showAllTransactions, setShowAllTransactions] = useState(false);
+  const [dateFilterOption, setDateFilterOption] = useState("custom");
+  const [dateFilterOpen, setDateFilterOpen] = useState(false);
   
   // Member filtering states
   const [memberSearch, setMemberSearch] = useState("");
   const [memberRoleFilter, setMemberRoleFilter] = useState("all");
   const [memberBalanceFilter, setMemberBalanceFilter] = useState("all");
   const [memberDateFilter, setMemberDateFilter] = useState("");
+  const [memberDateFilterOption, setMemberDateFilterOption] = useState("custom");
+  const [memberDateFilterOpen, setMemberDateFilterOpen] = useState(false);
   
   // Bet details popup states
   const [selectedDrawForBets, setSelectedDrawForBets] = useState<number | null>(null);
@@ -741,6 +839,35 @@ export default function Admin() {
       setWhatsappNumber(whatsappData.phoneNumber || '917219839318');
     }
   }, [whatsappData]);
+
+  // Handle date filter changes
+  const handleDateFilterChange = (filterOption: string) => {
+    setDateFilterOption(filterOption);
+    setDateFilterOpen(false);
+    
+    const dateRange = getDateRangeForFilter(filterOption);
+    
+    if (dateRange.showAll) {
+      setShowAllTransactions(true);
+    } else if (dateRange.startDate) {
+      setShowAllTransactions(false);
+      setTransactionDate(dateRange.startDate);
+    }
+  };
+
+  // Handle member date filter changes
+  const handleMemberDateFilterChange = (filterOption: string) => {
+    setMemberDateFilterOption(filterOption);
+    setMemberDateFilterOpen(false);
+    
+    const dateRange = getDateRangeForFilter(filterOption);
+    
+    if (dateRange.showAll) {
+      setMemberDateFilter("");
+    } else if (dateRange.startDate) {
+      setMemberDateFilter(dateRange.startDate);
+    }
+  };
 
   // Fetch bet details for selected draw
   const { data: betDetails, isLoading: betDetailsLoading } = useQuery({
@@ -2766,12 +2893,54 @@ function HistoryComponent({ onEditResult, onBetDetails, user }: {
                   </div>
                   <div>
                     <Label className="text-yellow-400 mb-2 block">Join Date Filter</Label>
-                    <Input
-                      type="date"
-                      value={memberDateFilter}
-                      onChange={(e) => setMemberDateFilter(e.target.value)}
-                      className="bg-gray-800 text-white border-gray-600"
-                    />
+                    <div className="space-y-2">
+                      <Popover open={memberDateFilterOpen} onOpenChange={setMemberDateFilterOpen}>
+                        <PopoverTrigger asChild>
+                          <Button
+                            variant="outline"
+                            role="combobox"
+                            aria-expanded={memberDateFilterOpen}
+                            className="w-full justify-between bg-gray-800 text-white border-gray-600 hover:bg-gray-700"
+                          >
+                            {DATE_FILTER_OPTIONS.find(option => option.value === memberDateFilterOption)?.label || "Select date range..."}
+                            <ChevronDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                          </Button>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-full p-0 bg-gray-800 border-gray-600">
+                          <Command className="bg-gray-800">
+                            <CommandInput placeholder="Search date options..." className="text-white" />
+                            <CommandEmpty className="text-gray-400">No date option found.</CommandEmpty>
+                            <CommandGroup className="max-h-64 overflow-y-auto">
+                              {DATE_FILTER_OPTIONS.map((option) => (
+                                <CommandItem
+                                  key={option.value}
+                                  value={option.value}
+                                  onSelect={() => handleMemberDateFilterChange(option.value)}
+                                  className="text-white hover:bg-gray-700 cursor-pointer"
+                                >
+                                  <Check
+                                    className={cn(
+                                      "mr-2 h-4 w-4",
+                                      memberDateFilterOption === option.value ? "opacity-100" : "opacity-0"
+                                    )}
+                                  />
+                                  {option.label}
+                                </CommandItem>
+                              ))}
+                            </CommandGroup>
+                          </Command>
+                        </PopoverContent>
+                      </Popover>
+                      {memberDateFilterOption === "custom" && (
+                        <Input
+                          type="date"
+                          value={memberDateFilter}
+                          onChange={(e) => setMemberDateFilter(e.target.value)}
+                          className="bg-gray-800 text-white border-gray-600"
+                          placeholder="Select custom date"
+                        />
+                      )}
+                    </div>
                   </div>
                 </div>
 
@@ -3760,13 +3929,54 @@ function HistoryComponent({ onEditResult, onBetDetails, user }: {
                 <div className="mb-6 grid grid-cols-1 md:grid-cols-3 gap-4 p-4 bg-black/20 rounded-lg border border-yellow-500/20">
                   <div>
                     <Label className="text-yellow-400 mb-2 block">Date Filter</Label>
-                    <Input
-                      type="date"
-                      value={transactionDate}
-                      onChange={(e) => setTransactionDate(e.target.value)}
-                      className="bg-gray-800 text-white border-gray-600"
-                      disabled={showAllTransactions}
-                    />
+                    <div className="space-y-2">
+                      <Popover open={dateFilterOpen} onOpenChange={setDateFilterOpen}>
+                        <PopoverTrigger asChild>
+                          <Button
+                            variant="outline"
+                            role="combobox"
+                            aria-expanded={dateFilterOpen}
+                            className="w-full justify-between bg-gray-800 text-white border-gray-600 hover:bg-gray-700"
+                          >
+                            {DATE_FILTER_OPTIONS.find(option => option.value === dateFilterOption)?.label || "Select date range..."}
+                            <ChevronDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                          </Button>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-full p-0 bg-gray-800 border-gray-600">
+                          <Command className="bg-gray-800">
+                            <CommandInput placeholder="Search date options..." className="text-white" />
+                            <CommandEmpty className="text-gray-400">No date option found.</CommandEmpty>
+                            <CommandGroup className="max-h-64 overflow-y-auto">
+                              {DATE_FILTER_OPTIONS.map((option) => (
+                                <CommandItem
+                                  key={option.value}
+                                  value={option.value}
+                                  onSelect={() => handleDateFilterChange(option.value)}
+                                  className="text-white hover:bg-gray-700 cursor-pointer"
+                                >
+                                  <Check
+                                    className={cn(
+                                      "mr-2 h-4 w-4",
+                                      dateFilterOption === option.value ? "opacity-100" : "opacity-0"
+                                    )}
+                                  />
+                                  {option.label}
+                                </CommandItem>
+                              ))}
+                            </CommandGroup>
+                          </Command>
+                        </PopoverContent>
+                      </Popover>
+                      {dateFilterOption === "custom" && (
+                        <Input
+                          type="date"
+                          value={transactionDate}
+                          onChange={(e) => setTransactionDate(e.target.value)}
+                          className="bg-gray-800 text-white border-gray-600"
+                          placeholder="Select custom date"
+                        />
+                      )}
+                    </div>
                   </div>
                   <div>
                     <Label className="text-yellow-400 mb-2 block">Search User</Label>
@@ -4006,13 +4216,54 @@ function HistoryComponent({ onEditResult, onBetDetails, user }: {
                 <div className="mb-6 grid grid-cols-1 md:grid-cols-3 gap-4 p-4 bg-black/20 rounded-lg border border-yellow-500/20">
                   <div>
                     <Label className="text-yellow-400 mb-2 block">Date Filter</Label>
-                    <Input
-                      type="date"
-                      value={transactionDate}
-                      onChange={(e) => setTransactionDate(e.target.value)}
-                      className="bg-gray-800 text-white border-gray-600"
-                      disabled={showAllTransactions}
-                    />
+                    <div className="space-y-2">
+                      <Popover open={dateFilterOpen} onOpenChange={setDateFilterOpen}>
+                        <PopoverTrigger asChild>
+                          <Button
+                            variant="outline"
+                            role="combobox"
+                            aria-expanded={dateFilterOpen}
+                            className="w-full justify-between bg-gray-800 text-white border-gray-600 hover:bg-gray-700"
+                          >
+                            {DATE_FILTER_OPTIONS.find(option => option.value === dateFilterOption)?.label || "Select date range..."}
+                            <ChevronDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                          </Button>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-full p-0 bg-gray-800 border-gray-600">
+                          <Command className="bg-gray-800">
+                            <CommandInput placeholder="Search date options..." className="text-white" />
+                            <CommandEmpty className="text-gray-400">No date option found.</CommandEmpty>
+                            <CommandGroup className="max-h-64 overflow-y-auto">
+                              {DATE_FILTER_OPTIONS.map((option) => (
+                                <CommandItem
+                                  key={option.value}
+                                  value={option.value}
+                                  onSelect={() => handleDateFilterChange(option.value)}
+                                  className="text-white hover:bg-gray-700 cursor-pointer"
+                                >
+                                  <Check
+                                    className={cn(
+                                      "mr-2 h-4 w-4",
+                                      dateFilterOption === option.value ? "opacity-100" : "opacity-0"
+                                    )}
+                                  />
+                                  {option.label}
+                                </CommandItem>
+                              ))}
+                            </CommandGroup>
+                          </Command>
+                        </PopoverContent>
+                      </Popover>
+                      {dateFilterOption === "custom" && (
+                        <Input
+                          type="date"
+                          value={transactionDate}
+                          onChange={(e) => setTransactionDate(e.target.value)}
+                          className="bg-gray-800 text-white border-gray-600"
+                          placeholder="Select custom date"
+                        />
+                      )}
+                    </div>
                   </div>
                   <div>
                     <Label className="text-yellow-400 mb-2 block">Search User</Label>
