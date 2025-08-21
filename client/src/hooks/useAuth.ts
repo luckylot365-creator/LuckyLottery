@@ -2,18 +2,19 @@ import { useQuery } from "@tanstack/react-query";
 import type { User } from "@shared/schema";
 
 export function useAuth() {
-  const { data: user, isLoading, refetch } = useQuery<User>({
+  const { data: user, isLoading, refetch, error } = useQuery<User>({
     queryKey: ["/api/auth/user"],
     retry: false,
-    refetchInterval: false, // Disable automatic refetch to prevent redirect loops
+    refetchInterval: false,
     refetchIntervalInBackground: false,
-    staleTime: 0, // Always fetch fresh data
+    refetchOnMount: "always",
+    staleTime: 10000, // Cache for 10 seconds to prevent excessive requests
   });
 
   return {
     user,
     isLoading,
-    isAuthenticated: !!user,
-    refreshUser: refetch, // Allow manual refresh of user data
+    isAuthenticated: !!user && !error,
+    refreshUser: refetch,
   };
 }

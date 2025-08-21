@@ -27,10 +27,15 @@ export function getSession() {
 }
 
 export const isAuthenticated: RequestHandler = (req, res, next) => {
-  if (req.session && (req.session as any).userId) {
-    return next();
+  try {
+    if (req.session && (req.session as any).userId) {
+      return next();
+    }
+    return res.status(401).json({ message: 'Unauthorized' });
+  } catch (error) {
+    console.error('[AUTH_ERROR] Session check failed:', error);
+    return res.status(401).json({ message: 'Unauthorized' });
   }
-  return res.status(401).json({ message: 'Unauthorized' });
 };
 
 export function setupAuth(app: Express) {
