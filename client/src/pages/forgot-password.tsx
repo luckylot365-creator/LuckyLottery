@@ -7,27 +7,28 @@ import { apiRequest } from "@/lib/queryClient";
 export default function ForgotPassword() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
-  const [email, setEmail] = useState("");
+  const [username, setUsername] = useState("");
   const [isSubmitted, setIsSubmitted] = useState(false);
 
   const forgotPasswordMutation = useMutation({
     mutationFn: async () => {
-      if (!email.trim() || !/\S+@\S+\.\S+/.test(email)) {
-        throw new Error("Please enter a valid email address");
+      if (!username.trim()) {
+        throw new Error("Please enter your username");
       }
-      return await apiRequest("POST", "/api/auth/forgot-password", { email });
+      const response = await apiRequest("POST", "/api/auth/forgot-password", { username });
+      return response.json();
     },
     onSuccess: (data) => {
       setIsSubmitted(true);
       toast({
-        title: "Reset Link Sent!",
-        description: "Check your email for password reset instructions",
+        title: "Reset Code Generated!",
+        description: "Your reset code has been generated. Contact admin to get your code.",
         variant: "default",
       });
       
-      // For development - show the reset link
-      if (data.resetLink) {
-        console.log("Reset link:", data.resetLink);
+      // For development - show the reset code
+      if (data.resetCode) {
+        console.log("Reset code:", data.resetCode);
       }
     },
     onError: (error: Error) => {
@@ -54,9 +55,9 @@ export default function ForgotPassword() {
                 <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
               </svg>
             </div>
-            <h1 className="text-2xl font-bold text-white mb-4">Check Your Email</h1>
+            <h1 className="text-2xl font-bold text-white mb-4">Reset Code Generated</h1>
             <p className="text-slate-400 mb-6">
-              We've sent password reset instructions to your email address.
+              Your password reset code has been generated. Contact your administrator to get the code and reset your password.
             </p>
             <button
               onClick={() => setLocation("/")}
@@ -84,20 +85,20 @@ export default function ForgotPassword() {
               </div>
               <h1 className="text-3xl font-bold text-white mb-2">Forgot Password</h1>
               <p className="text-slate-400">
-                Enter your email address and we'll send you a link to reset your password
+                Enter your username and we'll generate a reset code for you
               </p>
             </div>
           </div>
 
-          {/* Email Input */}
+          {/* Username Input */}
           <div className="luckylottery-card p-6 mb-6">
             <div>
-              <label className="block text-white font-medium mb-2">Email Address</label>
+              <label className="block text-white font-medium mb-2">Username</label>
               <input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="Enter your email address"
+                type="text"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                placeholder="Enter your username"
                 required
                 className="luckylottery-input w-full h-12 px-4 text-white placeholder-slate-400 rounded-lg"
               />
@@ -114,10 +115,10 @@ export default function ForgotPassword() {
               {forgotPasswordMutation.isPending ? (
                 <div className="flex items-center justify-center gap-2">
                   <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
-                  Sending Reset Link...
+                  Generating Code...
                 </div>
               ) : (
-                "Send Reset Link"
+                "Generate Reset Code"
               )}
             </button>
           </div>

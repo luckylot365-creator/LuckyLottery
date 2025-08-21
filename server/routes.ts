@@ -184,7 +184,38 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Forgot password - Generate reset token (disabled - no email system)
   app.post('/api/auth/forgot-password', async (req, res) => {
-    res.status(400).json({ message: "Password reset is not available. Please contact support." });
+    try {
+      const { username } = req.body;
+      
+      if (!username) {
+        return res.status(400).json({ message: "Username is required" });
+      }
+
+      // Find user by username
+      const user = await storage.findUserByUsername(username);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      // Generate 6-digit reset code
+      const resetCode = Math.floor(100000 + Math.random() * 900000).toString();
+      const expiresAt = new Date(Date.now() + 15 * 60 * 1000); // 15 minutes
+
+      // Save reset token to database
+      await storage.updateUserResetToken(user.id, resetCode, expiresAt);
+
+      console.log(`User ${username} (${user.id}) requested password reset. Code: ${resetCode}`);
+
+      return res.json({
+        message: "Reset code generated successfully",
+        username: user.username,
+        resetCode: resetCode, // In production, this would not be returned
+        expiresAt: expiresAt.toISOString()
+      });
+    } catch (error) {
+      console.error("Forgot password error:", error);
+      return res.status(500).json({ message: "Internal server error" });
+    }
   });
 
   // Reset password with token
