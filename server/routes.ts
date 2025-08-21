@@ -192,7 +192,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Find user by username
-      const user = await storage.findUserByUsername(username);
+      const user = await storage.getUserByUsername(username);
       if (!user) {
         return res.status(404).json({ message: "User not found" });
       }
