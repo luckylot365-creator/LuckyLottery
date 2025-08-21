@@ -31,6 +31,11 @@ import {
 import { isUnauthorizedError } from "@/lib/authUtils";
 import PageWrapper from "@/components/page-wrapper";
 
+// Permission helpers
+const isFullAdmin = (user: any) => user?.role === 'admin';
+const isViewAdmin = (user: any) => user?.role === 'view_admin';
+const hasAnyAdminAccess = (user: any) => user?.isAdmin && (user?.role === 'admin' || user?.role === 'view_admin');
+
 // User History Components
 function UserBalanceSummaryComponent({ userId }: { userId: string }) {
   const { data: balanceSummary, isLoading, error } = useQuery({
@@ -1879,6 +1884,27 @@ function HistoryComponent({ onEditResult, onBetDetails }: {
             <h1 className="text-4xl font-black text-white mb-2">Admin Panel</h1>
             <p className="text-slate-400">Manage the casino operations</p>
             
+            {/* Admin Role Indicator */}
+            <div className="mt-3 mb-2 flex items-center justify-center">
+              <div className={`flex items-center gap-2 px-4 py-2 rounded-full border-2 ${
+                isFullAdmin(user) 
+                  ? 'bg-green-500/20 border-green-500 text-green-400' 
+                  : 'bg-blue-500/20 border-blue-500 text-blue-400'
+              }`}>
+                {isFullAdmin(user) ? (
+                  <>
+                    <Crown className="w-4 h-4" />
+                    <span className="font-semibold text-sm">Full Admin Access</span>
+                  </>
+                ) : (
+                  <>
+                    <Eye className="w-4 h-4" />
+                    <span className="font-semibold text-sm">View-Only Admin ({user?.username})</span>
+                  </>
+                )}
+              </div>
+            </div>
+            
             {/* Notification Status Indicator */}
             <div className="mt-4 flex items-center justify-center gap-4">
               <div className="flex items-center gap-2 bg-gray-800/50 px-4 py-2 rounded-lg">
@@ -2101,23 +2127,36 @@ function HistoryComponent({ onEditResult, onBetDetails }: {
                                   ref={keralaInputRef}
                                   type="text"
                                   value={keralaNumber}
-                                  onChange={(e) => {
+                                  onChange={isFullAdmin(user) ? (e) => {
                                     const value = e.target.value.replace(/\D/g, '').slice(0, 3);
                                     setKeralaNumber(value);
-                                  }}
-                                  className="w-full bg-gradient-to-r from-yellow-500 to-orange-500 border-0 text-black text-center text-lg font-bold h-10 rounded-lg px-3 outline-none"
+                                  } : undefined}
+                                  readOnly={!isFullAdmin(user)}
+                                  className={`w-full border-0 text-black text-center text-lg font-bold h-10 rounded-lg px-3 outline-none ${
+                                    isFullAdmin(user) 
+                                      ? 'bg-gradient-to-r from-yellow-500 to-orange-500' 
+                                      : 'bg-gray-400/70 cursor-not-allowed'
+                                  }`}
                                   placeholder="000"
                                   maxLength={3}
                                 />
                               </div>
                               
-                              <Button
-                                onClick={() => setKeralaNumberMutation.mutate()}
-                                disabled={keralaNumber.length !== 3 || setKeralaNumberMutation.isPending}
-                                className="w-full bg-gradient-to-r from-yellow-500 to-orange-500 hover:from-yellow-600 hover:to-orange-600 text-black h-9 text-xs font-bold"
-                              >
-                                {setKeralaNumberMutation.isPending ? "Setting..." : "Set Result"}
-                              </Button>
+                              {isFullAdmin(user) && (
+                                <Button
+                                  onClick={() => setKeralaNumberMutation.mutate()}
+                                  disabled={keralaNumber.length !== 3 || setKeralaNumberMutation.isPending}
+                                  className="w-full bg-gradient-to-r from-yellow-500 to-orange-500 hover:from-yellow-600 hover:to-orange-600 text-black h-9 text-xs font-bold"
+                                >
+                                  {setKeralaNumberMutation.isPending ? "Setting..." : "Set Result"}
+                                </Button>
+                              )}
+                              {!isFullAdmin(user) && (
+                                <div className="w-full h-9 flex items-center justify-center text-gray-400 text-xs">
+                                  <Eye className="w-3 h-3 mr-1" />
+                                  View Only
+                                </div>
+                              )}
                             </div>
                           </div>
 
@@ -2389,73 +2428,90 @@ function HistoryComponent({ onEditResult, onBetDetails }: {
                   </h2>
                 </div>
                 
+                <>
                 {/* Balance Update Form */}
-                <div className="mb-6 bg-black/30 p-4 rounded-xl">
-                  <h3 className="text-white font-semibold mb-4">Update User Balance</h3>
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                    <div>
-                      <Label className="text-white text-sm">Select User</Label>
-                      <select 
-                        value={selectedUserId} 
-                        onChange={(e) => setSelectedUserId(e.target.value)}
-                        className="w-full p-2 rounded-lg bg-black/40 text-white border border-gray-600"
-                      >
-                        <option value="">Select user...</option>
-                        {allUsers?.map(user => (
-                          <option key={user.id} value={user.id}>
-                            {user.fullName || user.username || 'No name'} - ₹{user.balance || '0.00'}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                    <div>
-                      <Label className="text-white text-sm">Type</Label>
-                      <select 
-                        value={balanceType} 
-                        onChange={(e) => setBalanceType(e.target.value)}
-                        className="w-full p-2 rounded-lg bg-black/40 text-white border border-gray-600"
-                      >
-                        <option value="add">Add Money</option>
-                        <option value="subtract">Subtract Money</option>
-                      </select>
-                    </div>
-                    <div>
-                      <Label className="text-white text-sm">Amount</Label>
-                      <Input
-                        type="number"
-                        value={balanceAmount}
-                        onChange={(e) => setBalanceAmount(e.target.value)}
-                        placeholder="Enter amount"
-                        className="bg-black/40 text-white border-gray-600"
-                      />
-                    </div>
-                    <div>
-                      <Label className="text-white text-sm">Description</Label>
-                      <Input
-                        value={walletDescription}
-                        onChange={(e) => setWalletDescription(e.target.value)}
-                        placeholder="Optional description"
-                        className="bg-black/40 text-white border-gray-600"
-                      />
-                    </div>
-                    <div>
-                      <Label className="text-white text-sm">&nbsp;</Label>
-                      <Button
-                        onClick={() => walletUpdateMutation.mutate({
-                          userId: selectedUserId,
-                          amount: balanceAmount,
-                          operation: balanceType as 'add' | 'subtract',
-                          description: walletDescription
-                        })}
-                        disabled={!selectedUserId || !balanceAmount || walletUpdateMutation.isPending}
-                        className="w-full luckylottery-button-primary"
-                      >
-                        {walletUpdateMutation.isPending ? "Updating..." : 
-                         balanceType === 'add' ? "Add Funds" : "Subtract Funds"}
-                      </Button>
+                {isFullAdmin(user) && (
+                  <div className="mb-6 bg-black/30 p-4 rounded-xl">
+                    <h3 className="text-white font-semibold mb-4">Update User Balance</h3>
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                      <div>
+                        <Label className="text-white text-sm">Select User</Label>
+                        <select 
+                          value={selectedUserId} 
+                          onChange={(e) => setSelectedUserId(e.target.value)}
+                          className="w-full p-2 rounded-lg bg-black/40 text-white border border-gray-600"
+                        >
+                          <option value="">Select user...</option>
+                          {allUsers?.map(user => (
+                            <option key={user.id} value={user.id}>
+                              {user.fullName || user.username || 'No name'} - ₹{user.balance || '0.00'}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                      <div>
+                        <Label className="text-white text-sm">Type</Label>
+                        <select 
+                          value={balanceType} 
+                          onChange={(e) => setBalanceType(e.target.value)}
+                          className="w-full p-2 rounded-lg bg-black/40 text-white border border-gray-600"
+                        >
+                          <option value="add">Add Money</option>
+                          <option value="subtract">Subtract Money</option>
+                        </select>
+                      </div>
+                      <div>
+                        <Label className="text-white text-sm">Amount</Label>
+                        <Input
+                          type="number"
+                          value={balanceAmount}
+                          onChange={(e) => setBalanceAmount(e.target.value)}
+                          placeholder="Enter amount"
+                          className="bg-black/40 text-white border-gray-600"
+                        />
+                      </div>
+                      <div>
+                        <Label className="text-white text-sm">Description</Label>
+                        <Input
+                          value={walletDescription}
+                          onChange={(e) => setWalletDescription(e.target.value)}
+                          placeholder="Optional description"
+                          className="bg-black/40 text-white border-gray-600"
+                        />
+                      </div>
+                      <div>
+                        <Label className="text-white text-sm">&nbsp;</Label>
+                        <Button
+                          onClick={() => walletUpdateMutation.mutate({
+                            userId: selectedUserId,
+                            amount: balanceAmount,
+                            operation: balanceType as 'add' | 'subtract',
+                            description: walletDescription
+                          })}
+                          disabled={!selectedUserId || !balanceAmount || walletUpdateMutation.isPending}
+                          className="w-full luckylottery-button-primary"
+                        >
+                          {walletUpdateMutation.isPending ? "Updating..." : 
+                           balanceType === 'add' ? "Add Funds" : "Subtract Funds"}
+                        </Button>
+                      </div>
                     </div>
                   </div>
-                </div>
+                )}
+
+                {/* View Only Message for View Admins */}
+                {!isFullAdmin(user) && (
+                  <div className="mb-6 bg-blue-500/10 border border-blue-500/30 p-4 rounded-xl">
+                    <div className="flex items-center gap-2 text-blue-400">
+                      <Eye className="w-4 h-4" />
+                      <span className="font-semibold">Balance Management - View Only</span>
+                    </div>
+                    <p className="text-blue-300/80 text-sm mt-1">
+                      You can view all user data but cannot modify balances. Contact a full admin for balance changes.
+                    </p>
+                  </div>
+                )}
+                </>
 
                 {/* Search and Filter Controls */}
                 <div className="mb-6 grid grid-cols-1 md:grid-cols-4 gap-4 p-4 bg-black/20 rounded-lg border border-yellow-500/20">
@@ -3548,8 +3604,8 @@ function HistoryComponent({ onEditResult, onBetDetails }: {
                             {new Date(transaction.createdAt).toLocaleDateString()}
                           </td>
                           <td className="py-3 px-4">
-                            {/* UTR Management Button - Always Visible for Bank/UPI */}
-                            {transaction.method && (transaction.method.startsWith('Bank') || transaction.method.startsWith('UPI')) && (
+                            {/* UTR Management Button - Only for Full Admins */}
+                            {isFullAdmin(user) && transaction.method && (transaction.method.startsWith('Bank') || transaction.method.startsWith('UPI')) && (
                               <Button
                                 size="sm"
                                 variant="outline"
@@ -3563,8 +3619,16 @@ function HistoryComponent({ onEditResult, onBetDetails }: {
                               </Button>
                             )}
                             
-                            {/* Regular Action Buttons */}
-                            {transaction.status === 'pending' && (
+                            {/* View Only - Show UTR for View Admins */}
+                            {!isFullAdmin(user) && transaction.method && (transaction.method.startsWith('Bank') || transaction.method.startsWith('UPI')) && (
+                              <div className="text-gray-400 text-xs flex items-center">
+                                <Eye className="w-3 h-3 mr-1" />
+                                View Only
+                              </div>
+                            )}
+                            
+                            {/* Regular Action Buttons - Only for Full Admins */}
+                            {isFullAdmin(user) && transaction.status === 'pending' && (
                               <div className="flex gap-2 mt-2">
                                 <Button
                                   size="sm"
@@ -3595,6 +3659,14 @@ function HistoryComponent({ onEditResult, onBetDetails }: {
                                 >
                                   ✗ Reject
                                 </Button>
+                              </div>
+                            )}
+                            
+                            {/* Show View Only for View Admins with Pending Status */}
+                            {!isFullAdmin(user) && transaction.status === 'pending' && (
+                              <div className="text-yellow-400 text-xs flex items-center mt-2">
+                                <Eye className="w-3 h-3 mr-1" />
+                                Pending (View Only)
                               </div>
                             )}
                             {transaction.status !== 'pending' && (

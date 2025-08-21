@@ -11,6 +11,22 @@ import multer from 'multer';
 import { db } from "./db";
 import { sql, desc, and, eq, or } from "drizzle-orm";
 
+// Permission helper functions
+function requireFullAdmin(user: any) {
+  if (!user?.isAdmin) {
+    throw new Error("Admin access required");
+  }
+  if (user.role === 'view_admin') {
+    throw new Error("Full admin privileges required for this action");
+  }
+}
+
+function requireAnyAdmin(user: any) {
+  if (!user?.isAdmin || (user.role !== 'admin' && user.role !== 'view_admin')) {
+    throw new Error("Admin access required");
+  }
+}
+
 // Helper function to get next day
 function getNextDay(dateStr: string): string {
   const date = new Date(dateStr);
@@ -1423,9 +1439,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const userId = (req.session as any).userId;
       const user = await storage.getUser(userId);
       
-      if (!user?.isAdmin) {
-        return res.status(403).json({ message: "Admin access required" });
-      }
+      requireAnyAdmin(user);
 
       const draws = await storage.getPreviousDraws();
       res.json(draws);
@@ -2038,9 +2052,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const userId = (req.session as any).userId;
       const user = await storage.getUser(userId);
       
-      if (!user?.isAdmin) {
-        return res.status(403).json({ message: "Admin access required" });
-      }
+      requireFullAdmin(user);
 
       const { transactionId, status, userId: targetUserId, amount, type } = req.body;
       
@@ -2188,9 +2200,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/payment-methods", isAuthenticated, async (req: any, res) => {
     try {
       const user = await storage.getUser((req.session as any).userId);
-      if (!user?.isAdmin) {
-        return res.status(403).json({ message: "Admin access required" });
-      }
+      requireFullAdmin(user);
 
       const paymentMethod = await storage.createPaymentMethod(req.body);
       res.json(paymentMethod);
@@ -2238,9 +2248,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const userId = (req.session as any).userId;
       const user = await storage.getUser(userId);
       
-      if (!user?.isAdmin) {
-        return res.status(403).json({ message: "Admin access required" });
-      }
+      requireAnyAdmin(user);
 
       // Disable caching for this endpoint since commission data changes frequently
       res.set({

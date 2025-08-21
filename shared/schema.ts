@@ -37,6 +37,7 @@ export const users = pgTable("users", {
   mobileNumber: varchar("mobile_number", { length: 10 }).notNull(),
   balance: decimal("balance", { precision: 10, scale: 2 }).default("0.00"),
   isAdmin: boolean("is_admin").default(false),
+  role: varchar("role", { length: 20 }).default("user"), // user, admin, view_admin
   resetToken: varchar("reset_token"),
   resetTokenExpiry: timestamp("reset_token_expiry"),
   // Referral system fields
