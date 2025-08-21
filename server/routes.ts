@@ -3095,6 +3095,73 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Analyze user for duplicates - alternative endpoint for frontend
+  app.get('/api/duplicates/analyze/:userId', isAuthenticated, async (req: any, res) => {
+    try {
+      const sessionUserId = (req.session as any).userId;
+      const user = await storage.getUser(sessionUserId);
+      
+      if (!user?.isAdmin) {
+        return res.status(403).json({ message: "Admin access required" });
+      }
+
+      const userId = req.params.userId;
+      const targetUser = await storage.getUser(userId);
+      
+      if (!targetUser) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      // Get device fingerprints for the target user
+      const targetFingerprints = await storage.getUserDeviceFingerprints(userId);
+      
+      if (!targetFingerprints || targetFingerprints.length === 0) {
+        return res.json([]);
+      }
+
+      // Get the most recent fingerprint
+      const latestFingerprint = targetFingerprints[0];
+      
+      // Find similar users
+      const similarUsers = await storage.findSimilarUsers(userId, 0.7); // 70% similarity threshold
+      
+      const analyses = [];
+      
+      for (const similar of similarUsers) {
+        const similarUser = await storage.getUser(similar.userId);
+        if (similarUser && similarUser.id !== userId) {
+          const similarFingerprint = await storage.getUserDeviceFingerprints(similar.userId);
+          const mostRecentSimilar = similarFingerprint?.[0];
+          
+          const analysisData = {
+            ipSimilarity: latestFingerprint.ipAddress === (mostRecentSimilar?.ipAddress) ? 100 : 0,
+            deviceSimilarity: similar.similarity,
+            behaviorSimilarity: 0,
+            passwordSimilarity: 0,
+            overallScore: similar.similarity,
+            matchedFields: {
+              ipAddress: latestFingerprint.ipAddress === (mostRecentSimilar?.ipAddress),
+              userAgent: latestFingerprint.userAgent === (mostRecentSimilar?.userAgent),
+              canvasFingerprint: latestFingerprint.canvasFingerprint === (mostRecentSimilar?.canvasFingerprint),
+              webglFingerprint: latestFingerprint.webglFingerprint === (mostRecentSimilar?.webglFingerprint),
+              screenResolution: latestFingerprint.screenResolution === (mostRecentSimilar?.screenResolution)
+            }
+          };
+
+          analyses.push({
+            suspiciousUser: similarUser,
+            analysis: analysisData
+          });
+        }
+      }
+      
+      res.json(analyses);
+    } catch (error) {
+      console.error("Error analyzing duplicates:", error);
+      res.status(500).json({ message: "Failed to analyze duplicates" });
+    }
+  });
+
   // Update duplicate analysis review (admin only)
   app.post('/api/admin/duplicates/:analysisId/review', isAuthenticated, async (req: any, res) => {
     try {

@@ -2377,6 +2377,33 @@ export class DatabaseStorage implements IStorage {
       })
       .where(eq(duplicateAnalysis.id, analysisId));
   }
+
+  async findSimilarUsers(userId: string, threshold: number = 0.7): Promise<{ userId: string; similarity: number }[]> {
+    const userFingerprints = await this.getUserDeviceFingerprints(userId);
+    if (!userFingerprints || userFingerprints.length === 0) {
+      return [];
+    }
+
+    const targetFingerprint = userFingerprints[0];
+    const allFingerprints = await db.select().from(deviceFingerprints);
+    
+    const similarities: { userId: string; similarity: number }[] = [];
+    
+    for (const fp of allFingerprints) {
+      if (fp.userId === userId) continue;
+      
+      const similarity = this.calculateDeviceSimilarity(targetFingerprint, fp) / 100;
+      
+      if (similarity >= threshold) {
+        similarities.push({
+          userId: fp.userId,
+          similarity: similarity * 100
+        });
+      }
+    }
+    
+    return similarities.sort((a, b) => b.similarity - a.similarity);
+  }
 }
 
 export const storage = new DatabaseStorage();
