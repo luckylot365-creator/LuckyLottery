@@ -216,8 +216,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Admin: Reset user password
-  app.post('/api/admin/reset-user-password', isAuthenticated, async (req, res) => {
+  // Admin: Generate password reset code for user
+  app.post('/api/admin/generate-reset-code', isAuthenticated, async (req, res) => {
     try {
       const adminUserId = (req.session as any).userId;
       const adminUser = await storage.getUser(adminUserId);
@@ -226,14 +226,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(403).json({ message: "Admin access required" });
       }
 
-      const { userId, newPassword } = req.body;
+      const { userId } = req.body;
       
-      if (!userId || !newPassword) {
-        return res.status(400).json({ message: "User ID and new password are required" });
-      }
-
-      if (newPassword.length < 6) {
-        return res.status(400).json({ message: "Password must be at least 6 characters" });
+      if (!userId) {
+        return res.status(400).json({ message: "User ID is required" });
       }
 
       // Check if target user exists
@@ -242,15 +238,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "User not found" });
       }
 
-      // Hash new password and update user
-      const hashedPassword = await hashPassword(newPassword);
-      await storage.updateUserPassword(userId, hashedPassword);
+      // Generate a 6-digit reset code
+      const resetCode = Math.floor(100000 + Math.random() * 900000).toString();
+      const expiresAt = new Date(Date.now() + 15 * 60 * 1000); // 15 minutes from now
+
+      // Store the reset code in database (using existing forgot password infrastructure)
+      await storage.updateUserResetToken(userId, resetCode, expiresAt);
       
-      console.log(`Admin ${adminUser.username} reset password for user ${targetUser.username} (${userId})`);
-      res.json({ message: "User password reset successful" });
+      console.log(`Admin ${adminUser.username} generated reset code for user ${targetUser.username} (${userId}): ${resetCode}`);
+      res.json({ 
+        message: "Reset code generated successfully",
+        username: targetUser.username,
+        resetCode: resetCode,
+        expiresAt: expiresAt.toISOString()
+      });
     } catch (error) {
-      console.error("Admin reset password error:", error);
-      res.status(500).json({ message: "Failed to reset user password" });
+      console.error("Admin generate reset code error:", error);
+      res.status(500).json({ message: "Failed to generate reset code" });
     }
   });
 

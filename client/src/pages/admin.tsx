@@ -599,8 +599,8 @@ export default function Admin() {
   // Password reset states
   const [showPasswordResetDialog, setShowPasswordResetDialog] = useState(false);
   const [selectedUserForPasswordReset, setSelectedUserForPasswordReset] = useState<any>(null);
-  const [newPassword, setNewPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
+  const [resetCode, setResetCode] = useState("");
+  const [codeExpiration, setCodeExpiration] = useState<string>("");
 
   // Focus preservation refs
   const keralaInputRef = useRef<HTMLInputElement>(null);
@@ -1075,38 +1075,30 @@ export default function Admin() {
     },
   });
 
-  // Password reset mutation
+  // Generate reset code mutation
   const resetPasswordMutation = useMutation({
     mutationFn: async () => {
-      if (!selectedUserForPasswordReset || !newPassword) {
-        throw new Error("User and new password are required");
-      }
-      if (newPassword.length < 6) {
-        throw new Error("Password must be at least 6 characters");
-      }
-      if (newPassword !== confirmPassword) {
-        throw new Error("Passwords do not match");
+      if (!selectedUserForPasswordReset) {
+        throw new Error("User is required");
       }
       
-      await apiRequest("POST", "/api/admin/reset-user-password", {
+      const response = await apiRequest("POST", "/api/admin/generate-reset-code", {
         userId: selectedUserForPasswordReset.id,
-        newPassword: newPassword,
       });
+      return response;
     },
-    onSuccess: () => {
+    onSuccess: (data: any) => {
+      setResetCode(data.resetCode);
+      setCodeExpiration(data.expiresAt);
       toast({
-        title: "Success",
-        description: `Password reset successfully for ${selectedUserForPasswordReset?.username}!`,
+        title: "Reset Code Generated",
+        description: `Reset code generated for ${selectedUserForPasswordReset?.username}. Code expires in 15 minutes.`,
       });
-      setShowPasswordResetDialog(false);
-      setSelectedUserForPasswordReset(null);
-      setNewPassword("");
-      setConfirmPassword("");
     },
     onError: (error: Error) => {
       toast({
         title: "Error",
-        description: error.message || "Failed to reset password",
+        description: error.message || "Failed to generate reset code",
         variant: "destructive",
       });
     },
@@ -4427,8 +4419,8 @@ function HistoryComponent({ onEditResult, onBetDetails, user }: {
             if (e.target === e.currentTarget) {
               setShowPasswordResetDialog(false);
               setSelectedUserForPasswordReset(null);
-              setNewPassword("");
-              setConfirmPassword("");
+              setResetCode("");
+              setCodeExpiration("");
             }
           }}
         >
@@ -4442,8 +4434,8 @@ function HistoryComponent({ onEditResult, onBetDetails, user }: {
                 onClick={() => {
                   setShowPasswordResetDialog(false);
                   setSelectedUserForPasswordReset(null);
-                  setNewPassword("");
-                  setConfirmPassword("");
+                  setResetCode("");
+                  setCodeExpiration("");
                 }}
                 className="text-white hover:bg-red-500"
               >
@@ -4461,49 +4453,61 @@ function HistoryComponent({ onEditResult, onBetDetails, user }: {
                 </label>
               </div>
 
-              <div>
-                <label className="text-slate-300 text-sm block mb-2">New Password</label>
-                <input
-                  type="password"
-                  value={newPassword}
-                  onChange={(e) => setNewPassword(e.target.value)}
-                  className="w-full p-3 bg-black/40 border border-gray-600 rounded-lg text-white placeholder-gray-400"
-                  placeholder="Enter new password (min 6 characters)"
-                  minLength={6}
-                />
-              </div>
-
-              <div>
-                <label className="text-slate-300 text-sm block mb-2">Confirm Password</label>
-                <input
-                  type="password"
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                  className="w-full p-3 bg-black/40 border border-gray-600 rounded-lg text-white placeholder-gray-400"
-                  placeholder="Confirm new password"
-                />
-              </div>
+              {!resetCode ? (
+                <div className="text-center py-4">
+                  <div className="text-slate-300 mb-4">
+                    Click "Generate Reset Code" to create a temporary code for this user.
+                  </div>
+                  <div className="text-sm text-yellow-400">
+                    The user will need this code to reset their password on the reset password page.
+                  </div>
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  <div className="bg-green-500/10 border border-green-500 rounded-lg p-4">
+                    <div className="text-green-400 font-semibold text-sm mb-2">Reset Code Generated</div>
+                    <div className="text-white text-2xl font-mono tracking-wider text-center py-2 bg-black/40 rounded">
+                      {resetCode}
+                    </div>
+                    <div className="text-slate-300 text-sm mt-2 text-center">
+                      Expires: {codeExpiration ? new Date(codeExpiration).toLocaleString() : 'Unknown'}
+                    </div>
+                  </div>
+                  
+                  <div className="bg-blue-500/10 border border-blue-500 rounded-lg p-4">
+                    <div className="text-blue-400 font-semibold text-sm mb-2">Instructions for User</div>
+                    <div className="text-slate-300 text-sm space-y-1">
+                      <div>1. Go to the "Forgot Password" page</div>
+                      <div>2. Enter their username: <span className="text-yellow-400 font-mono">{selectedUserForPasswordReset?.username}</span></div>
+                      <div>3. Enter this reset code: <span className="text-green-400 font-mono">{resetCode}</span></div>
+                      <div>4. Set their new password</div>
+                    </div>
+                  </div>
+                </div>
+              )}
 
               <div className="flex gap-3 mt-6">
                 <Button
                   onClick={() => {
                     setShowPasswordResetDialog(false);
                     setSelectedUserForPasswordReset(null);
-                    setNewPassword("");
-                    setConfirmPassword("");
+                    setResetCode("");
+                    setCodeExpiration("");
                   }}
                   variant="outline"
                   className="flex-1 border-gray-500 text-gray-300 hover:bg-gray-500"
                 >
-                  Cancel
+                  Close
                 </Button>
-                <Button
-                  onClick={() => resetPasswordMutation.mutate()}
-                  disabled={resetPasswordMutation.isPending || !newPassword || !confirmPassword}
-                  className="flex-1 bg-red-500 hover:bg-red-600 text-white"
-                >
-                  {resetPasswordMutation.isPending ? "Resetting..." : "Reset Password"}
-                </Button>
+                {!resetCode && (
+                  <Button
+                    onClick={() => resetPasswordMutation.mutate()}
+                    disabled={resetPasswordMutation.isPending}
+                    className="flex-1 bg-blue-500 hover:bg-blue-600 text-white"
+                  >
+                    {resetPasswordMutation.isPending ? "Generating..." : "Generate Reset Code"}
+                  </Button>
+                )}
               </div>
             </div>
           </div>

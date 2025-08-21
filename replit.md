@@ -6,6 +6,7 @@ Royal Casino is a premium Satta Matka (number betting) web application designed 
 ## User Preferences
 Preferred communication style: Simple, everyday language.
 CRITICAL: Referral commissions go to SEPARATE referral wallet (totalCommission field), NEVER to main balance. Main balance and referral commission balance must remain completely separate at all times. Transaction limits: users can only request 1 pending deposit and 1 pending withdrawal at a time.
+SECURITY PREFERENCE: Password reset should use temporary codes that users enter themselves, NOT direct admin password setting. Users must feel secure that admins cannot directly set their passwords.
 
 ## System Architecture
 
