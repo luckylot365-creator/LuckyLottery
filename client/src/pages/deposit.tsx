@@ -88,10 +88,28 @@ export default function Deposit() {
         throw new Error("Payment screenshot is required");
       }
       
+      // Validate file object before using it
+      if (!paymentScreenshot.name || !paymentScreenshot.type || paymentScreenshot.size === 0) {
+        console.error('Invalid file object detected:', paymentScreenshot);
+        throw new Error("Please re-select your payment screenshot and try again");
+      }
+      
+      // Create fresh FormData with validation
       const formData = new FormData();
       formData.append('amount', amount);
       formData.append('method', method || '');
-      formData.append('paymentScreenshot', paymentScreenshot);
+      
+      try {
+        formData.append('paymentScreenshot', paymentScreenshot);
+        console.log('FormData created successfully with file:', {
+          name: paymentScreenshot.name,
+          type: paymentScreenshot.type,
+          size: paymentScreenshot.size
+        });
+      } catch (error) {
+        console.error('Error appending file to FormData:', error);
+        throw new Error("File upload failed. Please re-select your screenshot and try again");
+      }
       
       const response = await fetch('/api/deposit', {
         method: 'POST',
@@ -123,11 +141,26 @@ export default function Deposit() {
       queryClient.invalidateQueries({ queryKey: ['/api/auth/user'] });
     },
     onError: (error: Error) => {
-      toast({
-        title: "Deposit Failed",
-        description: error.message,
-        variant: "destructive",
-      });
+      console.error('Deposit mutation error:', error);
+      
+      // Special handling for file-related errors
+      if (error.message.includes("re-select your payment screenshot")) {
+        // Clear the corrupted file state
+        setPaymentScreenshot(null);
+        setScreenshotPreview(null);
+        
+        toast({
+          title: "File Upload Issue",
+          description: "Please select your payment screenshot again and retry the deposit.",
+          variant: "destructive",
+        });
+      } else {
+        toast({
+          title: "Deposit Failed",
+          description: error.message,
+          variant: "destructive",
+        });
+      }
     },
   });
 
@@ -139,7 +172,20 @@ export default function Deposit() {
         size: `${(file.size / (1024 * 1024)).toFixed(2)}MB`
       });
 
-      setPaymentScreenshot(file);
+      // Validate file before setting state
+      if (!file.name || !file.type || file.size === 0) {
+        console.error('Invalid file detected during selection:', file);
+        toast({
+          title: "Invalid File",
+          description: "Please select a valid image file.",
+          variant: "destructive",
+        });
+        return;
+      }
+
+      // Create a fresh file reference to avoid stale references
+      const freshFile = new File([file], file.name, { type: file.type });
+      setPaymentScreenshot(freshFile);
       
       // Enhanced FileReader with better error handling
       const reader = new FileReader();
@@ -176,6 +222,7 @@ export default function Deposit() {
           variant: "destructive",
         });
         setPaymentScreenshot(null);
+        setScreenshotPreview(null);
       };
 
       reader.onabort = () => {
@@ -185,10 +232,12 @@ export default function Deposit() {
           description: "Image upload was cancelled. Please try again.",
           variant: "destructive",
         });
+        setPaymentScreenshot(null);
+        setScreenshotPreview(null);
       };
 
       // Start reading the file
-      reader.readAsDataURL(file);
+      reader.readAsDataURL(freshFile);
       
     } catch (error) {
       console.error('Error in handleImageSelect:', error);
@@ -197,6 +246,8 @@ export default function Deposit() {
         description: "Failed to process selected image. Please try again.",
         variant: "destructive",
       });
+      setPaymentScreenshot(null);
+      setScreenshotPreview(null);
     }
   };
 
