@@ -221,17 +221,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Reset password with username and reset code
   app.post('/api/auth/reset-password', async (req, res) => {
     try {
-      console.log("Reset password request received:", { 
-        body: req.body, 
-        hasUsername: !!req.body?.username,
-        hasResetCode: !!req.body?.resetCode,
-        hasPassword: !!req.body?.password 
-      });
-      
       const { username, resetCode, password } = req.body;
       
       if (!username || !resetCode || !password) {
-        console.error("Missing required fields:", { username: !!username, resetCode: !!resetCode, password: !!password });
         return res.status(400).json({ message: "Username, reset code, and password are required" });
       }
 

@@ -27,7 +27,6 @@ export default function ResetPassword() {
       if (password !== confirmPassword) {
         throw new Error("Passwords do not match");
       }
-      console.log("Sending reset password request:", { username, resetCode, password: "***" });
       const response = await apiRequest("POST", "/api/auth/reset-password", { 
         username, 
         resetCode, 
@@ -36,7 +35,6 @@ export default function ResetPassword() {
       
       if (!response.ok) {
         const errorData = await response.json();
-        console.error("Reset password error:", errorData);
         throw new Error(errorData.message || "Password reset failed");
       }
       
