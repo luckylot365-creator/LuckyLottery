@@ -1582,7 +1582,7 @@ export default function Admin() {
   }, [allTransactions, lastTransactionCount]);
 
 // Modal component for editing results
-function EditModalContent({ draw, onEditResult, onClearResult }: { draw: any; onEditResult: (drawId: number, drawType: string, number: string) => void; onClearResult: (drawId: number, drawType: string) => void }) {
+function EditModalContent({ draw, onEditResult, onClearResult, user }: { draw: any; onEditResult: (drawId: number, drawType: string, number: string) => void; onClearResult: (drawId: number, drawType: string) => void; user: any }) {
   const [editNumbers, setEditNumbers] = useState({
     kerala: draw.keralaNumber || '',
     nagaland1pm: draw.nagaland1PM || '',
@@ -1599,30 +1599,44 @@ function EditModalContent({ draw, onEditResult, onClearResult }: { draw: any; on
           type="text"
           value={editNumbers.kerala}
           onChange={(e) => {
+            if (!isFullAdmin(user)) return;
             const value = e.target.value.replace(/\D/g, '').slice(0, 3);
             setEditNumbers(prev => ({ ...prev, kerala: value }));
           }}
-          className="w-full bg-gradient-to-r from-yellow-500 to-orange-500 border-0 text-black text-center text-lg font-bold rounded-lg h-10 px-3 outline-none"
+          disabled={!isFullAdmin(user)}
+          className={`w-full border-0 text-black text-center text-lg font-bold rounded-lg h-10 px-3 outline-none ${
+            isFullAdmin(user) 
+              ? 'bg-gradient-to-r from-yellow-500 to-orange-500' 
+              : 'bg-gray-400 cursor-not-allowed opacity-50'
+          }`}
           placeholder="000"
           maxLength={3}
         />
         <div className="flex gap-1 mt-2">
-          <Button
-            onClick={() => onEditResult(draw.id, 'kerala', editNumbers.kerala)}
-            disabled={editNumbers.kerala.length !== 3}
-            className="flex-1 bg-yellow-600 hover:bg-yellow-700 text-white text-xs"
-          >
-            Set Kerala
-          </Button>
-          {draw.keralaNumber && (
-            <Button
-              onClick={() => onClearResult(draw.id, 'kerala')}
-              variant="destructive"
-              size="sm"
-              className="px-2 text-xs"
-            >
-              Clear
-            </Button>
+          {isFullAdmin(user) ? (
+            <>
+              <Button
+                onClick={() => onEditResult(draw.id, 'kerala', editNumbers.kerala)}
+                disabled={editNumbers.kerala.length !== 3}
+                className="flex-1 bg-yellow-600 hover:bg-yellow-700 text-white text-xs"
+              >
+                Set Kerala
+              </Button>
+              {draw.keralaNumber && (
+                <Button
+                  onClick={() => onClearResult(draw.id, 'kerala')}
+                  variant="destructive"
+                  size="sm"
+                  className="px-2 text-xs"
+                >
+                  Clear
+                </Button>
+              )}
+            </>
+          ) : (
+            <div className="flex-1 bg-blue-500/20 border border-blue-500/40 text-blue-300 text-center py-2 px-3 rounded text-xs">
+              View Only - Contact Full Admin
+            </div>
           )}
         </div>
       </div>
@@ -1634,30 +1648,44 @@ function EditModalContent({ draw, onEditResult, onClearResult }: { draw: any; on
           type="text"
           value={editNumbers.nagaland1pm}
           onChange={(e) => {
+            if (!isFullAdmin(user)) return;
             const value = e.target.value.replace(/\D/g, '').slice(0, 3);
             setEditNumbers(prev => ({ ...prev, nagaland1pm: value }));
           }}
-          className="w-full bg-gradient-to-r from-green-500 to-teal-500 border-0 text-black text-center text-lg font-bold rounded-lg h-10 px-3 outline-none"
+          disabled={!isFullAdmin(user)}
+          className={`w-full border-0 text-black text-center text-lg font-bold rounded-lg h-10 px-3 outline-none ${
+            isFullAdmin(user) 
+              ? 'bg-gradient-to-r from-green-500 to-teal-500' 
+              : 'bg-gray-400 cursor-not-allowed opacity-50'
+          }`}
           placeholder="000"
           maxLength={3}
         />
         <div className="flex gap-1 mt-2">
-          <Button
-            onClick={() => onEditResult(draw.id, 'nagaland1pm', editNumbers.nagaland1pm)}
-            disabled={editNumbers.nagaland1pm.length !== 3}
-            className="flex-1 bg-green-600 hover:bg-green-700 text-white text-xs"
-          >
-            Set N1PM
-          </Button>
-          {draw.nagaland1PM && (
-            <Button
-              onClick={() => onClearResult(draw.id, 'nagaland1pm')}
-              variant="destructive"
-              size="sm"
-              className="px-2 text-xs"
-            >
-              Clear
-            </Button>
+          {isFullAdmin(user) ? (
+            <>
+              <Button
+                onClick={() => onEditResult(draw.id, 'nagaland1pm', editNumbers.nagaland1pm)}
+                disabled={editNumbers.nagaland1pm.length !== 3}
+                className="flex-1 bg-green-600 hover:bg-green-700 text-white text-xs"
+              >
+                Set N1PM
+              </Button>
+              {draw.nagaland1PM && (
+                <Button
+                  onClick={() => onClearResult(draw.id, 'nagaland1pm')}
+                  variant="destructive"
+                  size="sm"
+                  className="px-2 text-xs"
+                >
+                  Clear
+                </Button>
+              )}
+            </>
+          ) : (
+            <div className="flex-1 bg-blue-500/20 border border-blue-500/40 text-blue-300 text-center py-2 px-3 rounded text-xs">
+              View Only - Contact Full Admin
+            </div>
           )}
         </div>
       </div>
@@ -1669,30 +1697,44 @@ function EditModalContent({ draw, onEditResult, onClearResult }: { draw: any; on
           type="text"
           value={editNumbers.nagaland6pm}
           onChange={(e) => {
+            if (!isFullAdmin(user)) return;
             const value = e.target.value.replace(/\D/g, '').slice(0, 3);
             setEditNumbers(prev => ({ ...prev, nagaland6pm: value }));
           }}
-          className="w-full bg-gradient-to-r from-green-500 to-teal-500 border-0 text-black text-center text-lg font-bold rounded-lg h-10 px-3 outline-none"
+          disabled={!isFullAdmin(user)}
+          className={`w-full border-0 text-black text-center text-lg font-bold rounded-lg h-10 px-3 outline-none ${
+            isFullAdmin(user) 
+              ? 'bg-gradient-to-r from-green-500 to-teal-500' 
+              : 'bg-gray-400 cursor-not-allowed opacity-50'
+          }`}
           placeholder="000"
           maxLength={3}
         />
         <div className="flex gap-1 mt-2">
-          <Button
-            onClick={() => onEditResult(draw.id, 'nagaland6pm', editNumbers.nagaland6pm)}
-            disabled={editNumbers.nagaland6pm.length !== 3}
-            className="flex-1 bg-green-600 hover:bg-green-700 text-white text-xs"
-          >
-            Set N6PM
-          </Button>
-          {draw.nagaland6PM && (
-            <Button
-              onClick={() => onClearResult(draw.id, 'nagaland6pm')}
-              variant="destructive"
-              size="sm"
-              className="px-2 text-xs"
-            >
-              Clear
-            </Button>
+          {isFullAdmin(user) ? (
+            <>
+              <Button
+                onClick={() => onEditResult(draw.id, 'nagaland6pm', editNumbers.nagaland6pm)}
+                disabled={editNumbers.nagaland6pm.length !== 3}
+                className="flex-1 bg-green-600 hover:bg-green-700 text-white text-xs"
+              >
+                Set N6PM
+              </Button>
+              {draw.nagaland6PM && (
+                <Button
+                  onClick={() => onClearResult(draw.id, 'nagaland6pm')}
+                  variant="destructive"
+                  size="sm"
+                  className="px-2 text-xs"
+                >
+                  Clear
+                </Button>
+              )}
+            </>
+          ) : (
+            <div className="flex-1 bg-blue-500/20 border border-blue-500/40 text-blue-300 text-center py-2 px-3 rounded text-xs">
+              View Only - Contact Full Admin
+            </div>
           )}
         </div>
       </div>
@@ -1704,30 +1746,44 @@ function EditModalContent({ draw, onEditResult, onClearResult }: { draw: any; on
           type="text"
           value={editNumbers.nagaland8pm}
           onChange={(e) => {
+            if (!isFullAdmin(user)) return;
             const value = e.target.value.replace(/\D/g, '').slice(0, 3);
             setEditNumbers(prev => ({ ...prev, nagaland8pm: value }));
           }}
-          className="w-full bg-gradient-to-r from-green-500 to-teal-500 border-0 text-black text-center text-lg font-bold rounded-lg h-10 px-3 outline-none"
+          disabled={!isFullAdmin(user)}
+          className={`w-full border-0 text-black text-center text-lg font-bold rounded-lg h-10 px-3 outline-none ${
+            isFullAdmin(user) 
+              ? 'bg-gradient-to-r from-green-500 to-teal-500' 
+              : 'bg-gray-400 cursor-not-allowed opacity-50'
+          }`}
           placeholder="000"
           maxLength={3}
         />
         <div className="flex gap-1 mt-2">
-          <Button
-            onClick={() => onEditResult(draw.id, 'nagaland8pm', editNumbers.nagaland8pm)}
-            disabled={editNumbers.nagaland8pm.length !== 3}
-            className="flex-1 bg-green-600 hover:bg-green-700 text-white text-xs"
-          >
-            Set N8PM
-          </Button>
-          {draw.nagaland8PM && (
-            <Button
-              onClick={() => onClearResult(draw.id, 'nagaland8pm')}
-              variant="destructive"
-              size="sm"
-              className="px-2 text-xs"
-            >
-              Clear
-            </Button>
+          {isFullAdmin(user) ? (
+            <>
+              <Button
+                onClick={() => onEditResult(draw.id, 'nagaland8pm', editNumbers.nagaland8pm)}
+                disabled={editNumbers.nagaland8pm.length !== 3}
+                className="flex-1 bg-green-600 hover:bg-green-700 text-white text-xs"
+              >
+                Set N8PM
+              </Button>
+              {draw.nagaland8PM && (
+                <Button
+                  onClick={() => onClearResult(draw.id, 'nagaland8pm')}
+                  variant="destructive"
+                  size="sm"
+                  className="px-2 text-xs"
+                >
+                  Clear
+                </Button>
+              )}
+            </>
+          ) : (
+            <div className="flex-1 bg-blue-500/20 border border-blue-500/40 text-blue-300 text-center py-2 px-3 rounded text-xs">
+              View Only - Contact Full Admin
+            </div>
           )}
         </div>
       </div>
@@ -1811,7 +1867,7 @@ function HistoryComponent({ onEditResult, onBetDetails }: {
                   </DialogDescription>
                 </DialogHeader>
                 
-                <EditModalContent draw={draw} onEditResult={handleEditResult} onClearResult={handleClearResult} />
+                <EditModalContent draw={draw} onEditResult={handleEditResult} onClearResult={handleClearResult} user={user} />
               </DialogContent>
             </Dialog>
           </div>
@@ -3414,50 +3470,64 @@ function HistoryComponent({ onEditResult, onBetDetails }: {
                               </div>
                             ) : (
                               <div className="flex flex-col gap-2">
-                                {/* UTR Management Button - Always Visible */}
-                                <Button
-                                  size="sm"
-                                  onClick={() => {
-                                    setViewingDepositImage(transaction);
-                                    setUtrInput(transaction.utrNumber || '');
-                                  }}
-                                  className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 text-xs"
-                                >
-                                  {transaction.utrNumber ? '✏️ Edit UTR' : '📝 Add UTR'}
-                                </Button>
+                                {/* UTR Management Button - Role Protected */}
+                                {isFullAdmin(user) ? (
+                                  <Button
+                                    size="sm"
+                                    onClick={() => {
+                                      setViewingDepositImage(transaction);
+                                      setUtrInput(transaction.utrNumber || '');
+                                    }}
+                                    className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 text-xs"
+                                  >
+                                    {transaction.utrNumber ? '✏️ Edit UTR' : '📝 Add UTR'}
+                                  </Button>
+                                ) : (
+                                  <div className="bg-blue-500/20 border border-blue-500/40 text-blue-300 text-center py-1 px-2 rounded text-xs">
+                                    UTR: View Only
+                                  </div>
+                                )}
                                 
                                 {/* Approval Buttons - Only for Pending */}
                                 {transaction.status === 'pending' && (
                                   <div className="flex gap-1">
-                                    <Button
-                                      size="sm"
-                                      onClick={() => updateTransactionStatusMutation.mutate({
-                                        transactionId: transaction.id,
-                                        status: 'approved',
-                                        userId: transaction.userId,
-                                        amount: transaction.amount,
-                                        type: transaction.type
-                                      })}
-                                      disabled={updateTransactionStatusMutation.isPending}
-                                      className="bg-green-600 hover:bg-green-700 text-white px-2 py-1 text-xs flex-1"
-                                    >
-                                      ✓ Approve
-                                    </Button>
-                                    <Button
-                                      size="sm"
-                                      variant="destructive"
-                                      onClick={() => updateTransactionStatusMutation.mutate({
-                                        transactionId: transaction.id,
-                                        status: 'rejected',
-                                        userId: transaction.userId,
-                                        amount: transaction.amount,
-                                        type: transaction.type
-                                      })}
-                                      disabled={updateTransactionStatusMutation.isPending}
-                                      className="bg-red-600 hover:bg-red-700 text-white px-2 py-1 text-xs flex-1"
-                                    >
-                                      ✗ Reject
-                                    </Button>
+                                    {isFullAdmin(user) ? (
+                                      <>
+                                        <Button
+                                          size="sm"
+                                          onClick={() => updateTransactionStatusMutation.mutate({
+                                            transactionId: transaction.id,
+                                            status: 'approved',
+                                            userId: transaction.userId,
+                                            amount: transaction.amount,
+                                            type: transaction.type
+                                          })}
+                                          disabled={updateTransactionStatusMutation.isPending}
+                                          className="bg-green-600 hover:bg-green-700 text-white px-2 py-1 text-xs flex-1"
+                                        >
+                                          ✓ Approve
+                                        </Button>
+                                        <Button
+                                          size="sm"
+                                          variant="destructive"
+                                          onClick={() => updateTransactionStatusMutation.mutate({
+                                            transactionId: transaction.id,
+                                            status: 'rejected',
+                                            userId: transaction.userId,
+                                            amount: transaction.amount,
+                                            type: transaction.type
+                                          })}
+                                          disabled={updateTransactionStatusMutation.isPending}
+                                          className="bg-red-600 hover:bg-red-700 text-white px-2 py-1 text-xs flex-1"
+                                        >
+                                          ✗ Reject
+                                        </Button>
+                                      </>
+                                    ) : (
+                                      <div className="flex-1 bg-blue-500/20 border border-blue-500/40 text-blue-300 text-center py-1 px-2 rounded text-xs">
+                                        View Only
+                                      </div>
+                                    )}
                                   </div>
                                 )}
                                 
