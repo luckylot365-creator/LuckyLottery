@@ -1693,6 +1693,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
           description = transaction.type === 'admin_credit' ? `Admin credit: ${description}` : 
                        transaction.type === 'admin_debit' ? `Admin debit: ${description}` : 
                        `Admin adjustment: ${description}`;
+          
+          // Fix admin_debit display: stored as positive in DB but should display as negative
+          if (transaction.type === 'admin_debit') {
+            amount = -Math.abs(amount); // Ensure it shows as negative
+          }
         } else if (transaction.type === 'bet' && transaction.status === 'completed') {
           // Find the corresponding bet to determine if it was won, lost, or is still pending
           const betId = description.match(/bet #(\d+)/)?.[1];
