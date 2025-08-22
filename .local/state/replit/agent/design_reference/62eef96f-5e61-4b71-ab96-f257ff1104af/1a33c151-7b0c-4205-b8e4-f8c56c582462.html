@@ -1,0 +1,566 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Royal Casino - Satta Matka</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'inter': ['Inter', 'sans-serif'],
+                        'playfair': ['Playfair Display', 'serif'],
+                    },
+                    colors: {
+                        'casino-gold': '#d4af37',
+                        'casino-red': '#dc2626',
+                        'casino-green': '#059669',
+                        'casino-purple': '#7c3aed',
+                        'casino-dark': '#1a1a1a',
+                        'casino-gray': '#374151',
+                    },
+                    animation: {
+                        'chip-bounce': 'chipBounce 0.5s ease-in-out',
+                        'glow': 'glow 2s ease-in-out infinite alternate',
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        @keyframes chipBounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        @keyframes glow {
+            from { box-shadow: 0 0 20px rgba(212, 175, 55, 0.5); }
+            to { box-shadow: 0 0 30px rgba(212, 175, 55, 0.8); }
+        }
+        .casino-card {
+            background: linear-gradient(145deg, #2d2d2d, #1a1a1a);
+            border: 1px solid rgba(212, 175, 55, 0.3);
+        }
+        .bet-number {
+            transition: all 0.3s ease;
+        }
+        .bet-number:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.6);
+        }
+        .casino-chip {
+            background: radial-gradient(circle at 30% 30%, #d4af37, #b8941f);
+            border: 3px solid #fff;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3), inset 0 1px 2px rgba(255,255,255,0.2);
+        }
+    </style>
+</head>
+<body class="bg-casino-dark font-inter text-white min-h-screen">
+
+    <!-- @COMPONENT: NavigationHeader -->
+    <!-- Navigation -->
+    <nav class="bg-casino-dark border-b border-casino-gold/30 px-6 py-4">
+        <div class="max-w-7xl mx-auto flex items-center justify-between">
+            <div class="flex items-center space-x-4">
+                <div class="flex items-center space-x-2">
+                    <i class="fas fa-crown text-casino-gold text-2xl"></i>
+                    <h1 class="text-2xl font-playfair font-bold text-casino-gold">Royal Casino</h1>
+                </div>
+                <span class="text-sm text-gray-400 hidden sm:block">Satta Matka Premium</span>
+            </div>
+            
+            <div class="flex items-center space-x-6">
+                <!-- User Balance -->
+                <div class="casino-card px-4 py-2 rounded-lg">
+                    <div class="flex items-center space-x-2">
+                        <i class="fas fa-coins text-casino-gold"></i>
+                        <span class="text-sm text-gray-300">Balance:</span>
+                        <span class="font-semibold text-casino-gold" data-bind="user.balance">₹25,000</span>
+                    </div>
+                </div>
+                
+                <!-- User Menu -->
+                <div class="flex items-center space-x-3">
+                    <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=32&h=32" 
+                         alt="User Avatar" class="w-8 h-8 rounded-full object-cover">
+                    <span class="text-sm font-medium" data-bind="user.name">John Doe</span>
+                    <button class="text-gray-400 hover:text-white transition-colors">
+                        <i class="fas fa-chevron-down"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+    <!-- @END_COMPONENT: NavigationHeader -->
+
+    <!-- @COMPONENT: MainDashboard -->
+    <div class="max-w-7xl mx-auto px-6 py-8">
+        
+        <!-- Game Status Banner -->
+        <div class="casino-card rounded-xl p-6 mb-8 relative overflow-hidden">
+            <!-- Premium casino background pattern -->
+            <div class="absolute inset-0 bg-gradient-to-r from-casino-red/20 via-casino-gold/20 to-casino-purple/20"></div>
+            <div class="relative">
+                <div class="flex flex-col md:flex-row md:items-center justify-between">
+                    <div>
+                        <h2 class="text-3xl font-playfair font-bold text-casino-gold mb-2">Today's Satta Matka</h2>
+                        <p class="text-gray-300 mb-4">Place your bets for tomorrow's draw</p>
+                        <div class="flex items-center space-x-4 text-sm">
+                            <div class="flex items-center space-x-2">
+                                <i class="fas fa-clock text-casino-gold"></i>
+                                <span>Draw Time: 8:00 PM</span>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <i class="fas fa-calendar text-casino-gold"></i>
+                                <span>Next Draw: Tomorrow</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-4 md:mt-0">
+                        <div class="text-center">
+                            <div class="text-sm text-gray-400 mb-1">Yesterday's Result</div>
+                            <div class="text-3xl font-bold text-casino-gold font-mono tracking-wider">
+                                <span class="inline-block w-10 h-10 bg-casino-red rounded-full leading-10 text-center mr-1">7</span>
+                                <span class="inline-block w-10 h-10 bg-casino-green rounded-full leading-10 text-center mr-1">2</span>
+                                <span class="inline-block w-10 h-10 bg-casino-purple rounded-full leading-10 text-center">4</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            
+            <!-- Betting Panel -->
+            <div class="lg:col-span-2">
+                <div class="casino-card rounded-xl p-6">
+                    <h3 class="text-xl font-playfair font-semibold text-casino-gold mb-6 flex items-center">
+                        <i class="fas fa-dice text-casino-gold mr-2"></i>
+                        Place Your Bets
+                    </h3>
+                    
+                    <!-- Betting Types -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                        <!-- Exact Number Bet -->
+                        <div class="bg-gradient-to-br from-casino-red/20 to-casino-red/10 border border-casino-red/30 rounded-lg p-4">
+                            <div class="text-center">
+                                <i class="fas fa-bullseye text-casino-red text-2xl mb-2"></i>
+                                <h4 class="font-semibold text-casino-red mb-1">Exact Number</h4>
+                                <p class="text-xs text-gray-400 mb-2">Match exact sequence</p>
+                                <div class="text-2xl font-bold text-casino-gold">500x</div>
+                                <div class="text-xs text-gray-300">Payout</div>
+                            </div>
+                        </div>
+                        
+                        <!-- Box Bet -->
+                        <div class="bg-gradient-to-br from-casino-green/20 to-casino-green/10 border border-casino-green/30 rounded-lg p-4">
+                            <div class="text-center">
+                                <i class="fas fa-cubes text-casino-green text-2xl mb-2"></i>
+                                <h4 class="font-semibold text-casino-green mb-1">Box Match</h4>
+                                <p class="text-xs text-gray-400 mb-2">Any arrangement</p>
+                                <div class="text-2xl font-bold text-casino-gold">80x</div>
+                                <div class="text-xs text-gray-300">Payout</div>
+                            </div>
+                        </div>
+                        
+                        <!-- Last Digit Bet -->
+                        <div class="bg-gradient-to-br from-casino-purple/20 to-casino-purple/10 border border-casino-purple/30 rounded-lg p-4">
+                            <div class="text-center">
+                                <i class="fas fa-hashtag text-casino-purple text-2xl mb-2"></i>
+                                <h4 class="font-semibold text-casino-purple mb-1">Last Digit</h4>
+                                <p class="text-xs text-gray-400 mb-2">Match final digit</p>
+                                <div class="text-2xl font-bold text-casino-gold">8x</div>
+                                <div class="text-xs text-gray-300">Payout</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Number Input Section -->
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">Select Your Numbers (000-999)</label>
+                            <div class="grid grid-cols-2 md:grid-cols-4 gap-2 mb-4">
+                                <!-- @MAP: Array.from({length: 8}, (_, i) => ( -->
+                                <button class="bet-number bg-casino-gray hover:bg-casino-gold/20 border border-casino-gold/30 rounded-lg p-3 text-center font-mono font-semibold transition-all">
+                                    <div class="text-casino-gold">123</div>
+                                    <div class="text-xs text-gray-400 mt-1">Popular</div>
+                                </button>
+                                <button class="bet-number bg-casino-gray hover:bg-casino-gold/20 border border-casino-gold/30 rounded-lg p-3 text-center font-mono font-semibold transition-all">
+                                    <div class="text-casino-gold">456</div>
+                                    <div class="text-xs text-gray-400 mt-1">Hot</div>
+                                </button>
+                                <button class="bet-number bg-casino-gray hover:bg-casino-gold/20 border border-casino-gold/30 rounded-lg p-3 text-center font-mono font-semibold transition-all">
+                                    <div class="text-casino-gold">789</div>
+                                    <div class="text-xs text-gray-400 mt-1">Lucky</div>
+                                </button>
+                                <button class="bet-number bg-casino-gray hover:bg-casino-gold/20 border border-casino-gold/30 rounded-lg p-3 text-center font-mono font-semibold transition-all">
+                                    <div class="text-casino-gold">000</div>
+                                    <div class="text-xs text-gray-400 mt-1">Triple</div>
+                                </button>
+                                <!-- @END_MAP )) -->
+                            </div>
+                        </div>
+
+                        <!-- Custom Number Input -->
+                        <div class="flex flex-col sm:flex-row gap-4">
+                            <div class="flex-1">
+                                <input type="text" placeholder="Enter 3-digit number (000-999)" 
+                                       class="w-full bg-casino-gray border border-casino-gold/30 rounded-lg px-4 py-3 text-white placeholder-gray-400 focus:border-casino-gold focus:outline-none font-mono text-center text-lg"
+                                       maxlength="3" pattern="[0-9]{3}">
+                            </div>
+                            <div class="sm:w-32">
+                                <input type="number" placeholder="Bet Amount" 
+                                       class="w-full bg-casino-gray border border-casino-gold/30 rounded-lg px-4 py-3 text-white placeholder-gray-400 focus:border-casino-gold focus:outline-none text-center"
+                                       min="10" max="10000">
+                            </div>
+                        </div>
+
+                        <!-- Bet Type Selection -->
+                        <div class="grid grid-cols-3 gap-2">
+                            <label class="flex items-center space-x-2 bg-casino-gray/50 rounded-lg p-3 cursor-pointer hover:bg-casino-red/20 transition-colors">
+                                <input type="radio" name="betType" value="exact" class="text-casino-red focus:ring-casino-red">
+                                <span class="text-sm">Exact (500x)</span>
+                            </label>
+                            <label class="flex items-center space-x-2 bg-casino-gray/50 rounded-lg p-3 cursor-pointer hover:bg-casino-green/20 transition-colors">
+                                <input type="radio" name="betType" value="box" class="text-casino-green focus:ring-casino-green">
+                                <span class="text-sm">Box (80x)</span>
+                            </label>
+                            <label class="flex items-center space-x-2 bg-casino-gray/50 rounded-lg p-3 cursor-pointer hover:bg-casino-purple/20 transition-colors">
+                                <input type="radio" name="betType" value="lastDigit" class="text-casino-purple focus:ring-casino-purple">
+                                <span class="text-sm">Last Digit (8x)</span>
+                            </label>
+                        </div>
+
+                        <!-- Place Bet Button -->
+                        <button class="w-full bg-gradient-to-r from-casino-gold to-yellow-500 hover:from-yellow-500 hover:to-casino-gold text-casino-dark font-semibold py-4 rounded-lg transition-all transform hover:scale-105 shadow-lg">
+                            <i class="fas fa-chips mr-2"></i>
+                            Place Bet
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="space-y-6">
+                
+                <!-- Quick Stats -->
+                <div class="casino-card rounded-xl p-6">
+                    <h3 class="text-lg font-playfair font-semibold text-casino-gold mb-4 flex items-center">
+                        <i class="fas fa-chart-line text-casino-gold mr-2"></i>
+                        Your Stats
+                    </h3>
+                    <div class="space-y-3">
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-300">Total Bets</span>
+                            <span class="font-semibold text-casino-gold" data-bind="stats.totalBets">24</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-300">Wins</span>
+                            <span class="font-semibold text-casino-green" data-bind="stats.wins">8</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-300">Win Rate</span>
+                            <span class="font-semibold text-casino-gold" data-bind="stats.winRate">33%</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-300">Total Winnings</span>
+                            <span class="font-semibold text-casino-green" data-bind="stats.totalWinnings">₹45,200</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Active Bets -->
+                <div class="casino-card rounded-xl p-6">
+                    <h3 class="text-lg font-playfair font-semibold text-casino-gold mb-4 flex items-center">
+                        <i class="fas fa-clock text-casino-gold mr-2"></i>
+                        Active Bets
+                    </h3>
+                    <div class="space-y-3">
+                        <!-- @MAP: activeBets.map(bet => ( -->
+                        <div class="bg-casino-gray/30 rounded-lg p-3">
+                            <div class="flex justify-between items-center mb-1">
+                                <span class="font-mono font-semibold text-casino-gold">123</span>
+                                <span class="text-sm text-gray-300">₹500</span>
+                            </div>
+                            <div class="flex justify-between items-center text-xs">
+                                <span class="text-casino-red">Exact Match</span>
+                                <span class="text-gray-400">Pending</span>
+                            </div>
+                        </div>
+                        <div class="bg-casino-gray/30 rounded-lg p-3">
+                            <div class="flex justify-between items-center mb-1">
+                                <span class="font-mono font-semibold text-casino-gold">456</span>
+                                <span class="text-sm text-gray-300">₹200</span>
+                            </div>
+                            <div class="flex justify-between items-center text-xs">
+                                <span class="text-casino-green">Box Match</span>
+                                <span class="text-gray-400">Pending</span>
+                            </div>
+                        </div>
+                        <!-- @END_MAP )) -->
+                    </div>
+                    <button class="w-full mt-3 text-sm text-casino-gold hover:text-white transition-colors">
+                        View All Bets <i class="fas fa-arrow-right ml-1"></i>
+                    </button>
+                </div>
+
+                <!-- Lucky Numbers -->
+                <div class="casino-card rounded-xl p-6">
+                    <h3 class="text-lg font-playfair font-semibold text-casino-gold mb-4 flex items-center">
+                        <i class="fas fa-star text-casino-gold mr-2"></i>
+                        Lucky Numbers
+                    </h3>
+                    <div class="text-center space-y-3">
+                        <div class="grid grid-cols-3 gap-2">
+                            <!-- @MAP: luckyNumbers.map(number => ( -->
+                            <div class="casino-chip w-12 h-12 rounded-full flex items-center justify-center font-bold text-casino-dark">
+                                7
+                            </div>
+                            <div class="casino-chip w-12 h-12 rounded-full flex items-center justify-center font-bold text-casino-dark">
+                                3
+                            </div>
+                            <div class="casino-chip w-12 h-12 rounded-full flex items-center justify-center font-bold text-casino-dark">
+                                9
+                            </div>
+                            <!-- @END_MAP )) -->
+                        </div>
+                        <p class="text-xs text-gray-400">Your most successful numbers</p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Recent Results -->
+        <div class="mt-8">
+            <div class="casino-card rounded-xl p-6">
+                <h3 class="text-xl font-playfair font-semibold text-casino-gold mb-6 flex items-center">
+                    <i class="fas fa-history text-casino-gold mr-2"></i>
+                    Recent Results
+                </h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead>
+                            <tr class="border-b border-casino-gold/30">
+                                <th class="text-left py-3 px-4 text-gray-300 font-medium">Date</th>
+                                <th class="text-left py-3 px-4 text-gray-300 font-medium">Winning Number</th>
+                                <th class="text-left py-3 px-4 text-gray-300 font-medium">Your Bet</th>
+                                <th class="text-left py-3 px-4 text-gray-300 font-medium">Type</th>
+                                <th class="text-left py-3 px-4 text-gray-300 font-medium">Result</th>
+                                <th class="text-right py-3 px-4 text-gray-300 font-medium">Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- @MAP: recentResults.map(result => ( -->
+                            <tr class="border-b border-gray-700 hover:bg-casino-gray/10 transition-colors">
+                                <td class="py-3 px-4 text-gray-300">Dec 15, 2024</td>
+                                <td class="py-3 px-4">
+                                    <span class="font-mono font-bold text-casino-gold text-lg">724</span>
+                                </td>
+                                <td class="py-3 px-4">
+                                    <span class="font-mono font-semibold">123</span>
+                                </td>
+                                <td class="py-3 px-4">
+                                    <span class="text-casino-red text-sm">Exact</span>
+                                </td>
+                                <td class="py-3 px-4">
+                                    <span class="bg-red-500/20 text-red-400 px-2 py-1 rounded text-xs">Loss</span>
+                                </td>
+                                <td class="py-3 px-4 text-right text-red-400">-₹500</td>
+                            </tr>
+                            <tr class="border-b border-gray-700 hover:bg-casino-gray/10 transition-colors">
+                                <td class="py-3 px-4 text-gray-300">Dec 14, 2024</td>
+                                <td class="py-3 px-4">
+                                    <span class="font-mono font-bold text-casino-gold text-lg">456</span>
+                                </td>
+                                <td class="py-3 px-4">
+                                    <span class="font-mono font-semibold">564</span>
+                                </td>
+                                <td class="py-3 px-4">
+                                    <span class="text-casino-green text-sm">Box</span>
+                                </td>
+                                <td class="py-3 px-4">
+                                    <span class="bg-green-500/20 text-green-400 px-2 py-1 rounded text-xs">Win</span>
+                                </td>
+                                <td class="py-3 px-4 text-right text-casino-green">+₹16,000</td>
+                            </tr>
+                            <tr class="border-b border-gray-700 hover:bg-casino-gray/10 transition-colors">
+                                <td class="py-3 px-4 text-gray-300">Dec 13, 2024</td>
+                                <td class="py-3 px-4">
+                                    <span class="font-mono font-bold text-casino-gold text-lg">789</span>
+                                </td>
+                                <td class="py-3 px-4">
+                                    <span class="font-mono font-semibold">9</span>
+                                </td>
+                                <td class="py-3 px-4">
+                                    <span class="text-casino-purple text-sm">Last Digit</span>
+                                </td>
+                                <td class="py-3 px-4">
+                                    <span class="bg-green-500/20 text-green-400 px-2 py-1 rounded text-xs">Win</span>
+                                </td>
+                                <td class="py-3 px-4 text-right text-casino-green">+₹2,400</td>
+                            </tr>
+                            <!-- @END_MAP )) -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+    <!-- @END_COMPONENT: MainDashboard -->
+
+    <!-- @COMPONENT: AdminPanel [hidden by default] -->
+    <div id="adminPanel" class="hidden max-w-4xl mx-auto px-6 py-8">
+        <div class="casino-card rounded-xl p-6">
+            <h2 class="text-2xl font-playfair font-bold text-casino-gold mb-6 flex items-center">
+                <i class="fas fa-crown text-casino-gold mr-3"></i>
+                Admin Panel - Set Winning Number
+            </h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-sm font-medium text-gray-300 mb-2">Set Tomorrow's Winning Number</label>
+                    <input type="text" placeholder="Enter 3-digit number" 
+                           class="w-full bg-casino-gray border border-casino-gold/30 rounded-lg px-4 py-3 text-white placeholder-gray-400 focus:border-casino-gold focus:outline-none font-mono text-center text-2xl"
+                           maxlength="3" pattern="[0-9]{3}">
+                    <p class="text-xs text-gray-400 mt-1">Must be between 000-999</p>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-300 mb-2">Draw Date & Time</label>
+                    <input type="datetime-local" 
+                           class="w-full bg-casino-gray border border-casino-gold/30 rounded-lg px-4 py-3 text-white focus:border-casino-gold focus:outline-none">
+                </div>
+            </div>
+            
+            <div class="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="casino-card p-4 text-center">
+                    <div class="text-2xl font-bold text-casino-gold mb-1" data-bind="admin.totalBets">156</div>
+                    <div class="text-sm text-gray-300">Total Bets Today</div>
+                </div>
+                <div class="casino-card p-4 text-center">
+                    <div class="text-2xl font-bold text-casino-green mb-1" data-bind="admin.totalAmount">₹78,500</div>
+                    <div class="text-sm text-gray-300">Total Bet Amount</div>
+                </div>
+                <div class="casino-card p-4 text-center">
+                    <div class="text-2xl font-bold text-casino-red mb-1" data-bind="admin.potentialPayout">₹245,000</div>
+                    <div class="text-sm text-gray-300">Max Potential Payout</div>
+                </div>
+            </div>
+            
+            <button class="w-full mt-6 bg-gradient-to-r from-casino-red to-red-600 hover:from-red-600 hover:to-casino-red text-white font-semibold py-4 rounded-lg transition-all transform hover:scale-105 shadow-lg">
+                <i class="fas fa-trophy mr-2"></i>
+                Announce Winning Number
+            </button>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: AdminPanel -->
+
+    <!-- @COMPONENT: FloatingActionButtons -->
+    <!-- Floating Action Buttons -->
+    <div class="fixed bottom-6 right-6 space-y-3">
+        <!-- Deposit Button -->
+        <button class="casino-chip w-14 h-14 rounded-full flex items-center justify-center text-casino-dark hover:scale-110 transition-transform shadow-lg">
+            <i class="fas fa-plus text-lg"></i>
+        </button>
+        <!-- Withdraw Button -->
+        <button class="bg-casino-red hover:bg-red-600 w-14 h-14 rounded-full flex items-center justify-center text-white hover:scale-110 transition-transform shadow-lg">
+            <i class="fas fa-minus text-lg"></i>
+        </button>
+        <!-- Help Button -->
+        <button class="bg-casino-purple hover:bg-purple-600 w-14 h-14 rounded-full flex items-center justify-center text-white hover:scale-110 transition-transform shadow-lg">
+            <i class="fas fa-question text-lg"></i>
+        </button>
+    </div>
+    <!-- @END_COMPONENT: FloatingActionButtons -->
+
+    <!-- @COMPONENT: SuccessModal [hidden by default] -->
+    <!-- Success/Error Modals -->
+    <div id="successModal" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center z-50">
+        <div class="casino-card rounded-xl p-8 max-w-md mx-4 text-center">
+            <div class="w-16 h-16 bg-casino-green rounded-full flex items-center justify-center mx-auto mb-4">
+                <i class="fas fa-check text-white text-2xl"></i>
+            </div>
+            <h3 class="text-xl font-semibold text-casino-gold mb-2">Bet Placed Successfully!</h3>
+            <p class="text-gray-300 mb-6">Your bet has been recorded for tomorrow's draw.</p>
+            <button class="bg-casino-gold hover:bg-yellow-500 text-casino-dark font-semibold py-2 px-6 rounded-lg transition-colors">
+                Close
+            </button>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: SuccessModal -->
+
+    <script>
+        // TODO: Implement secure user authentication system
+        // TODO: Implement real-time bet placement with validation
+        // TODO: Implement secure payment processing for deposits/withdrawals
+        // TODO: Implement admin panel security with role-based access
+        // TODO: Implement real-time results announcement system
+        // TODO: Implement comprehensive betting history and analytics
+        
+        (function() {
+            // Basic UI interactions for demonstration
+            const betNumbers = document.querySelectorAll('.bet-number');
+            const placeBetButton = document.querySelector('button[class*="bg-gradient-to-r from-casino-gold"]');
+            const floatingButtons = document.querySelectorAll('.fixed button');
+            
+            // Add click animations to betting numbers
+            betNumbers.forEach(button => {
+                button.addEventListener('click', function() {
+                    this.classList.add('animate-chip-bounce');
+                    setTimeout(() => {
+                        this.classList.remove('animate-chip-bounce');
+                    }, 500);
+                });
+            });
+            
+            // Simulate bet placement
+            if (placeBetButton) {
+                placeBetButton.addEventListener('click', function() {
+                    // TODO: Validate bet data and submit to backend
+                    console.log('Bet placement simulation - implement secure backend processing');
+                });
+            }
+            
+            // Floating action button interactions
+            floatingButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const icon = this.querySelector('i');
+                    if (icon.classList.contains('fa-plus')) {
+                        // TODO: Implement secure deposit functionality
+                        console.log('Deposit simulation');
+                    } else if (icon.classList.contains('fa-minus')) {
+                        // TODO: Implement secure withdrawal functionality  
+                        console.log('Withdrawal simulation');
+                    } else if (icon.classList.contains('fa-question')) {
+                        // TODO: Implement help/support system
+                        console.log('Help system simulation');
+                    }
+                });
+            });
+            
+            // Demo data binding simulation
+            const demoData = {
+                user: {
+                    name: 'John Doe',
+                    balance: '₹25,000'
+                },
+                stats: {
+                    totalBets: 24,
+                    wins: 8,
+                    winRate: '33%',
+                    totalWinnings: '₹45,200'
+                }
+            };
+            
+            // TODO: Replace with real data binding from secure API endpoints
+            console.log('Demo data loaded:', demoData);
+        })();
+    </script>
+
+</body>
+</html>
